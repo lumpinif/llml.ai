@@ -1,16 +1,12 @@
 'use client';
+import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
 import { useSearchParams } from 'next/navigation';
-
-const ensureHttps = (url: string): string => {
-  if (!url) return '';
-  return url.startsWith('http://') || url.startsWith('https://')
-    ? url
-    : `https://${url}`;
-};
 
 export default function UrlPreviewClient() {
   const searchParams = useSearchParams();
-  const urlToCrawl = ensureHttps(searchParams.get('url') || '');
+  console.log('🚀 ~ searchParams:', searchParams.get('url'));
+  const urlResult = validateAndTransformUrl(searchParams.get('url'));
+  const urlToCrawl = urlResult.success ? urlResult.data : '';
 
   return (
     <div className="flex h-full flex-col items-center justify-center">
@@ -30,6 +26,9 @@ export default function UrlPreviewClient() {
           >
             {urlToCrawl}
           </a>
+          {!urlResult.success && (
+            <p className="mt-2 text-destructive text-xs">{urlResult.error}</p>
+          )}
         </div>
       </div>
     </div>

@@ -1,7 +1,8 @@
 {
   "name": "llml.ai",
-  "private": true,
   "workspaces": ["packages/*", "apps/*", "tooling/*"],
+  "packageManager": "bun@1.1.26",
+  "private": true,
   "scripts": {
     "build": "turbo build",
     "clean": "git clean -xdf node_modules",
@@ -18,8 +19,8 @@
     "lint:repo": "bunx sherif@latest",
     "lint:repo:fix": "bunx sherif@latest --fix",
     "format": "turbo format && biome format --write .",
-    "fix": "turbo fix && bun format && biome check --fix --unsafe && bun lint:repo:fix",
-    "fix:pro": "turbo lint && turbo fix && biome check --fix --unsafe",
+    "fix:pro": "turbo lint && turbo fix",
+    "fix": "turbo lint && turbo fix && bun format && bun lint:repo:fix",
     "test": "turbo test --parallel",
     "typecheck": "turbo typecheck"
   },
@@ -27,9 +28,8 @@
     "@biomejs/biome": "^1.9.4",
     "@t3-oss/env-nextjs": "^0.11.1",
     "@turbo/gen": "^2.3.3",
-    "supabase": "^2.1.1",
+    "supabase": "^2.2.1",
     "turbo": "^2.3.3",
     "typescript": "^5.7.2"
-  },
-  "packageManager": "bun@1.1.26"
+  }
 }

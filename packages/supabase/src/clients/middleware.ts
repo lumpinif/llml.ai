@@ -1,15 +1,15 @@
 import { createServerClient } from '@supabase/ssr';
-import type { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 export const updateSession = async (
   request: NextRequest,
-  response: NextResponse,
+  i18nResponse: NextResponse,
 ) => {
+  let supabaseResponse = i18nResponse;
+
   // response is may be modified by I18nMiddleware
   const supabase = createServerClient(
-    // biome-ignore lint/style/noNonNullAssertion: <explanation>
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    // biome-ignore lint/style/noNonNullAssertion: <explanation>
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
@@ -17,12 +17,15 @@ export const updateSession = async (
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
-          for (const { name, value } of cookiesToSet) {
-            request.cookies.set(name, value);
-          }
-          for (const { name, value, options } of cookiesToSet) {
-            response.cookies.set(name, value, options);
-          }
+          cookiesToSet.forEach(({ name, value, options }) =>
+            request.cookies.set(name, value),
+          );
+          supabaseResponse = NextResponse.next({
+            request,
+          });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, options),
+          );
         },
       },
     },
@@ -55,5 +58,5 @@ export const updateSession = async (
   // Check the following link for reference:
   // https://next-intl-docs.vercel.app/docs/routing/middleware#example-integrating-with-supabase-authentication
 
-  return { response, user };
+  return supabaseResponse;
 };
