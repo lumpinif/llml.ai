@@ -1,0 +1,8 @@
+{
+  "name": "@llml/backend",
+  "private": true,
+  "scripts": {
+    "migration:new": "bunx supabase migration new",
+    "db:push": "bunx supabase db push"
+  }
+}

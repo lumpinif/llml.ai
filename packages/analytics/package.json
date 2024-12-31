@@ -1,0 +1,23 @@
+{
+  "name": "@llml/analytics",
+  "version": "0.1.0",
+  "main": "src/index.ts",
+  "private": true,
+  "sideEffects": false,
+  "scripts": {
+    "clean": "rm -rf .turbo node_modules",
+    "lint": "biome check --write .",
+    "format": "biome format --write .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@llml/logger": "workspace:*",
+    "@openpanel/nextjs": "^1.0.0",
+    "@vercel/functions": "^1.5.2"
+  },
+  "exports": {
+    "./server": "./src/server.ts",
+    "./client": "./src/client.tsx",
+    "./events": "./src/events.ts"
+  }
+}

@@ -1,0 +1,91 @@
+import { Ratelimit } from "@upstash/ratelimit";
+import { Redis } from "@upstash/redis";
+import { createRedisClient } from "./redis-client";
+import { ActionType, RateLimitProps, SlidingWindowConfig } from "./types";
+
+/**
+ * RateLimiter class for managing rate limiting across different action types.
+ * This class allows for dynamic rate limiting based on predefined or custom rules.
+ */
+export class RateLimiter {
+  private redis: Redis;
+  private rateLimiters: Map<string | undefined, Ratelimit>;
+  private customRules: Map<string, SlidingWindowConfig>;
+
+  /**
+   * Creates a new RateLimiter instance.
+   * @param customRules Optional custom rate limiting rules for specific action types.
+   */
+  constructor(customRules?: Record<string, SlidingWindowConfig>) {
+    this.redis = createRedisClient();
+    this.rateLimiters = new Map();
+    this.customRules = new Map(Object.entries(customRules || {}));
+  }
+
+  private getRateLimit(actionType?: ActionType): SlidingWindowConfig {
+    if (actionType && this.customRules.has(actionType)) {
+      return this.customRules.get(actionType)!;
+    }
+    switch (actionType) {
+      case "sendEmail":
+        return { limit: 2, duration: "30m" };
+      case "loginEmail":
+        return { limit: 3, duration: "1h" };
+      case "testRateLimiter":
+        return { limit: 2, duration: "10m" };
+      default:
+        return { limit: 1, duration: "10s" };
+    }
+  }
+
+  private getDynamicRateLimiter(actionType?: ActionType): Ratelimit {
+    if (!this.rateLimiters.has(actionType)) {
+      const { limit, duration } = this.getRateLimit(actionType);
+      const newLimiter = new Ratelimit({
+        redis: this.redis,
+        analytics: true,
+        prefix: `ratelimit:${actionType ?? "default"}`,
+        limiter: Ratelimit.slidingWindow(limit, duration),
+      });
+      this.rateLimiters.set(actionType, newLimiter);
+    }
+    return this.rateLimiters.get(actionType)!;
+  }
+
+  /**
+   * Applies rate limiting based on the action type and identifier.
+   * @param actionType The type of action being rate limited (e.g., "sendEmail", "loginEmail").
+   * @param identifier A unique identifier for the entity being rate limited (e.g., user ID, IP address).
+   * @returns A promise that resolves to the rate limiting result.
+   * @throws Error if the rate limit is exceeded or if there's an error during the process.
+   */
+  async limit({ actionType, identifier }: RateLimitProps) {
+    try {
+      const rateLimiter = this.getDynamicRateLimiter(actionType);
+      const result = await rateLimiter.limit(identifier);
+
+      if (!result.success) {
+        const retryAfterSeconds = Math.ceil((result.reset - Date.now()) / 1000);
+        const retryAfterMinutes = Math.floor(retryAfterSeconds / 60);
+        const remainingSeconds = retryAfterSeconds % 60;
+        throw new Error(
+          `Too many requests. Please try again in ${retryAfterMinutes} minutes and ${remainingSeconds} seconds.`,
+        );
+      }
+      return result;
+    } catch (error) {
+      console.error("Rate limiting error:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Sets a custom rate limiting rule for a specific action type.
+   * @param actionType The action type to set the custom rule for.
+   * @param config The configuration for the sliding window rate limit.
+   */
+  setCustomRule(actionType: string, config: SlidingWindowConfig): void {
+    this.customRules.set(actionType, config);
+    this.rateLimiters.delete(actionType);
+  }
+}

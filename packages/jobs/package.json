@@ -1,0 +1,19 @@
+{
+  "name": "@llml/jobs",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "clean": "rm -rf .turbo .trigger node_modules",
+    "lint": "biome check --write .",
+    "jobs": "npx trigger.dev@latest dev",
+    "format": "biome format --write .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@trigger.dev/react": "^3.0.13",
+    "@trigger.dev/sdk": "^3.0.12"
+  },
+  "devDependencies": {
+    "@trigger.dev/build": "^3.0.12"
+  }
+}
