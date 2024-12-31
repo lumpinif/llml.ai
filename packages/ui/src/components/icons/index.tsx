@@ -1,4 +1,4 @@
-import { Check, Copy, Globe, Loader2, LogOut } from "lucide-react";
+import { Check, Copy, Globe, Loader2, LogOut } from 'lucide-react';
 
 /* 
 NOTE: You can use Icons like this in your app components: 

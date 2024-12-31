@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { useChangeLocale, useCurrentLocale } from "@/locales/client";
-import { Icons } from "@llml/ui/components/icons/index";
-import { Button } from "@llml/ui/components/ui/button";
+import { useChangeLocale, useCurrentLocale } from '@/locales/client';
+import { Icons } from '@llml/ui/components/icons/index';
+import { Button } from '@llml/ui/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@llml/ui/components/ui/dropdown-menu";
-import { cn } from "@llml/ui/lib/utils";
-import { Suspense } from "react";
+} from '@llml/ui/components/ui/dropdown-menu';
+import { cn } from '@llml/ui/lib/utils';
+import { Suspense } from 'react';
 
-const locales = ["en", "fr", "cn"];
+const locales = ['en', 'fr', 'cn'];
 
 function LocaleSwitchContent() {
   const currentLocale = useCurrentLocale();
@@ -34,12 +34,12 @@ function LocaleSwitchContent() {
         {locales.map((locale) => (
           <DropdownMenuItem
             key={locale}
-            onClick={() => changeLocale(locale as "en" | "cn" | "fr")}
+            onClick={() => changeLocale(locale as 'en' | 'cn' | 'fr')}
             className={cn(
-              "text-sm hover:cursor-pointer",
+              'text-sm hover:cursor-pointer',
               currentLocale === locale
-                ? "font-medium text-primary"
-                : "text-muted-foreground",
+                ? 'font-medium text-primary'
+                : 'text-muted-foreground',
             )}
           >
             {locale.toUpperCase()}

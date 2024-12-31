@@ -1,25 +1,25 @@
-"use client";
+'use client';
 
-import { logOutAction } from "@llml/supabase/auth";
-import { Icons } from "@llml/ui/components/icons";
-import { Button } from "@llml/ui/components/ui/button";
-import { DropdownMenuItem } from "@llml/ui/components/ui/dropdown-menu";
-import { useRouter } from "next/navigation";
+import { logOutAction } from '@llml/supabase/auth';
+import { Icons } from '@llml/ui/components/icons';
+import { Button } from '@llml/ui/components/ui/button';
+import { DropdownMenuItem } from '@llml/ui/components/ui/dropdown-menu';
+import { useRouter } from 'next/navigation';
 
 interface LogOutProps {
-  variant?: "button" | "dropdownItem";
+  variant?: 'button' | 'dropdownItem';
 }
 
-export function LogOut({ variant = "button" }: LogOutProps) {
+export function LogOut({ variant = 'button' }: LogOutProps) {
   const router = useRouter();
 
   const handleSignOut = async () => {
     await logOutAction();
-    router.push("/");
+    router.push('/');
     router.refresh();
   };
 
-  if (variant === "dropdownItem") {
+  if (variant === 'dropdownItem') {
     return (
       <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
         <Icons.SignOut />

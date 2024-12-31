@@ -1,4 +1,4 @@
-export default function GithubIcon({ className = "" }: { className?: string }) {
+export default function GithubIcon({ className = '' }: { className?: string }) {
   return (
     <svg
       width="24"

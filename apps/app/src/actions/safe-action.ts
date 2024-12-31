@@ -1,20 +1,20 @@
-import { setupAnalytics } from "@llml/analytics/server";
-import { RateLimiter } from "@llml/kv"; // Import the new RateLimiter
-import type { ActionType, SlidingWindowConfig } from "@llml/kv/types";
-import { logger } from "@llml/logger";
-import { getUser } from "@llml/supabase/queries/cached-queries";
-import { supabaseServerClient } from "@llml/supabase/server";
+import { setupAnalytics } from '@llml/analytics/server';
+import { RateLimiter } from '@llml/kv'; // Import the new RateLimiter
+import type { ActionType, SlidingWindowConfig } from '@llml/kv/types';
+import { logger } from '@llml/logger';
+import { getUser } from '@llml/supabase/queries/cached-queries';
+import { supabaseServerClient } from '@llml/supabase/server';
 import {
   DEFAULT_SERVER_ERROR_MESSAGE,
   createSafeActionClient,
-} from "next-safe-action";
-import { headers } from "next/headers";
-import { z } from "zod";
+} from 'next-safe-action';
+import { headers } from 'next/headers';
+import { z } from 'zod';
 
 class ActionError extends Error {}
 
 const handleServerError = (e: Error) => {
-  console.error("Action error:", e.message);
+  console.error('Action error:', e.message);
 
   if (e instanceof ActionError) {
     return e.message;
@@ -49,11 +49,11 @@ export const actionClientWithMeta = createSafeActionClient({
 
   const endTime = performance.now();
 
-  if (process.env.NODE_ENV === "development") {
+  if (process.env.NODE_ENV === 'development') {
     logger.info(`Input -> ${JSON.stringify(clientInput)}`);
     logger.info(`Result -> ${JSON.stringify(result.data)}`);
     logger.info(`Metadata -> ${JSON.stringify(metadata)}`);
-    console.log("Action execution took", endTime - startTime, "ms");
+    console.log('Action execution took', endTime - startTime, 'ms');
 
     // And then return the result of the awaited action.
     return result;
@@ -67,19 +67,19 @@ const rateLimiter = new RateLimiter();
 
 // Define custom rules only for new action types
 const customRules: Record<string, SlidingWindowConfig> = {
-  "share-link": { limit: 5, duration: "3m" },
-  "update-user": { limit: 15, duration: "1h" },
+  'share-link': { limit: 5, duration: '3m' },
+  'update-user': { limit: 15, duration: '1h' },
 };
 
 // Set custom rules
-Object.entries(customRules).forEach(([actionType, config]) => {
+for (const [actionType, config] of Object.entries(customRules)) {
   rateLimiter.setCustomRule(actionType as ActionType, config);
-});
+}
 
 // Define a mapping for your actions
 const actionTypeMap: Record<string, ActionType> = {
-  "share-link": "shareLink",
-  "update-user": "updateUser",
+  'share-link': 'shareLink',
+  'update-user': 'updateUser',
   // Add more mappings as needed
 };
 
@@ -88,7 +88,7 @@ const actionTypeMap: Record<string, ActionType> = {
 export const authActionClient = actionClientWithMeta
   // Define rate limiting middleware.
   .use(async ({ next, metadata }) => {
-    const ip = (await headers()).get("x-forwarded-for");
+    const ip = (await headers()).get('x-forwarded-for');
     const actionType = actionTypeMap[metadata.name];
 
     const { success, remaining } = await rateLimiter.limit({
@@ -97,7 +97,7 @@ export const authActionClient = actionClientWithMeta
     });
 
     if (!success) {
-      throw new Error("Too many requests");
+      throw new Error('Too many requests');
     }
 
     return next({
@@ -116,7 +116,7 @@ export const authActionClient = actionClientWithMeta
     const supabase = await supabaseServerClient();
 
     if (!user?.id) {
-      throw new Error("Unauthorized");
+      throw new Error('Unauthorized');
     }
 
     if (metadata) {

@@ -1,4 +1,4 @@
-export default function XIcon({ className = "" }: { className?: string }) {
+export default function XIcon({ className = '' }: { className?: string }) {
   return (
     <svg
       width="24"

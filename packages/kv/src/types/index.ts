@@ -1,4 +1,4 @@
-import type { Duration } from "@upstash/ratelimit";
+import type { Duration } from '@upstash/ratelimit';
 
 export interface SlidingWindowConfig {
   limit: number;
@@ -11,8 +11,8 @@ export interface RateLimitProps {
 }
 
 export type ActionType =
-  | "sendEmail"
-  | "loginEmail"
-  | "testRateLimiter"
-  | "shareLink"
-  | "updateUser";
+  | 'sendEmail'
+  | 'loginEmail'
+  | 'testRateLimiter'
+  | 'shareLink'
+  | 'updateUser';

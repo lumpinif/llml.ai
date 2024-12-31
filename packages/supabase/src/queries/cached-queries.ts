@@ -1,9 +1,9 @@
-"server-only";
+'server-only';
 
-import { unstable_cache } from "next/cache";
-import { cache } from "react";
-import { getProfileQuery } from ".";
-import { supabaseServerClient } from "../clients/server";
+import { unstable_cache } from 'next/cache';
+import { cache } from 'react';
+import { getProfileQuery } from '.';
+import { supabaseServerClient } from '../clients/server';
 
 export const getUser = cache(async () => {
   const supabase = await supabaseServerClient();
@@ -22,7 +22,7 @@ export const getUserProfile = cache(async () => {
   // Call the function returned by unstable_cache immediately
   return unstable_cache(
     () => getProfileQuery(supabase, user.id),
-    ["profile", user.id],
+    ['profile', user.id],
     { tags: [`profile_${user.id}`], revalidate: 180 },
   )(); // Call the function to get the actual profile data
 });

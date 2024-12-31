@@ -1,0 +1,10 @@
+{
+  "extends": ["../../biome.jsonc"],
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true
+    },
+    "ignore": ["node_modules", ".next"]
+  }
+}

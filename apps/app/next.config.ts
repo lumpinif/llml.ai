@@ -1,5 +1,5 @@
-import "./src/env.mjs";
-import type { NextConfig } from "next";
+import './src/env.mjs';
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -10,15 +10,15 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: "https",
-        hostname: "**",
+        protocol: 'https',
+        hostname: '**',
       },
     ],
   },
   transpilePackages: [
-    "@x-starter/ui",
-    "@x-starter/jobs",
-    "@x-starter/supabase",
+    '@x-starter/ui',
+    '@x-starter/jobs',
+    '@x-starter/supabase',
   ],
   eslint: {
     ignoreDuringBuilds: true,
@@ -26,11 +26,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/((?!api/proxy).*)",
+        source: '/((?!api/proxy).*)',
         headers: [
           {
-            key: "X-Frame-Options",
-            value: "DENY",
+            key: 'X-Frame-Options',
+            value: 'DENY',
           },
         ],
       },

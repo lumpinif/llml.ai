@@ -1,6 +1,6 @@
-import { logger } from "@llml/logger";
-import { OpenPanel, type PostEventPayload } from "@openpanel/nextjs";
-import { waitUntil } from "@vercel/functions";
+import { logger } from '@llml/logger';
+import { OpenPanel, type PostEventPayload } from '@openpanel/nextjs';
+import { waitUntil } from '@vercel/functions';
 
 type Props = {
   userId?: string;
@@ -11,12 +11,12 @@ export const setupAnalytics = async (options?: Props) => {
   const { userId, fullName } = options ?? {};
 
   const client = new OpenPanel({
-    clientId: process.env.NEXT_PUBLIC_OPENPANEL_CLIENT_ID!,
-    clientSecret: process.env.OPENPANEL_SECRET_KEY!,
+    clientId: process.env.NEXT_PUBLIC_OPENPANEL_CLIENT_ID as string,
+    clientSecret: process.env.OPENPANEL_SECRET_KEY as string,
   });
 
   if (userId && fullName) {
-    const [firstName, lastName] = fullName.split(" ");
+    const [firstName, lastName] = fullName.split(' ');
 
     waitUntil(
       client.identify({
@@ -28,9 +28,9 @@ export const setupAnalytics = async (options?: Props) => {
   }
 
   return {
-    track: (options: { event: string } & PostEventPayload["properties"]) => {
-      if (process.env.NODE_ENV !== "production") {
-        logger.info("Track", options);
+    track: (options: { event: string } & PostEventPayload['properties']) => {
+      if (process.env.NODE_ENV !== 'production') {
+        logger.info('Track', options);
 
         return;
       }

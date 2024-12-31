@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "clean": "rm -rf .turbo node_modules",
+    "clean": "rm -rf .turbo node_modules .react-email",
     "lint": "biome check --write .",
     "format": "biome format --write .",
     "typecheck": "tsc --noEmit",

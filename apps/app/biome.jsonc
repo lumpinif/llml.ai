@@ -1,16 +1,18 @@
 {
   "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "extends": ["../../biome.jsonc"],
   "files": {
     "ignoreUnknown": false,
     "ignore": [
-      "**/pnpm-lock.yaml",
       "**/bun.lockb",
       "lib/db/migrations",
       "lib/editor/react-renderer.tsx",
       "node_modules",
+      "node_modules/**/*",
       ".next",
       "public",
-      ".vercel"
+      ".vercel",
+      ".react-email"
     ]
   },
   "vcs": {

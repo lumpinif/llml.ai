@@ -1,5 +1,5 @@
 export default function SupabaseIcon({
-  className = "",
+  className = '',
 }: { className?: string }) {
   return (
     <svg

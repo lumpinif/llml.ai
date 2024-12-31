@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 interface UseSidebarResizeProps {
   enableDrag?: boolean;
@@ -11,8 +11,8 @@ interface UseSidebarResizeProps {
   setIsDraggingRail: (isDraggingRail: boolean) => void;
 }
 
-function parseWidth(width: string): { value: number; unit: "rem" | "px" } {
-  const unit = width.endsWith("rem") ? "rem" : "px";
+function parseWidth(width: string): { value: number; unit: 'rem' | 'px' } {
+  const unit = width.endsWith('rem') ? 'rem' : 'px';
   const value = Number.parseFloat(width);
   return { value, unit };
 }
@@ -20,14 +20,14 @@ function parseWidth(width: string): { value: number; unit: "rem" | "px" } {
 // Convert any width to pixels for calculations
 function toPx(width: string): number {
   const { value, unit } = parseWidth(width);
-  return unit === "rem" ? value * 16 : value;
+  return unit === 'rem' ? value * 16 : value;
 }
 
-function formatWidth(value: number, unit: "rem" | "px"): string {
-  return `${unit === "rem" ? value.toFixed(1) : Math.round(value)}${unit}`;
+function formatWidth(value: number, unit: 'rem' | 'px'): string {
+  return `${unit === 'rem' ? value.toFixed(1) : Math.round(value)}${unit}`;
 }
 
-const SIDEBAR_WIDTH_COOKIE_NAME = "sidebar:width";
+const SIDEBAR_WIDTH_COOKIE_NAME = 'sidebar:width';
 const SIDEBAR_WIDTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 
 export function useSidebarResize({
@@ -36,8 +36,8 @@ export function useSidebarResize({
   onToggle,
   currentWidth,
   isCollapsed,
-  minResizeWidth = "14rem",
-  maxResizeWidth = "20rem",
+  minResizeWidth = '14rem',
+  maxResizeWidth = '20rem',
   setIsDraggingRail,
 }: UseSidebarResizeProps) {
   const dragRef = React.useRef<HTMLButtonElement>(null);
@@ -109,12 +109,12 @@ export function useSidebarResize({
         );
 
         // Convert to the target unit if needed
-        const newWidth = unit === "rem" ? clampedWidthPx / 16 : clampedWidthPx;
+        const newWidth = unit === 'rem' ? clampedWidthPx / 16 : clampedWidthPx;
 
         // Use appropriate threshold based on unit
-        const threshold = unit === "rem" ? 0.1 : 1;
+        const threshold = unit === 'rem' ? 0.1 : 1;
         if (
-          Math.abs(newWidth - lastWidth.current / (unit === "rem" ? 16 : 1)) >=
+          Math.abs(newWidth - lastWidth.current / (unit === 'rem' ? 16 : 1)) >=
           threshold
         ) {
           const formattedWidth = formatWidth(newWidth, unit);
@@ -123,10 +123,10 @@ export function useSidebarResize({
           lastWidth.current = clampedWidthPx; // Store in px for consistent comparisons
 
           // Log on larger changes
-          const logThreshold = unit === "rem" ? 1 : 16;
+          const logThreshold = unit === 'rem' ? 1 : 16;
           if (
             Math.abs(
-              newWidth - lastLoggedWidth.current / (unit === "rem" ? 16 : 1),
+              newWidth - lastLoggedWidth.current / (unit === 'rem' ? 16 : 1),
             ) >= logThreshold
           ) {
             // console.log(`[Rail] Width: ${formattedWidth}`);
@@ -153,12 +153,12 @@ export function useSidebarResize({
       setIsDraggingRail(false);
     };
 
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
 
     return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
     };
   }, [
     onResize,

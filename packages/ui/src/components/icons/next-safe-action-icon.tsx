@@ -1,5 +1,5 @@
 export default function NextSafeActionIcon({
-  className = "",
+  className = '',
 }: {
   className?: string;
 }) {

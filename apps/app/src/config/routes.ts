@@ -2,10 +2,10 @@
 // If a user is signed in and tries to access one of these routes, they will be redirected to the home page
 
 export const PUBLIC_ROUTES = [
-  "/login",
-  "/sign-up",
-  "/magic-link",
-  "/forgot-password",
+  '/login',
+  '/sign-up',
+  '/magic-link',
+  '/forgot-password',
 ];
 
 // This array is used in middleware.ts (located at @src/utils/supabase/middleware.ts)

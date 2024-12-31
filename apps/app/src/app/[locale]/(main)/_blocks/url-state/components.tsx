@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { Shell } from "@/components/ui/shell";
-import { Button } from "@llml/ui/components/ui/button";
-import { Input } from "@llml/ui/components/ui/input";
-import { Link as LinkIcon } from "lucide-react";
-import Link from "next/link";
-import { parseAsInteger, useQueryState } from "nuqs";
+import { Shell } from '@/components/ui/shell';
+import { Button } from '@llml/ui/components/ui/button';
+import { Input } from '@llml/ui/components/ui/input';
+import { Link as LinkIcon } from 'lucide-react';
+import Link from 'next/link';
+import { parseAsInteger, useQueryState } from 'nuqs';
 
 export function UrlState() {
-  const [hello, setHello] = useQueryState("hello", { defaultValue: "" });
+  const [hello, setHello] = useQueryState('hello', { defaultValue: '' });
   const [count, setCount] = useQueryState(
-    "count",
+    'count',
     parseAsInteger.withDefault(0),
   );
 

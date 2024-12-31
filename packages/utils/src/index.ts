@@ -1,1 +1,1 @@
-export * from "./encoded-redirect";
+export * from './encoded-redirect';

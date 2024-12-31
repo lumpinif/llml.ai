@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import { Shell } from "@/components/ui/shell";
-import { GlobeIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Shell } from '@/components/ui/shell';
+import { GlobeIcon } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 
 // Mock data for development environment to simulate API response
 const mockMetadata = {
-  ip: "127.0.0.1",
-  city: "Development City",
-  country: "Devland",
-  browser: "Dev Browser",
-  os: "Dev OS",
-  device: "Dev Device",
+  ip: '127.0.0.1',
+  city: 'Development City',
+  country: 'Devland',
+  browser: 'Dev Browser',
+  os: 'Dev OS',
+  device: 'Dev Device',
 };
 
 // Move InfoItem outside
@@ -27,12 +27,12 @@ function InfoItem({ label, value }: { label: string; value: string }) {
 export function Metadata() {
   // State to store metadata with initial loading values
   const [metadata, setMetadata] = useState({
-    ip: "Loading...",
-    city: "Loading...",
-    country: "Loading...",
-    browser: "Loading...",
-    os: "Loading...",
-    device: "Loading...",
+    ip: 'Loading...',
+    city: 'Loading...',
+    country: 'Loading...',
+    browser: 'Loading...',
+    os: 'Loading...',
+    device: 'Loading...',
   });
 
   // State to track if an error occurred during fetch
@@ -41,14 +41,14 @@ export function Metadata() {
   useEffect(() => {
     async function fetchMetadata() {
       try {
-        const response = await fetch("/api/metadata");
+        const response = await fetch('/api/metadata');
         if (!response.ok) {
-          throw new Error("Failed to fetch metadata");
+          throw new Error('Failed to fetch metadata');
         }
         const data = await response.json();
         setMetadata(data);
       } catch (_error) {
-        console.error("Error fetching metadata, using fallback:", _error);
+        console.error('Error fetching metadata, using fallback:', _error);
         setMetadata(mockMetadata);
         setError(true);
       }
@@ -62,7 +62,7 @@ export function Metadata() {
     return Object.entries(metadata).map(([key, value]) => {
       // Convert non-string values to strings for display
       const displayValue =
-        typeof value === "object" ? JSON.stringify(value) : value;
+        typeof value === 'object' ? JSON.stringify(value) : value;
       return <InfoItem key={key} label={key} value={displayValue} />;
     });
   }, [metadata]); // Recalculate only when metadata state changes
@@ -71,7 +71,7 @@ export function Metadata() {
     <Shell
       header={{
         icon: <GlobeIcon className="size-3.5" />,
-        title: "Metadata",
+        title: 'Metadata',
       }}
     >
       <div className="h-fit w-full p-4 sm:p-8">

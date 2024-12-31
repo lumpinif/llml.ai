@@ -1,4 +1,4 @@
-export default function VercelIcon({ className = "" }: { className?: string }) {
+export default function VercelIcon({ className = '' }: { className?: string }) {
   return (
     <svg
       width={24}
@@ -10,7 +10,7 @@ export default function VercelIcon({ className = "" }: { className?: string }) {
       className={`fill-current text-foreground ${className}`}
     >
       <g>
-        <polygon points="128 0 256 221.705007 0 221.705007"></polygon>
+        <polygon points="128 0 256 221.705007 0 221.705007" />
       </g>
     </svg>
   );

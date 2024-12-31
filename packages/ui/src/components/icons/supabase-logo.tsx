@@ -1,5 +1,5 @@
 export default function SupabaseLogo({
-  className = "",
+  className = '',
 }: { className?: string }) {
   return (
     <svg

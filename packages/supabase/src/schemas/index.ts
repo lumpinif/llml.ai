@@ -3,8 +3,8 @@
 // Do not edit directly if you want to keep your types synced with supabase
 /* Update the schemas with 'bun gen:schemas' in current directory */
 
-import { z } from "zod";
-import { Json } from "./../types/database.types";
+import { z } from 'zod';
+import type { Json } from './../types/database.types';
 
 export const jsonSchema: z.ZodSchema<Json> = z.lazy(() =>
   z

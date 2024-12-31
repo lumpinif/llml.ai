@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { Shell } from "@/components/ui/shell";
-import { Button } from "@llml/ui/components/ui/button";
-import NumberFlow from "@number-flow/react";
-import { Minus, Plus, Route } from "lucide-react";
-import React from "react";
-import { useStore } from "./store";
+import { Shell } from '@/components/ui/shell';
+import { Button } from '@llml/ui/components/ui/button';
+import NumberFlow from '@number-flow/react';
+import { Minus, Plus, Route } from 'lucide-react';
+import React from 'react';
+import { useStore } from './store';
 
 export function Zustand() {
   return (
     <Shell
       header={{
         icon: <Route className="size-3.5" />,
-        title: "Zustand",
+        title: 'Zustand',
       }}
     >
       <div className="h-fit p-4 sm:p-8 ">

@@ -1,13 +1,13 @@
-"use server";
+'use server';
 
-import { authActionClient } from "@/actions/safe-action";
-import { dub } from "@/lib/dub";
-import { shareLinkSchema } from "./schema";
+import { authActionClient } from '@/actions/safe-action';
+import { dub } from '@/lib/dub';
+import { shareLinkSchema } from './schema';
 
 export const shareLinkAction = authActionClient
   .schema(shareLinkSchema)
   .metadata({
-    name: "share-link",
+    name: 'share-link',
   })
   .action(async ({ parsedInput: { baseUrl, sharedBy } }) => {
     const link = await dub.links.create({

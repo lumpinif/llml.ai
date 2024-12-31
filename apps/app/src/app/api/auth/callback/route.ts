@@ -1,8 +1,8 @@
-import { Cookies } from "@/utils/constants";
-import { supabaseServerClient } from "@llml/supabase/server";
-import { addYears } from "date-fns";
-import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { Cookies } from '@/utils/constants';
+import { supabaseServerClient } from '@llml/supabase/server';
+import { addYears } from 'date-fns';
+import { cookies } from 'next/headers';
+import { NextResponse } from 'next/server';
 
 /* 
 The `/auth/callback` route is required for the server-side auth flow implemented
@@ -13,10 +13,10 @@ https://supabase.com/docs/guides/auth/server-side/nextjs
 export async function GET(request: Request) {
   const cookieStore = await cookies();
   const { searchParams, origin } = new URL(request.url);
-  const code = searchParams.get("code");
+  const code = searchParams.get('code');
   // Use the 'redirect_to' param as the redirect URL, defaulting to '/' if not provided
-  const redirectUrl = searchParams.get("redirect_to") ?? "/";
-  const provider = searchParams.get("provider");
+  const redirectUrl = searchParams.get('redirect_to') ?? '/';
+  const provider = searchParams.get('provider');
 
   // If a provider is specified, set a cookie to remember the user's preferred login method
   if (provider) {
@@ -31,8 +31,8 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       // Handle redirects based on environment and forwarded host
-      const forwardedHost = request.headers.get("x-forwarded-host"); // original origin before load balancer
-      const isLocalEnv = process.env.NODE_ENV === "development";
+      const forwardedHost = request.headers.get('x-forwarded-host'); // original origin before load balancer
+      const isLocalEnv = process.env.NODE_ENV === 'development';
 
       if (isLocalEnv) {
         // In local development, use the original origin for redirect

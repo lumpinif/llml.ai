@@ -1,4 +1,4 @@
-import { SVGProps, memo } from "react";
+import { type SVGProps, memo } from 'react';
 const ZustandIcon = (props: SVGProps<SVGSVGElement>) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"

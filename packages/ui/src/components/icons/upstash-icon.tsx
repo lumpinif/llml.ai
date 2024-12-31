@@ -1,5 +1,5 @@
 export default function UpstashIcon({
-  className = "",
+  className = '',
 }: { className?: string }) {
   return (
     <svg

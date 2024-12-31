@@ -1,1 +1,1 @@
-export { default } from "@llml/ui/postcss.config";
+export { default } from '@llml/ui/postcss.config';

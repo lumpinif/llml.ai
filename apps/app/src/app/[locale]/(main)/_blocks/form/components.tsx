@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { Shell } from "@/components/ui/shell";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@llml/ui/components/ui/button";
+import { Shell } from '@/components/ui/shell';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Button } from '@llml/ui/components/ui/button';
 import {
   Form,
   FormControl,
@@ -10,16 +10,16 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@llml/ui/components/ui/form";
-import { Input } from "@llml/ui/components/ui/input";
-import { ClipboardType } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import { z } from "zod";
+} from '@llml/ui/components/ui/form';
+import { Input } from '@llml/ui/components/ui/input';
+import { ClipboardType } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import { z } from 'zod';
 
 const FormSchema = z.object({
   username: z.string().min(2, {
-    message: "Username must be at least 2 characters.",
+    message: 'Username must be at least 2 characters.',
   }),
 });
 
@@ -27,19 +27,19 @@ export function NextForm() {
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      username: "",
+      username: '',
     },
   });
 
   function onSubmit(_data: z.infer<typeof FormSchema>) {
-    toast.success("Form submitted successfully");
+    toast.success('Form submitted successfully');
   }
 
   return (
     <Shell
       header={{
         icon: <ClipboardType className="size-3.5" />,
-        title: "Form",
+        title: 'Form',
       }}
     >
       <div className="h-fit p-4 sm:p-8 ">

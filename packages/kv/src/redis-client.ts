@@ -1,4 +1,4 @@
-import { Redis } from "@upstash/redis";
+import { Redis } from '@upstash/redis';
 
 export function createRedisClient() {
   const url = process.env.UPSTASH_REDIS_REST_URL;
@@ -6,7 +6,7 @@ export function createRedisClient() {
 
   if (!url || !token) {
     throw new Error(
-      "Redis URL and token must be provided in environment variables",
+      'Redis URL and token must be provided in environment variables',
     );
   }
 

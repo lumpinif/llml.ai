@@ -1,16 +1,16 @@
-"use client";
-import { useSearchParams } from "next/navigation";
+'use client';
+import { useSearchParams } from 'next/navigation';
 
 const ensureHttps = (url: string): string => {
-  if (!url) return "";
-  return url.startsWith("http://") || url.startsWith("https://")
+  if (!url) return '';
+  return url.startsWith('http://') || url.startsWith('https://')
     ? url
     : `https://${url}`;
 };
 
 export default function UrlPreviewClient() {
   const searchParams = useSearchParams();
-  const urlToCrawl = ensureHttps(searchParams.get("url") || "");
+  const urlToCrawl = ensureHttps(searchParams.get('url') || '');
 
   return (
     <div className="flex h-full flex-col items-center justify-center">

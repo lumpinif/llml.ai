@@ -1,10 +1,10 @@
-import { FormMessage, type Message } from "@/components/auth/form-message";
-import { SubmitButton } from "@/components/buttons/submit-button";
-import { getI18n } from "@/locales/server";
-import { signUpAction } from "@llml/supabase/auth";
-import { Input } from "@llml/ui/components/ui/input";
-import { Label } from "@llml/ui/components/ui/label";
-import Link from "next/link";
+import { FormMessage, type Message } from '@/components/auth/form-message';
+import { SubmitButton } from '@/components/buttons/submit-button';
+import { getI18n } from '@/locales/server';
+import { signUpAction } from '@llml/supabase/auth';
+import { Input } from '@llml/ui/components/ui/input';
+import { Label } from '@llml/ui/components/ui/label';
+import Link from 'next/link';
 
 export default async function Signup(props: {
   searchParams: Promise<Message>;
@@ -12,7 +12,7 @@ export default async function Signup(props: {
   const searchParams = await props.searchParams;
   const t = await getI18n();
 
-  if ("message" in searchParams) {
+  if ('message' in searchParams) {
     return (
       <div className="flex h-screen w-full flex-1 items-center justify-center gap-2 p-4 sm:max-w-md">
         <FormMessage message={searchParams} />
@@ -23,18 +23,18 @@ export default async function Signup(props: {
   return (
     <>
       <form className="mx-auto flex min-w-64 flex-1 flex-col p-2 sm:p-8">
-        <h1 className="font-medium text-2xl">{t("signup.title")}</h1>
+        <h1 className="font-medium text-2xl">{t('signup.title')}</h1>
         <div className="text flex items-center justify-between text-muted-foreground text-sm">
-          <p>{t("signup.haveAccount")}</p>
+          <p>{t('signup.haveAccount')}</p>
           <Link
             className="font-medium text-foreground hover:underline"
             href="/login"
           >
-            {t("signup.loginHere")}
+            {t('signup.loginHere')}
           </Link>
         </div>
         <div className="mt-8 flex flex-col gap-2 [&>input]:mb-3">
-          <Label htmlFor="email">{t("signup.email")}</Label>
+          <Label htmlFor="email">{t('signup.email')}</Label>
           <Input
             name="email"
             type="email"
@@ -42,7 +42,7 @@ export default async function Signup(props: {
             required
             pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
           />
-          <Label htmlFor="password">{t("signup.password")}</Label>
+          <Label htmlFor="password">{t('signup.password')}</Label>
           <Input
             type="password"
             name="password"
@@ -50,7 +50,7 @@ export default async function Signup(props: {
             minLength={6}
             required
           />
-          <Label htmlFor="confirmPassword">{t("signup.confirmPassword")}</Label>
+          <Label htmlFor="confirmPassword">{t('signup.confirmPassword')}</Label>
           <Input
             type="password"
             name="confirmPassword"
@@ -60,9 +60,9 @@ export default async function Signup(props: {
           />
           <SubmitButton
             formAction={signUpAction}
-            pendingText={t("signup.signingUp")}
+            pendingText={t('signup.signingUp')}
           >
-            {t("signup.signupButton")}
+            {t('signup.signupButton')}
           </SubmitButton>
           <FormMessage message={searchParams} />
         </div>

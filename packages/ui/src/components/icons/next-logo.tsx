@@ -1,4 +1,4 @@
-export default function NextLogo({ className = "" }: { className?: string }) {
+export default function NextLogo({ className = '' }: { className?: string }) {
   return (
     <svg
       aria-label="Next.js logotype"

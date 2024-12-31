@@ -1,4 +1,4 @@
-import { ScrollArea } from "@llml/ui/components/ui/scroll-area";
+import { ScrollArea } from '@llml/ui/components/ui/scroll-area';
 
 export default function LayoutWrapper({
   children,

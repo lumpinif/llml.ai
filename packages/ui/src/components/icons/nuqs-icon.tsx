@@ -1,4 +1,4 @@
-export default function NuqsIcon({ className = "" }: { className?: string }) {
+export default function NuqsIcon({ className = '' }: { className?: string }) {
   return (
     <svg
       width="1024"

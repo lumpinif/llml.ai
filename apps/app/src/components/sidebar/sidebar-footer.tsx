@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import type { Profile } from "@llml/supabase/types";
-import { BorderTrail } from "@llml/ui/components/border-trail";
+import type { Profile } from '@llml/supabase/types';
+import { BorderTrail } from '@llml/ui/components/border-trail';
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-} from "@llml/ui/components/ui/avatar";
+} from '@llml/ui/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,13 +15,13 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@llml/ui/components/ui/dropdown-menu";
+} from '@llml/ui/components/ui/dropdown-menu';
 import {
   SidebarFooter,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@llml/ui/components/ui/sidebar";
+} from '@llml/ui/components/ui/sidebar';
 import {
   BadgeCheck,
   Bell,
@@ -30,9 +30,9 @@ import {
   LogInIcon,
   Settings,
   Sparkles,
-} from "lucide-react";
-import Link from "next/link";
-import { LogOut } from "../auth/log-out";
+} from 'lucide-react';
+import Link from 'next/link';
+import { LogOut } from '../auth/log-out';
 interface SidebarFooterProps {
   user_profile: Profile | null;
 }
@@ -56,7 +56,7 @@ export function SidebarFooterComponent({ user_profile }: SidebarFooterProps) {
                   size={0}
                   style={{
                     boxShadow:
-                      "0px 0px 35px 15px hsl(var(--foreground)/48%), 0 0 30px 20px hsl(var(--foreground)/48%), 0 0 30px 15px hsl(var(--foreground)/48%)",
+                      '0px 0px 35px 15px hsl(var(--foreground)/48%), 0 0 30px 20px hsl(var(--foreground)/48%), 0 0 30px 15px hsl(var(--foreground)/48%)',
                   }}
                 />
               </Link>

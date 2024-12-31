@@ -1,5 +1,5 @@
-import DemoShell from "@/components/auth/demo-shell";
-import { ViewTransitions } from "next-view-transitions";
+import DemoShell from '@/components/auth/demo-shell';
+import { ViewTransitions } from 'next-view-transitions';
 
 export default function AuthLayout({
   children,

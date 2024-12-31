@@ -1,6 +1,6 @@
-"use client";
-import { cn } from "@llml/ui/lib/utils";
-import { Transition, motion } from "motion/react";
+'use client';
+import { cn } from '@llml/ui/lib/utils';
+import { type Transition, motion } from 'motion/react';
 
 type BorderTrailProps = {
   className?: string;
@@ -22,20 +22,20 @@ export function BorderTrail({
   const BASE_TRANSITION = {
     repeat: Number.POSITIVE_INFINITY,
     duration: 5,
-    ease: "linear",
+    ease: 'linear',
   };
 
   return (
     <div className="pointer-events-none absolute inset-0 rounded-[inherit] border border-transparent [mask-clip:padding-box,border-box] [mask-composite:intersect] [mask-image:linear-gradient(transparent,transparent),linear-gradient(#000,#000)]">
       <motion.div
-        className={cn("absolute aspect-square bg-foreground", className)}
+        className={cn('absolute aspect-square bg-foreground', className)}
         style={{
           width: size,
           offsetPath: `rect(0 auto auto 0 round ${size}px)`,
           ...style,
         }}
         animate={{
-          offsetDistance: ["0%", "100%"],
+          offsetDistance: ['0%', '100%'],
         }}
         transition={{
           ...(transition ?? BASE_TRANSITION),

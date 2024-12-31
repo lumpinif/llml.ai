@@ -5,17 +5,16 @@ import {
   Heading,
   Hr,
   Html,
-  Img,
   Link,
   Preview,
   Section,
   Tailwind,
-} from "@react-email/components";
-import { Logo } from "components/logo";
+} from '@react-email/components';
+import { Logo } from 'components/logo';
 
 const baseUrl = process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
-  : "http://localhost:3001";
+  : 'http://localhost:3001';
 
 export default function WelcomeEmail() {
   return (

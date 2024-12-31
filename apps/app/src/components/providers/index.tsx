@@ -1,13 +1,13 @@
-import { getUserProfile } from "@llml/supabase/queries/cached-queries";
-import { Toaster } from "@llml/ui/components/toaster";
-import { SidebarInset, SidebarProvider } from "@llml/ui/components/ui/sidebar";
-import { ThemeProvider } from "next-themes";
-import { cookies } from "next/headers";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
-import type { ReactNode } from "react";
-import { LayoutHeader } from "../header/layout-header";
-import AppSideBar from "../sidebar/app-sidebar";
-import LayoutWrapper from "./layout-wrapper";
+import { getUserProfile } from '@llml/supabase/queries/cached-queries';
+import { Toaster } from '@llml/ui/components/toaster';
+import { SidebarInset, SidebarProvider } from '@llml/ui/components/ui/sidebar';
+import { ThemeProvider } from 'next-themes';
+import { cookies } from 'next/headers';
+import { NuqsAdapter } from 'nuqs/adapters/next/app';
+import type { ReactNode } from 'react';
+import { LayoutHeader } from '../header/layout-header';
+import AppSideBar from '../sidebar/app-sidebar';
+import LayoutWrapper from './layout-wrapper';
 
 type ProviderProps = {
   children: ReactNode;
@@ -17,13 +17,13 @@ export async function Providers({ children }: ProviderProps) {
   const user_profile = await getUserProfile();
   const cookieStore = await cookies();
 
-  const sidebarState = cookieStore.get("sidebar:state")?.value;
-  const sidebarWidth = cookieStore.get("sidebar:width")?.value;
+  const sidebarState = cookieStore.get('sidebar:state')?.value;
+  const sidebarWidth = cookieStore.get('sidebar:width')?.value;
 
   let defaultOpen = true;
 
   if (sidebarState) {
-    defaultOpen = sidebarState === "true";
+    defaultOpen = sidebarState === 'true';
   }
 
   return (

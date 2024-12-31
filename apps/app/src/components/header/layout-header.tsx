@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   Breadcrumb,
@@ -7,17 +7,17 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@llml/ui/components/ui/breadcrumb";
-import { Separator } from "@llml/ui/components/ui/separator";
-import { SidebarTrigger } from "@llml/ui/components/ui/sidebar";
-import { usePathname } from "next/navigation";
-import { GithubLink } from "../github/github-link";
-import { LocaleSwitch } from "../locale/locale-switch";
-import { HeaderThemeToggle } from "../theme/theme-toggle";
+} from '@llml/ui/components/ui/breadcrumb';
+import { Separator } from '@llml/ui/components/ui/separator';
+import { SidebarTrigger } from '@llml/ui/components/ui/sidebar';
+import { usePathname } from 'next/navigation';
+import { GithubLink } from '../github/github-link';
+import { LocaleSwitch } from '../locale/locale-switch';
+import { HeaderThemeToggle } from '../theme/theme-toggle';
 
 export function LayoutHeader() {
   const currentPath = usePathname();
-  const isHomePage = currentPath === "/";
+  const isHomePage = currentPath === '/';
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-2 overflow-hidden">
@@ -38,7 +38,7 @@ export function LayoutHeader() {
                 <BreadcrumbSeparator className="hidden md:block" />
                 <BreadcrumbItem>
                   <BreadcrumbPage className="capitalize">
-                    {currentPath.split("/")[1]?.replace(/[^a-zA-Z0-9]/g, " ")}
+                    {currentPath.split('/')[1]?.replace(/[^a-zA-Z0-9]/g, ' ')}
                   </BreadcrumbPage>
                 </BreadcrumbItem>
               </>

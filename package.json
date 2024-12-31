@@ -17,10 +17,10 @@
     "lint": "turbo lint",
     "lint:repo": "bunx sherif@latest",
     "lint:repo:fix": "bunx sherif@latest --fix",
-    "test": "turbo test --parallel",
     "format": "turbo format && biome format --write .",
     "fix": "turbo fix && bun format && biome check --fix --unsafe && bun lint:repo:fix",
     "fix:pro": "turbo lint && turbo fix && biome check --fix --unsafe",
+    "test": "turbo test --parallel",
     "typecheck": "turbo typecheck"
   },
   "devDependencies": {

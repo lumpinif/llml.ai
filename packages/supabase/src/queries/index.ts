@@ -1,12 +1,12 @@
-"server-only";
+'server-only';
 
-import { logger } from "@llml/logger";
-import { Profile, TypedSupabaseClient } from "../types";
-import { getUser as getUserCached } from "./cached-queries";
+import { logger } from '@llml/logger';
+import type { Profile, TypedSupabaseClient } from '../types';
+import { getUser as getUserCached } from './cached-queries';
 
 export async function getProfileQuery(
   supabase: TypedSupabaseClient,
-  userId: Profile["id"],
+  userId: Profile['id'],
 ) {
   const {
     data: { user },
@@ -18,9 +18,9 @@ export async function getProfileQuery(
 
   try {
     const { data: profile } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", userId)
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
       .throwOnError()
       .maybeSingle<Profile>();
     return profile;

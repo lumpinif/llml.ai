@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { Shell } from "@/components/ui/shell";
-import { showErrorToast } from "@/lib/errors";
-import { Button } from "@llml/ui/components/ui/button";
-import { InfinityIcon } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
-import { checkRateLimit } from "./actions";
+import { Shell } from '@/components/ui/shell';
+import { showErrorToast } from '@/lib/errors';
+import { Button } from '@llml/ui/components/ui/button';
+import { InfinityIcon } from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { checkRateLimit } from './actions';
 
 export function RateLimiter() {
   const [isPending, setIsPending] = useState(false);
@@ -18,7 +18,7 @@ export function RateLimiter() {
       const { error } = await checkRateLimit();
       if (error) throw new Error(error);
 
-      toast.success("Success");
+      toast.success('Success');
     } catch (error) {
       showErrorToast(error);
     } finally {
@@ -30,7 +30,7 @@ export function RateLimiter() {
     <Shell
       header={{
         icon: <InfinityIcon className="size-3.5" />,
-        title: "Rate limiter",
+        title: 'Rate limiter',
       }}
     >
       <div className="h-fit p-4 sm:p-8 ">

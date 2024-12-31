@@ -1,27 +1,27 @@
-"use server";
+'use server';
 
-import { encodedRedirect } from "@llml/utils";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { supabaseServerClient } from "../clients/server";
+import { encodedRedirect } from '@llml/utils';
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { supabaseServerClient } from '../clients/server';
 
 export const signUpAction = async (formData: FormData) => {
-  const email = formData.get("email")?.toString();
-  const password = formData.get("password")?.toString();
-  const confirmPassword = formData.get("confirmPassword")?.toString();
+  const email = formData.get('email')?.toString();
+  const password = formData.get('password')?.toString();
+  const confirmPassword = formData.get('confirmPassword')?.toString();
   const supabase = await supabaseServerClient();
-  const origin = (await headers()).get("origin");
+  const origin = (await headers()).get('origin');
 
   if (!email || !password) {
     return encodedRedirect(
-      "error",
-      "/sign-up",
-      "Email and password are required",
+      'error',
+      '/sign-up',
+      'Email and password are required',
     );
   }
 
   if (password !== confirmPassword) {
-    return encodedRedirect("error", "/sign-up", "Passwords do not match");
+    return encodedRedirect('error', '/sign-up', 'Passwords do not match');
   }
 
   const { error } = await supabase.auth.signUp({
@@ -33,19 +33,19 @@ export const signUpAction = async (formData: FormData) => {
   });
 
   if (error) {
-    console.error(error.code + " " + error.message);
-    return encodedRedirect("error", "/sign-up", error.message);
+    console.error(`${error.code} ${error.message}`);
+    return encodedRedirect('error', '/sign-up', error.message);
   }
   return encodedRedirect(
-    "success",
-    "/sign-up",
-    "Thanks for signing up! Please check your email for a verification link.",
+    'success',
+    '/sign-up',
+    'Thanks for signing up! Please check your email for a verification link.',
   );
 };
 
 export const loginAction = async (formData: FormData) => {
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
+  const email = formData.get('email') as string;
+  const password = formData.get('password') as string;
   const supabase = await supabaseServerClient();
 
   const { error } = await supabase.auth.signInWithPassword({
@@ -54,20 +54,20 @@ export const loginAction = async (formData: FormData) => {
   });
 
   if (error) {
-    return encodedRedirect("error", "/login", error.message);
+    return encodedRedirect('error', '/login', error.message);
   }
 
-  return redirect("/");
+  return redirect('/');
 };
 
 export const forgotPasswordAction = async (formData: FormData) => {
-  const email = formData.get("email")?.toString();
+  const email = formData.get('email')?.toString();
   const supabase = await supabaseServerClient();
-  const origin = (await headers()).get("origin");
-  const callbackUrl = formData.get("callbackUrl")?.toString();
+  const origin = (await headers()).get('origin');
+  const callbackUrl = formData.get('callbackUrl')?.toString();
 
   if (!email) {
-    return encodedRedirect("error", "/forgot-password", "Email is required");
+    return encodedRedirect('error', '/forgot-password', 'Email is required');
   }
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -77,9 +77,9 @@ export const forgotPasswordAction = async (formData: FormData) => {
   if (error) {
     console.error(error.message);
     return encodedRedirect(
-      "error",
-      "/forgot-password",
-      "Could not reset password",
+      'error',
+      '/forgot-password',
+      'Could not reset password',
     );
   }
 
@@ -88,28 +88,28 @@ export const forgotPasswordAction = async (formData: FormData) => {
   }
 
   return encodedRedirect(
-    "success",
-    "/forgot-password",
-    "Check your email for a link to reset your password.",
+    'success',
+    '/forgot-password',
+    'Check your email for a link to reset your password.',
   );
 };
 
 export const resetPasswordAction = async (formData: FormData) => {
   const supabase = await supabaseServerClient();
 
-  const password = formData.get("password") as string;
-  const confirmPassword = formData.get("confirmPassword") as string;
+  const password = formData.get('password') as string;
+  const confirmPassword = formData.get('confirmPassword') as string;
 
   if (!password || !confirmPassword) {
     encodedRedirect(
-      "error",
-      "/reset-password",
-      "Password and confirm password are required",
+      'error',
+      '/reset-password',
+      'Password and confirm password are required',
     );
   }
 
   if (password !== confirmPassword) {
-    encodedRedirect("error", "/reset-password", "Passwords do not match");
+    encodedRedirect('error', '/reset-password', 'Passwords do not match');
   }
 
   const { error } = await supabase.auth.updateUser({
@@ -117,47 +117,47 @@ export const resetPasswordAction = async (formData: FormData) => {
   });
 
   if (error) {
-    encodedRedirect("error", "/reset-password", "Password update failed");
+    encodedRedirect('error', '/reset-password', 'Password update failed');
   }
 
-  encodedRedirect("success", "/reset-password", "Password updated");
+  encodedRedirect('success', '/reset-password', 'Password updated');
 };
 
 export const logOutAction = async () => {
   const supabase = await supabaseServerClient();
   await supabase.auth.signOut();
-  return redirect("/");
+  return redirect('/');
 };
 
 export const loginWithGoogleAction = async () => {
-  const origin = (await headers()).get("origin");
+  const origin = (await headers()).get('origin');
   const supabase = await supabaseServerClient();
 
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
+    provider: 'google',
     options: {
       redirectTo: `${origin}/api/auth/callback`,
     },
   });
 
   if (error) {
-    console.error("[signInWithGoogleAction] Error:", error.message);
-    return encodedRedirect("error", "/login", "Could not sign in with Google");
+    console.error('[signInWithGoogleAction] Error:', error.message);
+    return encodedRedirect('error', '/login', 'Could not sign in with Google');
   }
 
   if (data?.url) {
     return redirect(data.url);
   }
 
-  return encodedRedirect("error", "/login", "Something went wrong");
+  return encodedRedirect('error', '/login', 'Something went wrong');
 };
 
 export const loginWithGithubAction = async () => {
   const supabase = await supabaseServerClient();
-  const origin = (await headers()).get("origin");
+  const origin = (await headers()).get('origin');
 
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "github",
+    provider: 'github',
     options: {
       redirectTo: `${origin}/api/auth/callback`,
     },
@@ -165,7 +165,7 @@ export const loginWithGithubAction = async () => {
 
   if (error) {
     console.error(error.message);
-    return encodedRedirect("error", "/login", "Could not sign in with GitHub");
+    return encodedRedirect('error', '/login', 'Could not sign in with GitHub');
   }
 
   // If successful, data.url will contain the URL to redirect the user to
@@ -173,16 +173,16 @@ export const loginWithGithubAction = async () => {
     return redirect(data.url);
   }
 
-  return encodedRedirect("error", "/login", "Something went wrong");
+  return encodedRedirect('error', '/login', 'Something went wrong');
 };
 
 export const sendMagicLinkAction = async (formData: FormData) => {
-  const email = formData.get("email")?.toString();
+  const email = formData.get('email')?.toString();
   const supabase = await supabaseServerClient();
-  const origin = (await headers()).get("origin");
+  const origin = (await headers()).get('origin');
 
   if (!email) {
-    return encodedRedirect("error", "/magic-link", "Email is required");
+    return encodedRedirect('error', '/magic-link', 'Email is required');
   }
 
   const { error } = await supabase.auth.signInWithOtp({
@@ -194,12 +194,12 @@ export const sendMagicLinkAction = async (formData: FormData) => {
 
   if (error) {
     console.error(error.message);
-    return encodedRedirect("error", "/magic-link", "Could not send magic link");
+    return encodedRedirect('error', '/magic-link', 'Could not send magic link');
   }
 
   return encodedRedirect(
-    "success",
-    "/magic-link",
-    "Check your email for the magic link.",
+    'success',
+    '/magic-link',
+    'Check your email for the magic link.',
   );
 };

@@ -1,7 +1,7 @@
-import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
-import { createRedisClient } from "./redis-client";
-import { ActionType, RateLimitProps, SlidingWindowConfig } from "./types";
+import { Ratelimit } from '@upstash/ratelimit';
+import type { Redis } from '@upstash/redis';
+import { createRedisClient } from './redis-client';
+import type { ActionType, RateLimitProps, SlidingWindowConfig } from './types';
 
 /**
  * RateLimiter class for managing rate limiting across different action types.
@@ -24,17 +24,17 @@ export class RateLimiter {
 
   private getRateLimit(actionType?: ActionType): SlidingWindowConfig {
     if (actionType && this.customRules.has(actionType)) {
-      return this.customRules.get(actionType)!;
+      return this.customRules.get(actionType) as SlidingWindowConfig;
     }
     switch (actionType) {
-      case "sendEmail":
-        return { limit: 2, duration: "30m" };
-      case "loginEmail":
-        return { limit: 3, duration: "1h" };
-      case "testRateLimiter":
-        return { limit: 2, duration: "10m" };
+      case 'sendEmail':
+        return { limit: 2, duration: '30m' };
+      case 'loginEmail':
+        return { limit: 3, duration: '1h' };
+      case 'testRateLimiter':
+        return { limit: 2, duration: '10m' };
       default:
-        return { limit: 1, duration: "10s" };
+        return { limit: 1, duration: '10s' };
     }
   }
 
@@ -44,12 +44,12 @@ export class RateLimiter {
       const newLimiter = new Ratelimit({
         redis: this.redis,
         analytics: true,
-        prefix: `ratelimit:${actionType ?? "default"}`,
+        prefix: `ratelimit:${actionType ?? 'default'}`,
         limiter: Ratelimit.slidingWindow(limit, duration),
       });
       this.rateLimiters.set(actionType, newLimiter);
     }
-    return this.rateLimiters.get(actionType)!;
+    return this.rateLimiters.get(actionType) as Ratelimit;
   }
 
   /**
@@ -74,7 +74,7 @@ export class RateLimiter {
       }
       return result;
     } catch (error) {
-      console.error("Rate limiting error:", error);
+      console.error('Rate limiting error:', error);
       throw error;
     }
   }

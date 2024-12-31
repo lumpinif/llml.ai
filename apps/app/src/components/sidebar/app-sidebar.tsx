@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   ChevronRight,
@@ -7,22 +7,22 @@ import {
   MoreHorizontal,
   Share,
   Trash2,
-} from "lucide-react";
+} from 'lucide-react';
 
-import type { Profile } from "@llml/supabase/types";
+import type { Profile } from '@llml/supabase/types';
 
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@llml/ui/components/ui/collapsible";
+} from '@llml/ui/components/ui/collapsible';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@llml/ui/components/ui/dropdown-menu";
+} from '@llml/ui/components/ui/dropdown-menu';
 import {
   Sidebar,
   SidebarContent,
@@ -38,12 +38,12 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarRail,
-} from "@llml/ui/components/ui/sidebar";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useMemo } from "react";
-import { SIDEBARDATA } from "./sidebar-data";
-import { SidebarFooterComponent } from "./sidebar-footer";
+} from '@llml/ui/components/ui/sidebar';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useMemo } from 'react';
+import { SIDEBARDATA } from './sidebar-data';
+import { SidebarFooterComponent } from './sidebar-footer';
 
 export default function AppSideBar({
   user_profile,

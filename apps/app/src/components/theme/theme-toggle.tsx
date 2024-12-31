@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { Button } from "@llml/ui/components/ui/button";
-import { cn } from "@llml/ui/lib/utils";
-import { Monitor, Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
-import { Shell } from "../ui/shell";
+import { Button } from '@llml/ui/components/ui/button';
+import { cn } from '@llml/ui/lib/utils';
+import { Monitor, Moon, Sun } from 'lucide-react';
+import { useTheme } from 'next-themes';
+import { useEffect, useState } from 'react';
+import { Shell } from '../ui/shell';
 
 export function ThemeToggleDemo() {
   return (
@@ -24,7 +24,7 @@ export function HeaderThemeToggle() {
       variant="outline"
       size="icon"
       className="size-7 border-none outline-none"
-      onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+      onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
     >
       <Sun
         className="dark:-rotate-90 size-5 rotate-0 scale-100 transition-all dark:scale-0"
@@ -47,7 +47,7 @@ export function DirectThemeToggle() {
       className="w-full"
       header={{
         icon: <Moon className="size-3.5" />,
-        title: "Theme toggle",
+        title: 'Theme toggle',
       }}
     >
       <div className="flex h-fit items-center justify-center p-4 sm:p-8">
@@ -55,7 +55,7 @@ export function DirectThemeToggle() {
           variant="outline"
           size="icon"
           className="rounded-lg"
-          onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+          onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
         >
           <Sun
             className="dark:-rotate-90 size-5 rotate-0 scale-100 transition-all dark:scale-0"
@@ -81,15 +81,15 @@ export function ThemeGroupToggle() {
   }, []);
 
   const themes = [
-    { value: "light", icon: Sun },
-    { value: "dark", icon: Moon },
-    { value: "system", icon: Monitor },
+    { value: 'light', icon: Sun },
+    { value: 'dark', icon: Moon },
+    { value: 'system', icon: Monitor },
   ];
 
   const getTitle = () => {
-    if (!mounted) return "Group toggle";
+    if (!mounted) return 'Group toggle';
     return (
-      (theme ?? "system").charAt(0).toUpperCase() + (theme ?? "system").slice(1)
+      (theme ?? 'system').charAt(0).toUpperCase() + (theme ?? 'system').slice(1)
     );
   };
 
@@ -108,10 +108,10 @@ export function ThemeGroupToggle() {
               key={value}
               size="icon"
               className={cn(
-                "rounded-full border-none outline-none",
-                mounted && theme === value ? "bg-muted" : "hover:bg-muted/50",
+                'rounded-full border-none outline-none',
+                mounted && theme === value ? 'bg-muted' : 'hover:bg-muted/50',
               )}
-              variant={mounted && theme === value ? "outline" : "ghost"}
+              variant={mounted && theme === value ? 'outline' : 'ghost'}
               onClick={() => setTheme(value)}
             >
               <Icon className="size-5" />
