@@ -1,6 +1,6 @@
 {
 	"name": "@llml/api-types",
-	"version": "0.1.0",
+	"version": "0.3.0",
 	"description": "TypeScript types and schemas for the LLML API",
 	"author": "llml.ai - Felix",
 	"private": false,
@@ -10,7 +10,10 @@
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
-			"import": "./dist/index.mjs",
+			"import": {
+				"types": "./dist/index.d.mts",
+				"default": "./dist/index.mjs"
+			},
 			"require": "./dist/index.js"
 		}
 	},
@@ -23,11 +26,12 @@
 	"scripts": {
 		"build": "tsup src/index.ts --format esm,cjs --dts",
 		"dev": "tsup src/index.ts --format esm,cjs --watch --dts",
-		"publish": "npm publish --access public",
 		"clean": "rm -rf .turbo node_modules dist",
 		"lint": "biome lint --write .",
 		"lint:fix": "biome lint --write --unsafe",
 		"format": "biome format --write .",
+		"check": "biome check . --write",
+		"fix": "bun lint && bun format && bun check",
 		"typecheck": "tsc --noEmit"
 	},
 	"peerDependencies": {

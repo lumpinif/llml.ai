@@ -3,8 +3,8 @@
  * Public API surface for LLML crawler and API types
  */
 
-// export all types (no runtime code)
+// Type-only exports
 export * from './types';
 
-// Optional schema exports (contains runtime code)
+// Runtime schema exports
 export * as schemas from './schemas';

@@ -1,13 +1,12 @@
 /**
- * Runtime schema exports
- * Only import if we need runtime validation
+ * schemas for validation
  */
 
 export {
   ContentFormatSchema,
   ContentProcessingOptionsSchema,
   CrawlOptionsSchema,
-} from './core';
+} from '@/services/types';
 
 // Feature-specific schemas
 export { PuppeteerOptionsSchema } from '@/services/browser/types';

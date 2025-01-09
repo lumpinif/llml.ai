@@ -7,6 +7,7 @@ export type {
   ContentFormat,
   ContentProcessingOptions,
   CrawlOptions,
+  CrawlResponse,
 } from './core';
 
 // Feature-specific types

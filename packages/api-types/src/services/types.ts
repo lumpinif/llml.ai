@@ -46,7 +46,6 @@ export interface CrawlResult {
  */
 export const ContentFormatSchema = z.enum(['raw', 'cleanedHTML', 'markdown']);
 
-// Type inference from Zod schemas
 /**
  * Type of content that can be extracted from a webpage
  */
@@ -97,7 +96,7 @@ export type ContentProcessingOptions = Partial<
  * @details
  * Used for Runtime validation (Zod schema with .strict() and detailed validation rules)
  */
-export const CrawlOptionsRuntimeSchema = z
+export const CrawlOptionsSchema = z
   .object({
     puppeteerOptions: PuppeteerOptionsSchema.optional(),
     contentProcessingOptions: ContentProcessingOptionsSchema.optional(),
