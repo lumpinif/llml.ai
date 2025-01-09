@@ -4,10 +4,11 @@
 import type { ExtractedLinks } from '@/services/link/types';
 import type { PageMetadata } from '@/services/metadata/types';
 import type { CrawlMetrics } from '@/services/metrics/types';
-import type {
+export type {
   ContentFormat,
   ContentProcessingOptions,
   CrawlOptions,
+  CrawlRequestBody,
 } from '@/services/types';
 
 /**
@@ -39,27 +40,41 @@ export interface CrawlResult {
 }
 
 /**
- * Response from the crawl API endpoint
- *
- * @property jobId - Unique identifier for the crawl job
- * @property status - Status of the crawl job
- * @property message - Optional message related to the status
- * @property result - Crawl results based on status:
- *   - 'completed': Single result or array of results
- *   - 'failed', 'pending', 'queued': No result
+ * Error issue structure from server
  */
-export type CrawlResponse =
-  | {
-      jobId: string;
-      status: 'completed';
-      message?: string;
-      result: CrawlResult | CrawlResult[];
-    }
-  | {
-      jobId: string;
-      status: 'failed' | 'pending' | 'queued';
-      message?: string;
-      result?: never;
-    };
+export interface ErrorIssue {
+  code: string;
+  message: string;
+  path?: (string | number)[];
+  totalHits?: number;
+  cause?: unknown;
+}
 
-export type { ContentFormat, ContentProcessingOptions, CrawlOptions };
+/**
+ * Error details structure
+ */
+export interface ErrorDetails {
+  name: string;
+  issues: ErrorIssue[];
+}
+
+/**
+ * Response of a crawl job.
+ *
+ * @property jobId - Unique identifier of the crawl job
+ * @property status - Status of the crawl job
+ * - "completed" - Crawl job finished successfully
+ * - "failed" - Crawl job failed
+ * - "pending" - Crawl job is waiting for a slot to be executed
+ * - "queued" - Crawl job is queued and waiting for a slot to be executed
+ * @property message - Optional message or error message
+ * @property result - Array of CrawlResult objects containing the crawled data
+ * @property error - Error details if the crawl job failed
+ */
+export interface CrawlResponse {
+  jobId?: string;
+  status?: 'completed' | 'failed' | 'pending' | 'queued';
+  message?: string;
+  result?: CrawlResult | CrawlResult[];
+  error?: ErrorDetails;
+}

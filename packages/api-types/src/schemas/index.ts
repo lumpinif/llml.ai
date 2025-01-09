@@ -6,6 +6,7 @@ export {
   ContentFormatSchema,
   ContentProcessingOptionsSchema,
   CrawlOptionsSchema,
+  CrawlRequestBodySchema,
 } from '@/services/types';
 
 // Feature-specific schemas

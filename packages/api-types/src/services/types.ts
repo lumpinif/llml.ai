@@ -113,3 +113,29 @@ export type CrawlOptions = {
   puppeteerOptions?: z.infer<typeof PuppeteerOptionsSchema>;
   contentProcessingOptions?: ContentProcessingOptions;
 };
+
+// TODO: CHECK THE AUTH VALIDATION FOR THE PRIORITY
+/**
+ * Schema for the POST request body of a crawl request.
+ *
+ * @property url - URL to crawl
+ * @property crawlOptions - Crawl options (optional)
+ * @property priority - Priority of the crawl (default: "normal")
+ * @property queue - Whether to queue the crawl (default: false), it can take either a boolean or a string "true"
+ *
+ */
+export const CrawlRequestBodySchema = z
+  .object({
+    url: z.string(),
+    crawlOptions: CrawlOptionsSchema.optional(),
+    priority: z.enum(['high', 'normal', 'low']).optional().default('normal'),
+    queue: z.preprocess((val) => {
+      if (typeof val === 'string') {
+        return val.toLowerCase() === 'true';
+      }
+      return val;
+    }, z.boolean().optional().default(false)),
+  })
+  .strict();
+
+export type CrawlRequestBody = z.infer<typeof CrawlRequestBodySchema>;
