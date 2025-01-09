@@ -10,7 +10,9 @@
       ".next",
       "public",
       ".vercel",
-      ".react-email"
+      ".react-email",
+      "dist",
+      "./dist/**/*"
     ]
   },
   "vcs": {
