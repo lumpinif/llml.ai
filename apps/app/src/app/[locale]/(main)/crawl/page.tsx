@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import UrlPreviewClient from './url-preview.client';
+import UrlPreviewClient from './components/url-preview.client';
 
 export default async function CrawlPage() {
   return (
