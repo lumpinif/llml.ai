@@ -1,4 +1,4 @@
-import type { BrowserStatus } from '@/types/obj-status';
+import type { BrowserStatus } from '@/types/crawler';
 import { unstable_cache } from 'next/cache';
 import { NextResponse } from 'next/server';
 
