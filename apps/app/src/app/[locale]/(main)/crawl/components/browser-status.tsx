@@ -1,4 +1,4 @@
-import type { ObjStatusResponse } from '@/types/obj-status';
+import type { BrowserStatus as ObjStatusResponse } from '@/types/crawler';
 import useSWR, { preload } from 'swr';
 
 // fetcher with error handling
@@ -66,7 +66,7 @@ export function BrowserStatusCard({ browser }: { browser: ObjStatusResponse }) {
       <div className="flex items-center justify-between gap-x-2">
         <div className="flex items-center gap-2">
           <div
-            className={`h-2 w-2 rounded-full ${
+            className={`size-2 rounded-full ${
               browser.browserInfo.isProcessing
                 ? 'bg-yellow-500'
                 : browser.browserInfo.status === 'connected'
@@ -80,7 +80,7 @@ export function BrowserStatusCard({ browser }: { browser: ObjStatusResponse }) {
           />
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <h3 className="font-medium text-sm">{browser.name}</h3>
+              {/* <h3 className="font-medium text-sm">{browser.name}</h3> */}
               <span className="text-muted-foreground text-xs">
                 {!browser.browserInfo.isProcessing &&
                 browser.browserInfo.status === 'not_initialized'
@@ -89,7 +89,7 @@ export function BrowserStatusCard({ browser }: { browser: ObjStatusResponse }) {
               </span>
             </div>
             <div className="text-muted-foreground text-xs">
-              {new Date(browser.currentTime).toLocaleTimeString()}
+              {/* {new Date(browser.browserInfo.activeLimits).toLocaleTimeString()} */}
             </div>
           </div>
         </div>
