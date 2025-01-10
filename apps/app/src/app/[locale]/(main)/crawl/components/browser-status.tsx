@@ -89,7 +89,7 @@ export function BrowserStatusCard({ browser }: { browser: ObjStatusResponse }) {
               </span>
             </div>
             <div className="text-muted-foreground text-xs">
-              {/* {new Date(browser.browserInfo.activeLimits).toLocaleTimeString()} */}
+              {/* {new Date(browser.currentTime).toLocaleTimeString()} */}
             </div>
           </div>
         </div>
