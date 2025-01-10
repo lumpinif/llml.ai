@@ -1,15 +1,15 @@
 /**
  * Core type definitions without runtime dependencies
  */
-import type { ExtractedLinks } from "@/services/link/types";
-import type { PageMetadata } from "@/services/metadata/types";
-import type { CrawlMetrics } from "@/services/metrics/types";
+import type { ExtractedLinks } from '@/services/link/types';
+import type { PageMetadata } from '@/services/metadata/types';
+import type { CrawlMetrics } from '@/services/metrics/types';
 export type {
-	ContentFormat,
-	ContentProcessingOptions,
-	CrawlOptions,
-	CrawlRequestBody,
-} from "@/services/types";
+  ContentFormat,
+  ContentProcessingOptions,
+  CrawlOptions,
+  CrawlRequestBody,
+} from '@/services/types';
 
 /**
  * Represents the result of a single URL crawl.
@@ -25,37 +25,37 @@ export type {
  * @property metrics - Metrics collected during crawling
  */
 export interface CrawlResult {
-	url: string;
-	status: number | undefined;
-	browserSessionId: string;
-	completedTimestamp: string;
-	content?: {
-		raw?: string;
-		cleaned?: string;
-		markdown?: string;
-	};
-	metadata?: PageMetadata;
-	links?: ExtractedLinks;
-	metrics?: CrawlMetrics;
+  url: string;
+  status: number | undefined;
+  browserSessionId: string;
+  completedTimestamp: string;
+  content?: {
+    raw?: string;
+    cleaned?: string;
+    markdown?: string;
+  };
+  metadata?: PageMetadata;
+  links?: ExtractedLinks;
+  metrics?: CrawlMetrics;
 }
 
 /**
  * Error issue structure from server
  */
 export interface ErrorIssue {
-	code: string;
-	message: string;
-	path?: (string | number)[];
-	totalHits?: number;
-	cause?: unknown;
+  code: string;
+  message: string;
+  path?: (string | number)[];
+  totalHits?: number;
+  cause?: unknown;
 }
 
 /**
  * Error details structure
  */
 export interface ErrorDetails {
-	name: string;
-	issues: ErrorIssue[];
+  name: string;
+  issues: ErrorIssue[];
 }
 
 //TODO: CONSIDER MAKING STATUS DEFINED IN ENUM
@@ -73,9 +73,9 @@ export interface ErrorDetails {
  * @property error - Error details if the crawl job failed
  */
 export interface CrawlResponse {
-	jobId?: string;
-	status?: "completed" | "failed" | "pending" | "queued";
-	message?: string;
-	result?: CrawlResult | CrawlResult[];
-	error?: ErrorDetails;
+  jobId?: string;
+  status?: 'completed' | 'failed' | 'pending' | 'queued';
+  message?: string;
+  result?: CrawlResult | CrawlResult[];
+  error?: ErrorDetails;
 }

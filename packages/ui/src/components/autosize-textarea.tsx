@@ -1,7 +1,7 @@
 'use client';
 
-import { Textarea } from '@/components/ui/textarea';
-import { cn } from '@/lib/utils';
+import { Textarea } from '@llml/ui/components/ui/textarea';
+import { cn } from '@llml/ui/lib/utils';
 import * as React from 'react';
 import { useCallback } from 'react';
 import { TextareaToolBar } from './crawl-textarea-tool-bar';

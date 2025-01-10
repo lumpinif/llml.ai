@@ -13,7 +13,7 @@ export default async function CrawlPage({ searchParams }: CrawlPageProps) {
 
   if (!url || !validUrl.success)
     return (
-      <div className="border">
+      <div className="">
         <CrawlForm />
       </div>
     );
@@ -32,7 +32,7 @@ function CrawlForm() {
   return (
     <form className="mx-auto flex min-w-64 flex-1 flex-col gap-2 p-2 sm:p-8">
       <div>
-        <h1 className="mt-24 text-center font-bold text-4xl tracking-tight">
+        <h1 className="text-center font-bold text-4xl tracking-tight">
           Which website can I help you read?
         </h1>
       </div>
