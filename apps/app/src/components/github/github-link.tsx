@@ -8,7 +8,7 @@ export function GithubLink() {
     <Link
       target="_blank"
       rel="noopener noreferrer"
-      href="https://github.com/lumpinif/llml"
+      href="https://github.com/lumpinif/llml.ai"
       className={cn(
         'border-none outline-none',
         buttonVariants({
