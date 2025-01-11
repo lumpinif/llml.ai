@@ -25,7 +25,8 @@
         "!.next/cache/**",
         "next-env.d.ts",
         ".expo/**",
-        ".react-email/**"
+        ".react-email/**",
+        "dist/**"
       ]
     },
     "start": {
