@@ -15,11 +15,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  transpilePackages: [
-    '@x-starter/ui',
-    '@x-starter/jobs',
-    '@x-starter/supabase',
-  ],
+  transpilePackages: ['@llml/api-types'],
   eslint: {
     ignoreDuringBuilds: true,
   },
