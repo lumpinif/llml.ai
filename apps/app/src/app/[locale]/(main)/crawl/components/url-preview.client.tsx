@@ -1,6 +1,6 @@
 'use client';
 
-import type { CrawlResponse } from '@/types/crawler';
+import type { CrawlResponse, ErrorIssue } from '@/types/crawler';
 import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
 import { Button } from '@llml/ui/components/ui/button';
 import { useSearchParams } from 'next/navigation';
@@ -38,7 +38,7 @@ export default function UrlPreviewClient() {
 
       if (data.error) {
         const errorMessages = data.error.issues
-          .map((issue) => issue.message)
+          .map((issue: ErrorIssue) => issue.message)
           .filter(Boolean)
           .join('\n');
         throw new Error(errorMessages || 'Failed to crawl URL');
