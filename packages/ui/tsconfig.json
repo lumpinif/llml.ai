@@ -1,6 +1,8 @@
 {
   "extends": "@llml/typescript/react-library.json",
   "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "baseUrl": ".",
     "paths": {
       "@/*": ["../ui/src/*"],
@@ -8,5 +10,5 @@
     }
   },
   "include": ["."],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "dist"]
 }

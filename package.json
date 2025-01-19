@@ -20,7 +20,7 @@
     "lint:repo:fix": "bunx sherif@latest --fix",
     "format": "turbo format && biome format --write .",
     "fix:pro": "turbo lint && turbo fix",
-    "fix": "turbo lint && turbo fix && bun format && bun lint:repo:fix",
+    "fix": "turbo lint && turbo fix && bun format && turbo typecheck && bun lint:repo:fix",
     "test": "turbo test --parallel",
     "typecheck": "turbo typecheck"
   },
