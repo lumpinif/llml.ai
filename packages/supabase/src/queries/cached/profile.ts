@@ -2,18 +2,18 @@
 
 import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
-import { getProfileQuery } from '.';
-import { supabaseServerClient } from '../clients/server';
+import { supabaseServerClient } from '../../clients/server';
+import { getProfileQuery } from '../profile';
 
-export const getUser = cache(async () => {
+export const getUserCached = cache(async () => {
   const supabase = await supabaseServerClient();
   return supabase.auth.getUser();
 });
 
-export const getUserProfile = cache(async () => {
+export const getUserProfileCached = cache(async () => {
   const {
     data: { user },
-  } = await getUser();
+  } = await getUserCached();
 
   if (!user?.id) return null;
 

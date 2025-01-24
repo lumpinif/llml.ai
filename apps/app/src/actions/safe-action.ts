@@ -2,7 +2,7 @@ import { setupAnalytics } from '@llml/analytics/server';
 import { RateLimiter } from '@llml/kv'; // Import the new RateLimiter
 import type { ActionType, SlidingWindowConfig } from '@llml/kv/types';
 import { logger } from '@llml/logger';
-import { getUser } from '@llml/supabase/queries/cached-queries';
+import { getUserCached } from '@llml/supabase/queries';
 import { supabaseServerClient } from '@llml/supabase/server';
 import {
   DEFAULT_SERVER_ERROR_MESSAGE,
@@ -111,7 +111,7 @@ export const authActionClient = actionClientWithMeta
   .use(async ({ next, metadata }) => {
     const {
       data: { user },
-    } = await getUser();
+    } = await getUserCached();
 
     const supabase = await supabaseServerClient();
 
