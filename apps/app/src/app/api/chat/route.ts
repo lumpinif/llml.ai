@@ -113,8 +113,7 @@ export async function POST(request: Request) {
         onFinish: async ({ response }) => {
           if (user_profile.id) {
             try {
-              await saveChat({
-                id,
+              await saveMessages({
                 messages: appendResponseMessages({
                   messages,
                   responseMessages: response.messages,
