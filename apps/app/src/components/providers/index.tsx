@@ -1,4 +1,4 @@
-import { getUserProfile } from '@llml/supabase/queries/cached-queries';
+import { getUserProfileCached } from '@llml/supabase/queries';
 import { Toaster } from '@llml/ui/components/toaster';
 import { SidebarInset, SidebarProvider } from '@llml/ui/components/ui/sidebar';
 import { ThemeProvider } from 'next-themes';
@@ -14,7 +14,7 @@ type ProviderProps = {
 };
 
 export async function Providers({ children }: ProviderProps) {
-  const user_profile = await getUserProfile();
+  const user_profile = await getUserProfileCached();
   const cookieStore = await cookies();
 
   const sidebarState = cookieStore.get('sidebar:state')?.value;
@@ -38,7 +38,9 @@ export async function Providers({ children }: ProviderProps) {
           <AppSideBar user_profile={user_profile} />
           <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
             <LayoutHeader />
-            <LayoutWrapper>{children}</LayoutWrapper>
+            {/* <LayoutWrapper> */}
+            {children}
+            {/* </LayoutWrapper> */}
           </SidebarInset>
         </SidebarProvider>
         <Toaster />

@@ -1,168 +1,98 @@
-import {
-  type Message,
-  convertToCoreMessages,
-  createDataStreamResponse,
-  createIdGenerator,
-  smoothStream,
-  streamText,
-} from 'ai';
-import { generateServerMessageId } from './../../../helpers/ai';
-
-import { customModel } from '@/lib/ai';
-import { models } from '@/lib/ai/models';
-import { systemPrompt } from '@/lib/ai/prompts';
-
-import { generateTitleFromUserMessage } from '@/actions/ai';
-import { generateUserId } from '@/helpers/ai';
-// import { createDocument } from '@/lib/ai/tools/create-document';
+import { generateMessageId } from '@/lib/ai/id-generator';
+import { customModel, models } from '@/lib/ai/models';
 import { getWeather } from '@/lib/ai/tools/get-weather';
-import { getMostRecentUserMessage } from '@/utils/ai';
-import { saveNewChat } from '@llml/supabase/mutations';
-import {
-  getChatByIdCached,
-  getUserProfileCached,
-} from '@llml/supabase/queries';
-// import { requestSuggestions } from '@/lib/ai/tools/request-suggestions';
-// import { updateDocument } from '@/lib/ai/tools/update-document';
-// import {
-//   formatMessageContent,
-//   formatUserContent,
-// } from '@/lib/db/supabase/helpers';
-// import {
-//   deleteChatById,
-//   getChatById,
-//   saveChat,
-//   saveMessages,
-// } from '@/lib/db/supabase/queries';
+import { createDeepSeek } from '@ai-sdk/deepseek';
+import { createDataStreamResponse, smoothStream, streamText } from 'ai';
+import type { CoreMessage, Message } from 'ai';
 
-export const maxDuration = 60;
+// Allow streaming responses up to 30 seconds
+export const maxDuration = 30;
 
-type AllowedTools =
-  | 'createDocument'
-  | 'updateDocument'
-  | 'requestSuggestions'
-  | 'getWeather';
+export async function saveChat({
+  id,
+  messages,
+}: {
+  id: string;
+  messages: Message[];
+}): Promise<void> {
+  const content = JSON.stringify(messages, null, 2);
+  console.log('🚀 ~ saveChat: route.ts:14 ~ id ~ content:', id, content, '\n');
+}
 
-const blocksTools: AllowedTools[] = [
-  'createDocument',
-  'updateDocument',
-  'requestSuggestions',
-];
+const deepseek = createDeepSeek({
+  apiKey: process.env.DEEPSEEK_API_KEY ?? '',
+});
 
-const weatherTools: AllowedTools[] = ['getWeather'];
-const allTools: AllowedTools[] = [...blocksTools, ...weatherTools];
-
-export async function POST(request: Request) {
+export async function POST(req: Request) {
   const {
-    id: chat_id,
     messages,
+    chatId,
     modelId,
-  }: {
-    id: string;
-    messages: Array<Message>;
-    modelId: string;
-  } = await request.json();
+  }: { messages: CoreMessage[]; chatId: string; modelId: string } =
+    await req.json();
 
-  // check if user is authenticated
-  const user_profile = await getUserProfileCached();
-  if (!user_profile || !user_profile.id) {
-    return new Response('Unauthorized', { status: 401 });
-  }
-
-  // get selected model
   const model = models.find((model) => model.id === modelId);
+
   if (!model) {
     return new Response('Model not found', { status: 404 });
   }
 
-  // get most recent user message
-  const coreMessages = convertToCoreMessages(messages);
-  const userMessage = getMostRecentUserMessage(coreMessages);
-  if (!userMessage) {
-    return new Response('No user message found', { status: 400 });
-  }
+  console.log('🚀 ~ file: route.ts:31 ~ chatid:', chatId);
+  // console.log('🚀 ~ file: route.ts:36 ~ messages:', messages);
 
-  // get chat, if not found, create a new chat
-  const chat = await getChatByIdCached(chat_id);
-  if (!chat) {
-    const title = await generateTitleFromUserMessage({ message: userMessage });
-    await saveNewChat(chat_id, user_profile.id, title);
-  }
+  // const coreMessages = convertToCoreMessages(messages);
+  // console.log('🚀 ~ file: route.ts:39 ~ coreMessages:', coreMessages);
+  // const extendedCoreMessages = convertToExtendedCoreMessages(messages);
+  // console.log(
+  //   '🚀 ~ file: route.ts:41 ~ extendedCoreMessages:',
+  //   extendedCoreMessages,
+  // );
 
-  // create a new user message id
-  // const userMessageId = generateUserId();
-
+  // immediately start streaming (solves RAG issues with status, etc.)
   return createDataStreamResponse({
     execute: (dataStream) => {
-      // dataStream.writeData({
-      //   type: 'user-message-id',
-      //   content: userMessageId,
-      // });
+      dataStream.writeData('initialized call');
+      // dataStream.writeMessageAnnotation('initialized call');
 
       const result = streamText({
         model: customModel(model.apiIdentifier),
-        system: systemPrompt,
-        messages: coreMessages,
-        maxSteps: 5,
-        experimental_transform: smoothStream({ chunking: 'word' }),
-        // id format for server-side messages:
-        experimental_generateMessageId: generateServerMessageId,
-        tools: {
-          getWeather,
-        },
-        onFinish: async ({ response }) => {
-          if (user_profile.id) {
-            try {
-              await saveMessages({
-                messages: appendResponseMessages({
-                  messages,
-                  responseMessages: response.messages,
-                }),
-              });
-            } catch (error) {
-              console.error('Failed to save chat');
-            }
-          }
-        },
-        // experimental_telemetry: {
-        //   isEnabled: true,
-        //   functionId: 'stream-text',
+        messages,
+        maxSteps: 2,
+        // toolCallStreaming: true,
+        // tools: {
+        //   getWeather,
         // },
+        experimental_generateMessageId: generateMessageId,
+        experimental_transform: smoothStream({ chunking: 'word' }),
+        onFinish({ response }) {
+          // message annotation:
+          dataStream.writeMessageAnnotation({
+            id: response.id, // e.g. response id
+            other: 'information e.g. id from saved DB record',
+          });
+
+          console.log(
+            '🚀 ~ file: route.ts:60 ~ server - response.id:',
+            response.id,
+          );
+
+          // call annotation:
+          dataStream.writeData('call completed');
+        },
       });
 
-      result.mergeIntoDataStream(dataStream);
+      result.mergeIntoDataStream(dataStream, {
+        sendReasoning: true,
+      });
+    },
+    onError: (error) => {
+      // Error messages are masked by default for security reasons.
+      // If you want to expose the error message to the client, you can do so here:
+      console.log(
+        'ERROR 🚀 ~ route.ts:67 ~ error:',
+        error instanceof Error ? error.message : String(error),
+      );
+      return error instanceof Error ? error.message : String(error);
     },
   });
 }
-
-// export async function DELETE(request: Request) {
-//   const { searchParams } = new URL(request.url);
-//   const id = searchParams.get('id');
-
-//   if (!id) {
-//     return new Response('Not Found', { status: 404 });
-//   }
-
-//   const supabase = await createClient();
-//   const { data: session, error } = await supabase.auth.getUser();
-
-//   if (!session || !session.user || !session.user.id || error) {
-//     return new Response('Unauthorized', { status: 401 });
-//   }
-
-//   try {
-//     const chat = await getChatById({ id });
-
-//     if (chat?.user_id !== session.user.id) {
-//       return new Response('Unauthorized', { status: 401 });
-//     }
-
-//     await deleteChatById({ id });
-
-//     return new Response('Chat deleted', { status: 200 });
-//   } catch (error) {
-//     return new Response('An error occurred while processing your request', {
-//       status: 500,
-//     });
-//   }
-// }

@@ -3,9 +3,7 @@
 import { type CoreUserMessage, generateText } from 'ai';
 import { cookies } from 'next/headers';
 
-import { customModel } from '@/lib/ai';
-
-import type { VisibilityType } from '@llml/supabase/types';
+import { customModel } from '@/lib/ai/models';
 
 export async function saveModelId(model: string) {
   const cookieStore = await cookies();
