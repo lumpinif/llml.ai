@@ -1,6 +1,6 @@
 {
   "name": "@llml/api-types",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "TypeScript types and schemas for the LLML API",
   "author": "llml.ai - Felix",
   "private": false,
@@ -16,7 +16,9 @@
   },
   "sideEffects": false,
   "license": "MIT",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -36,10 +38,16 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.27.11",
-    "@types/node": "^22.10.7",
-    "tsup": "^8.3.5",
+    "@changesets/cli": "^2.27.12",
+    "@types/node": "^22.13.0",
+    "tsup": "^8.3.6",
     "typescript": "^5.7.3"
   },
-  "keywords": ["llml", "api", "types", "typescript", "zod"]
+  "keywords": [
+    "llml",
+    "api",
+    "types",
+    "typescript",
+    "zod"
+  ]
 }
