@@ -99,7 +99,7 @@ function PureAutoResizeChatInput({
           <ModelSelector selectedModelId={selectedModelId} />
           <label className="cursor-pointer rounded-lg bg-black/5 p-2 dark:bg-white/5">
             <input type="file" className="hidden" onChange={handleFileChange} />
-            <Paperclip className="h-4 w-4 text-black/40 transition-colors hover:text-black dark:text-white/40 dark:hover:text-white" />
+            <Paperclip className="size-4 text-black/40 transition-colors hover:text-black dark:text-white/40 dark:hover:text-white" />
           </label>
           <button
             type="button"
@@ -111,7 +111,7 @@ function PureAutoResizeChatInput({
                 : 'border-transparent bg-black/5 text-black/40 hover:text-black dark:bg-white/5 dark:text-white/40 dark:hover:text-white',
             )}
           >
-            <div className="flex h-4 w-4 flex-shrink-0 items-center justify-center">
+            <div className="flex size-4 shrink-0 items-center justify-center">
               <motion.div
                 animate={{
                   rotate: showSearch ? 180 : 0,
@@ -150,7 +150,7 @@ function PureAutoResizeChatInput({
                   }}
                   exit={{ width: 0, opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="flex-shrink-0 overflow-hidden whitespace-nowrap text-sky-500 text-sm"
+                  className="shrink-0 overflow-hidden whitespace-nowrap text-sky-500 text-sm"
                 >
                   Search
                 </motion.span>
@@ -172,7 +172,7 @@ function PureAutoResizeChatInput({
                 )}
                 {...buttonProps}
               >
-                <Send className="h-4 w-4" />
+                <Send className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent sideOffset={12}>Submit</TooltipContent>

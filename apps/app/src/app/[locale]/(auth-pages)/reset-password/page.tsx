@@ -2,7 +2,8 @@ import { FormMessage, type Message } from '@/components/auth/form-message';
 import { SubmitButton } from '@/components/buttons/submit-button';
 import { getI18n } from '@/locales/server';
 import { resetPasswordAction } from '@llml/supabase/auth';
-import { getUserProfile } from '@llml/supabase/queries/cached-queries';
+import { getUserProfileCached } from '@llml/supabase/queries';
+
 import { Input } from '@llml/ui/components/ui/input';
 import { Label } from '@llml/ui/components/ui/label';
 
@@ -11,7 +12,7 @@ export default async function ResetPassword(props: {
 }) {
   const searchParams = await props.searchParams;
   const t = await getI18n();
-  const profile = await getUserProfile();
+  const profile = await getUserProfileCached();
 
   return (
     <form className="flex w-full max-w-md flex-col gap-2 p-2 sm:p-8 [&>input]:mb-4">

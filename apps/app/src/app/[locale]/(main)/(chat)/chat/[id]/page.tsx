@@ -1,5 +1,5 @@
 import { Chat } from '@/components/chat/chat';
-import { temporaryMessages } from '@/components/chat/temporary-chat';
+
 import { getSelectedModel } from '@/lib/ai/cookies';
 
 export default async function ChatPage({
@@ -17,11 +17,7 @@ export default async function ChatPage({
     <>
       {/* <h1>chatid: {chatId}</h1>  */}
       {/* <p>q param: {resolvedSearchParams.q}</p> */}
-      <Chat
-        chatId={chatId}
-        selectedModelId={selectedModelId}
-        initialMessages={temporaryMessages}
-      />
+      <Chat chatId={chatId} selectedModelId={selectedModelId} />
     </>
   );
 }

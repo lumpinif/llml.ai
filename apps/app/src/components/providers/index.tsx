@@ -7,7 +7,6 @@ import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
 import { LayoutHeader } from '../header/layout-header';
 import AppSideBar from '../sidebar/app-sidebar';
-import LayoutWrapper from './layout-wrapper';
 
 type ProviderProps = {
   children: ReactNode;

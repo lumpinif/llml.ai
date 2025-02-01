@@ -6,7 +6,7 @@ import { ChevronDownIcon, ChevronUpIcon, SparklesIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import { memo, useState } from 'react';
 import { useStickToBottom } from 'use-stick-to-bottom';
-import { ScrollToBottomButton } from './scroll-button';
+import { ScrollToBottomButton } from './scroll-to-bottom-button';
 
 interface MessagesListProps {
   chatId: string;

@@ -1,23 +1,22 @@
 import { generateMessageId } from '@/lib/ai/id-generator';
 import { customModel, models } from '@/lib/ai/models';
-import { getWeather } from '@/lib/ai/tools/get-weather';
 import { createDeepSeek } from '@ai-sdk/deepseek';
 import { createDataStreamResponse, smoothStream, streamText } from 'ai';
-import type { CoreMessage, Message } from 'ai';
+import type { CoreMessage } from 'ai';
 
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30;
 
-export async function saveChat({
-  id,
-  messages,
-}: {
-  id: string;
-  messages: Message[];
-}): Promise<void> {
-  const content = JSON.stringify(messages, null, 2);
-  console.log('🚀 ~ saveChat: route.ts:14 ~ id ~ content:', id, content, '\n');
-}
+// async function saveChat({
+//   id,
+//   messages,
+// }: {
+//   id: string;
+//   messages: Message[];
+// }): Promise<void> {
+//   const content = JSON.stringify(messages, null, 2);
+//   console.log('🚀 ~ saveChat: route.ts:14 ~ id ~ content:', id, content, '\n');
+// }
 
 const deepseek = createDeepSeek({
   apiKey: process.env.DEEPSEEK_API_KEY ?? '',

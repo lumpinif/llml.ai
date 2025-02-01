@@ -1,6 +1,7 @@
 import type { TriggerConfig } from '@trigger.dev/sdk/v3';
 
 export const config: TriggerConfig = {
+  maxDuration: 30,
   // Replace <your-project-ref> with your project id: https://trigger.dev/docs/trigger-config
   project: 'your-project-ref',
   logLevel: 'log',
