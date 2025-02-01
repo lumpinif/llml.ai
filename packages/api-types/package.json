@@ -1,6 +1,6 @@
 {
   "name": "@llml/api-types",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "TypeScript types and schemas for the LLML API",
   "author": "llml.ai - Felix",
   "private": false,
