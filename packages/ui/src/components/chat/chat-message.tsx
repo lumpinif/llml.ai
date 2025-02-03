@@ -2,7 +2,9 @@ import { MarkdownContent } from '@llml/ui/components/chat/markdown-content';
 import { cn } from '@llml/ui/lib/utils';
 import { type VariantProps, cva } from 'class-variance-authority';
 import { SparklesIcon, UserIcon } from 'lucide-react';
-import React, { type ReactNode } from 'react';
+import React, { type ReactNode, memo } from 'react';
+import { LoadingTextShimmer } from './loading-text-shimmer';
+import { ReasoningMessage } from './reasoning-message';
 
 const chatMessageVariants = cva('flex gap-4 w-full', {
   variants: {
@@ -55,30 +57,32 @@ interface ChatMessageProps
   id: string;
 }
 
-const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
-  (
-    {
-      className,
-      variant = 'default',
-      type = 'incoming',
-      id,
-      children,
-      ...props
+const ChatMessage = memo(
+  React.forwardRef<HTMLDivElement, ChatMessageProps>(
+    (
+      {
+        className,
+        variant = 'default',
+        type = 'incoming',
+        id,
+        children,
+        ...props
+      },
+      ref,
+    ) => {
+      return (
+        <ChatMessageContext.Provider value={{ variant, type, id }}>
+          <div
+            ref={ref}
+            className={cn(chatMessageVariants({ variant, type, className }))}
+            {...props}
+          >
+            {children}
+          </div>
+        </ChatMessageContext.Provider>
+      );
     },
-    ref,
-  ) => {
-    return (
-      <ChatMessageContext.Provider value={{ variant, type, id }}>
-        <div
-          ref={ref}
-          className={cn(chatMessageVariants({ variant, type, className }))}
-          {...props}
-        >
-          {children}
-        </div>
-      </ChatMessageContext.Provider>
-    );
-  },
+  ),
 );
 ChatMessage.displayName = 'ChatMessage';
 
@@ -102,12 +106,13 @@ const chatMessageAvatarVariants = cva(
 interface ChatMessageAvatarProps extends React.HTMLAttributes<HTMLDivElement> {
   imageSrc?: string;
   icon?: ReactNode;
+  isLoading?: boolean;
 }
 
 const ChatMessageAvatar = React.forwardRef<
   HTMLDivElement,
   ChatMessageAvatarProps
->(({ className, icon: iconProps, imageSrc, ...props }, ref) => {
+>(({ className, icon: iconProps, imageSrc, isLoading, ...props }, ref) => {
   const context = useChatMessage();
   const type = context?.type ?? 'incoming';
   const icon =
@@ -115,7 +120,10 @@ const ChatMessageAvatar = React.forwardRef<
   return (
     <div
       ref={ref}
-      className={cn(chatMessageAvatarVariants({ type, className }))}
+      className={cn(
+        chatMessageAvatarVariants({ type, className }),
+        isLoading && 'animate-pulse',
+      )}
       {...props}
     >
       {imageSrc ? (
@@ -139,7 +147,7 @@ ChatMessageAvatar.displayName = 'ChatMessageAvatar';
 const chatMessageContentVariants = cva('flex flex-col gap-2', {
   variants: {
     variant: {
-      default: '',
+      default: 'p-1',
       bubble: 'rounded-xl px-3 py-2',
       full: '',
     },
@@ -169,29 +177,56 @@ const chatMessageContentVariants = cva('flex flex-col gap-2', {
 interface ChatMessageContentProps extends React.HTMLAttributes<HTMLDivElement> {
   id?: string;
   content: string;
+  reasoning?: string;
+  isLoading?: boolean;
 }
 
-const ChatMessageContent = React.forwardRef<
-  HTMLDivElement,
-  ChatMessageContentProps
->(({ className, content, id: idProp, children, ...props }, ref) => {
-  const context = useChatMessage();
+const ChatMessageContent = memo(
+  React.forwardRef<HTMLDivElement, ChatMessageContentProps>(
+    (
+      {
+        className,
+        content,
+        reasoning,
+        isLoading,
+        id: idProp,
+        children,
+        ...props
+      },
+      ref,
+    ) => {
+      const context = useChatMessage();
 
-  const variant = context?.variant ?? 'default';
-  const type = context?.type ?? 'incoming';
-  const id = idProp ?? context?.id ?? '';
+      const variant = context?.variant ?? 'default';
+      const type = context?.type ?? 'incoming';
+      const id = idProp ?? context?.id ?? '';
 
-  return (
-    <div
-      ref={ref}
-      className={cn(chatMessageContentVariants({ variant, type, className }))}
-      {...props}
-    >
-      {content.length > 0 && <MarkdownContent id={id} content={content} />}
-      {children}
-    </div>
-  );
-});
+      return (
+        <div
+          ref={ref}
+          className={cn(
+            chatMessageContentVariants({ variant, type, className }),
+          )}
+          {...props}
+        >
+          {isLoading && content.length === 0 && !reasoning && (
+            <LoadingTextShimmer />
+          )}
+          {reasoning && reasoning.length > 0 && (
+            <ReasoningMessage id={id} reasoning={reasoning} />
+          )}
+          {content.length > 0 && <MarkdownContent id={id} content={content} />}
+          {!isLoading && content.length === 0 && (
+            <div className="select-none text-muted-foreground">
+              Something went wrong, please try again later or switch a model.
+            </div>
+          )}
+          {children}
+        </div>
+      );
+    },
+  ),
+);
 ChatMessageContent.displayName = 'ChatMessageContent';
 
 export { ChatMessage, ChatMessageAvatar, ChatMessageContent };

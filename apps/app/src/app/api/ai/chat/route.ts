@@ -1,6 +1,7 @@
 import { generateMessageId } from '@/lib/ai/id-generator';
 import { customModel, models } from '@/lib/ai/models';
 import { createDeepSeek } from '@ai-sdk/deepseek';
+import type { VisibilityType } from '@llml/supabase/types';
 import { createDataStreamResponse, smoothStream, streamText } from 'ai';
 import type { CoreMessage } from 'ai';
 
@@ -25,27 +26,21 @@ const deepseek = createDeepSeek({
 export async function POST(req: Request) {
   const {
     messages,
-    chatId,
     modelId,
-  }: { messages: CoreMessage[]; chatId: string; modelId: string } =
-    await req.json();
+    chatId,
+    visibilityType,
+  }: {
+    messages: CoreMessage[];
+    chatId: string;
+    modelId: string;
+    visibilityType: VisibilityType;
+  } = await req.json();
 
   const model = models.find((model) => model.id === modelId);
 
   if (!model) {
     return new Response('Model not found', { status: 404 });
   }
-
-  console.log('🚀 ~ file: route.ts:31 ~ chatid:', chatId);
-  // console.log('🚀 ~ file: route.ts:36 ~ messages:', messages);
-
-  // const coreMessages = convertToCoreMessages(messages);
-  // console.log('🚀 ~ file: route.ts:39 ~ coreMessages:', coreMessages);
-  // const extendedCoreMessages = convertToExtendedCoreMessages(messages);
-  // console.log(
-  //   '🚀 ~ file: route.ts:41 ~ extendedCoreMessages:',
-  //   extendedCoreMessages,
-  // );
 
   // immediately start streaming (solves RAG issues with status, etc.)
   return createDataStreamResponse({
@@ -56,7 +51,7 @@ export async function POST(req: Request) {
       const result = streamText({
         model: customModel(model.apiIdentifier),
         messages,
-        maxSteps: 2,
+        maxSteps: 5,
         // toolCallStreaming: true,
         // tools: {
         //   getWeather,
@@ -85,13 +80,23 @@ export async function POST(req: Request) {
       });
     },
     onError: (error) => {
-      // Error messages are masked by default for security reasons.
-      // If you want to expose the error message to the client, you can do so here:
-      console.log(
+      console.error(
         'ERROR 🚀 ~ route.ts:67 ~ error:',
         error instanceof Error ? error.message : String(error),
       );
-      return error instanceof Error ? error.message : String(error);
+
+      // Handle specific error cases
+      if (error instanceof Error) {
+        if (error.name === 'AbortError') {
+          return 'Request timed out. Please try again.';
+        }
+        if (error.message.includes('Empty response')) {
+          return 'The AI service returned an empty response. Please try again.';
+        }
+      }
+
+      // Return a user-friendly error message
+      return 'An error occurred while processing your request. Please try again.';
     },
   });
 }

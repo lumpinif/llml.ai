@@ -29,18 +29,18 @@ export type Model = {
 
 // Define your models here.
 export const models: readonly Model[] = [
-  // {
-  //   id: 'gpt-4o-mini',
-  //   label: 'GPT 4o mini',
-  //   apiIdentifier: 'gpt-4o-mini',
-  //   description: 'Small model for fast, lightweight tasks',
-  // },
-  // {
-  //   id: 'gpt-4o',
-  //   label: 'GPT 4o',
-  //   apiIdentifier: 'gpt-4o',
-  //   description: 'For complex, multi-step tasks',
-  // },
+  {
+    id: 'gpt-4o-mini',
+    label: 'GPT 4o mini',
+    apiIdentifier: 'gpt-4o-mini',
+    description: 'Small model for fast, lightweight tasks',
+  },
+  {
+    id: 'gpt-4o',
+    label: 'GPT 4o',
+    apiIdentifier: 'gpt-4o',
+    description: 'For complex, multi-step tasks',
+  },
   {
     id: 'deepseek-chat',
     label: 'DeepSeek-V3',
