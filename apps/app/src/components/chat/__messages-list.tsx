@@ -6,7 +6,7 @@ import { ChevronDownIcon, ChevronUpIcon, SparklesIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import { memo, useState } from 'react';
 import { useStickToBottom } from 'use-stick-to-bottom';
-import { ScrollToBottomButton } from './scroll-to-bottom-button';
+import { BotMessage } from './__bot-message';
 
 interface MessagesListProps {
   chatId: string;
@@ -47,19 +47,18 @@ export function PureMessagesList({ messages, isLoading }: MessagesListProps) {
         'scrollbar-thin scrollbar-track-transparent scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar-thumb-muted',
       )}
     >
-      {!isAtBottom && <ScrollToBottomButton scrollToBottom={scrollToBottom} />}
       <div
         ref={contentRef}
-        className="relative mx-auto flex w-full max-w-2xl flex-col gap-3 px-2 py-4 sm:px-4 2xl:max-w-3xl"
+        className="relative mx-auto flex w-full max-w-2xl flex-col gap-4 py-4 sm:px-4 2xl:max-w-3xl"
       >
         {messages.map((message) => (
           <div
             key={message.id}
             data-role={message.role}
-            className={`group relative px-3 py-2 text-sm transition-all ${
+            className={`group relative px-3 py-2 text-base transition-all ${
               message.role === 'assistant'
-                ? 'ml-1 self-start rounded-xl sm:ml-2'
-                : 'mr-1 self-end rounded-xl bg-gradient-to-br from-[#0a84ff] to-[#007AFF] text-white sm:mr-2'
+                ? 'ml-1 self-start rounded-xl'
+                : 'mr-1 self-end rounded-xl bg-gradient-to-br from-[#0a84ff] to-[#007AFF] text-white'
             }`}
           >
             {message.role === 'assistant' &&
@@ -93,7 +92,13 @@ export function PureMessagesList({ messages, isLoading }: MessagesListProps) {
                   )}
                 </div>
               )}
-            <div className="leading-relaxed">{message.content}</div>
+            {message.role === 'assistant' ? (
+              <div className="border">
+                <BotMessage content={message.content} />
+              </div>
+            ) : (
+              <div className="">{message.content}</div>
+            )}
           </div>
         ))}
         {isLoading &&

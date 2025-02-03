@@ -1,15 +1,21 @@
 'use client';
 
 import type { VisibilityType } from '@llml/supabase/types';
-import { cn } from '@llml/ui/lib/utils';
+
 import type { Message } from 'ai';
 
 import { useChat } from 'ai/react';
 
+import {
+  ChatInput,
+  ChatInputSubmit,
+  ChatInputTextArea,
+} from '@llml/ui/components/chat/chat-input';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
-import { AutoResizeChatInput } from './autoresize-chat-input';
-import { MessagesList } from './messages-list';
+
+import { MessagesArea } from './messages-area';
+import { ModelSelector } from './model-selector';
 
 export function Chat({
   chatId,
@@ -36,7 +42,9 @@ export function Chat({
     stop,
     append,
     setInput,
+    handleInputChange,
   } = useChat({
+    api: '/api/ai/chat',
     initialMessages,
     // id: 'CHAT_ID',
     body: {
@@ -52,19 +60,32 @@ export function Chat({
     setMessages(initialMessages);
   }, [chatId]);
 
-  const handleContentSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  // const handleMessageSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  //   if (isLoading) {
+  //     return;
+  //   }
+  //   e.preventDefault();
+  //   if (!input.trim()) return;
+  //   void append({ content: input, role: 'user' });
+  //   window.history.replaceState({}, '', `/chat/${chatId}`);
+  //   setInput('');
+  // };
+
+  // const handleEnter = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  //   if (e.key === 'Enter' && !e.shiftKey) {
+  //     e.preventDefault();
+  //     handleMessageSubmit(e as unknown as React.FormEvent<HTMLFormElement>);
+  //   }
+  // };
+
+  const handleSubmitMessage = () => {
+    if (isLoading) {
+      return;
+    }
     if (!input.trim()) return;
     void append({ content: input, role: 'user' });
     window.history.replaceState({}, '', `/chat/${chatId}`);
     setInput('');
-  };
-
-  const handleEnter = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleContentSubmit(e as unknown as React.FormEvent<HTMLFormElement>);
-    }
   };
 
   const Intro = (
@@ -81,8 +102,8 @@ export function Chat({
   );
 
   return (
-    <>
-      {messages.length ? (
+    <MessagesArea messages={messages}>
+      {/* {messages.length ? (
         <MessagesList
           chatId={chatId}
           messages={messages}
@@ -90,9 +111,24 @@ export function Chat({
         />
       ) : (
         Intro
-      )}
+      )} */}
 
-      <form
+      <div className="mx-auto w-full max-w-2xl px-2 py-4">
+        <ChatInput
+          onStop={stop}
+          value={input}
+          loading={isLoading}
+          onChange={handleInputChange}
+          onSubmit={handleSubmitMessage}
+        >
+          <ChatInputTextArea />
+          <ChatInputSubmit>
+            <ModelSelector selectedModelId={selectedModelId} />
+          </ChatInputSubmit>
+        </ChatInput>
+      </div>
+
+      {/* <form
         onSubmit={handleSubmit}
         className={cn(
           'mx-auto flex w-full gap-2 rounded-t-2xl bg-background/50 md:max-w-2xl 2xl:max-w-3xl',
@@ -111,7 +147,7 @@ export function Chat({
           selectedModelId={selectedModelId}
           disabled={isLoading}
         />
-      </form>
-    </>
+      </form> */}
+    </MessagesArea>
   );
 }
