@@ -1,27 +1,11 @@
 import { generateMessageId } from '@/lib/ai/id-generator';
 import { customModel, models } from '@/lib/ai/models';
-import { createDeepSeek } from '@ai-sdk/deepseek';
 import type { VisibilityType } from '@llml/supabase/types';
 import { createDataStreamResponse, smoothStream, streamText } from 'ai';
 import type { CoreMessage } from 'ai';
 
-// Allow streaming responses up to 30 seconds
-export const maxDuration = 30;
-
-// async function saveChat({
-//   id,
-//   messages,
-// }: {
-//   id: string;
-//   messages: Message[];
-// }): Promise<void> {
-//   const content = JSON.stringify(messages, null, 2);
-//   console.log('🚀 ~ saveChat: route.ts:14 ~ id ~ content:', id, content, '\n');
-// }
-
-const deepseek = createDeepSeek({
-  apiKey: process.env.DEEPSEEK_API_KEY ?? '',
-});
+// Allow streaming responses up to 60 seconds
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
   const {
@@ -65,11 +49,6 @@ export async function POST(req: Request) {
             other: 'information e.g. id from saved DB record',
           });
 
-          console.log(
-            '🚀 ~ file: route.ts:60 ~ server - response.id:',
-            response.id,
-          );
-
           // call annotation:
           dataStream.writeData('call completed');
         },
@@ -80,10 +59,10 @@ export async function POST(req: Request) {
       });
     },
     onError: (error) => {
-      console.error(
-        'ERROR 🚀 ~ route.ts:67 ~ error:',
-        error instanceof Error ? error.message : String(error),
-      );
+      // console.error(
+      //   'ERROR 🚀 ~ route.ts:67 ~ error:',
+      //   error instanceof Error ? error.message : String(error),
+      // );
 
       // Handle specific error cases
       if (error instanceof Error) {
@@ -93,8 +72,8 @@ export async function POST(req: Request) {
         if (error.message.includes('Empty response')) {
           return 'The AI service returned an empty response. Please try again.';
         }
+        return error.message || String(error);
       }
-
       // Return a user-friendly error message
       return 'An error occurred while processing your request. Please try again.';
     },

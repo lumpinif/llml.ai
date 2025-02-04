@@ -37,7 +37,10 @@ export function ModelSelector({
           className,
         )}
       >
-        <Button variant="ghost" className="text-muted-foreground text-sm">
+        <Button
+          variant="ghost"
+          className="text-muted-foreground text-sm outline-none sm:focus-within:ring-0"
+        >
           {selectedModel?.label}
           <ChevronDownIcon />
         </Button>
