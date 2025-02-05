@@ -1,12 +1,8 @@
-import type { ExtendedCoreMessage } from '@/types/ai';
-import {
-  type CoreAssistantMessage,
-  type CoreToolMessage,
-  type JSONValue,
-  type Message,
-  type ToolInvocation,
-  convertToCoreMessages,
-  generateId,
+import type {
+  CoreAssistantMessage,
+  CoreToolMessage,
+  JSONValue,
+  Message,
 } from 'ai';
 
 import type { Message as DBMessage } from '@llml/supabase/types';
