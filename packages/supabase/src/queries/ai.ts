@@ -1,13 +1,14 @@
 'server-only';
 
 import { logger } from '@llml/logger';
+import { supabaseServerClient } from '../clients/server';
 import type { Chat, Message, TypedSupabaseClient } from '../types';
 import { getUserCached } from './cached/profile';
 
-export async function getChatByIdQuery(
-  supabase: TypedSupabaseClient,
-  chat_id: Chat['id'],
-) {
+export async function getChatByIdQuery({
+  chat_id,
+  supabaseClient,
+}: { chat_id: Chat['id']; supabaseClient?: TypedSupabaseClient }) {
   const {
     data: { user },
   } = await getUserCached();
@@ -17,12 +18,17 @@ export async function getChatByIdQuery(
   }
 
   try {
-    const { data } = await supabase
+    const supabase = supabaseClient ?? (await supabaseServerClient());
+
+    const { data, error } = await supabase
       .from('chat')
       .select()
       .eq('id', chat_id)
-      .throwOnError()
+      .limit(1)
       .maybeSingle<Chat>();
+
+    if (error) throw error;
+
     return data;
   } catch (error) {
     logger.error(error);
@@ -43,12 +49,13 @@ export async function getMessageByIdQuery(
   }
 
   try {
-    const { data: message } = await supabase
+    const { data: message, error } = await supabase
       .from('message')
       .select('*')
       .eq('id', message_id)
-      .throwOnError()
       .maybeSingle<Message>();
+
+    if (error) throw error;
     return message;
   } catch (error) {
     logger.error(error);

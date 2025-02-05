@@ -5,6 +5,7 @@ import { cache } from 'react';
 import { supabaseServerClient } from '../../clients/server';
 import { getProfileQuery } from '../profile';
 
+// request-level deduplication cache
 export const getUserCached = cache(async () => {
   const supabase = await supabaseServerClient();
   return supabase.auth.getUser();

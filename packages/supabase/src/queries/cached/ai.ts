@@ -7,21 +7,23 @@ import type { Chat } from '../../types';
 import { getChatByIdQuery } from '../ai';
 import { getUserCached } from './profile';
 
-export const getChatByIdCached = cache(async (chat_id: Chat['id']) => {
-  const {
-    data: { user },
-  } = await getUserCached();
+export const getChatByIdCached = cache(
+  async ({ chat_id }: { chat_id: Chat['id'] }) => {
+    const {
+      data: { user },
+    } = await getUserCached();
 
-  if (!user?.id) {
-    return null;
-  }
+    if (!user?.id) {
+      return null;
+    }
 
-  const supabase = await supabaseServerClient();
+    const supabase = await supabaseServerClient();
 
-  // Call the function returned by unstable_cache immediately
-  return unstable_cache(
-    () => getChatByIdQuery(supabase, chat_id),
-    ['chat', chat_id],
-    { tags: [`chat_${chat_id}`], revalidate: 180 },
-  )(); // Call the function to get the actual chat data
-});
+    // Call the function returned by unstable_cache immediately
+    return unstable_cache(
+      () => getChatByIdQuery({ chat_id, supabaseClient: supabase }),
+      ['chat', chat_id],
+      { tags: [`chat_${chat_id}`], revalidate: 180 },
+    )(); // Call the function to get the actual chat data
+  },
+);

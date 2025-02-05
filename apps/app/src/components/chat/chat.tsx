@@ -14,6 +14,7 @@ import {
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 
+import { generateUUID } from '@/lib/ai/id-generator';
 import { MessagesArea } from './messages-area';
 import { ModelSelector } from './model-selector';
 
@@ -37,7 +38,6 @@ export function Chat({
     messages,
     input,
     isLoading,
-    error,
     setMessages,
     stop,
     append,
@@ -52,6 +52,9 @@ export function Chat({
       modelId: selectedModelId,
       visibilityType: selectedVisibilityType,
     },
+    experimental_throttle: 100,
+    sendExtraMessageFields: true,
+    generateId: generateUUID,
     onError: (error) => {
       toast.error(error.message || 'An error occurred during the chat');
     },
@@ -84,6 +87,8 @@ export function Chat({
   return (
     <>
       <MessagesArea messages={messages} isLoading={isLoading}>
+        <pre>data: {JSON.stringify(data, null, 2)}</pre>
+        <pre>messages: {JSON.stringify(messages, null, 2)}</pre>
         <div className="mx-auto w-full max-w-2xl px-2 py-4">
           <ChatInput
             onStop={stop}

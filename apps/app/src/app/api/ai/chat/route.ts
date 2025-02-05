@@ -1,8 +1,20 @@
-import { generateMessageId } from '@/lib/ai/id-generator';
+import { generateTitleFromUserMessage } from '@/actions/ai';
+import { generateUUID } from '@/lib/ai/id-generator';
 import { customModel, models } from '@/lib/ai/models';
+import {
+  getMostRecentUserMessage,
+  prepareResponseMessagesForDB,
+} from '@/utils/ai';
+import {
+  saveMessage,
+  saveMessages,
+  saveNewChat,
+} from '@llml/supabase/mutations';
+import { getChatByIdQuery, getUserCached } from '@llml/supabase/queries';
+
 import type { VisibilityType } from '@llml/supabase/types';
 import { createDataStreamResponse, smoothStream, streamText } from 'ai';
-import type { CoreMessage } from 'ai';
+import type { Message } from 'ai';
 
 // Allow streaming responses up to 60 seconds
 export const maxDuration = 60;
@@ -14,23 +26,70 @@ export async function POST(req: Request) {
     chatId,
     visibilityType,
   }: {
-    messages: CoreMessage[];
+    messages: Message[];
     chatId: string;
     modelId: string;
     visibilityType: VisibilityType;
   } = await req.json();
+  // console.log('🚀 ~ file: route.ts:19 ~ chatId:', chatId);
+  // console.log('🚀 ~ file: route.ts:18 ~ messages:', messages);
 
+  // get user
+  const {
+    data: { user },
+  } = await getUserCached();
+
+  if (!user || !user.id) {
+    return new Response('Unauthorized', { status: 401 });
+  }
+
+  // get user's last message
+  const userMessage = getMostRecentUserMessage(messages);
+  // console.log('🚀 ~ file: route.ts:34 ~ userMessage:', userMessage);
+  if (!userMessage) {
+    return new Response('No user message found', { status: 400 });
+  }
+
+  // get selected model
   const model = models.find((model) => model.id === modelId);
-
   if (!model) {
     return new Response('Model not found', { status: 404 });
   }
 
-  // immediately start streaming (solves RAG issues with status, etc.)
+  // get chat or create a new one
+  const exsitingChat = await getChatByIdQuery({ chat_id: chatId });
+  if (!exsitingChat) {
+    const title = await generateTitleFromUserMessage({
+      model: model,
+      message: userMessage,
+    });
+    await saveNewChat({ chat_id: chatId, user_id: user.id, title });
+  }
+
+  console.log(
+    '🚀 ~ file: route.ts:83 ~ userMessage.createdAt:',
+    userMessage.createdAt,
+  );
+
+  // save only the last user's message
+  const created_at =
+    userMessage.createdAt && (String(userMessage.createdAt) as string);
+
+  await saveMessage({
+    chat_id: chatId,
+    user_id: user.id,
+    id: userMessage.id,
+    role: userMessage.role,
+    content: userMessage.content,
+    created_at: created_at || new Date().toISOString(),
+    // updated_at: new Date().toISOString(),
+    tokens: null,
+  });
+
+  // immediately start streaming
   return createDataStreamResponse({
     execute: (dataStream) => {
-      dataStream.writeData('initialized call');
-      // dataStream.writeMessageAnnotation('initialized call');
+      dataStream.writeData('start streaming data');
 
       const result = streamText({
         model: customModel(model.apiIdentifier),
@@ -40,9 +99,17 @@ export async function POST(req: Request) {
         // tools: {
         //   getWeather,
         // },
-        experimental_generateMessageId: generateMessageId,
+        experimental_generateMessageId: generateUUID,
         experimental_transform: smoothStream({ chunking: 'word' }),
-        onFinish({ response }) {
+        onFinish: async ({ response, reasoning }) => {
+          const responseMessages = prepareResponseMessagesForDB({
+            reasoning,
+            chatId: chatId,
+            messages: response.messages,
+          });
+
+          await saveMessages({ DBmessages: responseMessages });
+
           // message annotation:
           dataStream.writeMessageAnnotation({
             id: response.id, // e.g. response id
@@ -50,7 +117,7 @@ export async function POST(req: Request) {
           });
 
           // call annotation:
-          dataStream.writeData('call completed');
+          dataStream.writeData('streaming completed');
         },
       });
 
@@ -59,10 +126,10 @@ export async function POST(req: Request) {
       });
     },
     onError: (error) => {
-      // console.error(
-      //   'ERROR 🚀 ~ route.ts:67 ~ error:',
-      //   error instanceof Error ? error.message : String(error),
-      // );
+      console.error(
+        'ERROR 🚀 ~ route.ts:67 ~ error:',
+        error instanceof Error ? error.message : String(error),
+      );
 
       // Handle specific error cases
       if (error instanceof Error) {

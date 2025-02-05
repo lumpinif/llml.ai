@@ -1,7 +1,7 @@
 import { Chat } from '@/components/chat/chat';
 import { temporaryMessages } from '@/components/chat/temporary-chat';
 import { getSelectedModel } from '@/lib/ai/cookies';
-import { generateChatId } from '@/lib/ai/id-generator';
+import { generateUUID } from '@/lib/ai/id-generator';
 
 import { getI18n } from '@/locales/server';
 import { getUserProfileCached } from '@llml/supabase/queries';
@@ -13,7 +13,7 @@ export const metadata = {
 export default async function MainPage() {
   const user_profile = await getUserProfileCached();
   const t = await getI18n();
-  const chatId = generateChatId();
+  const chatId = generateUUID();
   const selectedModelId = await getSelectedModel();
 
   return (

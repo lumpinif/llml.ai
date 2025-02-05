@@ -1,8 +1,14 @@
 'server-only';
 
 import { logger } from '@llml/logger';
+import { supabaseServerClient } from '../clients/server';
 import type { Profile, TypedSupabaseClient } from '../types';
 import { getUserCached } from './cached/profile';
+
+export async function getUser() {
+  const supabase = await supabaseServerClient();
+  return supabase.auth.getUser();
+}
 
 export async function getProfileQuery(
   supabase: TypedSupabaseClient,
@@ -17,12 +23,12 @@ export async function getProfileQuery(
   }
 
   try {
-    const { data: profile } = await supabase
+    const { data: profile, error } = await supabase
       .from('profile')
       .select('*')
       .eq('id', userId)
-      .throwOnError()
       .maybeSingle<Profile>();
+    if (error) throw error;
     return profile;
   } catch (error) {
     logger.error(error);
