@@ -1,9 +1,9 @@
 import { Button } from '@llml/ui/components/ui/button';
 import { ScrollArea } from '@llml/ui/components/ui/scroll-area';
-import { useScrollToBottom } from '@llml/ui/hooks/use-scroll-to-bottom';
 import { cn } from '@llml/ui/lib/utils';
 import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useStickToBottom } from 'use-stick-to-bottom';
 
 type ScrollButtonAlignment = 'left' | 'center' | 'right';
 
@@ -52,15 +52,17 @@ export function ChatMessageArea({
   className,
   scrollButtonAlignment = 'right',
 }: ChatMessageAreaProps) {
-  const [containerRef, showScrollButton, scrollToBottom] =
-    useScrollToBottom<HTMLDivElement>();
+  // const [containerRef, showScrollButton, scrollToBottom] =
+  //   useScrollToBottom<HTMLDivElement>();
+  const { scrollRef, contentRef, scrollToBottom, isAtBottom } =
+    useStickToBottom({ initial: false });
 
   return (
-    <ScrollArea className="relative flex-1">
-      <div ref={containerRef}>
+    <ScrollArea ref={scrollRef} className="relative flex-1">
+      <div ref={contentRef}>
         <div className={cn(className, 'min-h-0')}>{children}</div>
       </div>
-      {showScrollButton && (
+      {!isAtBottom && (
         <ScrollButton
           onClick={scrollToBottom}
           alignment={scrollButtonAlignment}

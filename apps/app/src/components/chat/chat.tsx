@@ -87,8 +87,8 @@ export function Chat({
   return (
     <>
       <MessagesArea messages={messages} isLoading={isLoading}>
-        <pre>data: {JSON.stringify(data, null, 2)}</pre>
-        <pre>messages: {JSON.stringify(messages, null, 2)}</pre>
+        {/* <pre>data: {JSON.stringify(data, null, 2)}</pre>
+        <pre>messages: {JSON.stringify(messages, null, 2)}</pre> */}
         <div className="mx-auto w-full max-w-2xl px-2 py-4">
           <ChatInput
             onStop={stop}
