@@ -1,6 +1,7 @@
 import { generateTitleFromUserMessage } from '@/actions/ai';
 import { generateUUID } from '@/lib/ai/id-generator';
 import { customModel, models } from '@/lib/ai/models';
+
 import {
   getMostRecentUserMessage,
   prepareResponseMessagesForDB,
@@ -10,7 +11,7 @@ import {
   saveMessages,
   saveNewChat,
 } from '@llml/supabase/mutations';
-import { getChatByIdQuery, getUserCached } from '@llml/supabase/queries';
+import { getChatById, getUserCached } from '@llml/supabase/queries';
 
 import type { VisibilityType } from '@llml/supabase/types';
 import { createDataStreamResponse, smoothStream, streamText } from 'ai';
@@ -57,7 +58,7 @@ export async function POST(req: Request) {
   }
 
   // get chat or create a new one
-  const exsitingChat = await getChatByIdQuery({ chat_id: chatId });
+  const exsitingChat = await getChatById({ id: chatId });
   if (!exsitingChat) {
     const title = await generateTitleFromUserMessage({
       model: model,
@@ -66,23 +67,12 @@ export async function POST(req: Request) {
     await saveNewChat({ chat_id: chatId, user_id: user.id, title });
   }
 
-  console.log(
-    '🚀 ~ file: route.ts:83 ~ userMessage.createdAt:',
-    userMessage.createdAt,
-  );
-
-  // save only the last user's message
-  const created_at =
-    userMessage.createdAt && (String(userMessage.createdAt) as string);
-
   await saveMessage({
     chat_id: chatId,
     user_id: user.id,
     id: userMessage.id,
     role: userMessage.role,
     content: userMessage.content,
-    created_at: created_at || new Date().toISOString(),
-    // updated_at: new Date().toISOString(),
     tokens: null,
   });
 
@@ -146,3 +136,36 @@ export async function POST(req: Request) {
     },
   });
 }
+
+// export async function DELETE(request: Request) {
+//   const { searchParams } = new URL(request.url);
+//   const id = searchParams.get('id');
+
+//   if (!id) {
+//     return new Response('Chat Id Not Found', { status: 404 });
+//   }
+//   try {
+//     // get user
+//     const {
+//       data: { user },
+//     } = await getUserCached();
+
+//     if (!user || !user.id) {
+//       return new Response('Unauthorized', { status: 401 });
+//     }
+
+//     const chat = await getChatById({ id });
+
+//     if (chat?.user_id !== user.id) {
+//       return new Response('Unauthorized', { status: 401 });
+//     }
+
+//     await deleteChatById({ id });
+
+//     return new Response('Chat deleted', { status: 200 });
+//   } catch (error) {
+//     return new Response('An error occurred while processing your request', {
+//       status: 500,
+//     });
+//   }
+// }

@@ -3,6 +3,7 @@ import type {
   CoreToolMessage,
   JSONValue,
   Message,
+  ToolInvocation,
 } from 'ai';
 
 import type { Message as DBMessage } from '@llml/supabase/types';
@@ -21,143 +22,87 @@ export function sanitizeUrl(url: string): string {
   return url.replace(/\s+/g, '%20');
 }
 
-// function addToolMessageToChat({
-//   toolMessage,
-//   messages,
-// }: {
-//   toolMessage: CoreToolMessage;
-//   messages: Array<Message>;
-// }): Array<Message> {
-//   return messages.map((message) => {
-//     if (message.toolInvocations) {
-//       return {
-//         ...message,
-//         toolInvocations: message.toolInvocations.map((toolInvocation) => {
-//           const toolResult = toolMessage.content.find(
-//             (tool) => tool.toolCallId === toolInvocation.toolCallId,
-//           );
+/**
+ * Converts database messages to UI messages compatible with the ai-sdk Message format
+ * @param messages - Array of database messages to convert
+ * @returns Array of UI messages
+ */
+export function convertToUIMessages(
+  messages: Array<DBMessage> | undefined,
+): Array<Message> {
+  if (!messages) return [];
 
-//           if (toolResult) {
-//             return {
-//               ...toolInvocation,
-//               state: 'result',
-//               result: toolResult.result,
-//             };
-//           }
+  return messages.reduce((chatMessages: Array<Message>, message) => {
+    let textContent = '';
+    let reasoning: string | undefined;
+    const toolInvocations: Array<ToolInvocation> = [];
 
-//           return toolInvocation;
-//         }),
-//       };
-//     }
+    // Handle content based on its type
+    if (typeof message.content === 'string') {
+      textContent = message.content;
+    } else if (Array.isArray(message.content)) {
+      // Handle array content which may contain text and tool calls
+      for (const content of message.content as Array<{
+        type: string;
+        text?: string;
+        toolCallId?: string;
+        toolName?: string;
+        args?: JSONValue;
+        reasoning?: string;
+      }>) {
+        switch (content.type) {
+          case 'text':
+            textContent += content.text ?? '';
+            break;
+          case 'tool-call':
+            if (content.toolCallId && content.toolName) {
+              toolInvocations.push({
+                state: 'call',
+                toolCallId: content.toolCallId,
+                toolName: content.toolName,
+                args: content.args ?? {},
+              });
+            }
+            break;
+          case 'reasoning':
+            if (content.reasoning) {
+              reasoning = content.reasoning;
+            }
+            break;
+        }
+      }
+    } else if (message.content && typeof message.content === 'object') {
+      // Handle object content
+      const content = message.content as { text?: string; reasoning?: string };
+      textContent = content.text ?? '';
+      reasoning = content.reasoning;
+    }
 
-//     return message;
-//   });
-// }
+    // Ensure role is one of the allowed types
+    const role =
+      message.role === 'system' ||
+      message.role === 'user' ||
+      message.role === 'assistant' ||
+      message.role === 'data'
+        ? message.role
+        : 'assistant';
 
-// export function convertToUIMessages(
-//   messages: Array<ExtendedCoreMessage>,
-// ): Array<Message> {
-//   let pendingAnnotations: JSONValue[] = [];
+    const uiMessage: Message = {
+      id: message.id,
+      role,
+      content: textContent,
+      createdAt: new Date(message.created_at),
+      toolInvocations: toolInvocations.length > 0 ? toolInvocations : undefined,
+    };
 
-//   return messages.reduce((chatMessages: Array<Message>, message) => {
-//     // Handle tool messages
-//     if (message.role === 'tool') {
-//       return addToolMessageToChat({
-//         toolMessage: message as CoreToolMessage,
-//         messages: chatMessages,
-//       });
-//     }
+    if (reasoning) {
+      uiMessage.reasoning = reasoning;
+    }
 
-//     // Store data message content for next assistant message
-//     if (message.role === 'data') {
-//       if (
-//         message.content !== null &&
-//         message.content !== undefined &&
-//         typeof message.content !== 'string' &&
-//         typeof message.content !== 'number' &&
-//         typeof message.content !== 'boolean'
-//       ) {
-//         pendingAnnotations.push(message.content as JSONValue);
-//       }
-//       return chatMessages;
-//     }
-
-//     let textContent = '';
-//     const toolInvocations: Array<ToolInvocation> = [];
-
-//     // Handle message content
-//     if (message.content) {
-//       if (typeof message.content === 'string') {
-//         textContent = message.content;
-//       } else if (Array.isArray(message.content)) {
-//         for (const content of message.content) {
-//           if (content && typeof content === 'object' && 'type' in content) {
-//             if (content.type === 'text' && 'text' in content) {
-//               textContent += content.text;
-//             } else if (
-//               content.type === 'tool-call' &&
-//               'toolCallId' in content &&
-//               'toolName' in content &&
-//               'args' in content
-//             ) {
-//               toolInvocations.push({
-//                 state: 'call',
-//                 toolCallId: content.toolCallId,
-//                 toolName: content.toolName,
-//                 args: content.args,
-//               } as ToolInvocation);
-//             }
-//           }
-//         }
-//       }
-//     }
-
-//     // Create new message
-//     const newMessage: Message = {
-//       id: generateId(),
-//       role: message.role,
-//       content: textContent,
-//       toolInvocations: toolInvocations.length > 0 ? toolInvocations : undefined,
-//       // Add pending annotations if this is an assistant message
-//       ...(message.role === 'assistant' && pendingAnnotations.length > 0
-//         ? { annotations: pendingAnnotations }
-//         : {}),
-//     };
-
-//     chatMessages.push(newMessage);
-
-//     // Clear pending annotations after adding them
-//     if (message.role === 'assistant') {
-//       pendingAnnotations = [];
-//     }
-
-//     return chatMessages;
-//   }, []);
-// }
-
-// export function convertToExtendedCoreMessages(
-//   messages: Message[],
-// ): ExtendedCoreMessage[] {
-//   const result: ExtendedCoreMessage[] = [];
-
-//   for (const message of messages) {
-//     // Convert annotations to data messages
-//     if (message.annotations && message.annotations.length > 0) {
-//       for (const annotation of message.annotations) {
-//         result.push({
-//           role: 'data',
-//           content: annotation,
-//         });
-//       }
-//     }
-
-//     // Convert current message
-//     const converted = convertToCoreMessages([message]);
-//     result.push(...converted);
-//   }
-
-//   return result;
-// }
+    chatMessages.push(uiMessage);
+    return chatMessages;
+  }, []);
+}
 
 type ResponseMessageWithoutId = CoreToolMessage | CoreAssistantMessage;
 type ResponseMessage = ResponseMessageWithoutId & {

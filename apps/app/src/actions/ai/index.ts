@@ -1,7 +1,7 @@
 'use server';
 import { type Message, generateText } from 'ai';
 
-import { type Model, customModel } from '@/lib/ai/models';
+import { DEFAULT_MODEL_NAME, type Model, customModel } from '@/lib/ai/models';
 
 export async function generateTitleFromUserMessage({
   message,
@@ -11,7 +11,7 @@ export async function generateTitleFromUserMessage({
   model?: Model;
 }) {
   const { text: title } = await generateText({
-    model: customModel(model?.apiIdentifier || 'gpt-4o-mini'),
+    model: customModel(DEFAULT_MODEL_NAME),
     system: `\n
     - you will generate a short title based on the first message a user begins a conversation with
     - ensure it is not more than 80 characters long

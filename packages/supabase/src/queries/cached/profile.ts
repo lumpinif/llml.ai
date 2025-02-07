@@ -3,27 +3,29 @@
 import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 import { supabaseServerClient } from '../../clients/server';
+import type { TypedSupabaseClient } from '../../types';
 import { getProfileQuery } from '../profile';
 
 // request-level deduplication cache
-export const getUserCached = cache(async () => {
-  const supabase = await supabaseServerClient();
+export const getUserCached = cache(async (client?: TypedSupabaseClient) => {
+  const supabase = client ?? (await supabaseServerClient());
   return supabase.auth.getUser();
 });
 
-export const getUserProfileCached = cache(async () => {
-  const {
-    data: { user },
-  } = await getUserCached();
+export const getUserProfileCached = cache(
+  async (client?: TypedSupabaseClient) => {
+    const supabase = client ?? (await supabaseServerClient());
+    const {
+      data: { user },
+    } = await getUserCached(supabase);
 
-  if (!user?.id) return null;
+    if (!user?.id) return null;
 
-  const supabase = await supabaseServerClient();
-
-  // Call the function returned by unstable_cache immediately
-  return unstable_cache(
-    () => getProfileQuery(supabase, user.id),
-    ['profile', user.id],
-    { tags: [`profile_${user.id}`], revalidate: 180 },
-  )(); // Call the function to get the actual profile data
-});
+    // Call the function returned by unstable_cache immediately
+    return unstable_cache(
+      () => getProfileQuery(supabase, user.id),
+      ['profile', user.id],
+      { tags: [`profile_${user.id}`], revalidate: 180 },
+    )(); // Call the function to get the actual profile data
+  },
+);

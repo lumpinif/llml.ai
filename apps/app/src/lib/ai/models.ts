@@ -1,5 +1,6 @@
+import { groq } from '@ai-sdk/groq';
 import { openai } from '@ai-sdk/openai';
-import { wrapLanguageModel } from 'ai';
+import { extractReasoningMiddleware, wrapLanguageModel } from 'ai';
 
 import { createDeepSeek } from '@ai-sdk/deepseek';
 import { customMiddleware } from './custom-middleware';
@@ -8,7 +9,21 @@ const deepseek = createDeepSeek({
   apiKey: process.env.DEEPSEEK_API_KEY ?? '',
 });
 
+// simplify this later with registry
 export const customModel = (apiIdentifier: string) => {
+  if (apiIdentifier.startsWith('deepseek-deepseek-r1-distill')) {
+    return wrapLanguageModel({
+      model: groq('deepseek-r1-distill-llama-70b'),
+      middleware: extractReasoningMiddleware({ tagName: 'think' }),
+    });
+  }
+  if (apiIdentifier.startsWith('llama3-70b-8192')) {
+    return wrapLanguageModel({
+      model: groq('llama3-70b-8192'),
+      middleware: customMiddleware,
+    });
+  }
+
   // Use appropriate provider based on model identifier
   const model = apiIdentifier.startsWith('deepseek-')
     ? deepseek(apiIdentifier)
@@ -42,17 +57,29 @@ export const models: readonly Model[] = [
     description: 'For complex, multi-step tasks',
   },
   {
-    id: 'deepseek-chat',
-    label: 'DeepSeek-V3',
-    apiIdentifier: 'deepseek-chat',
-    description: 'DeepSeek-V3 from DeepSeek',
+    id: 'deepseek-r1-distill-llama-70b',
+    label: 'DeepSeek-R1-Distill-Llama-70B',
+    apiIdentifier: 'deepseek-r1-distill-llama-70b',
+    description: 'DeepSeek-R1-Distill-Llama-70B',
   },
   {
-    id: 'deepseek-reasoner',
-    label: 'DeepSeek-R1',
-    apiIdentifier: 'deepseek-reasoner',
-    description: 'DeepSeek-R1 from DeepSeek',
+    id: 'llama3-70b-8192',
+    label: 'Llama3-70b-8192',
+    apiIdentifier: 'llama3-70b-8192',
+    description: 'Llama3-70b-8192',
   },
+  // {
+  //   id: 'deepseek-chat',
+  //   label: 'DeepSeek-V3',
+  //   apiIdentifier: 'deepseek-chat',
+  //   description: 'DeepSeek-V3 from DeepSeek',
+  // },
+  // {
+  //   id: 'deepseek-reasoner',
+  //   label: 'DeepSeek-R1',
+  //   apiIdentifier: 'deepseek-reasoner',
+  //   description: 'DeepSeek-R1 from DeepSeek',
+  // },
 ] as const;
 
-export const DEFAULT_MODEL_NAME: string = 'deepseek-chat';
+export const DEFAULT_MODEL_NAME: string = 'llama3-70b-8192';

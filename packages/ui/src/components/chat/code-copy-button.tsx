@@ -13,7 +13,7 @@ export function CodeCopyButton({
   code,
   className,
 }: { code: string; className?: string }) {
-  const { isCopied, copyToClipboard } = useCopyToClipboard({});
+  const { isCopied, copyToClipboard } = useCopyToClipboard();
 
   return (
     <>

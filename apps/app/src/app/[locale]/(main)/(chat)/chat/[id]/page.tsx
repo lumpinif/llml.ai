@@ -1,6 +1,12 @@
 import { Chat } from '@/components/chat/chat';
 
 import { getSelectedModel } from '@/lib/ai/cookies';
+import { DEFAULT_MODEL_NAME } from '@/lib/ai/models';
+import { convertToUIMessages } from '@/utils/ai';
+import {
+  getChatWithMessagesByChatId,
+  getUserProfileCached,
+} from '@llml/supabase/queries';
 
 export default async function ChatPage({
   params,
@@ -10,14 +16,39 @@ export default async function ChatPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { id: chatId } = await params;
-  const resolvedSearchParams = await searchParams;
   const selectedModelId = await getSelectedModel();
+  const resolvedSearchParams = await searchParams;
+  const user_profile = await getUserProfileCached();
+
+  const chatWithMessages = await getChatWithMessagesByChatId({
+    id: chatId,
+  });
+
+  const initialMessages = convertToUIMessages(chatWithMessages?.message);
+
+  if (!selectedModelId) {
+    return (
+      <>
+        <Chat
+          chatId={chatId}
+          user_id={user_profile?.id}
+          selectedModelId={DEFAULT_MODEL_NAME}
+          initialMessages={initialMessages}
+          // isReadonly={session?.user?.id !== chat.userId}
+        />
+      </>
+    );
+  }
 
   return (
     <>
-      {/* <h1>chatid: {chatId}</h1>  */}
-      {/* <p>q param: {resolvedSearchParams.q}</p> */}
-      <Chat chatId={chatId} selectedModelId={selectedModelId} />
+      <Chat
+        chatId={chatId}
+        user_id={user_profile?.id}
+        selectedModelId={selectedModelId}
+        initialMessages={initialMessages}
+        // isReadonly={session?.user?.id !== chat.userId}
+      />
     </>
   );
 }

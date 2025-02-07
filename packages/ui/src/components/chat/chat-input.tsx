@@ -108,6 +108,7 @@ function ChatInputTextArea({
 
   return (
     <Textarea
+      // autoFocus={true}
       ref={textareaRef}
       {...props}
       value={value}

@@ -109,11 +109,10 @@ export const authActionClient = actionClientWithMeta
     });
   })
   .use(async ({ next, metadata }) => {
+    const supabase = await supabaseServerClient();
     const {
       data: { user },
-    } = await getUserCached();
-
-    const supabase = await supabaseServerClient();
+    } = await getUserCached(supabase);
 
     if (!user?.id) {
       throw new Error('Unauthorized');

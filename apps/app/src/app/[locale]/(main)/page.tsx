@@ -11,9 +11,9 @@ export const metadata = {
 };
 
 export default async function MainPage() {
+  const chatId = generateUUID();
   const user_profile = await getUserProfileCached();
   const t = await getI18n();
-  const chatId = generateUUID();
   const selectedModelId = await getSelectedModel();
 
   return (
@@ -27,6 +27,7 @@ export default async function MainPage() {
       <Chat
         key={chatId}
         chatId={chatId}
+        user_id={user_profile?.id}
         selectedModelId={selectedModelId}
         initialMessages={temporaryMessages}
       />

@@ -2,6 +2,7 @@
 
 import { logger } from '@llml/logger';
 import { supabaseServerClient } from '@llml/supabase/server';
+import { getUserCached } from '../queries';
 import type { Chat, Message as DBMessage, User } from '../types';
 
 export async function saveNewChat({
@@ -14,6 +15,13 @@ export async function saveNewChat({
   title: Chat['title'];
 }) {
   const supabase = await supabaseServerClient();
+  const {
+    data: { user },
+  } = await getUserCached(supabase);
+
+  if (!user) {
+    return new Error('Unauthorized!');
+  }
 
   try {
     const { error } = await supabase.from('chat').insert({
@@ -37,9 +45,15 @@ export async function saveMessage({
   role,
   content,
   tokens,
-  created_at,
-}: Omit<DBMessage, 'updated_at'>) {
+}: Omit<DBMessage, 'created_at' | 'updated_at'>) {
   const supabase = await supabaseServerClient();
+  const {
+    data: { user },
+  } = await getUserCached(supabase);
+
+  if (!user) {
+    return new Error('Unauthorized!');
+  }
 
   try {
     const { error } = await supabase.from('message').insert({
@@ -49,7 +63,6 @@ export async function saveMessage({
       role,
       content,
       tokens,
-      created_at,
     });
     if (error) throw error;
   } catch (error) {
@@ -65,6 +78,13 @@ export async function saveMessages({
   DBmessages: Omit<DBMessage, 'created_at' | 'updated_at'>[];
 }) {
   const supabase = await supabaseServerClient();
+  const {
+    data: { user },
+  } = await getUserCached(supabase);
+
+  if (!user) {
+    return new Error('Unauthorized!');
+  }
 
   try {
     const { error } = await supabase.from('message').insert([...DBmessages]);
@@ -72,6 +92,35 @@ export async function saveMessages({
   } catch (error) {
     logger.error(error);
 
+    throw error;
+  }
+}
+
+export async function deleteChatById({ id }: { id: Chat['id'] }) {
+  try {
+    // // Throw test error
+    // throw new Error('Test error: Delete operation failed');
+
+    const supabase = await supabaseServerClient();
+    const {
+      data: { user },
+      error,
+    } = await getUserCached(supabase);
+
+    if (!user || !user.id) {
+      return new Error('Unauthorized!');
+    }
+
+    if (error) throw error;
+
+    const { error: deleteError } = await supabase
+      .from('chat')
+      .delete()
+      .eq('id', id);
+
+    if (deleteError) throw deleteError;
+  } catch (error) {
+    console.error('Failed to delete chat by id from database');
     throw error;
   }
 }

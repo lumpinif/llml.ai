@@ -5,8 +5,8 @@ import { supabaseServerClient } from '../clients/server';
 import type { Profile, TypedSupabaseClient } from '../types';
 import { getUserCached } from './cached/profile';
 
-export async function getUser() {
-  const supabase = await supabaseServerClient();
+export async function getUser(client?: TypedSupabaseClient) {
+  const supabase = client ?? (await supabaseServerClient());
   return supabase.auth.getUser();
 }
 
@@ -16,7 +16,7 @@ export async function getProfileQuery(
 ) {
   const {
     data: { user },
-  } = await getUserCached();
+  } = await getUserCached(supabase);
 
   if (!user?.id) {
     return null;
