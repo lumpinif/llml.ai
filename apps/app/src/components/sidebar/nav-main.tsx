@@ -1,6 +1,4 @@
 'use client';
-
-import { generateUUID } from '@/lib/ai/id-generator';
 import { Button } from '@llml/ui/components/ui/button';
 import {
   SidebarMenu,

@@ -27,7 +27,7 @@
     "@llml/ui": "workspace:*",
     "@llml/utils": "workspace:*",
     "@radix-ui/react-label": "^2.1.1",
-    "@radix-ui/react-slot": "^1.1.1",
+    "@radix-ui/react-slot": "^1.1.2",
     "@vercel/functions": "^1.6.0",
     "ai": "latest",
     "date-fns": "^4.1.0",

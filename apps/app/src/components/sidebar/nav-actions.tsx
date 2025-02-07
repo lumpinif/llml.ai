@@ -129,12 +129,20 @@ export function NavActions() {
         >
           <Sidebar collapsible="none" className="bg-transparent">
             <SidebarContent>
-              {data.map((group, index) => (
-                <SidebarGroup key={index} className="border-b last:border-none">
+              {data.map((group, groupIndex) => (
+                <SidebarGroup
+                  key={`group-${
+                    // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
+                    groupIndex
+                  }`}
+                  className="border-b last:border-none"
+                >
                   <SidebarGroupContent className="gap-0">
                     <SidebarMenu>
-                      {group.map((item, index) => (
-                        <SidebarMenuItem key={index}>
+                      {group.map((item) => (
+                        <SidebarMenuItem
+                          key={`item-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
+                        >
                           <SidebarMenuButton>
                             <item.icon /> <span>{item.label}</span>
                           </SidebarMenuButton>

@@ -36,9 +36,9 @@ export function TeamSwitcher({
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton className="w-fit px-1.5">
               <div className="flex aspect-square size-5 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-                <activeTeam.logo className="size-3" />
+                {/* <activeTeam.logo className="size-3" /> */}
               </div>
-              <span className="truncate font-semibold">{activeTeam.name}</span>
+              {/* <span className="truncate font-semibold">{activeTeam.name}</span> */}
               <ChevronDown className="opacity-50" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
