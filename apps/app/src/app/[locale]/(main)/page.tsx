@@ -1,5 +1,4 @@
 import { Chat } from '@/components/chat/chat';
-import { temporaryMessages } from '@/components/chat/temporary-chat';
 import { getSelectedModel } from '@/lib/ai/cookies';
 import { generateUUID } from '@/lib/ai/id-generator';
 
