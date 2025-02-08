@@ -29,7 +29,7 @@ export default async function MainPage() {
         chatId={chatId}
         user_id={user_profile?.id}
         selectedModelId={selectedModelId}
-        initialMessages={temporaryMessages}
+        // initialMessages={temporaryMessages}
       />
     </>
   );

@@ -43,6 +43,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@llml/ui/components/ui/sidebar';
+import { TextScramble } from '@llml/ui/components/ui/text-scramble';
 import { useCopyToClipboard } from '@llml/ui/hooks/use-copy-to-clipboard';
 import { useParams, useRouter } from 'next/navigation';
 import { memo } from 'react';
@@ -77,9 +78,9 @@ const PureChatItem = ({
           <MessageSquare className="text-muted-foreground" />
           <span className="flex items-center">
             {chat.isUpdatingTitle && isValidating ? (
-              <span className="animate-pulse text-muted-foreground">
-                updating...
-              </span>
+              <TextScramble as="span" speed={0.01} className="animate-pulse">
+                {chat.title}
+              </TextScramble>
             ) : (
               chat.title
             )}
