@@ -2,9 +2,11 @@
 
 import {
   AudioWaveform,
+  BookOpen,
   Command,
+  FolderClosed,
   MessageCircleQuestion,
-  Search,
+  ScanSearch,
   Settings2,
 } from 'lucide-react';
 import * as React from 'react';
@@ -17,9 +19,9 @@ import {
   SidebarRail,
 } from '@llml/ui/components/ui/sidebar';
 import { NavChatHistory } from './nav-chat-history';
+import { NavHeader } from './nav-header';
 import { NavMain } from './nav-main';
 import { NavSecondary } from './nav-secondary';
-import { TeamSwitcher } from './nav-switcher';
 import { NavWorkspaces } from './nav-workspaces';
 import { SidebarFooterComponent } from './sidebar-footer';
 
@@ -44,9 +46,19 @@ const data = {
   ],
   navMain: [
     {
-      title: 'Search',
-      url: '/',
-      icon: Search,
+      title: 'AI Crawler',
+      url: '/crawl',
+      icon: ScanSearch,
+    },
+    {
+      title: 'Library',
+      url: '/library',
+      icon: BookOpen,
+    },
+    {
+      title: 'Projects',
+      url: '/projects',
+      icon: FolderClosed,
     },
   ],
   navSecondary: [
@@ -200,9 +212,15 @@ export function AppSidebar({
   const user_id = user_profile?.id;
 
   return (
-    <Sidebar variant="inset" className="border-r-0" {...props}>
+    <Sidebar
+      variant="inset"
+      collapsible="icon"
+      className="border-r-0"
+      {...props}
+    >
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        {/* <TeamSwitcher teams={data.teams} /> */}
+        <NavHeader />
         <NavMain items={data.navMain} />
       </SidebarHeader>
       <SidebarContent>
