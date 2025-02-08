@@ -8,8 +8,8 @@
     "lint:fix": "biome lint --write --unsafe",
     "format": "biome format --write .",
     "typecheck": "tsc --noEmit",
-    "gen:schemas": "supabase-to-zod --input src/types/database.types.ts --output src/schemas/index.ts",
-    "gen:types": "supabase gen types --lang=typescript --project-id $PROJECT_ID --schema public > src/types/database.types.ts"
+    "gen:schemas": "supabase-to-zod --input src/types/generated-database.types.ts --output src/schemas/index.ts",
+    "gen:types": "supabase gen types --lang=typescript --project-id $PROJECT_ID --schema public > src/types/generated-database.types.ts"
   },
   "dependencies": {
     "@llml/logger": "workspace:*",

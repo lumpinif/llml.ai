@@ -1,251 +1,236 @@
 'use client';
 
 import {
-  ChevronRight,
+  AudioWaveform,
+  BookOpen,
   Command,
-  Folder,
-  MoreHorizontal,
-  Share,
-  Trash2,
+  FolderClosed,
+  MessageCircleQuestion,
+  ScanSearch,
+  Settings2,
 } from 'lucide-react';
+import * as React from 'react';
 
-import type { Profile } from '@llml/supabase/types';
-
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@llml/ui/components/ui/collapsible';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@llml/ui/components/ui/dropdown-menu';
+import type { Chat, Profile } from '@llml/supabase/types';
 import {
   Sidebar,
   SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
-  SidebarMenu,
-  SidebarMenuAction,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   SidebarRail,
 } from '@llml/ui/components/ui/sidebar';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useMemo } from 'react';
-import { SIDEBARDATA } from './sidebar-data';
+import { NavChatHistory } from './nav-chat-history';
+import { NavHeader } from './nav-header';
+import { NavMain } from './nav-main';
+import { NavSecondary } from './nav-secondary';
+import { NavWorkspaces } from './nav-workspaces';
 import { SidebarFooterComponent } from './sidebar-footer';
 
-export default function AppSideBar({
-  user_profile,
-}: {
+// This is sample data.
+const data = {
+  teams: [
+    {
+      name: 'Acme Inc',
+      logo: Command,
+      plan: 'Enterprise',
+    },
+    {
+      name: 'Acme Corp.',
+      logo: AudioWaveform,
+      plan: 'Startup',
+    },
+    {
+      name: 'Evil Corp.',
+      logo: Command,
+      plan: 'Free',
+    },
+  ],
+  navMain: [
+    {
+      title: 'AI Crawler',
+      url: '/crawl',
+      icon: ScanSearch,
+    },
+    {
+      title: 'Library',
+      url: '/library',
+      icon: BookOpen,
+    },
+    {
+      title: 'Projects',
+      url: '/projects',
+      icon: FolderClosed,
+    },
+  ],
+  navSecondary: [
+    {
+      title: 'Settings',
+      url: '#',
+      icon: Settings2,
+    },
+    {
+      title: 'Help',
+      url: '#',
+      icon: MessageCircleQuestion,
+    },
+  ],
+  favorites: [
+    {
+      name: 'Project Management & Task Tracking',
+      url: '#',
+      emoji: '📊',
+    },
+    {
+      name: 'Family Recipe Collection & Meal Planning',
+      url: '#',
+      emoji: '🍳',
+    },
+    {
+      name: 'Fitness Tracker & Workout Routines',
+      url: '#',
+      emoji: '💪',
+    },
+  ],
+  cookbooks: [
+    {
+      name: 'Personal Life Management',
+      emoji: '🏠',
+      pages: [
+        {
+          name: 'Daily Journal & Reflection',
+          url: '#',
+          emoji: '📔',
+        },
+        {
+          name: 'Health & Wellness Tracker',
+          url: '#',
+          emoji: '🍏',
+        },
+        {
+          name: 'Personal Growth & Learning Goals',
+          url: '#',
+          emoji: '🌟',
+        },
+      ],
+    },
+    {
+      name: 'Professional Development',
+      emoji: '💼',
+      pages: [
+        {
+          name: 'Career Objectives & Milestones',
+          url: '#',
+          emoji: '🎯',
+        },
+        {
+          name: 'Skill Acquisition & Training Log',
+          url: '#',
+          emoji: '🧠',
+        },
+        {
+          name: 'Networking Contacts & Events',
+          url: '#',
+          emoji: '🤝',
+        },
+      ],
+    },
+    {
+      name: 'Creative Projects',
+      emoji: '🎨',
+      pages: [
+        {
+          name: 'Writing Ideas & Story Outlines',
+          url: '#',
+          emoji: '✍️',
+        },
+        {
+          name: 'Art & Design Portfolio',
+          url: '#',
+          emoji: '🖼️',
+        },
+        {
+          name: 'Music Composition & Practice Log',
+          url: '#',
+          emoji: '🎵',
+        },
+      ],
+    },
+    {
+      name: 'Home Management',
+      emoji: '🏡',
+      pages: [
+        {
+          name: 'Household Budget & Expense Tracking',
+          url: '#',
+          emoji: '💰',
+        },
+        {
+          name: 'Home Maintenance Schedule & Tasks',
+          url: '#',
+          emoji: '🔧',
+        },
+        {
+          name: 'Family Calendar & Event Planning',
+          url: '#',
+          emoji: '📅',
+        },
+      ],
+    },
+    {
+      name: 'Travel & Adventure',
+      emoji: '🧳',
+      pages: [
+        {
+          name: 'Trip Planning & Itineraries',
+          url: '#',
+          emoji: '🗺️',
+        },
+        {
+          name: 'Travel Bucket List & Inspiration',
+          url: '#',
+          emoji: '🌎',
+        },
+        {
+          name: 'Travel Journal & Photo Gallery',
+          url: '#',
+          emoji: '📸',
+        },
+      ],
+    },
+  ],
+};
+
+interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   user_profile: Profile | null;
-}) {
-  const currentPath = usePathname();
+  initialChatHistory: Array<Chat> | null;
+}
 
-  // Compute active states for all items
-  const activeStates = useMemo(() => {
-    function checkPathActive(url: string, items?: Array<{ url: string }>) {
-      const samePath = currentPath.startsWith(url);
-      const hasActiveChild = items?.some((subItem) =>
-        currentPath.startsWith(subItem.url),
-      );
-      return samePath || !!hasActiveChild;
-    }
-
-    const mainNav = SIDEBARDATA.navMain.reduce<Record<string, boolean>>(
-      (acc, item) => {
-        acc[item.title] = checkPathActive(item.url, item.items);
-        return acc;
-      },
-      {},
-    );
-
-    const playground = SIDEBARDATA.playground.reduce<Record<string, boolean>>(
-      (acc, item) => {
-        acc[item.title] = checkPathActive(item.url, item.items);
-        return acc;
-      },
-      {},
-    );
-
-    return { mainNav, playground };
-  }, [currentPath]);
+export function AppSidebar({
+  user_profile,
+  initialChatHistory,
+  ...props
+}: AppSidebarProps) {
+  const user_id = user_profile?.id;
 
   return (
-    <Sidebar variant="inset" collapsible="offcanvas">
+    <Sidebar
+      variant="inset"
+      collapsible="icon"
+      className="border-r-0"
+      {...props}
+    >
       <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link href="/" className="hover:cursor-pointer hover:shadow-sm">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-background">
-                  <Command className="size-4" />
-                </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">llml.ai</span>
-                </div>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        {/* <TeamSwitcher teams={data.teams} /> */}
+        <NavHeader />
+        <NavMain items={data.navMain} />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Powered by</SidebarGroupLabel>
-          <SidebarMenu>
-            {SIDEBARDATA.navMain.map((item) => (
-              <Collapsible
-                key={item.title}
-                asChild
-                defaultOpen={activeStates.mainNav[item.title]}
-                className="group/collapsible"
-              >
-                <SidebarMenuItem>
-                  <CollapsibleTrigger asChild>
-                    <SidebarMenuButton tooltip={item.title}>
-                      {item.icon && <item.icon />}
-                      <span className="text-nowrap">{item.title}</span>
-                      <ChevronRight className="ml-auto transition-transform duration-100 group-data-[state=open]/collapsible:rotate-90" />
-                      <span className="sr-only">Toggle</span>
-                    </SidebarMenuButton>
-                  </CollapsibleTrigger>
-                  {item.items?.length ? (
-                    <>
-                      <CollapsibleContent>
-                        <SidebarMenuSub>
-                          {item.items?.map((subItem) => (
-                            <SidebarMenuSubItem key={subItem.title}>
-                              <SidebarMenuSubButton asChild>
-                                <a href={subItem.url}>
-                                  <span>{subItem.title}</span>
-                                </a>
-                              </SidebarMenuSubButton>
-                            </SidebarMenuSubItem>
-                          ))}
-                        </SidebarMenuSub>
-                      </CollapsibleContent>
-                    </>
-                  ) : null}
-                </SidebarMenuItem>
-              </Collapsible>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>Playground</SidebarGroupLabel>
-          <SidebarMenu>
-            {SIDEBARDATA.playground.map((item) => (
-              <Collapsible
-                key={item.title}
-                asChild
-                defaultOpen={activeStates.playground[item.title]}
-                className="group/collapsible"
-              >
-                <SidebarMenuItem>
-                  <CollapsibleTrigger asChild>
-                    <SidebarMenuButton tooltip={item.title}>
-                      {item.icon && <item.icon />}
-                      <span className="text-nowrap">{item.title}</span>
-                      <ChevronRight className="ml-auto transition-transform duration-100 group-data-[state=open]/collapsible:rotate-90" />
-                      <span className="sr-only">Toggle</span>
-                    </SidebarMenuButton>
-                  </CollapsibleTrigger>
-                  {item.items?.length ? (
-                    <>
-                      <CollapsibleContent>
-                        <SidebarMenuSub>
-                          {item.items?.map((subItem) => (
-                            <SidebarMenuSubItem key={subItem.title}>
-                              <SidebarMenuSubButton asChild>
-                                <a href={subItem.url}>
-                                  <span>{subItem.title}</span>
-                                </a>
-                              </SidebarMenuSubButton>
-                            </SidebarMenuSubItem>
-                          ))}
-                        </SidebarMenuSub>
-                      </CollapsibleContent>
-                    </>
-                  ) : null}
-                </SidebarMenuItem>
-              </Collapsible>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>Projects</SidebarGroupLabel>
-          <SidebarMenu>
-            {SIDEBARDATA.projects.map((item) => (
-              <SidebarMenuItem key={item.name}>
-                <SidebarMenuButton asChild>
-                  <a href={item.url}>
-                    <item.icon />
-                    <span>{item.name}</span>
-                  </a>
-                </SidebarMenuButton>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <SidebarMenuAction showOnHover>
-                      <MoreHorizontal />
-                      <span className="sr-only">More</span>
-                    </SidebarMenuAction>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    className="w-48"
-                    side="bottom"
-                    align="end"
-                  >
-                    <DropdownMenuItem>
-                      <Folder className="text-muted-foreground" />
-                      <span>View Project</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <Share className="text-muted-foreground" />
-                      <span>Share Project</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem>
-                      <Trash2 className="text-muted-foreground" />
-                      <span>Delete Project</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </SidebarMenuItem>
-            ))}
-            <SidebarMenuItem>
-              <SidebarMenuButton>
-                <MoreHorizontal />
-                <span>More</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
-        <SidebarGroup className="mt-auto">
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {SIDEBARDATA.navSecondary.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild size="sm">
-                    <a href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {/* <NavFavorites favorites={data.favorites} /> */}
+        <NavChatHistory
+          user_id={user_id}
+          initialChatHistory={initialChatHistory}
+        />
+        <NavWorkspaces cookebooks={data.cookbooks} />
+        <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooterComponent user_profile={user_profile} />
       <SidebarRail />

@@ -80,15 +80,15 @@ export function SidebarFooterComponent({ user_profile }: SidebarFooterProps) {
                 <Avatar className="size-8 rounded-lg">
                   <AvatarImage
                     src={user_profile?.avatar_url ?? undefined}
-                    alt={user_profile?.user_name}
+                    alt={user_profile?.username as string}
                   />
                   <AvatarFallback className="rounded-lg">
-                    {user_profile?.user_name.slice(0, 2).toUpperCase()}
+                    {user_profile?.username?.slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">
-                    {user_profile?.full_name ?? user_profile?.user_name}
+                    {user_profile?.full_name ?? user_profile?.username}
                   </span>
                   <span className="truncate text-xs">
                     {user_profile?.email}
@@ -108,15 +108,15 @@ export function SidebarFooterComponent({ user_profile }: SidebarFooterProps) {
                   <Avatar className="size-8 rounded-lg">
                     <AvatarImage
                       src={user_profile?.avatar_url ?? undefined}
-                      alt={user_profile?.user_name}
+                      alt={user_profile?.username as string}
                     />
                     <AvatarFallback className="rounded-lg">
-                      {user_profile?.user_name.slice(0, 2).toUpperCase()}
+                      {user_profile?.username?.slice(0, 2).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-semibold">
-                      {user_profile?.full_name ?? user_profile?.user_name}
+                      {user_profile?.full_name ?? user_profile?.username}
                     </span>
                     <span className="truncate text-xs">
                       {user_profile?.email}

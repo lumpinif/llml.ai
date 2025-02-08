@@ -1,21 +1,24 @@
-import { getUserProfile } from '@llml/supabase/queries/cached-queries';
-import { Toaster } from '@llml/ui/components/toaster';
+import { getChatsByUserId, getUserProfileCached } from '@llml/supabase/queries';
+import { Toaster } from 'sonner';
+
 import { SidebarInset, SidebarProvider } from '@llml/ui/components/ui/sidebar';
 import { ThemeProvider } from 'next-themes';
 import { cookies } from 'next/headers';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
 import { LayoutHeader } from '../header/layout-header';
-import AppSideBar from '../sidebar/app-sidebar';
-import LayoutWrapper from './layout-wrapper';
+import { AppSidebar } from '../sidebar/app-sidebar';
 
 type ProviderProps = {
   children: ReactNode;
 };
 
 export async function Providers({ children }: ProviderProps) {
-  const user_profile = await getUserProfile();
   const cookieStore = await cookies();
+  const user_profile = await getUserProfileCached();
+  const initialChatHistory = user_profile
+    ? await getChatsByUserId({ user_id: user_profile.id })
+    : [];
 
   const sidebarState = cookieStore.get('sidebar:state')?.value;
   const sidebarWidth = cookieStore.get('sidebar:width')?.value;
@@ -34,14 +37,17 @@ export async function Providers({ children }: ProviderProps) {
         defaultTheme="dark"
         disableTransitionOnChange
       >
+        <Toaster position="top-center" />
         <SidebarProvider defaultOpen={defaultOpen} defaultWidth={sidebarWidth}>
-          <AppSideBar user_profile={user_profile} />
+          <AppSidebar
+            user_profile={user_profile}
+            initialChatHistory={initialChatHistory}
+          />
           <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
             <LayoutHeader />
-            <LayoutWrapper>{children}</LayoutWrapper>
+            {children}
           </SidebarInset>
         </SidebarProvider>
-        <Toaster />
       </ThemeProvider>
     </NuqsAdapter>
   );
