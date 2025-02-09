@@ -5,7 +5,7 @@ import { GeistSans } from 'geist/font/sans';
 import { Providers } from '@/components/providers';
 import { cn } from '@llml/ui/lib/utils';
 import type { Metadata } from 'next';
-import { ViewTransitions } from 'next-view-transitions';
+// import { ViewTransitions } from 'next-view-transitions';
 
 export const metadata: Metadata = {
   title: 'llml',
@@ -25,15 +25,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ViewTransitions>
-      <html lang="en" suppressHydrationWarning>
-        <body
-          className={cn(GeistSans.variable, GeistMono.variable, 'antialiased')}
-          suppressHydrationWarning
-        >
-          <Providers>{children}</Providers>
-        </body>
-      </html>
-    </ViewTransitions>
+    // <ViewTransitions>
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={cn(GeistSans.variable, GeistMono.variable, 'antialiased')}
+        suppressHydrationWarning
+      >
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+    // </ViewTransitions>
   );
 }

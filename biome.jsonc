@@ -4,7 +4,7 @@
     "ignoreUnknown": false,
     "ignore": [
       "**/bun.lockb",
-      "./apps/app/src/lib/editor/react-renderer.tsx",
+      "./apps/main/src/lib/editor/react-renderer.tsx",
       "node_modules",
       "node_modules/**/*",
       ".next",

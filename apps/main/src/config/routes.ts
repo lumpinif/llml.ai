@@ -2,6 +2,8 @@
 // If a user is signed in and tries to access one of these routes, they will be redirected to the home page
 
 export const PUBLIC_ROUTES = [
+  '/',
+  '/crawl',
   '/login',
   '/sign-up',
   '/magic-link',

@@ -1,6 +1,6 @@
 import type { Chat } from '@llml/supabase/types';
 import useSWR from 'swr';
-import { fetcher } from './../utils/fetcher';
+import { fetcher } from '../utils/fetcher';
 
 export function useChatHistory(
   user_id?: string,

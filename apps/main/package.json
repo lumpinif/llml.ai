@@ -1,5 +1,5 @@
 {
-  "name": "@llml/app",
+  "name": "@llml/main",
   "version": "0.1.3",
   "private": true,
   "scripts": {
