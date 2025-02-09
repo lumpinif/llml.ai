@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 
+import type { GroupedChats } from '@/utils/chats';
 import type { Chat, Profile } from '@llml/supabase/types';
 import {
   Sidebar,
@@ -202,11 +203,13 @@ const data = {
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   user_profile: Profile | null;
   initialChatHistory: Array<Chat> | null;
+  groupedChatsByDate: GroupedChats;
 }
 
 export function AppSidebar({
   user_profile,
   initialChatHistory,
+  groupedChatsByDate,
   ...props
 }: AppSidebarProps) {
   const user_id = user_profile?.id;
@@ -228,6 +231,7 @@ export function AppSidebar({
         <NavChatHistory
           user_id={user_id}
           initialChatHistory={initialChatHistory}
+          groupedChatsByDate={groupedChatsByDate}
         />
         <NavWorkspaces cookebooks={data.cookbooks} />
         <NavSecondary items={data.navSecondary} className="mt-auto" />

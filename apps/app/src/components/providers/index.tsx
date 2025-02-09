@@ -1,6 +1,7 @@
 import { getChatsByUserId, getUserProfileCached } from '@llml/supabase/queries';
 import { Toaster } from 'sonner';
 
+import { groupChatsByDate } from '@/utils/chats';
 import { SidebarInset, SidebarProvider } from '@llml/ui/components/ui/sidebar';
 import { ThemeProvider } from 'next-themes';
 import { cookies } from 'next/headers';
@@ -19,6 +20,7 @@ export async function Providers({ children }: ProviderProps) {
   const initialChatHistory = user_profile
     ? await getChatsByUserId({ user_id: user_profile.id })
     : [];
+  const groupedChatsByDate = groupChatsByDate(initialChatHistory);
 
   const sidebarState = cookieStore.get('sidebar:state')?.value;
   const sidebarWidth = cookieStore.get('sidebar:width')?.value;
@@ -42,6 +44,7 @@ export async function Providers({ children }: ProviderProps) {
           <AppSidebar
             user_profile={user_profile}
             initialChatHistory={initialChatHistory}
+            groupedChatsByDate={groupedChatsByDate}
           />
           <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
             <LayoutHeader />

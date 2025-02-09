@@ -13,7 +13,7 @@ import { toast } from 'sonner';
 import type { Chat } from '@llml/supabase/types';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
-import { groupChatsByDate } from '@/utils/chats';
+import type { GroupedChats } from '@/utils/chats';
 import { deleteChatById } from '@llml/supabase/mutations';
 import {
   AlertDialog,
@@ -175,11 +175,13 @@ export const ChatItem = memo(PureChatItem, (prevProps, nextProps) => {
 interface NavChatHistoryProps {
   initialChatHistory: Array<Chat> | null;
   user_id?: string;
+  groupedChatsByDate: GroupedChats;
 }
 
 export function NavChatHistory({
   initialChatHistory,
   user_id,
+  groupedChatsByDate,
 }: NavChatHistoryProps) {
   const router = useRouter();
   const { id: paramsId } = useParams();
@@ -257,11 +259,12 @@ export function NavChatHistory({
         <SidebarMenu>
           <ChatHistoryList
             paramsId={paramsId}
-            chatHistory={chatHistory}
             isMobile={isMobile}
-            setOpenMobile={setOpenMobile}
+            // chatHistory={chatHistory}
             onDelete={handleDelete}
+            setOpenMobile={setOpenMobile}
             isValidating={isValidating}
+            groupedChatsByDate={groupedChatsByDate}
           />
           {chatHistory.length > 10 && (
             <SidebarMenuItem>
@@ -278,28 +281,30 @@ export function NavChatHistory({
 }
 
 interface ChatHistoryProps extends Omit<ChatItemProps, 'chat' | 'isActive'> {
-  chatHistory: Array<Chat>;
+  // chatHistory: Array<Chat>;
   paramsId: string | string[] | undefined;
   isValidating?: boolean;
+  groupedChatsByDate: GroupedChats;
 }
 
 function ChatHistoryList({
-  chatHistory,
+  // chatHistory,
   isMobile,
   onDelete,
   paramsId,
   setOpenMobile,
   isValidating,
+  groupedChatsByDate,
 }: ChatHistoryProps) {
-  const groupedChats = groupChatsByDate(chatHistory);
+  // const groupedChats = groupChatsByDate(chatHistory);
   return (
     <>
-      {groupedChats.today.length > 0 && (
+      {groupedChatsByDate.today.length > 0 && (
         <>
           <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
             Today
           </SidebarGroupLabel>
-          {groupedChats.today.map((chat) => (
+          {groupedChatsByDate.today.map((chat) => (
             <ChatItem
               key={chat.id}
               chat={chat}
@@ -313,12 +318,12 @@ function ChatHistoryList({
         </>
       )}
 
-      {groupedChats.yesterday.length > 0 && (
+      {groupedChatsByDate.yesterday.length > 0 && (
         <>
           <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
             Yesterday
           </SidebarGroupLabel>
-          {groupedChats.yesterday.map((chat) => (
+          {groupedChatsByDate.yesterday.map((chat) => (
             <ChatItem
               key={chat.id}
               chat={chat}
@@ -332,12 +337,12 @@ function ChatHistoryList({
         </>
       )}
 
-      {groupedChats.lastWeek.length > 0 && (
+      {groupedChatsByDate.lastWeek.length > 0 && (
         <>
           <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
             Last 7 days
           </SidebarGroupLabel>
-          {groupedChats.lastWeek.map((chat) => (
+          {groupedChatsByDate.lastWeek.map((chat) => (
             <ChatItem
               key={chat.id}
               chat={chat}
@@ -351,12 +356,12 @@ function ChatHistoryList({
         </>
       )}
 
-      {groupedChats.lastMonth.length > 0 && (
+      {groupedChatsByDate.lastMonth.length > 0 && (
         <>
           <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
             Last 30 days
           </SidebarGroupLabel>
-          {groupedChats.lastMonth.map((chat) => (
+          {groupedChatsByDate.lastMonth.map((chat) => (
             <ChatItem
               key={chat.id}
               chat={chat}
@@ -370,12 +375,12 @@ function ChatHistoryList({
         </>
       )}
 
-      {groupedChats.older.length > 0 && (
+      {groupedChatsByDate.older.length > 0 && (
         <>
           <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
             Older
           </SidebarGroupLabel>
-          {groupedChats.older.map((chat) => (
+          {groupedChatsByDate.older.map((chat) => (
             <ChatItem
               key={chat.id}
               chat={chat}
