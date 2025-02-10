@@ -26,11 +26,11 @@ export function NavFavorites({
   toggleChatFavoriteMutate,
 }: NavChatHistoryProps) {
   const { isMobile, setOpenMobile } = useSidebar();
-  const { id: paramsId } = useParams();
+  const { id: currentParamsId } = useParams();
   const favoritedChats = chatHistory?.filter((chat) => isChatFavorited(chat));
   const { handleDelete, handleToggleFavorite } = useChatHistoryActions({
     user_id,
-    paramsId,
+    currentParamsId,
     deleteChatMutate,
     toggleChatFavoriteMutate,
   });
@@ -49,10 +49,10 @@ export function NavFavorites({
             chat={chat}
             isMobile={isMobile}
             isValidating={isValidating}
-            isActive={chat.id === paramsId}
             onDelete={handleDelete}
-            onToggleFavorite={handleToggleFavorite}
             setOpenMobile={setOpenMobile}
+            currentParamsId={currentParamsId}
+            onToggleFavorite={handleToggleFavorite}
           />
         ))}
         {favoritedChats?.slice(5).length > 0 && (

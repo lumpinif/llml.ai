@@ -1,9 +1,7 @@
 'use client';
 
 import {
-  AudioWaveform,
   BookOpen,
-  Command,
   FolderClosed,
   MessageCircleQuestion,
   ScanSearch,
@@ -24,7 +22,6 @@ import { NavFavorites } from './nav-favorites';
 import { NavHeader } from './nav-header';
 import { NavMain } from './nav-main';
 import { NavSecondary } from './nav-secondary';
-import { NavWorkspaces } from './nav-workspaces';
 import { SidebarFooterComponent } from './sidebar-footer';
 
 const data = {
