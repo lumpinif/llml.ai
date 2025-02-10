@@ -13,7 +13,12 @@ export async function getChatsByUserId({
     const supabase = await supabaseServerClient();
     const { data, error } = await supabase
       .from('chat')
-      .select()
+      .select(`
+        *,
+        user_favorite_chat (
+          user_id
+        )
+      `)
       .eq('user_id', user_id)
       .order('updated_at', { ascending: false });
 

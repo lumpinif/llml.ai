@@ -1,0 +1,64 @@
+import type { Chat } from '@llml/supabase/types';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+
+interface UseChatActionsProps {
+  user_id?: string;
+  paramsId?: string | string[] | undefined;
+  deleteChatMutate: (chatId: Chat['id']) => Promise<Array<Chat> | undefined>;
+  toggleChatFavoriteMutate: (
+    chatId: Chat['id'],
+    isFavorited: boolean,
+  ) => Promise<Array<Chat> | undefined>;
+}
+
+export function useChatHistoryActions({
+  user_id,
+  paramsId,
+  deleteChatMutate,
+  toggleChatFavoriteMutate,
+}: UseChatActionsProps) {
+  const router = useRouter();
+
+  const handleDelete = async (chatId: string) => {
+    if (!user_id) return;
+
+    try {
+      toast.promise(deleteChatMutate(chatId), {
+        loading: 'Deleting chat...',
+        success: () => {
+          if (chatId === paramsId) {
+            router.push('/');
+          }
+          return 'Chat deleted successfully';
+        },
+        error: 'Failed to delete chat',
+      });
+    } catch (error) {
+      console.error('Delete chat error:', error);
+    }
+  };
+
+  const handleToggleFavorite = async (chatId: string, isFavorited: boolean) => {
+    if (!user_id) return;
+
+    try {
+      toast.promise(toggleChatFavoriteMutate(chatId, isFavorited), {
+        loading: isFavorited
+          ? 'Removing from favorites...'
+          : 'Adding to favorites...',
+        success: () => {
+          return isFavorited ? 'Removed from favorites' : 'Added to favorites';
+        },
+        error: 'Failed to update favorite status',
+      });
+    } catch (error) {
+      console.error('Toggle chat favorite error:', error);
+    }
+  };
+
+  return {
+    handleDelete,
+    handleToggleFavorite,
+  };
+}

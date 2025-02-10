@@ -14,16 +14,19 @@ export async function saveNewChat({
   user_id: User['id'];
   title: Chat['title'];
 }) {
-  const supabase = await supabaseServerClient();
-  const {
-    data: { user },
-  } = await getUserCached(supabase);
-
-  if (!user) {
-    return new Error('Unauthorized!');
-  }
-
   try {
+    const supabase = await supabaseServerClient();
+    const {
+      data: { user },
+      error: getUserError,
+    } = await getUserCached(supabase);
+
+    if (!user) {
+      return new Error('Unauthorized!');
+    }
+
+    if (getUserError) throw getUserError;
+
     const { error } = await supabase.from('chat').insert({
       title,
       user_id,
@@ -46,16 +49,19 @@ export async function saveMessage({
   content,
   tokens,
 }: Omit<DBMessage, 'created_at' | 'updated_at'>) {
-  const supabase = await supabaseServerClient();
-  const {
-    data: { user },
-  } = await getUserCached(supabase);
-
-  if (!user) {
-    return new Error('Unauthorized!');
-  }
-
   try {
+    const supabase = await supabaseServerClient();
+    const {
+      data: { user },
+      error: getUserError,
+    } = await getUserCached(supabase);
+
+    if (!user) {
+      return new Error('Unauthorized!');
+    }
+
+    if (getUserError) throw getUserError;
+
     const { error } = await supabase.from('message').insert({
       id,
       chat_id,
@@ -77,16 +83,19 @@ export async function saveMessages({
 }: {
   DBmessages: Omit<DBMessage, 'created_at' | 'updated_at'>[];
 }) {
-  const supabase = await supabaseServerClient();
-  const {
-    data: { user },
-  } = await getUserCached(supabase);
-
-  if (!user) {
-    return new Error('Unauthorized!');
-  }
-
   try {
+    const supabase = await supabaseServerClient();
+    const {
+      data: { user },
+      error: getUserError,
+    } = await getUserCached(supabase);
+
+    if (!user) {
+      return new Error('Unauthorized!');
+    }
+
+    if (getUserError) throw getUserError;
+
     const { error } = await supabase.from('message').insert([...DBmessages]);
     if (error) throw error;
   } catch (error) {
@@ -98,7 +107,7 @@ export async function saveMessages({
 
 export async function deleteChatById({ id }: { id: Chat['id'] }) {
   try {
-    // // Throw test error
+    // Throw test error
     // throw new Error('Test error: Delete operation failed');
 
     const supabase = await supabaseServerClient();
@@ -121,6 +130,46 @@ export async function deleteChatById({ id }: { id: Chat['id'] }) {
     if (deleteError) throw deleteError;
   } catch (error) {
     console.error('Failed to delete chat by id from database');
+    throw error;
+  }
+}
+
+export async function toggleChatFavorite({
+  chat_id,
+  isFavorited,
+}: {
+  chat_id: string;
+  isFavorited: boolean;
+}) {
+  try {
+    const supabase = await supabaseServerClient();
+    const {
+      data: { user },
+      error,
+    } = await getUserCached(supabase);
+
+    if (!user || !user.id) {
+      return new Error('Unauthorized!');
+    }
+
+    if (error) throw error;
+
+    if (!isFavorited) {
+      const { error } = await supabase
+        .from('user_favorite_chat')
+        .upsert({ user_id: user.id, chat_id });
+
+      if (error) throw error;
+    } else {
+      const { error } = await supabase
+        .from('user_favorite_chat')
+        .delete()
+        .match({ user_id: user.id, chat_id });
+
+      if (error) throw error;
+    }
+  } catch (error) {
+    console.error('Failed to update chat favorite status:', error);
     throw error;
   }
 }

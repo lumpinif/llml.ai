@@ -1,20 +1,21 @@
 'use client';
 import {
   Check,
+  Clipboard,
   ExternalLink,
   MessageSquare,
   MoreHorizontal,
-  Share,
+  Star,
+  StarOff,
   Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
-import type { Chat } from '@llml/supabase/types';
+import type { Chat, UserFavoriteChat } from '@llml/supabase/types';
 
-import { useChatHistory } from '@/hooks/use-chat-history';
+import { useChatHistoryActions } from '@/hooks/use-chat-actions';
 import { groupChatsByDate } from '@/utils/chats';
-import { deleteChatById } from '@llml/supabase/mutations';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -45,30 +46,37 @@ import {
 } from '@llml/ui/components/ui/sidebar';
 import { TextScramble } from '@llml/ui/components/ui/text-scramble';
 import { useCopyToClipboard } from '@llml/ui/hooks/use-copy-to-clipboard';
-import { useParams, useRouter } from 'next/navigation';
+import { cn } from '@llml/ui/lib/utils';
+import { useParams } from 'next/navigation';
 import { memo } from 'react';
 
-// for rendering loading state of title updating
-type RealUpdatingChat = Chat & {
+// for rendering loading state of title updating and favorite state
+export type ChatHistoryItem = Chat & {
   isUpdatingTitle?: boolean;
+  user_favorite_chat?: UserFavoriteChat[];
 };
 
 interface ChatItemProps {
-  chat: RealUpdatingChat;
+  chat: ChatHistoryItem;
   isActive: boolean;
   isMobile: boolean;
+  isValidating?: boolean;
   onDelete: (chatId: string) => void;
   setOpenMobile: (open: boolean) => void;
-  isValidating?: boolean;
+  onToggleFavorite: (chatId: string, isFavorited: boolean) => void;
 }
+
+export const isChatFavorited = (chat: ChatHistoryItem) =>
+  Boolean(chat.user_favorite_chat?.length);
 
 const PureChatItem = ({
   chat,
   isActive,
   isMobile,
+  isValidating,
   onDelete,
   setOpenMobile,
-  isValidating,
+  onToggleFavorite,
 }: ChatItemProps) => {
   const { isCopied, copyToClipboard } = useCopyToClipboard();
   return (
@@ -91,7 +99,7 @@ const PureChatItem = ({
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <SidebarMenuAction
-              className="mr-0.5 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="mr-0.5 ring-0 ring-transparent focus-within:ring-0 focus:ring-0 active:ring-0 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               showOnHover={!isActive}
             >
               {isCopied ? <Check /> : <MoreHorizontal />}
@@ -103,6 +111,30 @@ const PureChatItem = ({
             side={isMobile ? 'bottom' : 'right'}
             align={isMobile ? 'end' : 'start'}
           >
+            <DropdownMenuItem
+              onClick={() => onToggleFavorite(chat.id, isChatFavorited(chat))}
+            >
+              {isChatFavorited(chat) ? (
+                <StarOff
+                  className={cn(
+                    'text-muted-foreground',
+                    isChatFavorited(chat) && 'fill-current text-yellow-500',
+                  )}
+                />
+              ) : (
+                <Star
+                  className={cn(
+                    'text-muted-foreground',
+                    isChatFavorited(chat) && 'fill-current text-yellow-500',
+                  )}
+                />
+              )}
+              <span>
+                {isChatFavorited(chat)
+                  ? 'Remove from Favorites'
+                  : 'Add to Favorites'}
+              </span>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href={`/chat/${chat.id}`} target="_blank">
                 <ExternalLink className="text-muted-foreground" />
@@ -115,8 +147,8 @@ const PureChatItem = ({
                 toast.success('Link copied to clipboard');
               }}
             >
-              <Share className="text-muted-foreground" />
-              <span>Share</span>
+              <Clipboard className="text-muted-foreground" />
+              <span>Copy Link</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <AlertDialogTrigger asChild>
@@ -168,6 +200,9 @@ export const ChatItem = memo(PureChatItem, (prevProps, nextProps) => {
   if (prevProps.chat.isUpdatingTitle !== nextProps.chat.isUpdatingTitle)
     return false;
 
+  if (prevProps.chat.user_favorite_chat !== nextProps.chat.user_favorite_chat)
+    return false;
+
   // All other props can be skipped for comparison
   return true;
 });
@@ -178,169 +213,130 @@ interface ChatHistoryProps extends Omit<ChatItemProps, 'chat' | 'isActive'> {
   isValidating?: boolean;
 }
 
-function ChatHistoryList({
-  chatHistory,
+function ChatGroup({
+  label,
+  chats,
+  maxItems,
   isMobile,
-  onDelete,
   paramsId,
-  setOpenMobile,
   isValidating,
-}: ChatHistoryProps) {
-  const groupedChats = groupChatsByDate(chatHistory);
+  onDelete,
+  onToggleFavorite,
+  setOpenMobile,
+}: {
+  label: ChatGroups[0]['label'];
+  chats: Array<Chat>;
+  maxItems: number;
+} & Omit<ChatHistoryProps, 'chatHistory'>) {
+  if (!chats.length) return null;
 
-  // TODO: add max number of items to display
   return (
     <>
-      {groupedChats.today.length > 0 && (
-        <>
-          <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
-            Today
-          </SidebarGroupLabel>
-          {groupedChats.today.map((chat) => (
-            <ChatItem
-              key={chat.id}
-              chat={chat}
-              isMobile={isMobile}
-              onDelete={onDelete}
-              isActive={chat.id === paramsId}
-              setOpenMobile={setOpenMobile}
-              isValidating={isValidating}
-            />
-          ))}
-        </>
-      )}
-
-      {groupedChats.yesterday.length > 0 && (
-        <>
-          <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
-            Yesterday
-          </SidebarGroupLabel>
-          {groupedChats.yesterday.map((chat) => (
-            <ChatItem
-              key={chat.id}
-              chat={chat}
-              isActive={chat.id === paramsId}
-              isMobile={isMobile}
-              onDelete={onDelete}
-              setOpenMobile={setOpenMobile}
-              isValidating={isValidating}
-            />
-          ))}
-        </>
-      )}
-
-      {groupedChats.lastWeek.length > 0 && (
-        <>
-          <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
-            Last 7 days
-          </SidebarGroupLabel>
-          {groupedChats.lastWeek.map((chat) => (
-            <ChatItem
-              key={chat.id}
-              chat={chat}
-              isActive={chat.id === paramsId}
-              isMobile={isMobile}
-              onDelete={onDelete}
-              setOpenMobile={setOpenMobile}
-              isValidating={isValidating}
-            />
-          ))}
-        </>
-      )}
-
-      {groupedChats.lastMonth.length > 0 && (
-        <>
-          <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
-            Last 30 days
-          </SidebarGroupLabel>
-          {groupedChats.lastMonth.map((chat) => (
-            <ChatItem
-              key={chat.id}
-              chat={chat}
-              isActive={chat.id === paramsId}
-              isMobile={isMobile}
-              onDelete={onDelete}
-              setOpenMobile={setOpenMobile}
-              isValidating={isValidating}
-            />
-          ))}
-        </>
-      )}
-
-      {groupedChats.older.length > 0 && (
-        <>
-          <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
-            Older
-          </SidebarGroupLabel>
-          {groupedChats.older.map((chat) => (
-            <ChatItem
-              key={chat.id}
-              chat={chat}
-              isActive={chat.id === paramsId}
-              isMobile={isMobile}
-              onDelete={onDelete}
-              setOpenMobile={setOpenMobile}
-              isValidating={isValidating}
-            />
-          ))}
-        </>
+      <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
+        {label}
+      </SidebarGroupLabel>
+      {chats.slice(0, maxItems).map((chat) => (
+        <ChatItem
+          key={chat.id}
+          chat={chat}
+          isMobile={isMobile}
+          isValidating={isValidating}
+          isActive={chat.id === paramsId}
+          onDelete={onDelete}
+          setOpenMobile={setOpenMobile}
+          onToggleFavorite={onToggleFavorite}
+        />
+      ))}
+      {chats.slice(maxItems).length > 0 && (
+        <SidebarMenuItem>
+          <SidebarMenuButton className="text-sidebar-foreground/70" asChild>
+            <Link href={`/library?tab=${label}`} target="_blank">
+              <MoreHorizontal />
+              <span>More</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
       )}
     </>
   );
 }
 
-interface NavChatHistoryProps {
-  initialChatHistory: Array<Chat> | null;
+export type ChatGroups = {
+  label: 'Today' | 'Yesterday' | 'Last 7 days' | 'Last 30 days' | 'Older';
+  chats: Array<Chat>;
+  maxItems: number;
+}[];
+
+function ChatHistoryList({
+  chatHistory,
+  isMobile,
+  paramsId,
+  isValidating,
+  onDelete,
+  onToggleFavorite,
+  setOpenMobile,
+}: ChatHistoryProps) {
+  const groupedChats = groupChatsByDate(chatHistory);
+
+  // TODO: add typescript types for chatGroups
+  const chatGroups: ChatGroups = [
+    { label: 'Today', chats: groupedChats.today, maxItems: 10 },
+    { label: 'Yesterday', chats: groupedChats.yesterday, maxItems: 2 },
+    { label: 'Last 7 days', chats: groupedChats.lastWeek, maxItems: 3 },
+    { label: 'Last 30 days', chats: groupedChats.lastMonth, maxItems: 3 },
+    { label: 'Older', chats: groupedChats.older, maxItems: 3 },
+  ];
+
+  return (
+    <>
+      {chatGroups.map(({ label, chats, maxItems }) => (
+        <ChatGroup
+          key={label}
+          label={label}
+          chats={chats}
+          maxItems={maxItems}
+          isMobile={isMobile}
+          paramsId={paramsId}
+          isValidating={isValidating}
+          onDelete={onDelete}
+          onToggleFavorite={onToggleFavorite}
+          setOpenMobile={setOpenMobile}
+        />
+      ))}
+    </>
+  );
+}
+
+export interface NavChatHistoryProps {
   user_id?: string;
+  chatHistory?: Array<Chat>;
+  isValidating: boolean;
+  deleteChatMutate: (chatId: Chat['id']) => Promise<Array<Chat> | undefined>;
+  toggleChatFavoriteMutate: (
+    chatId: Chat['id'],
+    isFavorited: boolean,
+  ) => Promise<Array<Chat> | undefined>;
 }
 
 export function NavChatHistory({
-  initialChatHistory,
   user_id,
+  chatHistory,
+  isValidating = false,
+  deleteChatMutate,
+  toggleChatFavoriteMutate,
 }: NavChatHistoryProps) {
-  const router = useRouter();
   const { id: paramsId } = useParams();
   const { isMobile, setOpenMobile } = useSidebar();
 
-  const {
-    data: chatHistory,
-    mutate,
-    isValidating,
-  } = useChatHistory(user_id, initialChatHistory);
+  const { handleDelete, handleToggleFavorite } = useChatHistoryActions({
+    user_id,
+    paramsId,
+    deleteChatMutate,
+    toggleChatFavoriteMutate,
+  });
 
-  const handleDelete = async (chatId: string) => {
-    try {
-      toast.promise(
-        mutate(
-          async (currentChats: Chat[] = []) => {
-            await deleteChatById({ id: chatId });
-            return currentChats.filter((chat) => chat.id !== chatId);
-          },
-          {
-            optimisticData: (currentChats: Chat[] = []) =>
-              currentChats.filter((chat) => chat.id !== chatId),
-            rollbackOnError: (error: unknown) => {
-              // Don't rollback on navigation aborts
-              return error instanceof Error && error.name !== 'AbortError';
-            },
-            revalidate: false,
-          },
-        ),
-        {
-          loading: 'Deleting chat...',
-          success: () => {
-            if (chatId === paramsId) {
-              router.push('/');
-            }
-            return 'Chat deleted successfully';
-          },
-          error: 'Failed to delete chat',
-        },
-      );
-    } catch (error) {
-      console.error('Delete chat error:', error);
-    }
-  };
+  const chatHistoryWithoutFavorites =
+    chatHistory?.filter((chat) => !isChatFavorited(chat)) ?? [];
 
   if (!user_id) {
     return (
@@ -375,19 +371,12 @@ export function NavChatHistory({
           <ChatHistoryList
             paramsId={paramsId}
             isMobile={isMobile}
-            chatHistory={chatHistory}
             onDelete={handleDelete}
-            setOpenMobile={setOpenMobile}
             isValidating={isValidating}
+            setOpenMobile={setOpenMobile}
+            onToggleFavorite={handleToggleFavorite}
+            chatHistory={chatHistoryWithoutFavorites}
           />
-          {chatHistory.length > 10 && (
-            <SidebarMenuItem>
-              <SidebarMenuButton className="text-sidebar-foreground/70">
-                <MoreHorizontal />
-                <span>More</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          )}
         </SidebarMenu>
       </SidebarGroup>
     </>

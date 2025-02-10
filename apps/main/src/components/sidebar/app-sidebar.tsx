@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 
+import { useChatHistory } from '@/hooks/use-chat-history';
 import type { Chat, Profile } from '@llml/supabase/types';
 import {
   Sidebar,
@@ -26,25 +27,7 @@ import { NavSecondary } from './nav-secondary';
 import { NavWorkspaces } from './nav-workspaces';
 import { SidebarFooterComponent } from './sidebar-footer';
 
-// This is sample data.
 const data = {
-  teams: [
-    {
-      name: 'Acme Inc',
-      logo: Command,
-      plan: 'Enterprise',
-    },
-    {
-      name: 'Acme Corp.',
-      logo: AudioWaveform,
-      plan: 'Startup',
-    },
-    {
-      name: 'Evil Corp.',
-      logo: Command,
-      plan: 'Free',
-    },
-  ],
   navMain: [
     {
       title: 'AI Crawler',
@@ -212,6 +195,12 @@ export function AppSidebar({
 }: AppSidebarProps) {
   const user_id = user_profile?.id;
 
+  const {
+    data: chatHistory,
+    deleteChatMutate,
+    toggleChatFavoriteMutate,
+  } = useChatHistory(user_id, initialChatHistory);
+
   return (
     <Sidebar
       variant="inset"
@@ -220,17 +209,24 @@ export function AppSidebar({
       {...props}
     >
       <SidebarHeader>
-        {/* <TeamSwitcher teams={data.teams} /> */}
         <NavHeader />
         <NavMain items={data.navMain} />
       </SidebarHeader>
       <SidebarContent>
-        <NavFavorites favorites={data.favorites} />
+        <NavFavorites
+          user_id={user_id}
+          chatHistory={chatHistory}
+          isValidating={false}
+          deleteChatMutate={deleteChatMutate}
+          toggleChatFavoriteMutate={toggleChatFavoriteMutate}
+        />
         <NavChatHistory
           user_id={user_id}
-          initialChatHistory={initialChatHistory}
+          chatHistory={chatHistory}
+          isValidating={false}
+          deleteChatMutate={deleteChatMutate}
+          toggleChatFavoriteMutate={toggleChatFavoriteMutate}
         />
-        <NavWorkspaces cookebooks={data.cookbooks} />
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooterComponent user_profile={user_profile} />
