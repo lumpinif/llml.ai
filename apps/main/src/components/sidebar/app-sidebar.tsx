@@ -19,6 +19,7 @@ import {
   SidebarRail,
 } from '@llml/ui/components/ui/sidebar';
 import { NavChatHistory } from './nav-chat-history';
+import { NavFavorites } from './nav-favorites';
 import { NavHeader } from './nav-header';
 import { NavMain } from './nav-main';
 import { NavSecondary } from './nav-secondary';
@@ -224,7 +225,7 @@ export function AppSidebar({
         <NavMain items={data.navMain} />
       </SidebarHeader>
       <SidebarContent>
-        {/* <NavFavorites favorites={data.favorites} /> */}
+        <NavFavorites favorites={data.favorites} />
         <NavChatHistory
           user_id={user_id}
           initialChatHistory={initialChatHistory}

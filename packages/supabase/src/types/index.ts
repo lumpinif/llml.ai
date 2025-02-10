@@ -14,6 +14,8 @@ export type Profile = Tables<'profile'>;
 export type Vote = Tables<'vote'>;
 export type Document = Tables<'document'>;
 export type Attachment = Tables<'attachment'>;
+export type UserFavoriteChat = Tables<'user_favorite_chat'>;
 
 export type VisibilityType = Enums<'visibility_type'>;
 export type BlockKind = Enums<'block_kind'>;
+export type MessageRole = Enums<'message_role'>;
