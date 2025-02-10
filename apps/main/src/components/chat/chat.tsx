@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
 import { generateUUID } from '@/lib/ai/id-generator';
+import { useRouter } from 'next/navigation';
 import { MessagesArea } from './messages-area';
 import { ModelSelector } from './model-selector';
 
@@ -35,7 +36,12 @@ export function Chat({
   selectedModelId: string;
   selectedVisibilityType?: VisibilityType;
 }) {
-  const { data: chatHistory, mutate } = useChatHistory(user_id);
+  const {
+    data: chatHistory,
+    mutate,
+    addNewChatMutate,
+  } = useChatHistory(user_id);
+  const router = useRouter();
   const {
     data,
     messages,
@@ -95,10 +101,11 @@ export function Chat({
             populateCache: true,
           },
         );
+        router.refresh();
+      } else {
+        // Force revalidation to get the latest chat history with updated timestamps
+        mutate(undefined, { revalidate: true });
       }
-
-      // Force revalidation to get the latest chat history with updated timestamps
-      mutate(undefined, { revalidate: true });
     },
   });
 
@@ -107,51 +114,14 @@ export function Chat({
 
     const isNewChat = !chatHistory?.find((chat) => chat.id === chatId);
     if (isNewChat) {
-      const now = new Date().toISOString();
-      // Optimistically add new chat with user input as title
-      mutate(
-        async (currentChats: ChatType[] = []) => {
-          const optimisticChat = {
-            id: chatId,
-            title: input.trim(),
-            created_at: now,
-            updated_at: now,
-            last_message_at: now,
-            model: selectedModelId,
-            temperature: 0.7,
-            visibility: selectedVisibilityType ?? 'private',
-            description: null,
-            user_id: '',
-          };
-
-          return [optimisticChat, ...currentChats];
-        },
-        {
-          optimisticData: (currentChats: ChatType[] = []) => {
-            const now = new Date().toISOString();
-            return [
-              {
-                id: chatId,
-                title: input.trim(),
-                created_at: now,
-                updated_at: now,
-                last_message_at: now,
-                model: selectedModelId,
-                temperature: 0.7,
-                visibility: selectedVisibilityType ?? 'private',
-                description: null,
-                user_id: '',
-              },
-              ...currentChats,
-            ];
-          },
-          rollbackOnError: true,
-          populateCache: false,
-          revalidate: false,
-        },
-      );
+      // optimistically add new chat
+      addNewChatMutate({
+        chatId,
+        input,
+        selectedModelId,
+        selectedVisibilityType,
+      });
     }
-
     void append({ content: input, role: 'user' });
     window.history.replaceState({}, '', `/chat/${chatId}`);
     setInput('');
