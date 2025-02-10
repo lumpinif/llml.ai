@@ -175,13 +175,13 @@ export const ChatItem = memo(PureChatItem, (prevProps, nextProps) => {
 interface NavChatHistoryProps {
   initialChatHistory: Array<Chat> | null;
   user_id?: string;
-  groupedChatsByDate: GroupedChats;
+  // groupedChatsByDate: GroupedChats;
 }
 
 export function NavChatHistory({
   initialChatHistory,
   user_id,
-  groupedChatsByDate,
+  // groupedChatsByDate,
 }: NavChatHistoryProps) {
   const router = useRouter();
   const { id: paramsId } = useParams();
@@ -264,7 +264,7 @@ export function NavChatHistory({
             onDelete={handleDelete}
             setOpenMobile={setOpenMobile}
             isValidating={isValidating}
-            groupedChatsByDate={groupedChatsByDate}
+            // groupedChatsByDate={groupedChatsByDate}
           />
           {chatHistory.length > 10 && (
             <SidebarMenuItem>
@@ -284,7 +284,7 @@ interface ChatHistoryProps extends Omit<ChatItemProps, 'chat' | 'isActive'> {
   chatHistory: Array<Chat>;
   paramsId: string | string[] | undefined;
   isValidating?: boolean;
-  groupedChatsByDate: GroupedChats;
+  // groupedChatsByDate: GroupedChats;
 }
 
 function ChatHistoryList({
@@ -294,7 +294,7 @@ function ChatHistoryList({
   paramsId,
   setOpenMobile,
   isValidating,
-  groupedChatsByDate,
+  // groupedChatsByDate,
 }: ChatHistoryProps) {
   const groupedChats = groupChatsByDate(chatHistory);
   return (

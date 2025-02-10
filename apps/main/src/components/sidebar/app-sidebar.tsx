@@ -203,13 +203,13 @@ const data = {
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   user_profile: Profile | null;
   initialChatHistory: Array<Chat> | null;
-  groupedChatsByDate: GroupedChats;
+  // groupedChatsByDate: GroupedChats;
 }
 
 export function AppSidebar({
   user_profile,
   initialChatHistory,
-  groupedChatsByDate,
+  // groupedChatsByDate,
   ...props
 }: AppSidebarProps) {
   const user_id = user_profile?.id;
@@ -231,7 +231,7 @@ export function AppSidebar({
         <NavChatHistory
           user_id={user_id}
           initialChatHistory={initialChatHistory}
-          groupedChatsByDate={groupedChatsByDate}
+          // groupedChatsByDate={groupedChatsByDate}
         />
         <NavWorkspaces cookebooks={data.cookbooks} />
         <NavSecondary items={data.navSecondary} className="mt-auto" />
