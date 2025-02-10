@@ -27,17 +27,15 @@ export const groupChatsByDate = (chats: Array<Chat>): GroupedChats => {
 
   return chats.reduce(
     (groups, chat) => {
-      // Convert UTC database timestamp to local time for display
-      const chatDate = new Date(chat.created_at);
+      const lastModifiedDate = new Date(chat.updated_at);
 
-      // Group chats based on user's local time for better UX
-      if (isToday(chatDate)) {
+      if (isToday(lastModifiedDate)) {
         groups.today.push(chat);
-      } else if (isYesterday(chatDate)) {
+      } else if (isYesterday(lastModifiedDate)) {
         groups.yesterday.push(chat);
-      } else if (chatDate >= oneWeekAgo) {
+      } else if (lastModifiedDate >= oneWeekAgo) {
         groups.lastWeek.push(chat);
-      } else if (chatDate >= oneMonthAgo) {
+      } else if (lastModifiedDate >= oneMonthAgo) {
         groups.lastMonth.push(chat);
       } else {
         groups.older.push(chat);

@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 
-import type { GroupedChats } from '@/utils/chats';
 import type { Chat, Profile } from '@llml/supabase/types';
 import {
   Sidebar,

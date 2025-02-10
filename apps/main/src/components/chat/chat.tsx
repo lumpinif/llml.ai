@@ -72,14 +72,19 @@ export function Chat({
       });
     },
     onFinish: (message) => {
-      const isNewChat = !chatHistory?.find((chat) => chat.id === chatId);
+      if (!message.content.trim()) {
+        toast.error('Received an empty response. Please try again.', {
+          duration: 10000,
+        });
+        setMessages((messages) => messages.filter((m) => m.id !== message.id));
+        return;
+      }
 
-      // Force revalidation to get the AI-generated title
-      // mutate(undefined, { revalidate: true });
+      const isNewChat = !chatHistory?.find((chat) => chat.id === chatId);
 
       if (isNewChat) {
         mutate(
-          async (currentChats: ChatType[] = []) => {
+          (currentChats: ChatType[] = []) => {
             // Mark this chat as updating in the cache
             return currentChats.map((chat) =>
               chat.id === chatId ? { ...chat, isUpdatingTitle: true } : chat,
@@ -92,13 +97,8 @@ export function Chat({
         );
       }
 
-      if (!message.content.trim()) {
-        toast.error('Received an empty response. Please try again.', {
-          duration: 10000,
-        });
-        setMessages((messages) => messages.filter((m) => m.id !== message.id));
-        return;
-      }
+      // Force revalidation to get the latest chat history with updated timestamps
+      mutate(undefined, { revalidate: true });
     },
   });
 
