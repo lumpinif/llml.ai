@@ -13,7 +13,7 @@ import { toast } from 'sonner';
 import type { Chat } from '@llml/supabase/types';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
-import type { GroupedChats } from '@/utils/chats';
+import { type GroupedChats, groupChatsByDate } from '@/utils/chats';
 import { deleteChatById } from '@llml/supabase/mutations';
 import {
   AlertDialog,
@@ -260,7 +260,7 @@ export function NavChatHistory({
           <ChatHistoryList
             paramsId={paramsId}
             isMobile={isMobile}
-            // chatHistory={chatHistory}
+            chatHistory={chatHistory}
             onDelete={handleDelete}
             setOpenMobile={setOpenMobile}
             isValidating={isValidating}
@@ -281,14 +281,14 @@ export function NavChatHistory({
 }
 
 interface ChatHistoryProps extends Omit<ChatItemProps, 'chat' | 'isActive'> {
-  // chatHistory: Array<Chat>;
+  chatHistory: Array<Chat>;
   paramsId: string | string[] | undefined;
   isValidating?: boolean;
   groupedChatsByDate: GroupedChats;
 }
 
 function ChatHistoryList({
-  // chatHistory,
+  chatHistory,
   isMobile,
   onDelete,
   paramsId,
@@ -296,15 +296,15 @@ function ChatHistoryList({
   isValidating,
   groupedChatsByDate,
 }: ChatHistoryProps) {
-  // const groupedChats = groupChatsByDate(chatHistory);
+  const groupedChats = groupChatsByDate(chatHistory);
   return (
     <>
-      {groupedChatsByDate.today.length > 0 && (
+      {groupedChats.today.length > 0 && (
         <>
           <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
             Today
           </SidebarGroupLabel>
-          {groupedChatsByDate.today.map((chat) => (
+          {groupedChats.today.map((chat) => (
             <ChatItem
               key={chat.id}
               chat={chat}
@@ -318,12 +318,12 @@ function ChatHistoryList({
         </>
       )}
 
-      {groupedChatsByDate.yesterday.length > 0 && (
+      {groupedChats.yesterday.length > 0 && (
         <>
           <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
             Yesterday
           </SidebarGroupLabel>
-          {groupedChatsByDate.yesterday.map((chat) => (
+          {groupedChats.yesterday.map((chat) => (
             <ChatItem
               key={chat.id}
               chat={chat}
@@ -337,12 +337,12 @@ function ChatHistoryList({
         </>
       )}
 
-      {groupedChatsByDate.lastWeek.length > 0 && (
+      {groupedChats.lastWeek.length > 0 && (
         <>
           <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
             Last 7 days
           </SidebarGroupLabel>
-          {groupedChatsByDate.lastWeek.map((chat) => (
+          {groupedChats.lastWeek.map((chat) => (
             <ChatItem
               key={chat.id}
               chat={chat}
@@ -356,12 +356,12 @@ function ChatHistoryList({
         </>
       )}
 
-      {groupedChatsByDate.lastMonth.length > 0 && (
+      {groupedChats.lastMonth.length > 0 && (
         <>
           <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
             Last 30 days
           </SidebarGroupLabel>
-          {groupedChatsByDate.lastMonth.map((chat) => (
+          {groupedChats.lastMonth.map((chat) => (
             <ChatItem
               key={chat.id}
               chat={chat}
@@ -375,12 +375,12 @@ function ChatHistoryList({
         </>
       )}
 
-      {groupedChatsByDate.older.length > 0 && (
+      {groupedChats.older.length > 0 && (
         <>
           <SidebarGroupLabel className="px-2 py-1 text-sidebar-foreground/50 text-xs">
             Older
           </SidebarGroupLabel>
-          {groupedChatsByDate.older.map((chat) => (
+          {groupedChats.older.map((chat) => (
             <ChatItem
               key={chat.id}
               chat={chat}
