@@ -10,6 +10,16 @@ export type GroupedChats = {
 };
 
 export const groupChatsByDate = (chats: Array<Chat>): GroupedChats => {
+  if (!chats || !Array.isArray(chats)) {
+    return {
+      today: [],
+      yesterday: [],
+      lastWeek: [],
+      lastMonth: [],
+      older: [],
+    };
+  }
+
   // Use local time for display grouping since that's what makes sense to users
   const now = new Date();
   const oneWeekAgo = subWeeks(now, 1);

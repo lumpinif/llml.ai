@@ -13,7 +13,7 @@ import { toast } from 'sonner';
 import type { Chat } from '@llml/supabase/types';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
-import { type GroupedChats, groupChatsByDate } from '@/utils/chats';
+import { groupChatsByDate } from '@/utils/chats';
 import { deleteChatById } from '@llml/supabase/mutations';
 import {
   AlertDialog,
@@ -172,122 +172,10 @@ export const ChatItem = memo(PureChatItem, (prevProps, nextProps) => {
   return true;
 });
 
-interface NavChatHistoryProps {
-  initialChatHistory: Array<Chat> | null;
-  user_id?: string;
-  // groupedChatsByDate: GroupedChats;
-}
-
-export function NavChatHistory({
-  initialChatHistory,
-  user_id,
-  // groupedChatsByDate,
-}: NavChatHistoryProps) {
-  const router = useRouter();
-  const { id: paramsId } = useParams();
-  const { isMobile, setOpenMobile } = useSidebar();
-
-  const {
-    data: chatHistory,
-    mutate,
-    isValidating,
-  } = useChatHistory(
-    user_id,
-    // initialChatHistory
-  );
-
-  const handleDelete = async (chatId: string) => {
-    try {
-      toast.promise(
-        mutate(
-          async (currentChats: Chat[] = []) => {
-            await deleteChatById({ id: chatId });
-            return currentChats.filter((chat) => chat.id !== chatId);
-          },
-          {
-            optimisticData: (currentChats: Chat[] = []) =>
-              currentChats.filter((chat) => chat.id !== chatId),
-            rollbackOnError: (error: unknown) => {
-              // Don't rollback on navigation aborts
-              return error instanceof Error && error.name !== 'AbortError';
-            },
-            revalidate: false,
-          },
-        ),
-        {
-          loading: 'Deleting chat...',
-          success: () => {
-            if (chatId === paramsId) {
-              router.push('/');
-            }
-            return 'Chat deleted successfully';
-          },
-          error: 'Failed to delete chat',
-        },
-      );
-    } catch (error) {
-      console.error('Delete chat error:', error);
-    }
-  };
-
-  if (!user_id) {
-    return (
-      <SidebarGroup>
-        <SidebarGroupContent>
-          <div className="flex w-full flex-row items-center justify-center gap-2 px-2 text-sm text-zinc-500">
-            Login to save and revisit previous chats!
-          </div>
-        </SidebarGroupContent>
-      </SidebarGroup>
-    );
-  }
-
-  if (!chatHistory || chatHistory.length === 0) {
-    return (
-      <SidebarGroup>
-        <SidebarGroupLabel>Start a conversation</SidebarGroupLabel>
-        <SidebarGroupContent>
-          <div className="flex w-full flex-row items-center justify-center gap-2 px-2 text-muted-foreground text-sm">
-            Your conversations will appear here once you start chatting
-          </div>
-        </SidebarGroupContent>
-      </SidebarGroup>
-    );
-  }
-
-  return (
-    <>
-      <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-        <SidebarGroupLabel>Recent Chats</SidebarGroupLabel>
-        <SidebarMenu>
-          <ChatHistoryList
-            paramsId={paramsId}
-            isMobile={isMobile}
-            chatHistory={chatHistory}
-            onDelete={handleDelete}
-            setOpenMobile={setOpenMobile}
-            isValidating={isValidating}
-            // groupedChatsByDate={groupedChatsByDate}
-          />
-          {chatHistory.length > 10 && (
-            <SidebarMenuItem>
-              <SidebarMenuButton className="text-sidebar-foreground/70">
-                <MoreHorizontal />
-                <span>More</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          )}
-        </SidebarMenu>
-      </SidebarGroup>
-    </>
-  );
-}
-
 interface ChatHistoryProps extends Omit<ChatItemProps, 'chat' | 'isActive'> {
   chatHistory: Array<Chat>;
   paramsId: string | string[] | undefined;
   isValidating?: boolean;
-  // groupedChatsByDate: GroupedChats;
 }
 
 function ChatHistoryList({
@@ -297,9 +185,10 @@ function ChatHistoryList({
   paramsId,
   setOpenMobile,
   isValidating,
-  // groupedChatsByDate,
 }: ChatHistoryProps) {
   const groupedChats = groupChatsByDate(chatHistory);
+
+  // TODO: add max number of items to display
   return (
     <>
       {groupedChats.today.length > 0 && (
@@ -396,6 +285,111 @@ function ChatHistoryList({
           ))}
         </>
       )}
+    </>
+  );
+}
+
+interface NavChatHistoryProps {
+  initialChatHistory: Array<Chat> | null;
+  user_id?: string;
+}
+
+export function NavChatHistory({
+  initialChatHistory,
+  user_id,
+}: NavChatHistoryProps) {
+  const router = useRouter();
+  const { id: paramsId } = useParams();
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  const {
+    data: chatHistory,
+    mutate,
+    isValidating,
+  } = useChatHistory(user_id, initialChatHistory);
+
+  const handleDelete = async (chatId: string) => {
+    try {
+      toast.promise(
+        mutate(
+          async (currentChats: Chat[] = []) => {
+            await deleteChatById({ id: chatId });
+            return currentChats.filter((chat) => chat.id !== chatId);
+          },
+          {
+            optimisticData: (currentChats: Chat[] = []) =>
+              currentChats.filter((chat) => chat.id !== chatId),
+            rollbackOnError: (error: unknown) => {
+              // Don't rollback on navigation aborts
+              return error instanceof Error && error.name !== 'AbortError';
+            },
+            revalidate: false,
+          },
+        ),
+        {
+          loading: 'Deleting chat...',
+          success: () => {
+            if (chatId === paramsId) {
+              router.push('/');
+            }
+            return 'Chat deleted successfully';
+          },
+          error: 'Failed to delete chat',
+        },
+      );
+    } catch (error) {
+      console.error('Delete chat error:', error);
+    }
+  };
+
+  if (!user_id) {
+    return (
+      <SidebarGroup>
+        <SidebarGroupContent>
+          <div className="flex w-full flex-row items-center justify-center gap-2 px-2 text-sm text-zinc-500">
+            Login to save and revisit previous chats!
+          </div>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    );
+  }
+
+  if (!chatHistory || chatHistory.length === 0) {
+    return (
+      <SidebarGroup>
+        <SidebarGroupLabel>Start a conversation</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <div className="flex w-full flex-row items-center justify-center gap-2 px-2 text-muted-foreground text-sm">
+            Your conversations will appear here once you start chatting
+          </div>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    );
+  }
+
+  return (
+    <>
+      <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+        <SidebarGroupLabel>Recent Chats</SidebarGroupLabel>
+        <SidebarMenu>
+          <ChatHistoryList
+            paramsId={paramsId}
+            isMobile={isMobile}
+            chatHistory={chatHistory}
+            onDelete={handleDelete}
+            setOpenMobile={setOpenMobile}
+            isValidating={isValidating}
+          />
+          {chatHistory.length > 10 && (
+            <SidebarMenuItem>
+              <SidebarMenuButton className="text-sidebar-foreground/70">
+                <MoreHorizontal />
+                <span>More</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
+        </SidebarMenu>
+      </SidebarGroup>
     </>
   );
 }

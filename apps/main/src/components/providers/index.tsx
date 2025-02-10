@@ -1,12 +1,12 @@
 import { getChatsByUserId, getUserProfileCached } from '@llml/supabase/queries';
 import { Toaster } from 'sonner';
 
-// import { groupChatsByDate } from '@/utils/chats';
 import { SidebarInset, SidebarProvider } from '@llml/ui/components/ui/sidebar';
 import { ThemeProvider } from 'next-themes';
 import { cookies } from 'next/headers';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
+import { SWRConfig } from 'swr';
 import { LayoutHeader } from '../header/layout-header';
 import { AppSidebar } from '../sidebar/app-sidebar';
 
@@ -20,7 +20,6 @@ export async function Providers({ children }: ProviderProps) {
   const initialChatHistory = user_profile
     ? await getChatsByUserId({ user_id: user_profile.id })
     : [];
-  // const groupedChatsByDate = groupChatsByDate(initialChatHistory);
 
   const sidebarState = cookieStore.get('sidebar:state')?.value;
   const sidebarWidth = cookieStore.get('sidebar:width')?.value;
@@ -32,26 +31,34 @@ export async function Providers({ children }: ProviderProps) {
   }
 
   return (
-    <NuqsAdapter>
-      <ThemeProvider
-        enableSystem
-        attribute="class"
-        defaultTheme="dark"
-        disableTransitionOnChange
-      >
-        <Toaster position="top-center" />
-        <SidebarProvider defaultOpen={defaultOpen} defaultWidth={sidebarWidth}>
-          <AppSidebar
-            user_profile={user_profile}
-            initialChatHistory={initialChatHistory}
-            // groupedChatsByDate={groupedChatsByDate}
-          />
-          <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
-            <LayoutHeader />
-            {children}
-          </SidebarInset>
-        </SidebarProvider>
-      </ThemeProvider>
-    </NuqsAdapter>
+    <SWRConfig
+      value={{
+        fallback: { '/api/ai/chat/history': initialChatHistory },
+      }}
+    >
+      <NuqsAdapter>
+        <ThemeProvider
+          enableSystem
+          attribute="class"
+          defaultTheme="dark"
+          disableTransitionOnChange
+        >
+          <Toaster position="top-center" />
+          <SidebarProvider
+            defaultOpen={defaultOpen}
+            defaultWidth={sidebarWidth}
+          >
+            <AppSidebar
+              user_profile={user_profile}
+              initialChatHistory={initialChatHistory}
+            />
+            <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
+              <LayoutHeader />
+              {children}
+            </SidebarInset>
+          </SidebarProvider>
+        </ThemeProvider>
+      </NuqsAdapter>
+    </SWRConfig>
   );
 }
