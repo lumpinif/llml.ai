@@ -191,7 +191,10 @@ export function NavChatHistory({
     data: chatHistory,
     mutate,
     isValidating,
-  } = useChatHistory(user_id, initialChatHistory);
+  } = useChatHistory(
+    user_id,
+    // initialChatHistory
+  );
 
   const handleDelete = async (chatId: string) => {
     try {

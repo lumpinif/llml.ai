@@ -9,6 +9,8 @@ export function useChatHistory(
   const key = user_id ? ('/api/ai/chat/history' as const) : null;
 
   return useSWR<Array<Chat>>(key, fetcher, {
-    fallbackData: initialData ?? [],
+    fallbackData:
+      // initialData ??
+      [],
   });
 }
