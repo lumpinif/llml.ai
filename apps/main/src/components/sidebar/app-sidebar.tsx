@@ -199,6 +199,7 @@ export function AppSidebar({
     data: chatHistory,
     deleteChatMutate,
     toggleChatFavoriteMutate,
+    isValidating,
   } = useChatHistory(user_id, initialChatHistory);
 
   return (
@@ -216,14 +217,14 @@ export function AppSidebar({
         <NavFavorites
           user_id={user_id}
           chatHistory={chatHistory}
-          isValidating={false}
+          isValidating={isValidating}
           deleteChatMutate={deleteChatMutate}
           toggleChatFavoriteMutate={toggleChatFavoriteMutate}
         />
         <NavChatHistory
           user_id={user_id}
           chatHistory={chatHistory}
-          isValidating={false}
+          isValidating={isValidating}
           deleteChatMutate={deleteChatMutate}
           toggleChatFavoriteMutate={toggleChatFavoriteMutate}
         />

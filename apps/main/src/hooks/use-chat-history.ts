@@ -1,5 +1,5 @@
 import { deleteChatById, toggleChatFavorite } from '@llml/supabase/mutations';
-import type { Chat } from '@llml/supabase/types';
+import type { Chat, VisibilityType } from '@llml/supabase/types';
 import useSWR from 'swr';
 import { fetcher } from '../utils/fetcher';
 
@@ -63,11 +63,65 @@ export function useChatHistory(
       },
     );
 
+  const addNewChatMutate = ({
+    chatId,
+    input,
+    selectedModelId,
+    selectedVisibilityType,
+  }: {
+    chatId: Chat['id'];
+    input: string;
+    selectedModelId: string;
+    selectedVisibilityType: VisibilityType;
+  }) =>
+    mutate(
+      async (currentChats: Chat[] = []) => {
+        const optimisticChat = {
+          id: chatId,
+          title: input.trim(),
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          last_message_at: new Date().toISOString(),
+          model: selectedModelId,
+          temperature: 0.7,
+          visibility: selectedVisibilityType ?? 'private',
+          description: null,
+          user_id: '',
+          isUpdatingTitle: true,
+        };
+
+        // Return optimistic chat without clearing isUpdatingTitle
+        return [optimisticChat, ...currentChats];
+      },
+      {
+        optimisticData: (currentChats: Chat[] = []) => {
+          const optimisticChat = {
+            id: chatId,
+            title: input.trim(),
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            last_message_at: new Date().toISOString(),
+            model: selectedModelId,
+            temperature: 0.7,
+            visibility: selectedVisibilityType ?? 'private',
+            description: null,
+            user_id: '',
+            isUpdatingTitle: true,
+          };
+          return [optimisticChat, ...currentChats];
+        },
+        rollbackOnError: true,
+        populateCache: false,
+        revalidate: false,
+      },
+    );
+
   return {
     ...rest,
     data,
     isValidating,
     mutate,
+    addNewChatMutate,
     deleteChatMutate,
     toggleChatFavoriteMutate,
   };

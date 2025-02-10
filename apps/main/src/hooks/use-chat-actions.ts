@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 
 interface UseChatActionsProps {
   user_id?: string;
-  paramsId?: string | string[] | undefined;
+  currentParamsId?: string | string[] | undefined;
   deleteChatMutate: (chatId: Chat['id']) => Promise<Array<Chat> | undefined>;
   toggleChatFavoriteMutate: (
     chatId: Chat['id'],
@@ -14,7 +14,7 @@ interface UseChatActionsProps {
 
 export function useChatHistoryActions({
   user_id,
-  paramsId,
+  currentParamsId,
   deleteChatMutate,
   toggleChatFavoriteMutate,
 }: UseChatActionsProps) {
@@ -27,7 +27,7 @@ export function useChatHistoryActions({
       toast.promise(deleteChatMutate(chatId), {
         loading: 'Deleting chat...',
         success: () => {
-          if (chatId === paramsId) {
+          if (chatId === currentParamsId) {
             router.push('/');
           }
           return 'Chat deleted successfully';

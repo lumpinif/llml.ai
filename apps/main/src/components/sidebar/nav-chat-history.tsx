@@ -48,19 +48,19 @@ import { TextScramble } from '@llml/ui/components/ui/text-scramble';
 import { useCopyToClipboard } from '@llml/ui/hooks/use-copy-to-clipboard';
 import { cn } from '@llml/ui/lib/utils';
 import { useParams } from 'next/navigation';
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 
 // for rendering loading state of title updating and favorite state
 export type ChatHistoryItem = Chat & {
   isUpdatingTitle?: boolean;
-  user_favorite_chat?: UserFavoriteChat[];
+  user_favorite_chat?: Array<UserFavoriteChat>;
 };
 
 interface ChatItemProps {
   chat: ChatHistoryItem;
-  isActive: boolean;
   isMobile: boolean;
   isValidating?: boolean;
+  currentParamsId: string | string[] | undefined;
   onDelete: (chatId: string) => void;
   setOpenMobile: (open: boolean) => void;
   onToggleFavorite: (chatId: string, isFavorited: boolean) => void;
@@ -69,23 +69,37 @@ interface ChatItemProps {
 export const isChatFavorited = (chat: ChatHistoryItem) =>
   Boolean(chat.user_favorite_chat?.length);
 
+function useFilteredChatHistory(chatHistory: Array<Chat> | undefined) {
+  return useMemo(
+    () => chatHistory?.filter((chat) => !isChatFavorited(chat)) ?? [],
+    [chatHistory],
+  );
+}
+
 const PureChatItem = ({
   chat,
-  isActive,
   isMobile,
   isValidating,
+  currentParamsId,
   onDelete,
-  setOpenMobile,
   onToggleFavorite,
+  setOpenMobile,
 }: ChatItemProps) => {
   const { isCopied, copyToClipboard } = useCopyToClipboard();
+  const showScramble = chat.isUpdatingTitle && isValidating;
+  const isChatActive = chat.id === currentParamsId || chat.isUpdatingTitle;
+
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild isActive={isActive}>
-        <Link href={`/chat/${chat.id}`} onClick={() => setOpenMobile(false)}>
+      <SidebarMenuButton asChild isActive={isChatActive}>
+        <Link
+          href={`/chat/${chat.id}`}
+          onClick={() => setOpenMobile(false)}
+          className={cn(chat.isUpdatingTitle && 'animate-pulse')}
+        >
           <MessageSquare className="text-muted-foreground" />
           <span className="flex items-center">
-            {chat.isUpdatingTitle && isValidating ? (
+            {showScramble ? (
               <TextScramble as="span" speed={0.01} className="animate-pulse">
                 {chat.title}
               </TextScramble>
@@ -100,7 +114,7 @@ const PureChatItem = ({
           <DropdownMenuTrigger asChild>
             <SidebarMenuAction
               className="mr-0.5 ring-0 ring-transparent focus-within:ring-0 focus:ring-0 active:ring-0 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-              showOnHover={!isActive}
+              showOnHover={!isChatActive}
             >
               {isCopied ? <Check /> : <MoreHorizontal />}
               <span className="sr-only">More</span>
@@ -184,8 +198,10 @@ const PureChatItem = ({
 };
 
 export const ChatItem = memo(PureChatItem, (prevProps, nextProps) => {
-  // Re-render if active state changes
-  if (prevProps.isActive !== nextProps.isActive) return false;
+  // Re-render if chat id changes
+  if (prevProps.chat.id !== nextProps.chat.id) return false;
+
+  if (prevProps.currentParamsId !== nextProps.currentParamsId) return false;
 
   // Re-render if mobile state changes (affects dropdown positioning)
   if (prevProps.isMobile !== nextProps.isMobile) return false;
@@ -200,7 +216,8 @@ export const ChatItem = memo(PureChatItem, (prevProps, nextProps) => {
   if (prevProps.chat.isUpdatingTitle !== nextProps.chat.isUpdatingTitle)
     return false;
 
-  if (prevProps.chat.user_favorite_chat !== nextProps.chat.user_favorite_chat)
+  // Re-render if favorite status changes
+  if (isChatFavorited(prevProps.chat) !== isChatFavorited(nextProps.chat))
     return false;
 
   // All other props can be skipped for comparison
@@ -209,8 +226,8 @@ export const ChatItem = memo(PureChatItem, (prevProps, nextProps) => {
 
 interface ChatHistoryProps extends Omit<ChatItemProps, 'chat' | 'isActive'> {
   chatHistory: Array<Chat>;
-  paramsId: string | string[] | undefined;
-  isValidating?: boolean;
+  paramsId?: string | string[] | undefined;
+  isValidating: boolean;
 }
 
 function ChatGroup({
@@ -218,8 +235,8 @@ function ChatGroup({
   chats,
   maxItems,
   isMobile,
-  paramsId,
   isValidating,
+  currentParamsId,
   onDelete,
   onToggleFavorite,
   setOpenMobile,
@@ -241,7 +258,7 @@ function ChatGroup({
           chat={chat}
           isMobile={isMobile}
           isValidating={isValidating}
-          isActive={chat.id === paramsId}
+          currentParamsId={currentParamsId}
           onDelete={onDelete}
           setOpenMobile={setOpenMobile}
           onToggleFavorite={onToggleFavorite}
@@ -270,8 +287,8 @@ export type ChatGroups = {
 function ChatHistoryList({
   chatHistory,
   isMobile,
-  paramsId,
   isValidating,
+  currentParamsId,
   onDelete,
   onToggleFavorite,
   setOpenMobile,
@@ -296,8 +313,8 @@ function ChatHistoryList({
           chats={chats}
           maxItems={maxItems}
           isMobile={isMobile}
-          paramsId={paramsId}
           isValidating={isValidating}
+          currentParamsId={currentParamsId}
           onDelete={onDelete}
           onToggleFavorite={onToggleFavorite}
           setOpenMobile={setOpenMobile}
@@ -321,22 +338,21 @@ export interface NavChatHistoryProps {
 export function NavChatHistory({
   user_id,
   chatHistory,
-  isValidating = false,
+  isValidating,
   deleteChatMutate,
   toggleChatFavoriteMutate,
 }: NavChatHistoryProps) {
-  const { id: paramsId } = useParams();
+  const { id: currentParamsId } = useParams();
   const { isMobile, setOpenMobile } = useSidebar();
 
   const { handleDelete, handleToggleFavorite } = useChatHistoryActions({
     user_id,
-    paramsId,
+    currentParamsId,
     deleteChatMutate,
     toggleChatFavoriteMutate,
   });
 
-  const chatHistoryWithoutFavorites =
-    chatHistory?.filter((chat) => !isChatFavorited(chat)) ?? [];
+  const chatHistoryWithoutFavorites = useFilteredChatHistory(chatHistory);
 
   if (!user_id) {
     return (
@@ -369,11 +385,11 @@ export function NavChatHistory({
         <SidebarGroupLabel>Recent Chats</SidebarGroupLabel>
         <SidebarMenu>
           <ChatHistoryList
-            paramsId={paramsId}
             isMobile={isMobile}
             onDelete={handleDelete}
             isValidating={isValidating}
             setOpenMobile={setOpenMobile}
+            currentParamsId={currentParamsId}
             onToggleFavorite={handleToggleFavorite}
             chatHistory={chatHistoryWithoutFavorites}
           />
