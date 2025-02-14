@@ -38,6 +38,7 @@ export function Metadata() {
   // State to track if an error occurred during fetch
   const [error, setError] = useState(false);
 
+  // consider using SWR here
   useEffect(() => {
     async function fetchMetadata() {
       try {
