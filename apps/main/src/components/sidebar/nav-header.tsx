@@ -15,7 +15,7 @@ import Link from 'next/link';
 export function NavHeader() {
   return (
     <>
-      <SidebarMenu className="mb-2">
+      <SidebarMenu className="my-2">
         <SidebarMenuItem>
           <SidebarMenuButton
             asChild
@@ -39,7 +39,7 @@ export function NavHeader() {
                 href="/"
                 className="flex w-fit items-end gap-2 hover:cursor-pointer"
               >
-                <LLMLLogo className="size-7 pl-1" />
+                <LLMLLogo className="ml-1 size-6" />
                 <div className="grid flex-1 text-left text-sm">
                   <span className="truncate font-semibold">llml.ai</span>
                 </div>

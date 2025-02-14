@@ -19,3 +19,7 @@ export type UserFavoriteChat = Tables<'user_favorite_chat'>;
 export type VisibilityType = Enums<'visibility_type'>;
 export type BlockKind = Enums<'block_kind'>;
 export type MessageRole = Enums<'message_role'>;
+
+export type ChatWithUserFavorite = Chat & {
+  user_favorite_chat: UserFavoriteChat[];
+};

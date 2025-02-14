@@ -1,6 +1,7 @@
 import { getChatsByUserId, getUserProfileCached } from '@llml/supabase/queries';
 import { Toaster } from 'sonner';
 
+import { initialChatHistory } from '@/config/initial-chat-history';
 import { SidebarInset, SidebarProvider } from '@llml/ui/components/ui/sidebar';
 import { ThemeProvider } from 'next-themes';
 import { cookies } from 'next/headers';
@@ -15,25 +16,25 @@ type ProviderProps = {
 };
 
 export async function Providers({ children }: ProviderProps) {
-  const cookieStore = await cookies();
   const user_profile = await getUserProfileCached();
-  const initialChatHistory = user_profile
-    ? await getChatsByUserId({ user_id: user_profile.id })
-    : [];
 
+  const cookieStore = await cookies();
   const sidebarState = cookieStore.get('sidebar:state')?.value;
   const sidebarWidth = cookieStore.get('sidebar:width')?.value;
 
   let defaultOpen = true;
-
   if (sidebarState) {
     defaultOpen = sidebarState === 'true';
   }
 
+  const userChatHistory = user_profile
+    ? await getChatsByUserId({ user_id: user_profile.id })
+    : initialChatHistory;
+
   return (
     <SWRConfig
       value={{
-        fallback: { '/api/ai/chat/history': initialChatHistory },
+        fallback: { '/api/ai/chat/history': userChatHistory },
       }}
     >
       <NuqsAdapter>
@@ -50,7 +51,7 @@ export async function Providers({ children }: ProviderProps) {
           >
             <AppSidebar
               user_profile={user_profile}
-              initialChatHistory={initialChatHistory}
+              initialChatHistory={userChatHistory}
             />
             <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
               <LayoutHeader />

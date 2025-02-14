@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   } = await getUserCached();
 
   if (!user || !user.id) {
-    return new Response('Unauthorized', { status: 401 });
+    return new Response('You need to login to use llml.ai', { status: 401 });
   }
 
   // get user's last message
