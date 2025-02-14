@@ -39,8 +39,9 @@ export function SocialLoginButtons() {
         <Link className="underline-offset-2 hover:underline" href="/login">
           Login with email
         </Link>
+        /
         <Link className="underline-offset-2 hover:underline" href="/magic-link">
-          or Magic Link
+          Magic Link
         </Link>
       </div>
     </div>

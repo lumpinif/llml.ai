@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { LogOut } from '../auth/log-out';
-import { SidebarOptInForm } from './nav-feature-card';
+import { SidebarOptInCard } from './nav-opt-in-card';
 interface SidebarFooterProps {
   user_profile: Profile | null;
 }
@@ -84,7 +84,7 @@ export function SidebarFooterComponent({ user_profile }: SidebarFooterProps) {
         <SidebarFooter className="group-data-[collapsible=icon]:hidden">
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarOptInForm />
+              <SidebarOptInCard />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
