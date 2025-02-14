@@ -33,7 +33,7 @@ const PureMessagesArea = ({
 
               return (
                 <ChatMessage key={message.id} id={message.id}>
-                  <ChatMessageAvatar isLoading={showLoading} />
+                  {/* <ChatMessageAvatar isLoading={showLoading} /> */}
                   <ChatMessageContent
                     isLoading={showLoading}
                     reasoning={message?.reasoning}
