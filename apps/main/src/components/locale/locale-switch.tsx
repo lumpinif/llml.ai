@@ -24,7 +24,7 @@ function LocaleSwitchContent() {
         <Button
           variant="outline"
           size="icon"
-          className="size-7 border-none outline-none"
+          className="size-7 border-none shadow-none outline-none"
         >
           <Icons.Globe className="size-4" />
           <span className="sr-only">Switch language</span>
@@ -55,9 +55,9 @@ export function LocaleSwitch() {
     <Suspense
       fallback={
         <Button
-          variant="outline"
           size="icon"
-          className="size-7 border-none outline-none"
+          variant="outline"
+          className="size-7 border-none shadow-none outline-none"
         >
           <Icons.Globe className="size-4" />
         </Button>

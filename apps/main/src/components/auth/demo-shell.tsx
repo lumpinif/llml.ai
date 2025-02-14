@@ -6,11 +6,16 @@ import { Shell } from '../ui/shell';
 
 export default async function DemoShell({
   children,
-}: { children: React.ReactNode }) {
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   const t = await getI18n();
 
   return (
     <Shell
+      className={className}
       header={{
         title: (
           <header className="flex w-full items-center justify-between">

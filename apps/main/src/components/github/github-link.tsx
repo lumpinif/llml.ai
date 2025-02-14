@@ -10,11 +10,11 @@ export function GithubLink() {
       rel="noopener noreferrer"
       href="https://github.com/lumpinif/llml.ai"
       className={cn(
-        'border-none outline-none',
+        'border-none shadow-none outline-none',
         buttonVariants({
           size: 'icon',
           variant: 'outline',
-          className: 'size-7',
+          className: 'size-7 shadow-none',
         }),
       )}
     >

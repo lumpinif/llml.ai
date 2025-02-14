@@ -355,15 +355,23 @@ export function NavChatHistory({
   const chatHistoryWithoutFavorites = useFilteredChatHistory(chatHistory);
 
   if (!user_id) {
-    return (
-      <SidebarGroup>
-        <SidebarGroupContent>
-          <div className="flex w-full flex-row items-center justify-center gap-2 px-2 text-sm text-zinc-500">
-            Login to save and revisit previous chats!
-          </div>
-        </SidebarGroupContent>
-      </SidebarGroup>
-    );
+    return null;
+    // return (
+    //   <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+    //     <SidebarGroupLabel>Chat History</SidebarGroupLabel>
+    //     <SidebarGroupContent>
+    //       <div className="text-wrap px-2 text-muted-foreground text-sm">
+    //         <Link
+    //           href={'/login'}
+    //           className=" underline-offset-2 hover:text-foreground hover:underline"
+    //         >
+    //           Login
+    //         </Link>{' '}
+    //         <span>to save and revisit previous chats</span>
+    //       </div>
+    //     </SidebarGroupContent>
+    //   </SidebarGroup>
+    // );
   }
 
   if (!chatHistory || chatHistory.length === 0) {

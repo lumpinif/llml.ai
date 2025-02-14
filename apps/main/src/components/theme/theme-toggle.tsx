@@ -23,7 +23,7 @@ export function HeaderThemeToggle() {
     <Button
       variant="outline"
       size="icon"
-      className="size-7 border-none outline-none"
+      className="size-7 border-none shadow-none outline-none"
       onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
     >
       <Sun

@@ -6,8 +6,8 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <section className="w-full max-w-md">
-      <DemoShell>{children}</DemoShell>
+    <section className="flex h-full w-full flex-1 items-center justify-center">
+      <DemoShell className="w-full max-w-md">{children}</DemoShell>
     </section>
   );
 }

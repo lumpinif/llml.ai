@@ -49,17 +49,6 @@ export default async function Login(props: {
         </div>
         <div className="flex w-full items-center justify-between gap-4">
           <form className="w-full">
-            {/* Google login button */}
-            <SubmitButton
-              variant={'outline'}
-              pendingText={t('login.signingIn')}
-              formAction={loginWithGoogleAction}
-              className="flex w-full items-center justify-center gap-2 shadow-md active:scale-[0.98]"
-            >
-              <GoogleIcon /> Google
-            </SubmitButton>
-          </form>
-          <form className="w-full">
             {/* GitHub login button */}
             <SubmitButton
               variant={'outline'}
@@ -68,6 +57,17 @@ export default async function Login(props: {
               className="flex w-full items-center justify-center gap-2 shadow-md active:scale-[0.98]"
             >
               <GithubIcon /> GitHub
+            </SubmitButton>
+          </form>
+          <form className="w-full">
+            {/* Google login button */}
+            <SubmitButton
+              variant={'outline'}
+              pendingText={t('login.signingIn')}
+              formAction={loginWithGoogleAction}
+              className="flex w-full items-center justify-center gap-2 shadow-md active:scale-[0.98]"
+            >
+              <GoogleIcon /> Google
             </SubmitButton>
           </form>
         </div>

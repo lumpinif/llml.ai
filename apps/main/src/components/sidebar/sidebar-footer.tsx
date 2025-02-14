@@ -23,6 +23,11 @@ import {
   SidebarMenuItem,
 } from '@llml/ui/components/ui/sidebar';
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@llml/ui/components/ui/tooltip';
+import {
   BadgeCheck,
   Bell,
   ChevronsUpDown,
@@ -33,6 +38,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { LogOut } from '../auth/log-out';
+import { SidebarOptInForm } from './nav-feature-card';
 interface SidebarFooterProps {
   user_profile: Profile | null;
 }
@@ -40,30 +46,49 @@ interface SidebarFooterProps {
 export function SidebarFooterComponent({ user_profile }: SidebarFooterProps) {
   if (!user_profile) {
     return (
-      <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link href="/login" className="border hover:cursor-pointer">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-foreground">
-                  <LogInIcon className="size-4" />
-                </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">Try to Login</span>
-                </div>
-                <BorderTrail
-                  className="group-data-[collapsible=icon]:hidden"
-                  size={0}
-                  style={{
-                    boxShadow:
-                      '0px 0px 35px 15px hsl(var(--foreground)/48%), 0 0 30px 20px hsl(var(--foreground)/48%), 0 0 30px 15px hsl(var(--foreground)/48%)',
-                  }}
-                />
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
+      <>
+        <SidebarFooter className="group-data-[state=expanded]:hidden">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <SidebarMenuButton size="lg" asChild>
+                    <Link href="/login" className="border hover:cursor-pointer">
+                      <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-foreground">
+                        <LogInIcon className="size-4" />
+                      </div>
+                      <div className="grid flex-1 text-left text-sm leading-tight">
+                        <span className="truncate font-semibold">
+                          Login Here
+                        </span>
+                      </div>
+                      <BorderTrail
+                        className="group-data-[collapsible=icon]:hidden"
+                        size={0}
+                        style={{
+                          boxShadow:
+                            '0px 0px 35px 15px hsl(var(--foreground)/48%), 0 0 30px 20px hsl(var(--foreground)/48%), 0 0 30px 15px hsl(var(--foreground)/48%)',
+                        }}
+                      />
+                    </Link>
+                  </SidebarMenuButton>
+                </TooltipTrigger>
+                <TooltipContent align="start" side="right">
+                  Login Here
+                </TooltipContent>
+              </Tooltip>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+
+        <SidebarFooter className="group-data-[collapsible=icon]:hidden">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarOptInForm />
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </>
     );
   }
 

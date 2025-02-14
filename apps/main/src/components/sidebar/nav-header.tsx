@@ -30,7 +30,7 @@ export function NavHeader() {
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg">
                   <Command className="size-4" />
                 </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
+                <div className="grid flex-1 text-left text-sm">
                   <span className="truncate font-semibold">llml.ai</span>
                 </div>
               </Link>
