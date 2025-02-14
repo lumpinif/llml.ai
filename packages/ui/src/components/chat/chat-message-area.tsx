@@ -75,7 +75,7 @@ export function ChatMessageArea({
         <ScrollButton
           onClick={scrollToBottom}
           alignment={scrollButtonAlignment}
-          className="absolute bottom-4 rounded-full bg-secondary/70 shadow-lg backdrop-blur-md hover:bg-secondary/70"
+          className="absolute bottom-4 rounded-full border bg-background-subtle/70 shadow-lg backdrop-blur transition-transform duration-300 ease-out hover:translate-y-1 hover:bg-secondary/70"
         />
       )}
     </ScrollArea>

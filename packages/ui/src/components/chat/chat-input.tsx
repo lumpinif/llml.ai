@@ -53,7 +53,7 @@ function ChatInput({
       <div
         className={cn(
           variant === 'default' &&
-            'flex w-full flex-col items-end rounded-2xl border border-input bg-transparent p-2 focus-within:outline-none focus-within:ring-1 focus-within:ring-ring',
+            'flex w-full flex-col items-end rounded-2xl border border-input bg-background-subtle p-2 focus-within:outline-none focus-within:ring-1 focus-within:ring-ring',
           variant === 'unstyled' && 'flex w-full items-start gap-2',
           className,
         )}

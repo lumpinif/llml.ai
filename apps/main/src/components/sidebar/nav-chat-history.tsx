@@ -126,7 +126,7 @@ const PureChatItem = ({
             </SidebarMenuAction>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-56 rounded-lg"
+            className="w-56 rounded-lg bg-background-subtle"
             side={isMobile ? 'bottom' : 'right'}
             align={isMobile ? 'end' : 'start'}
           >
