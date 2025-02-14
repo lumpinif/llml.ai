@@ -11,7 +11,6 @@ import remarkMath from 'remark-math';
 import type { BundledLanguage } from 'shiki/bundle/web';
 
 import { bundledLanguages } from 'shiki';
-import { Badge } from '../ui/badge';
 import { CodeCopyButton } from './code-copy-button';
 import { HighlightedCode } from './highlighted-code';
 

@@ -1,10 +1,7 @@
 'use client';
 
 import { MessageCircleQuestion, ScanSearch, Settings2 } from 'lucide-react';
-import {
-  useSelectedLayoutSegment,
-  useSelectedLayoutSegments,
-} from 'next/navigation';
+import { useSelectedLayoutSegments } from 'next/navigation';
 import * as React from 'react';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
