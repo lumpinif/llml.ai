@@ -4,6 +4,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from '@llml/ui/components/ui/sidebar';
 import { cn } from '@llml/ui/lib/utils';
 import { type LucideIcon, Sparkles } from 'lucide-react';
@@ -19,6 +20,7 @@ export function NavMain({
     isActive?: boolean;
   }[];
 }) {
+  const { state } = useSidebar();
   return (
     <SidebarMenu className="gap-2">
       {/* <Form action={`/crawl`}>
@@ -41,11 +43,13 @@ export function NavMain({
       <Form action={`/`}>
         <SidebarMenuButton
           type="submit"
-          size={'lg'}
-          variant={'default'}
+          variant={'outline'}
           className={cn(
-            'w-full gap-2 border hover:text-primary-foreground active:bg-primary/80 active:text-primary-foreground',
-            buttonVariants({ variant: 'default' }),
+            'w-full gap-2 hover:text-primary-foreground active:bg-primary/80 active:text-primary-foreground',
+            buttonVariants({
+              variant: state === 'collapsed' ? 'outline' : 'default',
+              className: '!h-8',
+            }),
           )}
           tooltip={'New chat'}
         >
@@ -55,7 +59,11 @@ export function NavMain({
       </Form>
       {items.map((item) => (
         <SidebarMenuItem key={item.title}>
-          <SidebarMenuButton asChild isActive={item.isActive}>
+          <SidebarMenuButton
+            asChild
+            isActive={item.isActive}
+            tooltip={item.title}
+          >
             <a href={item.url}>
               <item.icon />
               <span>{item.title}</span>

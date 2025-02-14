@@ -1,6 +1,10 @@
 'use client';
 
 import { MessageCircleQuestion, ScanSearch, Settings2 } from 'lucide-react';
+import {
+  useSelectedLayoutSegment,
+  useSelectedLayoutSegments,
+} from 'next/navigation';
 import * as React from 'react';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
@@ -60,6 +64,40 @@ export function AppSidebar({
   ...props
 }: AppSidebarProps) {
   const user_id = user_profile?.id;
+  const segments = useSelectedLayoutSegments();
+
+  const navData = {
+    navMain: [
+      {
+        title: 'AI Crawler',
+        url: '/crawl',
+        icon: ScanSearch,
+        isActive: segments[1] === 'crawl',
+      },
+      // {
+      //   title: 'Library',
+      //   url: '/library',
+      //   icon: BookOpen,
+      // },
+      // {
+      //   title: 'Projects',
+      //   url: '/projects',
+      //   icon: FolderClosed,
+      // },
+    ],
+    navSecondary: [
+      {
+        title: 'Settings',
+        url: '#',
+        icon: Settings2,
+      },
+      {
+        title: 'Help',
+        url: '#',
+        icon: MessageCircleQuestion,
+      },
+    ],
+  };
 
   const {
     data: chatHistory,
@@ -77,7 +115,7 @@ export function AppSidebar({
     >
       <SidebarHeader>
         <NavHeader />
-        <NavMain items={data.navMain} />
+        <NavMain items={navData.navMain} />
       </SidebarHeader>
       <SidebarContent>
         <NavFavorites

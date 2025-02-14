@@ -47,7 +47,7 @@ import {
 import { TextScramble } from '@llml/ui/components/ui/text-scramble';
 import { useCopyToClipboard } from '@llml/ui/hooks/use-copy-to-clipboard';
 import { cn } from '@llml/ui/lib/utils';
-import { useParams } from 'next/navigation';
+import { useParams, useSelectedLayoutSegments } from 'next/navigation';
 import { memo, useMemo } from 'react';
 
 // for rendering loading state of title updating and favorite state
@@ -85,9 +85,14 @@ const PureChatItem = ({
   onToggleFavorite,
   setOpenMobile,
 }: ChatItemProps) => {
+  const segments = useSelectedLayoutSegments();
   const { isCopied, copyToClipboard } = useCopyToClipboard();
   const showScramble = chat.isUpdatingTitle && isValidating;
-  const isChatActive = chat.id === currentParamsId || chat.isUpdatingTitle;
+
+  const isChatActive =
+    segments[3] === chat.id ||
+    chat.id === currentParamsId ||
+    chat.isUpdatingTitle;
 
   return (
     <SidebarMenuItem>
