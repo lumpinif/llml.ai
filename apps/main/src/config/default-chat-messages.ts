@@ -1,6 +1,6 @@
 import type { Message } from 'ai';
 
-export const whyLLMLMessages: Message[] = [
+export const WHY_LLML_MESSAGES: Message[] = [
   {
     id: 'intro-1',
     content: 'What is llml.ai and how can it help me build better products?',

@@ -1,12 +1,13 @@
 import { MarkdownContent } from '@llml/ui/components/chat/markdown-content';
 import { cn } from '@llml/ui/lib/utils';
+import type { UIMessage } from 'ai';
 import { type VariantProps, cva } from 'class-variance-authority';
 import { SparklesIcon, UserIcon } from 'lucide-react';
 import React, { type ReactNode, memo } from 'react';
 import { LoadingTextShimmer } from './loading-text-shimmer';
 import { ReasoningMessage } from './reasoning-message';
 
-const chatMessageVariants = cva('flex gap-4 w-full', {
+export const chatMessageVariants = cva('flex gap-4 w-full', {
   variants: {
     variant: {
       default: '',
@@ -144,7 +145,7 @@ ChatMessageAvatar.displayName = 'ChatMessageAvatar';
 
 // Content component
 
-const chatMessageContentVariants = cva('flex flex-col gap-2', {
+export const chatMessageContentVariants = cva('flex flex-col gap-2', {
   variants: {
     variant: {
       default: 'p-1',
@@ -165,7 +166,7 @@ const chatMessageContentVariants = cva('flex flex-col gap-2', {
     {
       variant: 'bubble',
       type: 'outgoing',
-      className: 'bg-primary text-primary-foreground',
+      className: 'bg-muted text-primary',
     },
   ],
   defaultVariants: {
@@ -178,7 +179,8 @@ interface ChatMessageContentProps extends React.HTMLAttributes<HTMLDivElement> {
   id?: string;
   content: string;
   reasoning?: string;
-  isLoading?: boolean;
+  isStreaming?: boolean;
+  messageRole?: UIMessage['role'];
 }
 
 const ChatMessageContent = memo(
@@ -188,7 +190,8 @@ const ChatMessageContent = memo(
         className,
         content,
         reasoning,
-        isLoading,
+        isStreaming,
+        messageRole,
         id: idProp,
         children,
         ...props
@@ -209,14 +212,22 @@ const ChatMessageContent = memo(
           )}
           {...props}
         >
-          {isLoading && content.length === 0 && !reasoning && (
+          {isStreaming && content.length === 0 && !reasoning && (
             <LoadingTextShimmer />
           )}
           {reasoning && reasoning.length > 0 && (
             <ReasoningMessage id={id} reasoning={reasoning} />
           )}
-          {content.length > 0 && <MarkdownContent id={id} content={content} />}
-          {!isLoading && content.length === 0 && (
+          {content.length > 0 && messageRole !== 'user' ? (
+            <MarkdownContent id={id} content={content} />
+          ) : messageRole === 'user' ? (
+            <div id={id} className="text-balance 4xl:text-lg text-base">
+              {content}
+            </div>
+          ) : (
+            <MarkdownContent id={id} content={content} />
+          )}
+          {!isStreaming && content.length === 0 && (
             <div className="select-none text-muted-foreground">
               Something went wrong, please try again later or switch a model.
             </div>

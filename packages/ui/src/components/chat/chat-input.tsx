@@ -12,7 +12,7 @@ interface ChatInputContextValue {
   value?: string;
   onChange?: React.ChangeEventHandler<HTMLTextAreaElement>;
   onSubmit?: () => void;
-  loading?: boolean;
+  isStreaming?: boolean;
   onStop?: () => void;
   variant?: 'default' | 'unstyled';
   rows?: number;
@@ -34,7 +34,7 @@ function ChatInput({
   value,
   onChange,
   onSubmit,
-  loading,
+  isStreaming,
   onStop,
   rows = 1,
 }: ChatInputProps) {
@@ -42,7 +42,7 @@ function ChatInput({
     value,
     onChange,
     onSubmit,
-    loading,
+    isStreaming,
     onStop,
     variant,
     rows,
@@ -143,11 +143,11 @@ function ChatInputSubmit({
   ...props
 }: ChatInputSubmitProps) {
   const context = useContext(ChatInputContext);
-  const loading = loadingProp ?? context.loading;
+  const isStreaming = loadingProp ?? context.isStreaming;
   const onStop = onStopProp ?? context.onStop;
   const onSubmit = onSubmitProp ?? context.onSubmit;
 
-  if (loading && onStop) {
+  if (isStreaming && onStop) {
     return (
       <Button
         onClick={onStop}

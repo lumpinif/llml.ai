@@ -4,7 +4,7 @@ import type { Chat as ChatType, VisibilityType } from '@llml/supabase/types';
 
 import type { Message } from 'ai';
 
-import { useChat } from 'ai/react';
+import { useChat } from '@ai-sdk/react';
 
 import {
   ChatInput,
@@ -46,7 +46,7 @@ export function Chat({
     data,
     messages,
     input,
-    isLoading,
+    status,
     setMessages,
     stop,
     append,
@@ -109,8 +109,19 @@ export function Chat({
     },
   });
 
+  /**
+   * submitted: The message has been sent to the API and we're awaiting the start of the response stream.
+   * streaming: The response is actively streaming in from the API, receiving chunks of data.
+   * ready: The full response has been received and processed; a new user message can be submitted.
+   * error: An error occurred during the API request, preventing successful completion.
+   */
+  const isStreaming = status === 'streaming';
+  const isSubmitted = status === 'submitted';
+  const isReady = status === 'ready';
+  const isError = status === 'error';
+
   const handleSubmitMessage = () => {
-    if (isLoading || !input.trim()) return;
+    if (isStreaming || !input.trim()) return;
 
     const isNewChat = !chatHistory?.find((chat) => chat.id === chatId);
     if (isNewChat) {
@@ -122,16 +133,17 @@ export function Chat({
         selectedVisibilityType,
       });
     }
-    void append({ content: input, role: 'user' });
+    if (isReady) void append({ content: input, role: 'user' });
     window.history.replaceState({}, '', `/chat/${chatId}`);
-    setInput('');
+    if (!isError) setInput('');
   };
 
   return (
     <>
       <MessagesArea
         messages={messages}
-        isLoading={isLoading}
+        isStreaming={isStreaming}
+        isSubmitted={isSubmitted}
         className={className}
       >
         {/* <pre>{JSON.stringify(chatId)}</pre>
@@ -141,7 +153,7 @@ export function Chat({
           <ChatInput
             onStop={stop}
             value={input}
-            loading={isLoading}
+            isStreaming={isStreaming}
             onChange={handleInputChange}
             onSubmit={handleSubmitMessage}
           >

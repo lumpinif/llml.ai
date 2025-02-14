@@ -1,6 +1,7 @@
 import { Chat } from '@/components/chat/chat';
-import { whyLLMLMessages } from '@/config/default-chat-messages';
+import { WHY_LLML_MESSAGES } from '@/config/default-chat-messages';
 import { initialChatHistory } from '@/config/initial-chat-history';
+import { FULL_MARKDOWN_SHOWCASE } from '@/config/markdown-test';
 
 import { getSelectedModel } from '@/lib/ai/cookies';
 import { DEFAULT_MODEL_NAME } from '@/lib/ai/models';
@@ -20,15 +21,19 @@ export default async function ChatPage({
   const user_profile = await getUserProfileCached();
 
   const { id: chatId } = await params;
-  const isDefaultRoute = initialChatHistory.some((chat) => chat.id === chatId);
+  const defaultChat = initialChatHistory.find((chat) => chat.id === chatId);
 
-  if (isDefaultRoute) {
+  if (defaultChat) {
     return (
       <Chat
         chatId={chatId}
         user_id={user_profile?.id}
         selectedModelId={DEFAULT_MODEL_NAME}
-        initialMessages={whyLLMLMessages}
+        initialMessages={
+          defaultChat?.title === 'Why llml.ai?'
+            ? WHY_LLML_MESSAGES
+            : FULL_MARKDOWN_SHOWCASE
+        }
       />
     );
   }

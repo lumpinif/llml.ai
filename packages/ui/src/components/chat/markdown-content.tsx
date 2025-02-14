@@ -16,7 +16,7 @@ import { CodeCopyButton } from './code-copy-button';
 import { HighlightedCode } from './highlighted-code';
 
 const DEFAULT_PRE_BLOCK_CLASS =
-  'my-4 overflow-x-auto w-fit rounded-xl bg-zinc-950 text-zinc-50 dark:bg-zinc-900 border border-border p-4 text-sm';
+  'my-4 overflow-x-auto w-fit rounded-xl bg-zinc-950 text-zinc-50 dark:bg-zinc-900 border border-border p-4 text-base 4xl:text-lg';
 
 const extractTextContent = (node: React.ReactNode): string => {
   if (typeof node === 'string') {
@@ -49,24 +49,20 @@ const HighlightedPre = memo(
 
     return (
       <div className="group w-fit overflow-hidden rounded-xl border border-border bg-background shadow-sm">
-        <span className="flex w-full items-center justify-between border-b bg-muted p-1 dark:bg-background">
-          <Badge
-            variant={'secondary'}
-            className="text-muted-foreground text-xs capitalize"
-          >
+        <span className="dark:!bg-background !bg-primary flex w-full items-center justify-between border-muted-foreground/80 border-b p-1 dark:border-muted">
+          <div className="rounded px-2 4xl:text-sm text-muted-foreground text-xs">
             {language}
-          </Badge>
+          </div>
           <CodeCopyButton
             code={code}
-            className="text-muted-foreground transition-opacity ease-out group-hover:opacity-100 data-[copied=true]:text-primary data-[copied=false]:opacity-0 data-[copied=true]:opacity-100"
+            className="text-muted-foreground transition-opacity ease-out group-hover:opacity-100 data-[copied=true]:text-primary-foreground data-[copied=false]:opacity-0 data-[copied=true]:opacity-100 dark:data-[copied=true]:text-foreground"
           />
         </span>
         <HighlightedCode
           code={code}
           language={language as BundledLanguage}
           className={cn(
-            'w-fit overflow-x-auto bg-zinc-950 p-4 text-sm text-zinc-50',
-            'dark:!bg-background',
+            'dark:!bg-background !bg-primary w-fit overflow-x-auto p-4 text-foreground',
             className,
           )}
           {...props}
@@ -107,13 +103,14 @@ CodeBlock.displayName = 'CodeBlock';
 
 const components: Partial<Components> = {
   h1: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h1 className="mt-2 scroll-m-20 font-bold text-4xl" {...props}>
+    <h1 className="mb-1 scroll-m-20 font-bold 4xl:text-5xl text-4xl" {...props}>
       {children}
     </h1>
   ),
   h2: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h2
-      className="mt-8 scroll-m-20 border-b pb-2 font-semibold text-2xl tracking-tight first:mt-0"
+      // biome-ignore lint/nursery/useSortedClasses: <explanation>
+      className="mt-8 scroll-m-20 pb-2 font-semibold text-2xl 4xl:text-4xl tracking-tight first:mt-0"
       {...props}
     >
       {children}
@@ -121,7 +118,7 @@ const components: Partial<Components> = {
   ),
   h3: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h3
-      className="mt-4 scroll-m-20 font-semibold text-xl tracking-tight"
+      className="mt-4 scroll-m-20 font-semibold 4xl:text-3xl text-xl tracking-tight"
       {...props}
     >
       {children}
@@ -129,7 +126,7 @@ const components: Partial<Components> = {
   ),
   h4: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h4
-      className="mt-4 scroll-m-20 font-semibold text-lg tracking-tight"
+      className="mt-4 scroll-m-20 font-semibold 4xl:text-2xl text-lg tracking-tight"
       {...props}
     >
       {children}
@@ -137,7 +134,7 @@ const components: Partial<Components> = {
   ),
   h5: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h5
-      className="mt-4 scroll-m-20 font-semibold text-lg tracking-tight"
+      className="mt-4 scroll-m-20 font-semibold 4xl:text-xl text-lg tracking-tight"
       {...props}
     >
       {children}
@@ -145,19 +142,22 @@ const components: Partial<Components> = {
   ),
   h6: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h6
-      className="mt-4 scroll-m-20 font-semibold text-base tracking-tight"
+      className="mt-4 scroll-m-20 font-semibold 4xl:text-lg text-base tracking-tight"
       {...props}
     >
       {children}
     </h6>
   ),
   p: ({ children, ...props }: React.HTMLAttributes<HTMLParagraphElement>) => (
-    <p className="leading-6 [&:not(:first-child)]:mt-4" {...props}>
+    <p
+      className="4xl:text-lg text-base 4xl:leading-8 leading-7 tracking-wide [&:not(:first-child)]:mt-4"
+      {...props}
+    >
       {children}
     </p>
   ),
   strong: ({ children, ...props }: React.HTMLAttributes<HTMLElement>) => (
-    <span className="font-semibold" {...props}>
+    <span className="4xl:font-bold font-semibold" {...props}>
       {children}
     </span>
   ),
@@ -166,7 +166,7 @@ const components: Partial<Components> = {
     ...props
   }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <a
-      className="font-medium underline underline-offset-4"
+      className="4xl:font-bold font-medium underline underline-offset-4 transition-opacity duration-200 ease-out hover:opacity-80"
       target="_blank"
       rel="noreferrer"
       {...props}
@@ -203,7 +203,7 @@ const components: Partial<Components> = {
   table: ({ children, ...props }: React.HTMLAttributes<HTMLTableElement>) => (
     <div className="my-6 w-full overflow-y-auto">
       <table
-        className="relative w-full overflow-hidden border-none text-sm"
+        className="relative w-full overflow-hidden border-none 4xl:text-base text-sm 4xl:leading-8 leading-7 tracking-wide [&:not(:first-child)]:mt-4"
         {...props}
       >
         {children}
@@ -251,7 +251,7 @@ const components: Partial<Components> = {
     return (
       <code
         className={cn(
-          'mx-[0.1rem] rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm',
+          'mx-[0.1rem] rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono 4xl:text-base text-sm',
           className,
         )}
         {...props}
