@@ -30,5 +30,8 @@
     "typecheck": "tsc --noEmit",
     "gen:schemas": "supabase-to-zod --input src/types/generated-database.types.ts --output src/schemas/index.ts",
     "gen:types": "supabase gen types --lang=typescript --project-id $PROJECT_ID --schema public > src/types/generated-database.types.ts"
+  },
+  "resolutions": {
+    "whatwg-url": "^13"
   }
 }
