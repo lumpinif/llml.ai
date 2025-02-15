@@ -3,6 +3,7 @@ import { Toaster } from 'sonner';
 
 import { initialChatHistory } from '@/config/initial-chat-history';
 import { SidebarInset, SidebarProvider } from '@llml/ui/components/ui/sidebar';
+import { TooltipProvider } from '@llml/ui/components/ui/tooltip';
 import { ThemeProvider } from 'next-themes';
 import { cookies } from 'next/headers';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
@@ -44,20 +45,22 @@ export async function Providers({ children }: ProviderProps) {
           defaultTheme="dark"
           disableTransitionOnChange
         >
-          <Toaster position="top-center" />
-          <SidebarProvider
-            defaultOpen={defaultOpen}
-            defaultWidth={sidebarWidth}
-          >
-            <AppSidebar
-              user_profile={user_profile}
-              initialChatHistory={userChatHistory}
-            />
-            <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
-              <LayoutHeader />
-              {children}
-            </SidebarInset>
-          </SidebarProvider>
+          <TooltipProvider>
+            <Toaster position="top-center" />
+            <SidebarProvider
+              defaultOpen={defaultOpen}
+              defaultWidth={sidebarWidth}
+            >
+              <AppSidebar
+                user_profile={user_profile}
+                initialChatHistory={userChatHistory}
+              />
+              <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
+                <LayoutHeader />
+                {children}
+              </SidebarInset>
+            </SidebarProvider>
+          </TooltipProvider>
         </ThemeProvider>
       </NuqsAdapter>
     </SWRConfig>

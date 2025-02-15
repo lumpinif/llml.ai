@@ -15,27 +15,32 @@ import { toast } from 'sonner';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
 import { generateUUID } from '@/lib/ai/id-generator';
+import { cn } from '@llml/ui/lib/utils';
 import { useRouter } from 'next/navigation';
 import { MessagesArea } from './messages-area';
 import { ModelSelector } from './model-selector';
+
+type ChatProps = {
+  chatId: string;
+  query?: string;
+  user_id?: string;
+  className?: string;
+  isOnlyInput?: boolean;
+  selectedModelId: string;
+  initialMessages?: Array<Message>;
+  selectedVisibilityType?: VisibilityType;
+};
 
 export function Chat({
   chatId,
   user_id,
   query,
   className,
+  isOnlyInput,
   selectedModelId,
   initialMessages = [],
   selectedVisibilityType = 'private',
-}: {
-  chatId: string;
-  initialMessages?: Array<Message>;
-  query?: string;
-  user_id?: string;
-  className?: string;
-  selectedModelId: string;
-  selectedVisibilityType?: VisibilityType;
-}) {
+}: ChatProps) {
   const {
     data: chatHistory,
     mutate,
@@ -138,32 +143,49 @@ export function Chat({
     if (!isError) setInput('');
   };
 
+  if (isOnlyInput) {
+    return (
+      <div className={cn('z-50 w-full max-w-2xl 2xl:max-w-4xl', className)}>
+        <ChatInput
+          onStop={stop}
+          value={input}
+          isStreaming={isStreaming}
+          onChange={handleInputChange}
+          onSubmit={handleSubmitMessage}
+        >
+          <ChatInputTextArea />
+          <ChatInputSubmit>
+            <ModelSelector selectedModelId={selectedModelId} />
+          </ChatInputSubmit>
+        </ChatInput>
+      </div>
+    );
+  }
+
   return (
-    <>
-      <MessagesArea
-        messages={messages}
-        isStreaming={isStreaming}
-        isSubmitted={isSubmitted}
-        className={className}
-      >
-        {/* <pre>{JSON.stringify(chatId)}</pre>
+    <MessagesArea
+      messages={messages}
+      isStreaming={isStreaming}
+      isSubmitted={isSubmitted}
+      className={className}
+    >
+      {/* <pre>{JSON.stringify(chatId)}</pre>
         <pre>data: {JSON.stringify(data, null, 2)}</pre>
         <pre>messages: {JSON.stringify(messages, null, 2)}</pre> */}
-        <div className="mx-auto w-full max-w-2xl px-2 py-4 2xl:max-w-4xl">
-          <ChatInput
-            onStop={stop}
-            value={input}
-            isStreaming={isStreaming}
-            onChange={handleInputChange}
-            onSubmit={handleSubmitMessage}
-          >
-            <ChatInputTextArea />
-            <ChatInputSubmit>
-              <ModelSelector selectedModelId={selectedModelId} />
-            </ChatInputSubmit>
-          </ChatInput>
-        </div>
-      </MessagesArea>
-    </>
+      <div className="mx-auto w-full max-w-2xl px-2 py-4 2xl:max-w-4xl">
+        <ChatInput
+          onStop={stop}
+          value={input}
+          isStreaming={isStreaming}
+          onChange={handleInputChange}
+          onSubmit={handleSubmitMessage}
+        >
+          <ChatInputTextArea />
+          <ChatInputSubmit>
+            <ModelSelector selectedModelId={selectedModelId} />
+          </ChatInputSubmit>
+        </ChatInput>
+      </div>
+    </MessagesArea>
   );
 }
