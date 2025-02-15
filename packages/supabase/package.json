@@ -1,26 +1,14 @@
 {
   "name": "@llml/supabase",
   "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "clean": "rm -rf .turbo node_modules",
-    "lint": "biome lint --write .",
-    "lint:fix": "biome lint --write --unsafe",
-    "format": "biome format --write .",
-    "typecheck": "tsc --noEmit",
-    "gen:schemas": "supabase-to-zod --input src/types/generated-database.types.ts --output src/schemas/index.ts",
-    "gen:types": "supabase gen types --lang=typescript --project-id $PROJECT_ID --schema public > src/types/generated-database.types.ts"
-  },
   "dependencies": {
     "@llml/logger": "workspace:*",
     "@llml/utils": "workspace:*",
     "@supabase/ssr": "^0.5.2",
+    "@supabase/supabase-js": "^2.48.1",
     "react": "19.0.0",
     "server-only": "^0.0.1",
     "supabase-to-zod": "^1.0.7"
-  },
-  "devDependencies": {
-    "@supabase/supabase-js": "^2.47.10"
   },
   "exports": {
     "./server": "./src/clients/server.ts",
@@ -32,5 +20,15 @@
     "./schemas": "./src/schemas/index.ts",
     "./auth": "./src/auth/index.ts",
     "./queries/cached-queries": "./src/queries/cached-queries.ts"
+  },
+  "private": true,
+  "scripts": {
+    "clean": "rm -rf .turbo node_modules",
+    "lint": "biome lint --write .",
+    "lint:fix": "biome lint --write --unsafe",
+    "format": "biome format --write .",
+    "typecheck": "tsc --noEmit",
+    "gen:schemas": "supabase-to-zod --input src/types/generated-database.types.ts --output src/schemas/index.ts",
+    "gen:types": "supabase gen types --lang=typescript --project-id $PROJECT_ID --schema public > src/types/generated-database.types.ts"
   }
 }
