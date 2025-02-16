@@ -3,16 +3,23 @@
 import { logger } from '@llml/logger';
 import { supabaseServerClient } from '@llml/supabase/server';
 import { getUserCached } from '../queries';
-import type { Chat, Message as DBMessage, User } from '../types';
+import type {
+  Chat,
+  Message as DBMessage,
+  User,
+  VisibilityType,
+} from '../types';
 
 export async function saveNewChat({
   chat_id,
   user_id,
   title,
+  visibility,
 }: {
   chat_id: string;
   user_id: User['id'];
   title: Chat['title'];
+  visibility: VisibilityType;
 }) {
   try {
     const supabase = await supabaseServerClient();
@@ -31,6 +38,7 @@ export async function saveNewChat({
       title,
       user_id,
       id: chat_id,
+      visibility: visibility,
     });
 
     if (error) throw error;
@@ -47,7 +55,7 @@ export async function saveMessage({
   user_id,
   role,
   content,
-  tokens,
+  parts,
 }: Omit<DBMessage, 'created_at' | 'updated_at'>) {
   try {
     const supabase = await supabaseServerClient();
@@ -68,7 +76,7 @@ export async function saveMessage({
       user_id,
       role,
       content,
-      tokens,
+      parts,
     });
     if (error) throw error;
   } catch (error) {

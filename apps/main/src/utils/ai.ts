@@ -1,9 +1,19 @@
+import type { LanguageModelV1FinishReason } from '@ai-sdk/provider';
+import type {
+  ReasoningUIPart,
+  SourceUIPart,
+  TextUIPart,
+  ToolInvocationUIPart,
+} from '@ai-sdk/ui-utils';
 import type {
   CoreAssistantMessage,
   CoreToolMessage,
   JSONValue,
+  LanguageModelUsage,
   Message,
   ToolInvocation,
+  ToolResultPart,
+  UIMessage,
 } from 'ai';
 
 import type { Message as DBMessage } from '@llml/supabase/types';
@@ -27,81 +37,64 @@ export function sanitizeUrl(url: string): string {
  * @param messages - Array of database messages to convert
  * @returns Array of UI messages
  */
+
 export function convertToUIMessages(
   messages: Array<DBMessage> | undefined,
-): Array<Message> {
+): Array<UIMessage> {
   if (!messages) return [];
 
-  return messages.reduce((chatMessages: Array<Message>, message) => {
-    let textContent = '';
-    let reasoning: string | undefined;
-    const toolInvocations: Array<ToolInvocation> = [];
+  return messages.reduce(
+    (chatMessages: Array<UIMessage>, message) => {
+      // Handle content based on its type
+      let textContent = '';
+      const parts: Array<
+        TextUIPart | ReasoningUIPart | ToolInvocationUIPart | SourceUIPart
+      > = [];
 
-    // Handle content based on its type
-    if (typeof message.content === 'string') {
-      textContent = message.content;
-    } else if (Array.isArray(message.content)) {
-      // Handle array content which may contain text and tool calls
-      for (const content of message.content as Array<{
-        type: string;
-        text?: string;
-        toolCallId?: string;
-        toolName?: string;
-        args?: JSONValue;
-        reasoning?: string;
-      }>) {
-        switch (content.type) {
-          case 'text':
-            textContent += content.text ?? '';
-            break;
-          case 'tool-call':
-            if (content.toolCallId && content.toolName) {
-              toolInvocations.push({
-                state: 'call',
-                toolCallId: content.toolCallId,
-                toolName: content.toolName,
-                args: content.args ?? {},
-              });
-            }
-            break;
-          case 'reasoning':
-            if (content.reasoning) {
-              reasoning = content.reasoning;
-            }
-            break;
-        }
+      // Handle string content
+      if (typeof message.content === 'string') {
+        textContent = message.content;
+        parts.push({ type: 'text', text: message.content });
       }
-    } else if (message.content && typeof message.content === 'object') {
-      // Handle object content
-      const content = message.content as { text?: string; reasoning?: string };
-      textContent = content.text ?? '';
-      reasoning = content.reasoning;
-    }
 
-    // Ensure role is one of the allowed types
-    const role =
-      message.role === 'system' ||
-      message.role === 'user' ||
-      message.role === 'assistant' ||
-      message.role === 'data'
-        ? message.role
-        : 'assistant';
+      // Handle parts if available
+      if (message.parts) {
+        const messageParts = message.parts as Array<
+          TextUIPart | ReasoningUIPart | ToolInvocationUIPart | SourceUIPart
+        >;
+        parts.push(...messageParts);
 
-    const uiMessage: Message = {
-      id: message.id,
-      role,
-      content: textContent,
-      createdAt: new Date(message.created_at),
-      toolInvocations: toolInvocations.length > 0 ? toolInvocations : undefined,
-    };
+        // Extract text content from text parts
+        const textParts = messageParts.filter(
+          (part): part is TextUIPart => part.type === 'text',
+        );
+        textContent = textParts.map((part) => part.text).join('');
+      }
 
-    if (reasoning) {
-      uiMessage.reasoning = reasoning;
-    }
+      // Ensure role is one of the allowed types
+      // 'system' | 'user' | 'assistant' | 'data'
+      const role = (
+        message.role === 'system' ||
+        message.role === 'user' ||
+        message.role === 'assistant' ||
+        message.role === 'data'
+          ? message.role
+          : 'assistant'
+      ) as UIMessage['role'];
 
-    chatMessages.push(uiMessage);
-    return chatMessages;
-  }, []);
+      const uiMessage: UIMessage = {
+        id: message.id,
+        role,
+        content: textContent,
+        createdAt: new Date(message.created_at),
+        parts,
+      };
+
+      chatMessages.push(uiMessage);
+      return chatMessages;
+    },
+    [] as Array<UIMessage>,
+  );
 }
 
 type ResponseMessageWithoutId = CoreToolMessage | CoreAssistantMessage;
@@ -114,24 +107,25 @@ type ResponseMessage = ResponseMessageWithoutId & {
 
 export function prepareResponseMessagesForDB({
   messages,
-  reasoning,
   chatId,
+  finishReason,
+  usage,
 }: {
-  messages: Array<ResponseMessage>;
-  reasoning?: string;
+  messages: Array<Message>;
   chatId: string;
+  finishReason?: LanguageModelV1FinishReason;
+  usage: LanguageModelUsage;
 }): Omit<DBMessage, 'created_at' | 'updated_at'>[] {
-  // First sanitize the messages using our existing function
-  const sanitizedMessages = sanitizeResponseMessages({ messages, reasoning });
-
-  // Then transform them into the database schema format
-  return sanitizedMessages.map((message) => ({
+  // Transform messages into the database schema format
+  return messages.map((message) => ({
     id: message.id,
     chat_id: chatId,
     user_id: null, // typically set this to null as they are usually server generated response messages
     role: message.role,
-    content: message.content as JSONValue,
-    tokens: 0, // calculate tokens if needed
+    content: message.content,
+    parts: message.parts ? (message.parts as JSONValue) : null,
+    usage: usage ?? null,
+    finish_reason: finishReason ?? null,
   }));
 }
 
@@ -140,45 +134,87 @@ export function sanitizeResponseMessages({
   reasoning,
 }: {
   messages: Array<ResponseMessage>;
-  reasoning: string | undefined;
-}) {
-  const toolResultIds: Array<string> = [];
+  reasoning?: string;
+}): Array<Message> {
+  const toolResults = new Map<string, ToolResultPart['result']>();
 
+  // Collect tool results, CoreToolMessage
   for (const message of messages) {
-    if (message.role === 'tool') {
+    if (message.role === 'tool' && Array.isArray(message.content)) {
+      // the messages are CoreToolMessage
       for (const content of message.content) {
-        if (content.type === 'tool-result') {
-          toolResultIds.push(content.toolCallId);
+        if ('type' in content && content.type === 'tool-result') {
+          toolResults.set(content.toolCallId, content.result);
         }
       }
     }
   }
 
-  const messagesBySanitizedContent = messages.map((message) => {
-    if (message.role !== 'assistant') return message;
+  // Process messages for storage, CoreAssistantMessage
+  const sanitizedMessages = messages.map((message): Message | null => {
+    if (message.role !== 'assistant') return null;
+    let textContent = '';
+    const parts: Message['parts'] = []; // parts?: Array<TextUIPart | ReasoningUIPart | ToolInvocationUIPart | SourceUIPart>
 
-    if (typeof message.content === 'string') return message;
+    // AssistantContent = string | Array<TextPart | ToolCallPart>
+    if (typeof message.content === 'string') {
+      textContent = message.content;
+      parts.push({ type: 'text', text: message.content });
+    } else if (Array.isArray(message.content)) {
+      // Array<TextPart | ToolCallPart>
+      for (const content of message.content) {
+        if (content.type === 'text' && content.text.length > 0) {
+          // TextPart
+          textContent += content.text;
+          // TextUIPart
+          parts.push({ type: 'text', text: content.text });
+        } else if (content.type === 'tool-call') {
+          // ToolCallPart
+          const result = toolResults.get(content.toolCallId);
 
-    const sanitizedContent = message.content.filter((content) =>
-      content.type === 'tool-call'
-        ? toolResultIds.includes(content.toolCallId)
-        : content.type === 'text'
-          ? content.text.length > 0
-          : true,
-    );
+          const toolInvocation: ToolInvocation =
+            result !== undefined
+              ? {
+                  state: 'result',
+                  toolCallId: content.toolCallId,
+                  toolName: content.toolName,
+                  args: content.args,
+                  result,
+                  // step?: number - optional for backwards compatibility
+                }
+              : {
+                  state: 'call',
+                  toolCallId: content.toolCallId,
+                  toolName: content.toolName,
+                  args: content.args,
+                  // step?: number - optional for backwards compatibility
+                };
 
-    if (reasoning) {
-      // @ts-expect-error: reasoning message parts in sdk is wip
-      sanitizedContent.push({ type: 'reasoning', reasoning });
+          // ToolInvocationUIPart
+          parts.push({
+            type: 'tool-invocation',
+            toolInvocation,
+          });
+        }
+      }
     }
 
+    if (reasoning) {
+      // ReasoningUIPart
+      parts.push({ type: 'reasoning', reasoning });
+    }
+
+    // Only return messages with content
+    if (parts.length === 0 && !textContent) return null;
+
     return {
-      ...message,
-      content: sanitizedContent,
+      id: message.id,
+      role: 'assistant',
+      content: textContent,
+      createdAt: new Date(),
+      parts,
     };
   });
 
-  return messagesBySanitizedContent.filter(
-    (message) => message.content.length > 0,
-  );
+  return sanitizedMessages.filter((msg): msg is Message => msg !== null);
 }

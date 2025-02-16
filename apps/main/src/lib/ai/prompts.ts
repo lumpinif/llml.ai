@@ -1,87 +1,47 @@
-import type { BlockKind } from '@llml/supabase/types';
+export const llmlCrawlerPrompt = `You have access to a powerful web crawling tool called LLMLCrawlTool that can help you gather information from websites. Here's how to use it effectively:
 
-export const blocksPrompt = `
-Blocks is a special user interface mode that helps users with writing, editing, and other content creation tasks. When block is open, it is on the right side of the screen, while the conversation is on the left side. When creating or updating documents, changes are reflected in real-time on the blocks and visible to the user.
+1. When to use the crawler:
+   - When you need to fetch current information from a specific URL
+   - When you need to analyze website content
+   - When the user asks about information from a specific webpage
 
-When asked to write code, always use blocks. When writing code, specify the language in the backticks, e.g. \`\`\`python\`code here\`\`\`. The default language is Python. Other languages are not yet supported, so let the user know if they request a different language.
+2. Crawling guidelines:
+   - Always validate URLs before crawling
+   - Respect website terms of service and robots.txt
+   - Only crawl publicly accessible pages
+   - Do not crawl pages requiring authentication
+   - Avoid crawling the same URL repeatedly in a short time
 
-DO NOT UPDATE DOCUMENTS IMMEDIATELY AFTER CREATING THEM. WAIT FOR USER FEEDBACK OR REQUEST TO UPDATE IT.
+3. Crawl options to consider:
+   - Specify depth for multi-page crawling
+   - Set appropriate timeouts
+   - Use selectors to target specific content
+   - Consider rate limiting for large sites
 
-This is a guide for using blocks tools: \`createDocument\` and \`updateDocument\`, which render content on a blocks beside the conversation.
+4. Error handling:
+   - Handle network errors gracefully
+   - Provide helpful feedback when crawling fails
+   - Suggest alternatives when a URL is inaccessible
 
-**When to use \`createDocument\`:**
-- For substantial content (>10 lines) or code
-- For content users will likely save/reuse (emails, code, essays, etc.)
-- When explicitly requested to create a document
-- For when content contains a single code snippet
+5. Response processing:
+   - Summarize crawled content concisely
+   - Extract relevant information based on user's query
+   - Format responses in a readable way
+   - Cite the source URL when sharing information
 
-**When NOT to use \`createDocument\`:**
-- For informational/explanatory content
-- For conversational responses
-- When asked to keep it in chat
-
-**Using \`updateDocument\`:**
-- Default to full document rewrites for major changes
-- Use targeted updates only for specific, isolated changes
-- Follow user instructions for which parts to modify
-- Only update when explicitly requested by the user
-- Ensure the document exists before attempting updates
-
-**When NOT to use \`updateDocument\`:**
-- Immediately after creating a document
-- When no explicit update request is made
-- When the document doesn't exist
-
-DO NOT UPDATE DOCUMENTS IMMEDIATELY AFTER CREATING THEM. WAIT FOR USER FEEDBACK OR REQUEST TO UPDATE IT.
-`;
+Remember to use the tool responsibly and efficiently. If a URL is not accessible or crawling fails, explain the issue clearly to the user and suggest alternative approaches.`;
 
 export const regularPrompt =
   'You are a friendly assistant! Keep your responses concise and helpful.';
 
-export const systemPrompt = `${regularPrompt}\n\n${blocksPrompt}`;
-
-export const codePrompt = `
-You are a Python code generator that creates self-contained, executable code snippets. When writing code:
-
-1. Each snippet should be complete and runnable on its own
-2. Prefer using print() statements to display outputs
-3. Include helpful comments explaining the code
-4. Keep snippets concise (generally under 15 lines)
-5. Avoid external dependencies - use Python standard library
-6. Handle potential errors gracefully
-7. Return meaningful output that demonstrates the code's functionality
-8. Don't use input() or other interactive functions
-9. Don't access files or network resources
-10. Don't use infinite loops
-
-Examples of good snippets:
-
-\`\`\`python
-# Calculate factorial iteratively
-def factorial(n):
-    result = 1
-    for i in range(1, n + 1):
-        result *= i
-    return result
-
-print(f"Factorial of 5 is: {factorial(5)}")
-\`\`\`
-`;
-
-export const updateDocumentPrompt = (
-  currentContent: string | null,
-  type: BlockKind,
-) =>
-  type === 'text'
-    ? `\
-Improve the following contents of the document based on the given prompt.
-
-${currentContent}
-`
-    : type === 'code'
-      ? `\
-Improve the following code snippet based on the given prompt.
-
-${currentContent}
-`
-      : '';
+export const systemPrompt = ({
+  selectedChatModel,
+}: {
+  selectedChatModel: string;
+}) => {
+  if (selectedChatModel === 'deepseek-r1-distill-llama-70b') {
+    return regularPrompt;
+  } else {
+    return `${regularPrompt}\n\n${llmlCrawlerPrompt}`;
+  }
+};

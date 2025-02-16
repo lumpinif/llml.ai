@@ -83,3 +83,20 @@ export const models: readonly Model[] = [
 ] as const;
 
 export const DEFAULT_MODEL_NAME: string = 'llama3-70b-8192';
+
+export function isToolCallSupported(model?: Model) {
+  if (!model) return false;
+
+  // Models that don't support tool calling
+  const unsupportedModels = [
+    'deepseek-r1-distill-llama-70b',
+    'deepseek-chat',
+    'deepseek-coder',
+    'ollama:llama2',
+    'ollama:codellama',
+    'ollama:mistral',
+    'google:gemini-pro',
+  ];
+
+  return !unsupportedModels.includes(model.id);
+}

@@ -1,10 +1,11 @@
-import type { Message } from 'ai';
+import type { UIMessage } from 'ai';
 
-export const FULL_MARKDOWN_SHOWCASE: Message[] = [
+export const FULL_MARKDOWN_SHOWCASE: UIMessage[] = [
   {
     id: 'intro-1',
     content: 'Full markdown show case',
     role: 'user',
+    parts: [],
   },
   {
     id: 'intro-2',
@@ -644,5 +645,6 @@ Underscores
 [![IMAGE ALT TEXT HERE](https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/YouTube_logo_2015.svg/1200px-YouTube_logo_2015.svg.png)](https://www.youtube.com/watch?v=ciawICBvQoE)
 `,
     role: 'assistant',
+    parts: [],
   },
 ];

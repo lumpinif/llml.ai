@@ -1,10 +1,11 @@
-import type { Message } from 'ai';
+import type { UIMessage } from 'ai';
 
-export const WHY_LLML_MESSAGES: Message[] = [
+export const WHY_LLML_MESSAGES: UIMessage[] = [
   {
     id: 'intro-1',
     content: 'What is llml.ai and how can it help me build better products?',
     role: 'user',
+    parts: [],
   },
   {
     id: 'intro-2',
@@ -29,11 +30,13 @@ llml.ai is your AI-powered companion for modern software development, bridging t
 - Create and share custom AI projects
 - Build your knowledge base for future reference`,
     role: 'assistant',
+    parts: [],
   },
   {
     id: 'intro-3',
     content: 'Can you show me a real-world example of how llml.ai helps?',
     role: 'user',
+    parts: [],
   },
   {
     id: 'intro-4',
@@ -70,11 +73,13 @@ Let's see how llml.ai transforms the way you build modern web apps:
 2. \ud83d\udc4d Ask specific technical questions
 3. \ud83d\udcdd Build your reference library`,
     role: 'assistant',
+    parts: [],
   },
   {
     id: 'intro-5',
     content: 'What makes llml.ai stand out from other AI coding assistants?',
     role: 'user',
+    parts: [],
   },
   {
     id: 'intro-6',
@@ -113,5 +118,6 @@ Let's see how llml.ai transforms the way you build modern web apps:
 - Focus on architecture, not just code
 - Stay ahead of tech trends`,
     role: 'assistant',
+    parts: [],
   },
 ];
