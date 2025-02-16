@@ -51,10 +51,9 @@ export function convertToUIMessages(
         TextUIPart | ReasoningUIPart | ToolInvocationUIPart | SourceUIPart
       > = [];
 
-      // Handle string content
-      if (typeof message.content === 'string') {
+      // Handle string content and parts
+      if (typeof message.content === 'string' && message.content.trim()) {
         textContent = message.content;
-        parts.push({ type: 'text', text: message.content });
       }
 
       // Handle parts if available
@@ -62,17 +61,35 @@ export function convertToUIMessages(
         const messageParts = message.parts as Array<
           TextUIPart | ReasoningUIPart | ToolInvocationUIPart | SourceUIPart
         >;
-        parts.push(...messageParts);
 
-        // Extract text content from text parts
-        const textParts = messageParts.filter(
-          (part): part is TextUIPart => part.type === 'text',
-        );
-        textContent = textParts.map((part) => part.text).join('');
+        // Filter out empty text parts and deduplicate
+        const seenTexts = new Set<string>();
+        const validParts = messageParts.filter((part) => {
+          if (part.type === 'text') {
+            const text = part.text.trim();
+            if (!text || seenTexts.has(text)) return false;
+            seenTexts.add(text);
+          }
+          return true;
+        });
+
+        parts.push(...validParts);
+
+        // Set text content if not already set from message.content
+        if (!textContent) {
+          const textParts = validParts.filter(
+            (part): part is TextUIPart => part.type === 'text',
+          );
+          textContent = textParts.map((part) => part.text.trim()).join(' ');
+        }
+      }
+
+      // Add single text part if we have content but no text parts
+      if (textContent && !parts.some((part) => part.type === 'text')) {
+        parts.push({ type: 'text', text: textContent });
       }
 
       // Ensure role is one of the allowed types
-      // 'system' | 'user' | 'assistant' | 'data'
       const role = (
         message.role === 'system' ||
         message.role === 'user' ||
