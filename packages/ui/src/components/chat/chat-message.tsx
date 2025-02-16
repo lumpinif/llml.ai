@@ -218,6 +218,7 @@ const ChatMessageContent = memo(
           {reasoning && reasoning.length > 0 && (
             <ReasoningMessage id={id} reasoning={reasoning} />
           )}
+          {children}
           {content.length > 0 && messageRole !== 'user' ? (
             <MarkdownContent id={id} content={content} />
           ) : messageRole === 'user' ? (
@@ -227,12 +228,6 @@ const ChatMessageContent = memo(
           ) : (
             <MarkdownContent id={id} content={content} />
           )}
-          {!isStreaming && content.length === 0 && (
-            <div className="select-none text-muted-foreground">
-              Something went wrong, please try again later or switch a model.
-            </div>
-          )}
-          {children}
         </div>
       );
     },

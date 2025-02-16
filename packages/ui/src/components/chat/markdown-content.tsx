@@ -286,7 +286,7 @@ const MemoizedMarkdownBlock = memo(
     // Flatten nested rehype plugins and combine with external links
     const rehypePlugins = [
       ...(props.rehypePlugins || []).flat(),
-      [rehypeRaw],
+      // [rehypeRaw],
       [rehypeKatex],
       [rehypeExternalLinks, { target: '_blank' }],
     ];

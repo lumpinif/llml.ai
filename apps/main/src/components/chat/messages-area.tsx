@@ -1,3 +1,4 @@
+import type { CrawlResult } from '@llml/api-types';
 import {
   ChatMessage,
   ChatMessageContent,
@@ -6,9 +7,19 @@ import {
 } from '@llml/ui/components/chat/chat-message';
 import { ChatMessageArea } from '@llml/ui/components/chat/chat-message-area';
 import { LoadingTextShimmer } from '@llml/ui/components/chat/loading-text-shimmer';
+import { MarkdownContent } from '@llml/ui/components/chat/markdown-content';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@llml/ui/components/ui/card';
 import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import equal from 'fast-deep-equal';
+import Link from 'next/link';
 import { memo } from 'react';
 
 import type { ComponentPropsWithoutRef } from 'react';
@@ -36,15 +47,93 @@ export const PureMessagesArea = ({
               const isLastAIMessage = index === messages.length - 1;
               const showLoading = isStreaming && isLastAIMessage;
 
+              const reasoning = message?.parts?.find(
+                (part) => part.type === 'reasoning',
+              )?.reasoning;
+
+              const isToolCall = message?.parts?.some(
+                (part) => part.type === 'tool-invocation',
+              );
+
+              const content = message.parts
+                .filter((part) => part.type === 'text')
+                .map((part) => part.text);
+
               return (
                 <ChatMessage key={message.id} id={message.id}>
                   {/* <ChatMessageAvatar isLoading={showLoading} /> */}
                   <ChatMessageContent
                     isStreaming={showLoading}
-                    reasoning={message?.reasoning}
+                    reasoning={reasoning}
                     content={message.content}
                     messageRole={message.role}
-                  />
+                  >
+                    {message.parts.map((part) => {
+                      if (
+                        part.type === 'tool-invocation' &&
+                        part.toolInvocation.state === 'result' &&
+                        part.toolInvocation.result.result.content
+                      ) {
+                        const result: CrawlResult =
+                          part.toolInvocation.result.result;
+                        const markdownContent = result.content?.markdown;
+                        if (!result || !markdownContent) return null;
+
+                        return (
+                          <Card
+                            key={part.toolInvocation.toolCallId}
+                            className="max-w-md border bg-background-subtle"
+                          >
+                            {/* {JSON.stringify(
+                              part.toolInvocation.state === 'result'
+                                ? part.toolInvocation.result.result.content
+                                : part.toolInvocation,
+                              null,
+                              2,
+                            )} */}
+                            <CardHeader>
+                              <CardTitle>
+                                {' '}
+                                <a
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-xl underline-offset-4 transition-all duration-200 ease-out hover:underline hover:opacity-80"
+                                  href={result.url}
+                                >
+                                  {result.url}
+                                </a>
+                              </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                              {result.metadata?.title}
+                              <CardDescription>
+                                {result.metadata?.description}
+                              </CardDescription>
+                              {/* <MarkdownContent
+                                id={part.toolInvocation.toolCallId}
+                                content={markdownContent}
+                              /> */}
+                            </CardContent>
+                            <CardFooter>
+                              <div className="text-muted-foreground">
+                                crawled at{' '}
+                                {new Date(
+                                  result.completedTimestamp,
+                                ).toLocaleString()}
+                              </div>
+                            </CardFooter>
+                          </Card>
+                        );
+                      }
+                    })}
+
+                    {!isStreaming && !isToolCall && content.length === 0 && (
+                      <div className="select-none text-muted-foreground">
+                        Something went wrong, please try again later or switch a
+                        model.
+                      </div>
+                    )}
+                  </ChatMessageContent>
                 </ChatMessage>
               );
             }

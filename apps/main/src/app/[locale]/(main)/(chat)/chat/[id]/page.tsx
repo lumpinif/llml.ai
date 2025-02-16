@@ -63,6 +63,9 @@ export default async function ChatPage({
 
   return (
     <>
+      {/* <pre className="w-1/2 overflow-auto text-wrap">
+        {JSON.stringify(chatWithMessages, null, 2)}
+      </pre> */}
       <Chat
         chatId={chatId}
         user_id={user_profile?.id}

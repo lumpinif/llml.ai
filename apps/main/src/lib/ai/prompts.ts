@@ -12,11 +12,10 @@ export const llmlCrawlerPrompt = `You have access to a powerful web crawling too
    - Do not crawl pages requiring authentication
    - Avoid crawling the same URL repeatedly in a short time
 
-3. Crawl options to consider:
-   - Specify depth for multi-page crawling
-   - Set appropriate timeouts
-   - Use selectors to target specific content
-   - Consider rate limiting for large sites
+3. Content format:
+   - Always use markdown format for content
+   - Only add additional formats if explicitly requested by the user
+   - Ensure markdown formatting preserves important structure and styling
 
 4. Error handling:
    - Handle network errors gracefully
@@ -24,9 +23,9 @@ export const llmlCrawlerPrompt = `You have access to a powerful web crawling too
    - Suggest alternatives when a URL is inaccessible
 
 5. Response processing:
+   - Format all responses in markdown
    - Summarize crawled content concisely
    - Extract relevant information based on user's query
-   - Format responses in a readable way
    - Cite the source URL when sharing information
 
 Remember to use the tool responsibly and efficiently. If a URL is not accessible or crawling fails, explain the issue clearly to the user and suggest alternative approaches.`;
