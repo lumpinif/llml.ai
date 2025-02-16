@@ -18,38 +18,6 @@ import { NavHeader } from './nav-header';
 import { NavMain } from './nav-main';
 import { SidebarFooterComponent } from './sidebar-footer';
 
-const data = {
-  navMain: [
-    {
-      title: 'AI Crawler',
-      url: '/crawl',
-      icon: ScanSearch,
-    },
-    // {
-    //   title: 'Library',
-    //   url: '/library',
-    //   icon: BookOpen,
-    // },
-    // {
-    //   title: 'Projects',
-    //   url: '/projects',
-    //   icon: FolderClosed,
-    // },
-  ],
-  navSecondary: [
-    {
-      title: 'Settings',
-      url: '#',
-      icon: Settings2,
-    },
-    {
-      title: 'Help',
-      url: '#',
-      icon: MessageCircleQuestion,
-    },
-  ],
-};
-
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   user_profile: Profile | null;
   initialChatHistory: Array<Chat> | null;
@@ -65,12 +33,12 @@ export function AppSidebar({
 
   const navData = {
     navMain: [
-      {
-        title: 'AI Crawler',
-        url: '/crawl',
-        icon: ScanSearch,
-        isActive: segments[1] === 'crawl',
-      },
+      // {
+      //   title: 'AI Crawler',
+      //   url: '/?tab=crawl',
+      //   icon: ScanSearch,
+      //   isActive: segments[1] === 'crawl',
+      // },
       // {
       //   title: 'Library',
       //   url: '/library',

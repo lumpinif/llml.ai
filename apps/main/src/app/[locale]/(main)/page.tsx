@@ -1,5 +1,4 @@
 import { Chat } from '@/components/chat/chat';
-import { IntroHero } from '@/components/hero/intro-hero';
 import { getSelectedModel } from '@/lib/ai/cookies';
 import { generateUUID } from '@/lib/ai/id-generator';
 
@@ -16,16 +15,13 @@ export default async function MainPage() {
 
   return (
     <>
-      <IntroHero>
-        <Chat
-          key={chatId}
-          chatId={chatId}
-          isOnlyInput={true}
-          user_id={user_profile?.id}
-          selectedModelId={selectedModelId}
-          // initialMessages={temporaryMessages}
-        />
-      </IntroHero>
+      <Chat
+        key={chatId}
+        chatId={chatId}
+        user_id={user_profile?.id}
+        selectedModelId={selectedModelId}
+        // initialMessages={temporaryMessages}
+      />
     </>
   );
 }

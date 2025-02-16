@@ -53,7 +53,7 @@ function ChatInput({
       <div
         className={cn(
           variant === 'default' &&
-            'flex w-full flex-col items-end rounded-2xl border border-input bg-background-subtle p-2 focus-within:outline-none focus-within:ring-1 focus-within:ring-ring',
+            'flex w-full flex-col items-end rounded-2xl border border-input bg-background-subtle p-2 focus-within:outline-none focus-within:ring-1 focus-within:ring-ring/30',
           variant === 'unstyled' && 'flex w-full items-start gap-2',
           className,
         )}
@@ -110,17 +110,18 @@ function ChatInputTextArea({
     <Textarea
       // autoFocus={true}
       ref={textareaRef}
-      {...props}
+      rows={rows}
       value={value}
       onChange={onChange}
       onKeyDown={handleKeyDown}
       className={cn(
-        'max-h-[400px] min-h-0 resize-none overflow-x-hidden',
+        'max-h-[450px] min-h-10 resize-none overflow-x-hidden max-md:min-h-16',
         variant === 'unstyled' &&
           'border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0',
         className,
       )}
-      rows={rows}
+      placeholder={placeholder}
+      {...props}
     />
   );
 }
@@ -180,7 +181,7 @@ function ChatInputSubmit({
     typeof context.value !== 'string' || context.value.trim().length === 0;
 
   return (
-    <div className="flex w-full items-center justify-between">
+    <div className="flex w-full items-center justify-between pt-2">
       {children}
       <Button
         className={cn(

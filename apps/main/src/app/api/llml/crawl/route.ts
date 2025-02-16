@@ -1,9 +1,71 @@
-import { schemas as crawlerSchemas } from '@/schema/crawler';
-import type { CrawlResponse } from '@/types/crawler';
+import { crawlerSchemas } from '@/schema/llml-crawler';
+import type { CrawlResponse } from '@llml/api-types';
+import { getUserCached } from '@llml/supabase/queries';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
-export async function POST(request: Request): Promise<NextResponse> {
+export async function POST(request: Request) {
+  const {
+    data: { user },
+  } = await getUserCached();
+
+  if (!user || !user.id) {
+    return new Response('You need to login to use llml.ai', { status: 401 });
+  }
+
+  // const {
+  //   messages,
+  //   modelId,
+  //   chatId,
+  //   visibilityType,
+  //   isCrawlingMode,
+  // }: {
+  //   messages: Message[];
+  //   chatId: string;
+  //   modelId: string;
+  //   visibilityType: VisibilityType;
+  //   isCrawlingMode: boolean;
+  // } = await request.json();
+
+  // // get user's last message
+  // const userMessage = getMostRecentUserMessage(messages);
+  // // console.log('🚀 ~ file: route.ts:34 ~ userMessage:', userMessage);
+  // if (!userMessage) {
+  //   return new Response('No user message found', { status: 400 });
+  // }
+
+  // // get selected model
+  // const model = models.find((model) => model.id === modelId);
+  // if (!model) {
+  //   return new Response('Model not found', { status: 404 });
+  // }
+
+  // // get chat or create a new one
+  // const exsitingChat = await getChatById({ id: chatId });
+  // if (!exsitingChat) {
+  //   const title = await generateTitleFromUserMessage({
+  //     model: model,
+  //     message: userMessage,
+  //   });
+  //   await saveNewChat({ chat_id: chatId, user_id: user.id, title });
+  // }
+
+  // await saveMessage({
+  //   chat_id: chatId,
+  //   user_id: user.id,
+  //   id: userMessage.id,
+  //   role: userMessage.role,
+  //   content: userMessage.content,
+  //   tokens: null,
+  // });
+
+  // return createToolCallStream({
+  //   messages,
+  //   model: model,
+  //   chatId,
+  //   searchMode: isCrawlingMode,
+  // });
+
   try {
     const body = await request.json();
     const validatedData = crawlerSchemas.CrawlRequestBodySchema.parse(body);

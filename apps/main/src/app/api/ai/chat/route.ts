@@ -1,10 +1,14 @@
 import { generateTitleFromUserMessage } from '@/actions/ai';
 import { generateUUID } from '@/lib/ai/id-generator';
-import { customModel, models } from '@/lib/ai/models';
+import { customModel, isToolCallSupported, models } from '@/lib/ai/models';
+import { systemPrompt } from '@/lib/ai/prompts';
+import { LLMLCrawlTool } from '@/lib/ai/tools/llml-crawl';
+import { weather } from '@/lib/ai/tools/weather';
 
 import {
   getMostRecentUserMessage,
   prepareResponseMessagesForDB,
+  sanitizeResponseMessages,
 } from '@/utils/ai';
 import {
   saveMessage,
@@ -15,7 +19,7 @@ import { getChatById, getUserCached } from '@llml/supabase/queries';
 
 import type { VisibilityType } from '@llml/supabase/types';
 import { createDataStreamResponse, smoothStream, streamText } from 'ai';
-import type { Message } from 'ai';
+import type { JSONValue, Message } from 'ai';
 
 // Allow streaming responses up to 60 seconds
 export const maxDuration = 60;
@@ -32,8 +36,6 @@ export async function POST(req: Request) {
     modelId: string;
     visibilityType: VisibilityType;
   } = await req.json();
-  // console.log('🚀 ~ file: route.ts:19 ~ chatId:', chatId);
-  // console.log('🚀 ~ file: route.ts:18 ~ messages:', messages);
 
   // get user
   const {
@@ -46,7 +48,6 @@ export async function POST(req: Request) {
 
   // get user's last message
   const userMessage = getMostRecentUserMessage(messages);
-  // console.log('🚀 ~ file: route.ts:34 ~ userMessage:', userMessage);
   if (!userMessage) {
     return new Response('No user message found', { status: 400 });
   }
@@ -64,7 +65,12 @@ export async function POST(req: Request) {
       model: model,
       message: userMessage,
     });
-    await saveNewChat({ chat_id: chatId, user_id: user.id, title });
+    await saveNewChat({
+      title,
+      chat_id: chatId,
+      user_id: user.id,
+      visibility: visibilityType,
+    });
   }
 
   await saveMessage({
@@ -73,8 +79,12 @@ export async function POST(req: Request) {
     id: userMessage.id,
     role: userMessage.role,
     content: userMessage.content,
-    tokens: null,
+    parts: userMessage.parts ? (userMessage.parts as JSONValue) : null,
+    usage: null,
+    finish_reason: null,
   });
+
+  const supportsToolCalling = isToolCallSupported(model);
 
   // immediately start streaming
   return createDataStreamResponse({
@@ -83,28 +93,38 @@ export async function POST(req: Request) {
 
       const result = streamText({
         model: customModel(model.apiIdentifier),
+        system: systemPrompt({ selectedChatModel: model.id }),
         messages,
-        maxSteps: 5,
-        // toolCallStreaming: true,
-        // tools: {
-        //   getWeather,
-        // },
+        maxSteps: supportsToolCalling ? 5 : 1,
+        toolCallStreaming: true,
+        experimental_activeTools: supportsToolCalling
+          ? ['LLMLCrawlTool', 'weather']
+          : [],
+        tools: {
+          weather,
+          LLMLCrawlTool: LLMLCrawlTool({ dataStream }),
+        },
         experimental_generateMessageId: generateUUID,
         experimental_transform: smoothStream({ chunking: 'word' }),
-        onFinish: async ({ response, reasoning }) => {
-          const responseMessages = prepareResponseMessagesForDB({
-            reasoning,
-            chatId: chatId,
+        onFinish: async ({ finishReason, usage, response, reasoning }) => {
+          const sanitizedResponseMessages = sanitizeResponseMessages({
             messages: response.messages,
+            reasoning,
+          });
+          const responseMessages = prepareResponseMessagesForDB({
+            usage,
+            finishReason,
+            chatId: chatId,
+            messages: sanitizedResponseMessages,
           });
 
           await saveMessages({ DBmessages: responseMessages });
 
-          // message annotation:
-          dataStream.writeMessageAnnotation({
-            id: response.id, // e.g. response id
-            other: 'information e.g. id from saved DB record',
-          });
+          // // message annotation:
+          // dataStream.writeMessageAnnotation({
+          //   id: response.id, // e.g. response id
+          //   other: 'information e.g. id from saved DB record',
+          // });
 
           // call annotation:
           dataStream.writeData('streaming completed');
@@ -136,36 +156,3 @@ export async function POST(req: Request) {
     },
   });
 }
-
-// export async function DELETE(request: Request) {
-//   const { searchParams } = new URL(request.url);
-//   const id = searchParams.get('id');
-
-//   if (!id) {
-//     return new Response('Chat Id Not Found', { status: 404 });
-//   }
-//   try {
-//     // get user
-//     const {
-//       data: { user },
-//     } = await getUserCached();
-
-//     if (!user || !user.id) {
-//       return new Response('Unauthorized', { status: 401 });
-//     }
-
-//     const chat = await getChatById({ id });
-
-//     if (chat?.user_id !== user.id) {
-//       return new Response('Unauthorized', { status: 401 });
-//     }
-
-//     await deleteChatById({ id });
-
-//     return new Response('Chat deleted', { status: 200 });
-//   } catch (error) {
-//     return new Response('An error occurred while processing your request', {
-//       status: 500,
-//     });
-//   }
-// }

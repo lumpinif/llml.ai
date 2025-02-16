@@ -2,7 +2,7 @@
 
 import type { Chat as ChatType, VisibilityType } from '@llml/supabase/types';
 
-import type { Message } from 'ai';
+import type { UIMessage } from 'ai';
 
 import { useChat } from '@ai-sdk/react';
 
@@ -17,6 +17,8 @@ import { useChatHistory } from '@/hooks/use-chat-history';
 import { generateUUID } from '@/lib/ai/id-generator';
 import { cn } from '@llml/ui/lib/utils';
 import { useRouter } from 'next/navigation';
+import { parseAsString, useQueryState } from 'nuqs';
+import { IntroHero } from '../hero/intro-hero';
 import { MessagesArea } from './messages-area';
 import { ModelSelector } from './model-selector';
 
@@ -27,7 +29,7 @@ type ChatProps = {
   className?: string;
   isOnlyInput?: boolean;
   selectedModelId: string;
-  initialMessages?: Array<Message>;
+  initialMessages?: Array<UIMessage>;
   selectedVisibilityType?: VisibilityType;
 };
 
@@ -41,6 +43,7 @@ export function Chat({
   initialMessages = [],
   selectedVisibilityType = 'private',
 }: ChatProps) {
+  const [tab] = useQueryState('tab', parseAsString.withDefault('chat'));
   const {
     data: chatHistory,
     mutate,
@@ -66,7 +69,7 @@ export function Chat({
       modelId: selectedModelId,
       visibilityType: selectedVisibilityType,
     },
-    experimental_throttle: 100,
+    // experimental_throttle: 100,
     sendExtraMessageFields: true,
     generateId: generateUUID,
     onError: (error) => {
@@ -114,12 +117,6 @@ export function Chat({
     },
   });
 
-  /**
-   * submitted: The message has been sent to the API and we're awaiting the start of the response stream.
-   * streaming: The response is actively streaming in from the API, receiving chunks of data.
-   * ready: The full response has been received and processed; a new user message can be submitted.
-   * error: An error occurred during the API request, preventing successful completion.
-   */
   const isStreaming = status === 'streaming';
   const isSubmitted = status === 'submitted';
   const isReady = status === 'ready';
@@ -138,27 +135,42 @@ export function Chat({
         selectedVisibilityType,
       });
     }
-    if (isReady) void append({ content: input, role: 'user' });
-    window.history.replaceState({}, '', `/chat/${chatId}`);
+    if (isReady)
+      void append(
+        { content: input, role: 'user' },
+        { body: { isCrawlingMode: true } },
+      );
+    if (user_id)
+      window.history.replaceState(
+        {},
+        '',
+        tab === 'chat' ? `/chat/${chatId}` : `/chat/${chatId}?tab=${tab}`,
+      );
     if (!isError) setInput('');
   };
 
-  if (isOnlyInput) {
+  const placeholder =
+    'paste the url here and ask anything about it e.g. https://example.com';
+
+  if (messages.length === 0) {
     return (
-      <div className={cn('z-50 w-full max-w-2xl 2xl:max-w-4xl', className)}>
-        <ChatInput
-          onStop={stop}
-          value={input}
-          isStreaming={isStreaming}
-          onChange={handleInputChange}
-          onSubmit={handleSubmitMessage}
-        >
-          <ChatInputTextArea />
-          <ChatInputSubmit>
-            <ModelSelector selectedModelId={selectedModelId} />
-          </ChatInputSubmit>
-        </ChatInput>
-      </div>
+      <IntroHero>
+        <div className={cn('z-50 w-full max-w-2xl 2xl:max-w-4xl', className)}>
+          <ChatInput
+            onStop={stop}
+            value={input}
+            isStreaming={isStreaming}
+            onChange={handleInputChange}
+            onSubmit={handleSubmitMessage}
+            className="shadow-md transition-all duration-200 ease-out focus-within:shadow-lg hover:shadow-lg"
+          >
+            <ChatInputTextArea placeholder={placeholder} />
+            <ChatInputSubmit>
+              <ModelSelector selectedModelId={selectedModelId} />
+            </ChatInputSubmit>
+          </ChatInput>
+        </div>
+      </IntroHero>
     );
   }
 
@@ -169,10 +181,16 @@ export function Chat({
       isSubmitted={isSubmitted}
       className={className}
     >
-      {/* <pre>{JSON.stringify(chatId)}</pre>
-        <pre>data: {JSON.stringify(data, null, 2)}</pre>
-        <pre>messages: {JSON.stringify(messages, null, 2)}</pre> */}
       <div className="mx-auto w-full max-w-2xl px-2 py-4 2xl:max-w-4xl">
+        {/* Developing result */}
+        <div className="max-h-[50rem] scroll-m-20 overflow-auto scroll-smooth text-wrap border bg-background-subtle p-1 text-sm">
+          <pre>Chat ID: {JSON.stringify(chatId)}</pre>
+          <pre>data: {JSON.stringify(data, null, 2)}</pre>
+          <pre className="text-wrap p-1">
+            messages: {JSON.stringify(messages, null, 2)}
+          </pre>
+        </div>
+
         <ChatInput
           onStop={stop}
           value={input}

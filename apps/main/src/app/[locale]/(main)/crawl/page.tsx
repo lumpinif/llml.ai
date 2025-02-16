@@ -1,5 +1,6 @@
 import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
 import { AutosizeTextarea } from '@llml/ui/components/autosize-textarea';
+import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import UrlPreviewClient from './components/url-preview.client';
 
@@ -11,12 +12,7 @@ export default async function CrawlPage({ searchParams }: CrawlPageProps) {
   const url = (await searchParams).url as string;
   const validUrl = validateAndTransformUrl(url);
 
-  if (!url || !validUrl.success)
-    return (
-      <div className="">
-        <CrawlForm />
-      </div>
-    );
+  if (!url || !validUrl.success) redirect('/?tab=crawl');
 
   return (
     <>

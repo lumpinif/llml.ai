@@ -9,6 +9,7 @@ import {
 import { cn } from '@llml/ui/lib/utils';
 import { type LucideIcon, Sparkles } from 'lucide-react';
 import Form from 'next/form';
+import Link from 'next/link';
 
 export function NavMain({
   items,
@@ -64,10 +65,10 @@ export function NavMain({
             isActive={item.isActive}
             tooltip={item.title}
           >
-            <a href={item.url}>
+            <Link href={item.url}>
               <item.icon />
               <span>{item.title}</span>
-            </a>
+            </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
       ))}
