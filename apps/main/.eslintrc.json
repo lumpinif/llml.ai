@@ -11,7 +11,8 @@
     "tailwindcss/no-custom-classname": "off",
     "tailwindcss/classnames-order": "off",
     "import/no-unresolved": "off",
-    "@next/next/no-duplicate-head": "off"
+    "@next/next/no-duplicate-head": "off",
+    "react/no-unescaped-entities": "off"
   },
   "settings": {
     "import/resolver": {

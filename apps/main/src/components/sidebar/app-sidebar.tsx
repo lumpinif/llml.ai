@@ -1,6 +1,6 @@
 'use client';
 
-import { MessageCircleQuestion, ScanSearch, Settings2 } from 'lucide-react';
+import { MessageCircleQuestion, Settings2 } from 'lucide-react';
 import { useSelectedLayoutSegments } from 'next/navigation';
 import * as React from 'react';
 

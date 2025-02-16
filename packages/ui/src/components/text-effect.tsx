@@ -1,5 +1,5 @@
 'use client';
-import { cn } from '@/lib/utils';
+import { cn } from '@llml/ui/lib/utils';
 import {
   AnimatePresence,
   type TargetAndTransition,

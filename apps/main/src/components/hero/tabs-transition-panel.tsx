@@ -1,10 +1,5 @@
 'use client';
 import { TransitionPanel } from '@llml/ui/components/transition-panel';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@llml/ui/components/ui/tooltip';
 import { Lightbulb } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 

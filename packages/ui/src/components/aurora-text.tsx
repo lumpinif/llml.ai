@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@llml/ui/lib/utils';
 import { type MotionProps, motion } from 'motion/react';
 import React from 'react';
 

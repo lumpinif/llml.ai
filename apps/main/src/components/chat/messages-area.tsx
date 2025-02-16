@@ -7,7 +7,6 @@ import {
 } from '@llml/ui/components/chat/chat-message';
 import { ChatMessageArea } from '@llml/ui/components/chat/chat-message-area';
 import { LoadingTextShimmer } from '@llml/ui/components/chat/loading-text-shimmer';
-import { MarkdownContent } from '@llml/ui/components/chat/markdown-content';
 import {
   Card,
   CardContent,
@@ -19,7 +18,6 @@ import {
 import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import equal from 'fast-deep-equal';
-import Link from 'next/link';
 import { memo } from 'react';
 
 import type { ComponentPropsWithoutRef } from 'react';
