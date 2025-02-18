@@ -9,6 +9,9 @@
       "@llml/ui/*": ["./src/*"]
     }
   },
-  "include": ["."],
+  "include": [
+    ".",
+    "../../apps/main/src/components/footer/stacked-circular-footer.tsx"
+  ],
   "exclude": ["node_modules", "dist"]
 }
