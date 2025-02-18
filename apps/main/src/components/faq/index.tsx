@@ -4,6 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@llml/ui/components/ui/accordion';
+import { cn } from '@llml/ui/lib/utils';
 import { PlusIcon } from 'lucide-react';
 
 const CONTENT = [
@@ -57,10 +58,13 @@ export function Faq() {
               collapsible
               className="flex w-full flex-col"
             >
-              {CONTENT.map((item) => (
+              {CONTENT.map((item, index) => (
                 <AccordionItem
                   value={item.value}
-                  className="py-4"
+                  className={cn(
+                    'py-4',
+                    index === CONTENT.length - 1 && 'border-none',
+                  )}
                   key={item.value}
                 >
                   <AccordionTrigger className="w-full text-left">
