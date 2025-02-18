@@ -69,59 +69,63 @@ export const PureMessagesArea = ({
                     {message.parts.map((part) => {
                       if (
                         part.type === 'tool-invocation' &&
-                        part.toolInvocation.state === 'result' &&
-                        part.toolInvocation.result.result.content
+                        part.toolInvocation.state === 'result'
                       ) {
-                        const result: CrawlResult =
-                          part.toolInvocation.result.result;
-                        const markdownContent = result.content?.markdown;
-                        if (!result || !markdownContent) return null;
+                        if (!part.toolInvocation?.result) return null;
 
-                        return (
-                          <Card
-                            key={part.toolInvocation.toolCallId}
-                            className="max-w-md border bg-background-subtle"
-                          >
-                            {/* {JSON.stringify(
-                              part.toolInvocation.state === 'result'
-                                ? part.toolInvocation.result.result.content
-                                : part.toolInvocation,
-                              null,
-                              2,
-                            )} */}
-                            <CardHeader>
-                              <CardTitle>
-                                {' '}
-                                <a
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-xl underline-offset-4 transition-all duration-200 ease-out hover:underline hover:opacity-80"
-                                  href={result.url}
-                                >
-                                  {result.url}
-                                </a>
-                              </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                              {result.metadata?.title}
-                              <CardDescription>
-                                {result.metadata?.description}
-                              </CardDescription>
-                              {/* <MarkdownContent
-                                id={part.toolInvocation.toolCallId}
-                                content={markdownContent}
-                              /> */}
-                            </CardContent>
-                            <CardFooter>
-                              <div className="text-muted-foreground">
-                                crawled at{' '}
-                                {new Date(
-                                  result.completedTimestamp,
-                                ).toLocaleString()}
-                              </div>
-                            </CardFooter>
-                          </Card>
-                        );
+                        if (part.toolInvocation.toolName === 'LLMLCrawlTool') {
+                          const result: CrawlResult =
+                            part.toolInvocation.result?.result ?? null;
+
+                          if (
+                            !result ||
+                            !result?.url ||
+                            !result?.completedTimestamp
+                          )
+                            return null;
+
+                          return (
+                            <Card
+                              key={part.toolInvocation.toolCallId}
+                              className="max-w-md border bg-background-subtle"
+                            >
+                              {/* {JSON.stringify(
+                                                        part.toolInvocation.state === 'result'
+                                                          ? part.toolInvocation.result.result.content
+                                                          : part.toolInvocation,
+                                                        null,
+                                                        2,
+                                                      )} */}
+                              <CardHeader>
+                                <CardTitle>
+                                  {' '}
+                                  <a
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-xl underline-offset-4 transition-all duration-200 ease-out hover:underline hover:opacity-80"
+                                    href={result.url}
+                                  >
+                                    {result.url}
+                                  </a>
+                                </CardTitle>
+                              </CardHeader>
+                              <CardContent>
+                                {result?.metadata?.title}
+                                <CardDescription>
+                                  {result?.metadata?.description}
+                                </CardDescription>
+                              </CardContent>
+                              <CardFooter>
+                                <div className="text-muted-foreground">
+                                  crawled at{' '}
+                                  {new Date(
+                                    result.completedTimestamp,
+                                  ).toLocaleString()}
+                                </div>
+                              </CardFooter>
+                            </Card>
+                          );
+                        }
                       }
                     })}
 
