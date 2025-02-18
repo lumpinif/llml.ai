@@ -1,5 +1,5 @@
-import { Faq } from '@/components/faq/faq';
-import { Pricing } from '@/components/pricing/pricing';
+import { Faq } from '@/components/faq';
+import { Pricing } from '@/components/pricing';
 import { ScrollArea } from '@llml/ui/components/ui/scroll-area';
 
 export default function PricingPage() {

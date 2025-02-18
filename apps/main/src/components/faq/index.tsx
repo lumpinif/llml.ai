@@ -45,19 +45,17 @@ export function Faq() {
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-12">
           <div className="py-0 text-left md:py-4">
-            <h2 className="mb-4 text-2xl font-medium text-zinc-900 dark:text-white">
-              FAQs
-            </h2>
-            <p className="text-base text-zinc-500 dark:text-zinc-400">
+            <h2 className="mb-4 font-medium text-2xl text-foreground">FAQs</h2>
+            <p className="text-base text-muted-foreground">
               Here are some of the most common questions we receive from our
               users.
             </p>
           </div>
-          <div className="col-span-2 border-t border-zinc-200 px-3 dark:border-zinc-700 sm:px-0 md:border-none">
+          <div className="col-span-2 px-3 sm:px-0">
             <Accordion
               type="single"
               collapsible
-              className="flex w-full flex-col divide-y divide-zinc-200 dark:divide-zinc-700"
+              className="flex w-full flex-col"
             >
               {CONTENT.map((item) => (
                 <AccordionItem
@@ -65,16 +63,14 @@ export function Faq() {
                   className="py-4"
                   key={item.value}
                 >
-                  <AccordionTrigger className="w-full text-left text-zinc-950 dark:text-zinc-50">
+                  <AccordionTrigger className="w-full text-left">
                     <div className="flex items-center space-x-3">
-                      <PlusIcon className="h-4 w-4 text-black transition-transform duration-200 group-data-[expanded]:rotate-45 dark:text-white" />
+                      <PlusIcon className="h-4 w-4 text-foreground transition-transform duration-200 group-data-[expanded]:rotate-45" />
                       <div>{item.title}</div>
                     </div>
                   </AccordionTrigger>
                   <AccordionContent>
-                    <p className="pt-2 text-zinc-500 dark:text-zinc-400">
-                      {item.content}
-                    </p>
+                    <p className="pt-2 text-muted-foreground">{item.content}</p>
                   </AccordionContent>
                 </AccordionItem>
               ))}
