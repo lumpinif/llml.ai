@@ -303,10 +303,10 @@ function ChatHistoryList({
   // TODO: add typescript types for chatGroups
   const chatGroups: ChatGroups = [
     { label: 'Today', chats: groupedChats.today, maxItems: 10 },
-    { label: 'Yesterday', chats: groupedChats.yesterday, maxItems: 2 },
+    { label: 'Yesterday', chats: groupedChats.yesterday, maxItems: 5 },
     { label: 'Last 7 days', chats: groupedChats.lastWeek, maxItems: 3 },
     { label: 'Last 30 days', chats: groupedChats.lastMonth, maxItems: 3 },
-    { label: 'Older', chats: groupedChats.older, maxItems: 3 },
+    { label: 'Older', chats: groupedChats.older, maxItems: 2 },
   ];
 
   return (
