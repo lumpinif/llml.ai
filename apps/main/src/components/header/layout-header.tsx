@@ -11,7 +11,6 @@ import {
 // import { Separator } from '@llml/ui/components/ui/separator';
 // import { SidebarTrigger } from '@llml/ui/components/ui/sidebar';
 import { usePathname } from 'next/navigation';
-import { GithubLink } from '../github/github-link';
 import { LocaleSwitch } from '../locale/locale-switch';
 import { HeaderThemeToggle } from '../theme/theme-toggle';
 

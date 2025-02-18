@@ -27,14 +27,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
-import {
-  BadgeCheck,
-  Bell,
-  ChevronsUpDown,
-  CreditCard,
-  LogInIcon,
-  Sparkles,
-} from 'lucide-react';
+import { ChevronsUpDown, LogInIcon, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { LogOut } from '../auth/log-out';
 import { NavOptInCard } from './nav-opt-in-card';

@@ -5,7 +5,7 @@ import {
   AccordionTrigger,
 } from '@llml/ui/components/ui/accordion';
 import { cn } from '@llml/ui/lib/utils';
-import { PlusIcon } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 const CONTENT = [
   {
@@ -69,7 +69,7 @@ export function Faq() {
                 >
                   <AccordionTrigger className="w-full text-left">
                     <div className="flex items-center space-x-3">
-                      <PlusIcon className="h-4 w-4 text-foreground transition-transform duration-200 group-data-[expanded]:rotate-45" />
+                      <Plus className="h-4 w-4 text-foreground transition-transform duration-200 group-data-[state=open]:rotate-45" />
                       <div>{item.title}</div>
                     </div>
                   </AccordionTrigger>
