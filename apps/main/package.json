@@ -26,6 +26,7 @@
     "@llml/supabase": "workspace:*",
     "@llml/ui": "workspace:*",
     "@llml/utils": "workspace:*",
+    "@number-flow/react": "^0.5.5",
     "@vercel/functions": "^2.0.0",
     "ai": "^4.1.40",
     "date-fns": "^4.1.0",

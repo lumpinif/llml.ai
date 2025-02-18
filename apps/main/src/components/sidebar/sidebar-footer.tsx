@@ -100,7 +100,7 @@ export function SidebarFooterComponent({ user_profile }: SidebarFooterProps) {
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton
                 size="lg"
-                className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                className="ring-0 ring-transparent data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               >
                 <Avatar className="size-8 rounded-lg">
                   <AvatarImage
@@ -152,13 +152,15 @@ export function SidebarFooterComponent({ user_profile }: SidebarFooterProps) {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem>
-                  <Sparkles />
-                  Upgrade to Pro
+                <DropdownMenuItem asChild>
+                  <Link href="/pricing">
+                    <Sparkles />
+                    Upgrade to Pro
+                  </Link>
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuGroup>
+              {/* <DropdownMenuGroup>
                 <DropdownMenuItem>
                   <BadgeCheck />
                   Account
@@ -179,7 +181,7 @@ export function SidebarFooterComponent({ user_profile }: SidebarFooterProps) {
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuGroup>
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator /> */}
               <LogOut variant="dropdownItem" />
             </DropdownMenuContent>
           </DropdownMenu>
