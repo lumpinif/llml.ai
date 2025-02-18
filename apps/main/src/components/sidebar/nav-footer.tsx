@@ -33,17 +33,17 @@ import {
   ChevronsUpDown,
   CreditCard,
   LogInIcon,
-  Settings,
   Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
 import { LogOut } from '../auth/log-out';
-import { SidebarOptInCard } from './nav-opt-in-card';
-interface SidebarFooterProps {
+import { NavOptInCard } from './nav-opt-in-card';
+
+interface NavFooterProps {
   user_profile: Profile | null;
 }
 
-export function SidebarFooterComponent({ user_profile }: SidebarFooterProps) {
+export function NavFooter({ user_profile }: NavFooterProps) {
   if (!user_profile) {
     return (
       <>
@@ -84,7 +84,7 @@ export function SidebarFooterComponent({ user_profile }: SidebarFooterProps) {
         <SidebarFooter className="group-data-[collapsible=icon]:hidden">
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarOptInCard />
+              <NavOptInCard />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>

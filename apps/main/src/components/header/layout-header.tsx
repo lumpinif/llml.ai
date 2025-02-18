@@ -49,7 +49,7 @@ export function LayoutHeader() {
         </Breadcrumb>
       </div>
       <div className="mr-2 flex items-center justify-end gap-1">
-        <GithubLink />
+        {/* <GithubLink /> */}
         <LocaleSwitch />
         <HeaderThemeToggle />
       </div>

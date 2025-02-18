@@ -7,7 +7,7 @@ import {
 } from '@llml/ui/components/ui/card';
 import { SocialLoginButtons } from './oauth-login-buttons';
 
-export function SidebarOptInCard() {
+export function NavOptInCard() {
   return (
     <Card className="hover:-translate-y-1 relative max-h-72 shadow-sm transition-all duration-300 ease-out hover:border hover:shadow-lg">
       <CardHeader className="p-4 pb-0">

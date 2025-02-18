@@ -14,9 +14,9 @@ import {
 } from '@llml/ui/components/ui/sidebar';
 import { NavChatHistory } from './nav-chat-history';
 import { NavFavorites } from './nav-favorites';
+import { NavFooter } from './nav-footer';
 import { NavHeader } from './nav-header';
 import { NavMain } from './nav-main';
-import { SidebarFooterComponent } from './sidebar-footer';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   user_profile: Profile | null;
@@ -99,7 +99,7 @@ export function AppSidebar({
         />
         {/* <NavSecondary items={data.navSecondary} className="mt-auto" /> */}
       </SidebarContent>
-      <SidebarFooterComponent user_profile={user_profile} />
+      <NavFooter user_profile={user_profile} />
       <SidebarRail />
     </Sidebar>
   );
