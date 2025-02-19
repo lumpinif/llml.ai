@@ -1,6 +1,5 @@
 import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
 import { AutosizeTextarea } from '@llml/ui/components/autosize-textarea';
-import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import UrlPreviewClient from './components/url-preview.client';
 

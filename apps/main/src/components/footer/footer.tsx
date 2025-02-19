@@ -2,7 +2,6 @@
 import GithubIcon from '@llml/ui/components/icons/github-icon';
 import XIcon from '@llml/ui/components/icons/x-icon';
 import { TextScramble } from '@llml/ui/components/ui/text-scramble';
-import { cn } from '@llml/ui/lib/utils';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
