@@ -36,7 +36,7 @@ export function FooterText() {
           Terms of Service
         </Link>
         <Link href="mailto:support@llml.ai" className="hover:text-primary">
-          Contact us
+          Contact us support@llml.ai
         </Link>
       </nav>
       <div className="mx-auto flex w-full max-w-7xl flex-col justify-center gap-y-6 sm:items-end md:flex-row md:justify-between">

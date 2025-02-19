@@ -39,7 +39,7 @@ export function ModelSelector({
       >
         <Button
           variant="ghost"
-          className="text-muted-foreground text-sm outline-none sm:focus-within:ring-0"
+          className="px-2 text-muted-foreground text-sm outline-none transition-all duration-200 ease-out sm:focus-within:ring-0"
         >
           {selectedModel?.label}
           <ChevronDownIcon />

@@ -2,20 +2,28 @@
 
 import { Button } from '@llml/ui/components/ui/button';
 import { Textarea } from '@llml/ui/components/ui/textarea';
+import Link from 'next/link';
+
 import { useTextareaResize } from '@llml/ui/hooks/use-textarea-resize';
 import { cn } from '@llml/ui/lib/utils';
-import { ArrowUpIcon } from 'lucide-react';
+import { ArrowUpIcon, Paperclip, Sparkles, X } from 'lucide-react';
+import { motion } from 'motion/react';
 import type React from 'react';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useRef, useState } from 'react';
+import { GlowEffect } from '../glow-effect';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
 interface ChatInputContextValue {
   value?: string;
   onChange?: React.ChangeEventHandler<HTMLTextAreaElement>;
   onSubmit?: () => void;
   isStreaming?: boolean;
+  isSubmitted?: boolean;
   onStop?: () => void;
   variant?: 'default' | 'unstyled';
   rows?: number;
+  isAttachment?: boolean;
+  isShowCallToUpdate?: boolean;
 }
 
 const ChatInputContext = createContext<ChatInputContextValue>({});
@@ -37,34 +45,133 @@ function ChatInput({
   isStreaming,
   onStop,
   rows = 1,
+  isShowCallToUpdate,
+  isAttachment,
+  isSubmitted,
 }: ChatInputProps) {
   const contextValue: ChatInputContextValue = {
     value,
     onChange,
     onSubmit,
     isStreaming,
+    isSubmitted,
     onStop,
     variant,
     rows,
+    isAttachment,
+    isShowCallToUpdate,
   };
+
+  const showGlowEffect = isStreaming || isSubmitted;
 
   return (
     <ChatInputContext.Provider value={contextValue}>
-      <div
-        className={cn(
-          variant === 'default' &&
-            'flex w-full flex-col items-end rounded-2xl border border-input bg-background-subtle p-2 focus-within:outline-none focus-within:ring-1 focus-within:ring-ring/30',
-          variant === 'unstyled' && 'flex w-full items-start gap-2',
-          className,
+      <ChatInputCallToUpdate>
+        {showGlowEffect && (
+          <motion.div
+            className="pointer-events-none absolute inset-0"
+            animate={{
+              opacity: 1,
+            }}
+            transition={{
+              duration: 0.25,
+              ease: 'easeOut',
+            }}
+          >
+            <GlowEffect
+              colors={['#0894FF', '#C959DD', '#FF2E54', '#FF9004']}
+              mode="colorShift"
+              blur="medium"
+              duration={10}
+            />
+          </motion.div>
         )}
-      >
-        {children}
-      </div>
+        <div
+          className={cn(
+            'relative z-50',
+            variant === 'default' &&
+              'flex w-full flex-col items-end rounded-2xl border border-input bg-background-subtle p-2 focus-within:outline-none focus-within:ring-1 focus-within:ring-ring/30',
+            variant === 'unstyled' && 'flex w-full items-start gap-2',
+            className,
+          )}
+        >
+          {children}
+        </div>
+      </ChatInputCallToUpdate>
     </ChatInputContext.Provider>
   );
 }
 
 ChatInput.displayName = 'ChatInput';
+
+interface ChatInputCallToUpdateProps {
+  children?: React.ReactNode;
+}
+
+function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
+  const context = useContext(ChatInputContext);
+  const { isShowCallToUpdate } = context;
+
+  const [open, setOpen] = useState(isShowCallToUpdate);
+  const [showGlowEffect, setShowGlowEffect] = useState(false);
+
+  return (
+    <div className="relative h-fit w-full rounded-2xl bg-muted">
+      {showGlowEffect && (
+        <motion.div
+          className="pointer-events-none absolute inset-0"
+          initial={{ opacity: 0 }}
+          animate={{
+            opacity: 1,
+          }}
+          exit={{ opacity: 0 }}
+          transition={{
+            duration: 0.35,
+            ease: 'easeOut',
+          }}
+        >
+          <GlowEffect
+            colors={['#0894FF', '#C959DD', '#FF2E54', '#FF9004']}
+            mode="colorShift"
+            blur="medium"
+            duration={4}
+          />
+        </motion.div>
+      )}
+      <div className="relative h-fit w-full rounded-2xl bg-muted text-xs">
+        {open && (
+          <div className="relative mb-1 flex items-center justify-between pt-2 pr-2 pl-4">
+            <p className="text-muted-foreground">
+              Need more messages or crawling jobs? Get higher limits with Pro.
+            </p>
+            <div className="relative flex items-center gap-x-2">
+              <Link
+                href={'/pricing'}
+                className="peer inline-flex items-center rounded-full bg-transparent font-semibold text-foreground/70 text-xs leading-5 outline-none transition-all duration-300 ease-out hover:text-foreground"
+                onMouseEnter={() => setShowGlowEffect(true)}
+                onMouseLeave={() => setShowGlowEffect(false)}
+              >
+                <Sparkles className="mr-1 size-4" />
+                Upgrade
+              </Link>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="ml-1 size-4 text-muted-foreground hover:text-foreground [&_svg]:size-3"
+                onClick={() => setOpen(false)}
+              >
+                <X />
+              </Button>
+            </div>
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+ChatInputCallToUpdate.displayName = 'ChatInputCallToUpdate';
 
 interface ChatInputTextAreaProps extends React.ComponentProps<typeof Textarea> {
   value?: string;
@@ -115,7 +222,7 @@ function ChatInputTextArea({
       onChange={onChange}
       onKeyDown={handleKeyDown}
       className={cn(
-        'max-h-[450px] min-h-10 resize-none overflow-x-hidden max-md:min-h-16',
+        'max-h-[450px] min-h-10 resize-none overflow-x-hidden px-2 py-1 max-md:min-h-16',
         variant === 'unstyled' &&
           'border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0',
         className,
@@ -153,7 +260,8 @@ function ChatInputSubmit({
       <Button
         onClick={onStop}
         className={cn(
-          'h-fit shrink-0 rounded-full border p-1.5 dark:border-zinc-600',
+          'transition-all duration-200 ease-out',
+          'h-fit shrink-0 rounded-sm border p-1.5 dark:border-zinc-600',
           className,
         )}
         {...props}
@@ -181,11 +289,12 @@ function ChatInputSubmit({
     typeof context.value !== 'string' || context.value.trim().length === 0;
 
   return (
-    <div className="flex w-full items-center justify-between pt-2">
+    <div className="flex items-center justify-between">
       {children}
       <Button
         className={cn(
-          'h-fit shrink-0 rounded-full border p-1.5 dark:border-zinc-600',
+          'transition-all duration-200 ease-out',
+          'h-fit shrink-0 rounded-sm border p-1.5 dark:border-zinc-600',
           className,
         )}
         disabled={isDisabled}
@@ -205,4 +314,88 @@ function ChatInputSubmit({
 
 ChatInputSubmit.displayName = 'ChatInputSubmit';
 
-export { ChatInput, ChatInputTextArea, ChatInputSubmit };
+interface ChatInputToolBarProps extends ChatInputContextValue {
+  className?: string;
+  children: React.ReactNode;
+}
+
+function ChatInputToolBar({ className, children }: ChatInputToolBarProps) {
+  const { isAttachment } = useContext(ChatInputContext);
+
+  return (
+    <div className={cn('flex w-full items-center justify-between', className)}>
+      <div className="flex items-center gap-x-1">
+        {isAttachment && <ChatInputAttachment />}
+        {children}
+      </div>
+      <ChatInputSubmit />
+    </div>
+  );
+}
+
+ChatInputToolBar.displayName = 'ChatInputToolBar';
+
+interface ChatInputAttachmentProps extends ChatInputContextValue {
+  className?: string;
+}
+
+function ChatInputAttachment({
+  className,
+  ...props
+}: ChatInputAttachmentProps) {
+  const context = useContext(ChatInputContext);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const isDisabled = props.isStreaming || context.isStreaming;
+
+  // TODO: IMPLEMENT FILE UPLOADER
+  const handleClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  return (
+    <>
+      <input
+        type="file"
+        ref={fileInputRef}
+        className="hidden"
+        onChange={(e) => {
+          // Handle file selection here
+          const files = e.target.files;
+          if (files && files.length > 0) {
+            console.log('Files selected:', files);
+          }
+        }}
+      />
+      <Tooltip delayDuration={50}>
+        <TooltipTrigger asChild>
+          <Button
+            variant={'ghost'}
+            size={'icon'}
+            disabled={isDisabled}
+            onClick={handleClick}
+            className={cn(
+              'size-8 text-muted-foreground transition-all duration-200 ease-out hover:text-foreground',
+              className,
+            )}
+          >
+            <Paperclip />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" align="start">
+          <span className="text-xs">Attach files</span>
+        </TooltipContent>
+      </Tooltip>
+    </>
+  );
+}
+
+ChatInputAttachment.displayName = 'ChatInputAttachment';
+
+export {
+  ChatInput,
+  ChatInputAttachment,
+  ChatInputSubmit,
+  ChatInputTextArea,
+  ChatInputToolBar,
+};

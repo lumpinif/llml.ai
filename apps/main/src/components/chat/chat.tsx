@@ -8,15 +8,15 @@ import { useChat } from '@ai-sdk/react';
 
 import {
   ChatInput,
-  ChatInputSubmit,
   ChatInputTextArea,
+  ChatInputToolBar,
 } from '@llml/ui/components/chat/chat-input';
 import { toast } from 'sonner';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
 import { generateUUID } from '@/lib/ai/id-generator';
 import { cn } from '@llml/ui/lib/utils';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
 import { IntroHero } from '../hero/intro-hero';
 import { MessagesArea } from './messages-area';
@@ -117,10 +117,14 @@ export function Chat({
     },
   });
 
+  const pathname = usePathname();
+
   const isStreaming = status === 'streaming';
   const isSubmitted = status === 'submitted';
   const isReady = status === 'ready';
   const isError = status === 'error';
+
+  const isAttachment = true;
 
   const handleSubmitMessage = () => {
     if (isStreaming || !input.trim()) return;
@@ -157,17 +161,21 @@ export function Chat({
       <IntroHero>
         <div className={cn('z-50 w-full max-w-2xl 2xl:max-w-4xl', className)}>
           <ChatInput
+            variant="default"
             onStop={stop}
             value={input}
             isStreaming={isStreaming}
+            isSubmitted={isSubmitted}
+            isAttachment={isAttachment}
             onChange={handleInputChange}
             onSubmit={handleSubmitMessage}
+            isShowCallToUpdate={pathname === '/'}
             className="shadow-md transition-all duration-200 ease-out focus-within:shadow-lg hover:shadow-lg"
           >
             <ChatInputTextArea placeholder={placeholder} />
-            <ChatInputSubmit>
+            <ChatInputToolBar>
               <ModelSelector selectedModelId={selectedModelId} />
-            </ChatInputSubmit>
+            </ChatInputToolBar>
           </ChatInput>
         </div>
       </IntroHero>
@@ -195,13 +203,15 @@ export function Chat({
           onStop={stop}
           value={input}
           isStreaming={isStreaming}
+          isSubmitted={isSubmitted}
+          isAttachment={isAttachment}
           onChange={handleInputChange}
           onSubmit={handleSubmitMessage}
         >
           <ChatInputTextArea />
-          <ChatInputSubmit>
+          <ChatInputToolBar>
             <ModelSelector selectedModelId={selectedModelId} />
-          </ChatInputSubmit>
+          </ChatInputToolBar>
         </ChatInput>
       </div>
     </MessagesArea>
