@@ -54,7 +54,7 @@ export function Pricing() {
       <div className="container mx-auto max-w-5xl py-10">
         <div className="mx-auto space-y-4 py-6 text-center">
           <h2 className="font-medium font-mono text-[14px] text-primary tracking-tight">
-            Pricing
+            Pricing (Demo)
           </h2>
           <h4 className="mx-auto mb-2 max-w-3xl text-balance font-medium text-[42px] tracking-tighter">
             Simple pricing for everyone.
@@ -129,7 +129,7 @@ export function Pricing() {
                 </ul>
               </CardContent>
               <CardFooter>
-                <Button className="w-full">
+                <Button className="w-full" disabled={true}>
                   Choose Plan
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>

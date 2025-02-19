@@ -1,4 +1,5 @@
 import { LLMLLogo } from '@llml/ui/components/llml-logo';
+import { Badge } from '@llml/ui/components/ui/badge';
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -10,6 +11,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
+import { Zap } from 'lucide-react';
 import Link from 'next/link';
 
 export function NavHeader() {
@@ -41,9 +43,18 @@ export function NavHeader() {
               >
                 <LLMLLogo className="ml-1 size-6" />
                 <div className="grid flex-1 text-left text-sm">
-                  <span className="truncate font-semibold">llml.ai</span>
+                  <span className="truncate font-semibold">llml.ai </span>
                 </div>
               </Link>
+              <Badge className="mr-auto gap-1" variant={'outline'}>
+                <Zap
+                  className="-ms-0.5 opacity-60"
+                  size={12}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+                Developing
+              </Badge>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <SidebarTrigger className="text-muted-foreground hover:bg-sidebar-background" />

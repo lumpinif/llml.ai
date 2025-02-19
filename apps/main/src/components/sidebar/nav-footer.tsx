@@ -89,18 +89,18 @@ export function NavFooter({ user_profile }: NavFooterProps) {
     <SidebarFooter>
       <SidebarMenu>
         <SidebarMenuItem>
-          <DropdownMenu>
+          <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton
                 size="lg"
                 className="ring-0 ring-transparent data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               >
-                <Avatar className="size-8 rounded-lg">
+                <Avatar className="size-8 rounded-full">
                   <AvatarImage
                     src={user_profile?.avatar_url ?? undefined}
                     alt={user_profile?.username as string}
                   />
-                  <AvatarFallback className="rounded-lg">
+                  <AvatarFallback className="rounded-full border bg-background-subtle">
                     {user_profile?.username?.slice(0, 2).toUpperCase() ||
                       user_profile?.email?.slice(0, 2).toUpperCase()}
                   </AvatarFallback>
@@ -123,8 +123,8 @@ export function NavFooter({ user_profile }: NavFooterProps) {
               sideOffset={10}
             >
               <DropdownMenuLabel className="p-0 font-normal">
-                <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                  <Avatar className="size-8 rounded-lg">
+                <div className="flex items-center gap-2 px-2 py-1.5 text-left text-sm">
+                  {/* <Avatar className="size-8 rounded-lg">
                     <AvatarImage
                       src={user_profile?.avatar_url ?? undefined}
                       alt={user_profile?.username as string}
@@ -132,7 +132,7 @@ export function NavFooter({ user_profile }: NavFooterProps) {
                     <AvatarFallback className="rounded-lg">
                       {user_profile?.username?.slice(0, 2).toUpperCase()}
                     </AvatarFallback>
-                  </Avatar>
+                  </Avatar> */}
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-semibold">
                       {user_profile?.full_name ?? user_profile?.username}
