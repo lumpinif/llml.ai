@@ -19,6 +19,7 @@ import { cn } from '@llml/ui/lib/utils';
 import { usePathname, useRouter } from 'next/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
 import { IntroHero } from '../hero/intro-hero';
+import { HeroChatInputFeaturesDock } from './hero-chat-input-features-dock';
 import { MessagesArea } from './messages-area';
 import { ModelSelector } from './model-selector';
 

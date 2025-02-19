@@ -12,7 +12,7 @@ export default async function CrawlPage({ searchParams }: CrawlPageProps) {
   const url = (await searchParams).url as string;
   const validUrl = validateAndTransformUrl(url);
 
-  if (!url || !validUrl.success) redirect('/?tab=crawl');
+  // if (!url || !validUrl.success) redirect('/?tab=crawl');
 
   return (
     <>
