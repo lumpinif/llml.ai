@@ -67,10 +67,21 @@ const ChatMessage = memo(
         type = 'incoming',
         id,
         children,
+        content,
         ...props
       },
       ref,
     ) => {
+      const emptyContent = content?.length === 0;
+
+      if (emptyContent) {
+        return (
+          <ChatMessageContext.Provider value={{ variant, type, id }}>
+            {children}
+          </ChatMessageContext.Provider>
+        );
+      }
+
       return (
         <ChatMessageContext.Provider value={{ variant, type, id }}>
           <div
@@ -203,6 +214,9 @@ const ChatMessageContent = memo(
       const variant = context?.variant ?? 'default';
       const type = context?.type ?? 'incoming';
       const id = idProp ?? context?.id ?? '';
+      const emptyContent = content?.length === 0;
+
+      if (emptyContent) return children;
 
       return (
         <div

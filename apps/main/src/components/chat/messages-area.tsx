@@ -53,12 +53,12 @@ export const PureMessagesArea = ({
                 (part) => part.type === 'tool-invocation',
               );
 
-              const content = message.parts
-                .filter((part) => part.type === 'text')
-                .map((part) => part.text);
-
               return (
-                <ChatMessage key={message.id} id={message.id}>
+                <ChatMessage
+                  key={message.id}
+                  id={message.id}
+                  content={message.content}
+                >
                   {/* <ChatMessageAvatar isLoading={showLoading} /> */}
                   <ChatMessageContent
                     isStreaming={showLoading}
@@ -129,12 +129,14 @@ export const PureMessagesArea = ({
                       }
                     })}
 
-                    {!isStreaming && !isToolCall && content.length === 0 && (
-                      <div className="select-none text-muted-foreground">
-                        Something went wrong, please try again later or switch a
-                        model.
-                      </div>
-                    )}
+                    {!isStreaming &&
+                      !isToolCall &&
+                      message.content.length === 0 && (
+                        <div className="select-none text-muted-foreground">
+                          Something went wrong, please try again later or switch
+                          a model.
+                        </div>
+                      )}
                   </ChatMessageContent>
                 </ChatMessage>
               );
