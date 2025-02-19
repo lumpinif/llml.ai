@@ -5,8 +5,8 @@ import { TabsTransitionPanel } from './tabs-transition-panel';
 export function IntroHero({ children }: { children: React.ReactNode }) {
   return (
     <div className="mt-20 lg:mt-28">
-      <div className="mx-auto max-w-2xl px-4">
-        <div className="mb-14 text-center">
+      <div className="mx-auto max-w-2xl px-4 2xl:max-w-4xl">
+        <div className="mx-auto mb-14 max-w-2xl text-center">
           <h1 className="font-bold text-4xl tracking-tighter md:text-5xl lg:text-6xl">
             Paste <AuroraText className="mt-4 pr-2 pb-4">Any Link</AuroraText>{' '}
             and chat Like a Pro 🚀

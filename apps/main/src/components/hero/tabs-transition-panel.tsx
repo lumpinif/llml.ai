@@ -1,5 +1,6 @@
 'use client';
 import { TransitionPanel } from '@llml/ui/components/transition-panel';
+import { cn } from '@llml/ui/lib/utils';
 import { Lightbulb } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 
@@ -168,8 +169,10 @@ const DEFAULT_TAB: FirstItem['id'] = HERO_TAB_ITEMS[0].id;
 
 export function TabsTransitionPanel({
   children,
+  className,
 }: {
   children: React.ReactNode;
+  className?: string;
 }) {
   const [activeTab, setActiveTab] = useQueryState(
     'tab',
@@ -179,7 +182,7 @@ export function TabsTransitionPanel({
   const activeIndex = HERO_TAB_ITEMS.findIndex((item) => item.id === activeTab);
 
   return (
-    <div className="flex flex-col gap-y-4">
+    <div className={cn('flex flex-col gap-y-4', className)}>
       {/* <div className="flex gap-x-2">
         {HERO_TAB_ITEMS.map((item) => (
           <button
