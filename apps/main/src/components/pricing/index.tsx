@@ -90,7 +90,7 @@ export function Pricing() {
                 <CardTitle>{option.name}</CardTitle>
                 <p className="text-muted-foreground">{option.description}</p>
               </CardHeader>
-              <CardContent className="flex-grow">
+              <CardContent className="grow">
                 <div className="font-bold text-3xl">
                   <NumberFlow
                     format={{
@@ -122,7 +122,7 @@ export function Pricing() {
                   {option.features.map((feature, featureIndex) => (
                     // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
                     <li key={featureIndex} className="flex items-center">
-                      <Check className="mr-2 h-4 w-4 text-primary" />
+                      <Check className="mr-2 size-4 text-primary" />
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -131,7 +131,7 @@ export function Pricing() {
               <CardFooter>
                 <Button className="w-full" disabled={true}>
                   Choose Plan
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <ArrowRight className="ml-2 size-4" />
                 </Button>
               </CardFooter>
             </Card>

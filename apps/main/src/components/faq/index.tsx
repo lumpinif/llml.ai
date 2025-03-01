@@ -69,7 +69,7 @@ export function Faq() {
                 >
                   <AccordionTrigger className="w-full text-left">
                     <div className="flex items-center space-x-3">
-                      <Plus className="h-4 w-4 text-foreground transition-transform duration-200 group-data-[state=open]:rotate-45" />
+                      <Plus className="size-4 text-foreground transition-transform duration-200 group-data-[state=open]:rotate-45" />
                       <div>{item.title}</div>
                     </div>
                   </AccordionTrigger>
