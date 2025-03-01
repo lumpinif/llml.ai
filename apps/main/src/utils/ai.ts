@@ -218,7 +218,8 @@ export function sanitizeResponseMessages({
 
     if (reasoning) {
       // ReasoningUIPart
-      parts.push({ type: 'reasoning', reasoning });
+      // TODO: unsure what the heck is details for reasoning
+      parts.push({ type: 'reasoning', reasoning, details: [] });
     }
 
     // Only return messages with content
