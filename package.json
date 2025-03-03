@@ -31,5 +31,9 @@
     "test": "turbo test --parallel",
     "typecheck": "turbo typecheck"
   },
-  "workspaces": ["packages/*", "apps/*", "tooling/*"]
+  "workspaces": ["packages/*", "apps/*", "tooling/*"],
+  "dependencies": {
+    "@stripe/stripe-js": "^5.7.0",
+    "stripe": "^17.7.0"
+  }
 }

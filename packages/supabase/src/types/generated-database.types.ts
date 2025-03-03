@@ -118,6 +118,27 @@ export type Database = {
           },
         ];
       };
+      customers: {
+        Row: {
+          billing_address: Json | null;
+          id: string;
+          payment_method: Json | null;
+          stripe_customer_id: string | null;
+        };
+        Insert: {
+          billing_address?: Json | null;
+          id: string;
+          payment_method?: Json | null;
+          stripe_customer_id?: string | null;
+        };
+        Update: {
+          billing_address?: Json | null;
+          id?: string;
+          payment_method?: Json | null;
+          stripe_customer_id?: string | null;
+        };
+        Relationships: [];
+      };
       document: {
         Row: {
           content: string | null;
@@ -207,6 +228,87 @@ export type Database = {
           },
         ];
       };
+      prices: {
+        Row: {
+          active: boolean | null;
+          currency: string | null;
+          description: string | null;
+          id: string;
+          interval: Database['public']['Enums']['pricing_plan_interval'] | null;
+          interval_count: number | null;
+          metadata: Json | null;
+          product_id: string | null;
+          trial_period_days: number | null;
+          type: Database['public']['Enums']['pricing_type'] | null;
+          unit_amount: number | null;
+        };
+        Insert: {
+          active?: boolean | null;
+          currency?: string | null;
+          description?: string | null;
+          id: string;
+          interval?:
+            | Database['public']['Enums']['pricing_plan_interval']
+            | null;
+          interval_count?: number | null;
+          metadata?: Json | null;
+          product_id?: string | null;
+          trial_period_days?: number | null;
+          type?: Database['public']['Enums']['pricing_type'] | null;
+          unit_amount?: number | null;
+        };
+        Update: {
+          active?: boolean | null;
+          currency?: string | null;
+          description?: string | null;
+          id?: string;
+          interval?:
+            | Database['public']['Enums']['pricing_plan_interval']
+            | null;
+          interval_count?: number | null;
+          metadata?: Json | null;
+          product_id?: string | null;
+          trial_period_days?: number | null;
+          type?: Database['public']['Enums']['pricing_type'] | null;
+          unit_amount?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'prices_product_id_fkey';
+            columns: ['product_id'];
+            isOneToOne: false;
+            referencedRelation: 'products';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      products: {
+        Row: {
+          active: boolean | null;
+          description: string | null;
+          id: string;
+          image: string | null;
+          metadata: Json | null;
+          name: string | null;
+        };
+        Insert: {
+          active?: boolean | null;
+          description?: string | null;
+          id: string;
+          image?: string | null;
+          metadata?: Json | null;
+          name?: string | null;
+        };
+        Update: {
+          active?: boolean | null;
+          description?: string | null;
+          id?: string;
+          image?: string | null;
+          metadata?: Json | null;
+          name?: string | null;
+        };
+        Relationships: [];
+      };
       profile: {
         Row: {
           avatar_url: string | null;
@@ -239,6 +341,68 @@ export type Database = {
           website?: string | null;
         };
         Relationships: [];
+      };
+      subscriptions: {
+        Row: {
+          cancel_at: string | null;
+          cancel_at_period_end: boolean | null;
+          canceled_at: string | null;
+          created: string;
+          current_period_end: string;
+          current_period_start: string;
+          ended_at: string | null;
+          id: string;
+          metadata: Json | null;
+          price_id: string | null;
+          quantity: number | null;
+          status: Database['public']['Enums']['subscription_status'] | null;
+          trial_end: string | null;
+          trial_start: string | null;
+          user_id: string;
+        };
+        Insert: {
+          cancel_at?: string | null;
+          cancel_at_period_end?: boolean | null;
+          canceled_at?: string | null;
+          created?: string;
+          current_period_end?: string;
+          current_period_start?: string;
+          ended_at?: string | null;
+          id: string;
+          metadata?: Json | null;
+          price_id?: string | null;
+          quantity?: number | null;
+          status?: Database['public']['Enums']['subscription_status'] | null;
+          trial_end?: string | null;
+          trial_start?: string | null;
+          user_id: string;
+        };
+        Update: {
+          cancel_at?: string | null;
+          cancel_at_period_end?: boolean | null;
+          canceled_at?: string | null;
+          created?: string;
+          current_period_end?: string;
+          current_period_start?: string;
+          ended_at?: string | null;
+          id?: string;
+          metadata?: Json | null;
+          price_id?: string | null;
+          quantity?: number | null;
+          status?: Database['public']['Enums']['subscription_status'] | null;
+          trial_end?: string | null;
+          trial_start?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'subscriptions_price_id_fkey';
+            columns: ['price_id'];
+            isOneToOne: false;
+            referencedRelation: 'prices';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       suggestion: {
         Row: {
@@ -365,6 +529,20 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      create_api_key: {
+        Args: {
+          id_of_user: string;
+          key_description: string;
+        };
+        Returns: undefined;
+      };
+      get_api_key: {
+        Args: {
+          id_of_user: string;
+          secret_id: string;
+        };
+        Returns: string;
+      };
       get_next_attachment_version: {
         Args: {
           p_bucket_name: string;
@@ -372,16 +550,55 @@ export type Database = {
         };
         Returns: number;
       };
+      get_user_by_api_key: {
+        Args: {
+          user_api_key: string;
+        };
+        Returns: {
+          avatar_url: string | null;
+          created_at: string;
+          email: string;
+          full_name: string | null;
+          id: string;
+          updated_at: string;
+          username: string | null;
+          website: string | null;
+        }[];
+      };
       is_recent_message: {
         Args: {
           msg_time: string;
         };
         Returns: boolean;
       };
+      load_api_keys: {
+        Args: {
+          id_of_user: string;
+        };
+        Returns: string[];
+      };
+      revoke_api_key: {
+        Args: {
+          id_of_user: string;
+          secret_id: string;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       block_kind: 'text' | 'image' | 'code';
       message_role: 'system' | 'user' | 'assistant' | 'data' | 'tool';
+      pricing_plan_interval: 'day' | 'week' | 'month' | 'year';
+      pricing_type: 'one_time' | 'recurring';
+      subscription_status:
+        | 'trialing'
+        | 'active'
+        | 'canceled'
+        | 'incomplete'
+        | 'incomplete_expired'
+        | 'past_due'
+        | 'unpaid'
+        | 'paused';
       visibility_type: 'private' | 'public' | 'team' | 'shared' | 'unlisted';
     };
     CompositeTypes: {
