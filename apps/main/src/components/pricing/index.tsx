@@ -22,8 +22,7 @@ import { cn } from '@llml/ui/lib/utils';
 import NumberFlow from '@number-flow/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
-import React from 'react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { toast } from 'sonner';
 
 const pricingOptions = [

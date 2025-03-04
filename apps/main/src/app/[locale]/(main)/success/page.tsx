@@ -75,8 +75,8 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
     <div className="container mx-auto py-20">
       <div className="mx-auto max-w-3xl space-y-8">
         <div className="mx-auto space-y-4 py-6 text-center">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
-            <Check className="h-10 w-10 text-green-500" />
+          <div className="mx-auto flex size-20 items-center justify-center rounded-full bg-primary/10">
+            <Check className="size-10 text-green-500" />
           </div>
           <Suspense
             fallback={
@@ -99,7 +99,7 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
           </Button>
           <Button asChild>
             <Link href="/">
-              Go to Chat <ArrowRight className="ml-2 h-4 w-4" />
+              Go to Chat <ArrowRight className="ml-2 size-4" />
             </Link>
           </Button>
         </div>

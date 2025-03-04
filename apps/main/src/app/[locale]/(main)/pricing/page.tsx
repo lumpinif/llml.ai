@@ -1,4 +1,4 @@
-import { createCheckoutSession } from '@/actions/stripe/create-checkout';
+
 import { Faq } from '@/components/faq';
 import { PricingFooter } from '@/components/footer';
 import { Pricing } from '@/components/pricing';
