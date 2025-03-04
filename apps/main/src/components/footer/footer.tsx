@@ -48,9 +48,9 @@ export function FooterLinks() {
       <Link href="/" className="hover:text-primary">
         Home
       </Link>
-      {/* <Link href="#" className="hover:text-primary">
-          About
-        </Link> */}
+      <Link href="/pricing" className="hover:text-primary">
+        Pricing
+      </Link>
       <Link href="/private-policy" className="hover:text-primary">
         Privacy Policy
       </Link>
