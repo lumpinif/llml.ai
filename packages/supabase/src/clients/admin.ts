@@ -13,8 +13,12 @@ const TRIAL_PERIOD_DAYS = 0;
 // Note: supabaseAdmin uses the SERVICE_ROLE_KEY which you must only use in a secure server-side context
 // as it has admin privileges and overwrites RLS policies!
 const supabaseAdmin = createClient<Database>(
-  process.env.NEXT_PUBLIC_SUPABASE_URL as string,
-  process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY as string,
+  // biome-ignore lint/style/noNonNullAssertion: <explanation>
+  // biome-ignore lint/suspicious/noExtraNonNullAssertion: <explanation>
+  process.env.NEXT_PUBLIC_SUPABASE_URL!!,
+  // biome-ignore lint/suspicious/noExtraNonNullAssertion: <explanation>
+  // biome-ignore lint/style/noNonNullAssertion: <explanation>
+  process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY!!,
 );
 
 const upsertProductRecord = async (product: Stripe.Product) => {
