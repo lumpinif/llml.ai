@@ -11,6 +11,7 @@
     "supabase-to-zod": "^1.0.7"
   },
   "exports": {
+    "./admin": "./src/clients/admin.ts",
     "./server": "./src/clients/server.ts",
     "./client": "./src/clients/client.ts",
     "./mutations": "./src/mutations/index.ts",
@@ -19,7 +20,8 @@
     "./types": "./src/types/index.ts",
     "./schemas": "./src/schemas/index.ts",
     "./auth": "./src/auth/index.ts",
-    "./queries/cached-queries": "./src/queries/cached-queries.ts"
+    "./queries/cached-queries": "./src/queries/cached-queries.ts",
+    "./stripe/*": "./src/utils/stripe/*.ts"
   },
   "private": true,
   "scripts": {
