@@ -10,6 +10,8 @@ interface SuccessPageProps {
   searchParams: Promise<{ stripe_session_id: string | undefined }>;
 }
 
+// !! TODO: ADD RATE LIMITING FOR PRVENTING SPAMING
+
 async function ConfirmStripeSession({ sessionId }: { sessionId?: string }) {
   const {
     data: { user },
