@@ -21,7 +21,7 @@
         "NEXT_PUBLIC_SITE_URL",
         "STRIPE_PUBLISHABLE_KEY",
         "STRIPE_SECRET_KEY",
-        "STRIPE_WEBHOOK_SECRET="
+        "STRIPE_WEBHOOK_SECRET"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env"],
       "dependsOn": ["^build"],

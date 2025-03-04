@@ -1,3 +1,4 @@
+import { env } from '@/env.mjs';
 import { tryCatch } from '@/utils/try-catch';
 import { stripe } from '@llml/supabase/stripe';
 import { syncStripeDataToDB } from '@llml/supabase/stripe/sync-stripe-data-to-db';
@@ -36,7 +37,8 @@ const allowedEvents: Stripe.Event.Type[] = [
 export async function POST(req: Request) {
   const body = await req.text();
   const signature = (await headers()).get('Stripe-Signature');
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET as string;
+
+  const webhookSecret = env.STRIPE_WEBHOOK_SECRET;
 
   if (!signature || !webhookSecret)
     return new Response('[STRIPE HOOK] Webhook secret not found.', {
