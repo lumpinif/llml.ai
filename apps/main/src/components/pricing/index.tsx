@@ -111,7 +111,8 @@ export function Pricing({ user, products, subscription }: PricingProps) {
 
     if (subscription) {
       const billingPortalUrl = await createStripePortal('/pricing');
-      return window.open(billingPortalUrl, '_blank');
+      window.location.href = billingPortalUrl;
+      return;
     }
 
     try {
@@ -123,7 +124,7 @@ export function Pricing({ user, products, subscription }: PricingProps) {
 
       if (result.url) {
         // Open Stripe checkout in a new tab
-        window.open(result.url, '_blank');
+        window.location.href = result.url;
       } else if (result.error) {
         console.error('Error creating checkout session:', result.error);
         toast.error(result.error);

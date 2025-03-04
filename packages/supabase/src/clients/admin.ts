@@ -129,7 +129,7 @@ const getExistingCustomer = async ({ user_id }: { user_id: string }) => {
       .maybeSingle();
 
   if (queryError) {
-    throw new Error(`Supabase existing customer lookup failed: ${queryError}`);
+    throw new Error(`Existing customer lookup failed: ${queryError}`);
   }
 
   return existingSupabaseCustomer;
@@ -143,7 +143,7 @@ const getSubStatusByUserId = async ({ user_id }: { user_id: string }) => {
     .maybeSingle();
 
   if (error) {
-    throw new Error(`Supabase subscription lookup failed: ${error}`);
+    throw new Error(`Subscription lookup failed: ${error}`);
   }
 
   return subStatus?.status;
@@ -240,22 +240,34 @@ const createOrRetrieveStripeCustomerId = async ({
 //   if (updateError) throw new Error(`Customer update failed: ${updateError}`);
 // };
 
-const syncSubscriptionData = async (
-  subscriptionId: string,
-  customerId: string,
+const syncSubscriptionData = async ({
+  subscriptionId,
+  customerId,
+  user_id,
   // createAction = false,
-) => {
-  // Get customer's user_id from mapping table.
-  const { data: customerData, error: noCustomerError } = await supabaseAdmin
-    .from('customers')
-    .select('user_id')
-    .eq('stripe_customer_id', customerId)
-    .single();
+}: {
+  subscriptionId: string;
+  customerId?: string;
+  user_id?: string;
+  // createAction = false;
+}) => {
+  let customer_user_id: string | undefined = user_id;
 
-  if (noCustomerError)
-    throw new Error(`Customer lookup failed: ${noCustomerError}`);
+  if (!user_id && customerId) {
+    // Get customer's user_id from mapping table.
+    const { data: customerData, error: noCustomerError } = await supabaseAdmin
+      .from('customers')
+      .select('user_id')
+      .eq('stripe_customer_id', customerId)
+      .single();
 
-  const { user_id } = customerData;
+    if (noCustomerError)
+      throw new Error(`Customer lookup failed: ${noCustomerError}`);
+
+    if (!customerData.user_id) throw new Error(`Customer user_id not found.`);
+
+    customer_user_id = customerData.user_id;
+  }
 
   // returns a single subscription object.
   const subscription = await stripe.subscriptions.retrieve(subscriptionId, {
@@ -264,7 +276,7 @@ const syncSubscriptionData = async (
   // Upsert the latest status of the subscription object.
   const subscriptionData: TablesInsert<'subscriptions'> = {
     id: subscription.id,
-    user_id: user_id,
+    user_id: (customer_user_id as string) ?? (user_id as string),
     metadata: subscription.metadata,
     status: subscription.status,
     price_id: subscription.items.data[0]?.price?.id,
@@ -328,6 +340,6 @@ export {
   deletePriceRecord,
   getExistingCustomer,
   getSubStatusByUserId,
-  createOrRetrieveStripeCustomerId,
   syncSubscriptionData,
+  createOrRetrieveStripeCustomerId,
 };

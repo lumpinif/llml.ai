@@ -37,11 +37,11 @@ export async function syncStripeDataToDB(event: Stripe.Event) {
         );
       }
 
-      await syncSubscriptionData(
-        id,
-        customerId as string,
+      await syncSubscriptionData({
+        subscriptionId: id,
+        customerId: customerId as string,
         // event.type === 'customer.subscription.created',
-      );
+      });
       break;
     }
     default:
