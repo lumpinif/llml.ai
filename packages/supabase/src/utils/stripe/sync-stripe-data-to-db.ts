@@ -2,7 +2,7 @@ import type Stripe from 'stripe';
 import {
   deletePriceRecord,
   deleteProductRecord,
-  manageSubscriptionStatusChange,
+  syncSubscriptionData,
   upsertPriceRecord,
   upsertProductRecord,
 } from '../../clients/admin';
@@ -24,29 +24,24 @@ export async function syncStripeDataToDB(event: Stripe.Event) {
     case 'product.deleted':
       await deleteProductRecord(event.data.object as Stripe.Product);
       break;
+    case 'checkout.session.completed':
     case 'customer.subscription.created':
     case 'customer.subscription.updated':
-    // TODO: HANDLE FOLLOWING TWO EVENTS IN A SINGLE CALL
     case 'customer.subscription.deleted': {
       const { id, customer: customerId } = event.data
         .object as Stripe.Subscription;
-      await manageSubscriptionStatusChange(
-        id,
-        customerId as string,
-        event.type === 'customer.subscription.created',
-      );
-      break;
-    }
-    case 'checkout.session.completed': {
-      const checkoutSession = event.data.object as Stripe.Checkout.Session;
-      if (checkoutSession.mode === 'subscription') {
-        const subscriptionId = checkoutSession.subscription;
-        await manageSubscriptionStatusChange(
-          subscriptionId as string,
-          checkoutSession.customer as string,
-          true,
+
+      if (!customerId || typeof customerId !== 'string') {
+        throw new Error(
+          `[STRIPE HOOK][CANCER] Customer ID is missing or not a string.\nEvent type: ${event.type}`,
         );
       }
+
+      await syncSubscriptionData(
+        id,
+        customerId as string,
+        // event.type === 'customer.subscription.created',
+      );
       break;
     }
     default:

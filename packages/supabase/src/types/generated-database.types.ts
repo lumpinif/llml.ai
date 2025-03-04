@@ -121,21 +121,18 @@ export type Database = {
       customers: {
         Row: {
           billing_address: Json | null;
-          id: string;
-          payment_method: Json | null;
           stripe_customer_id: string | null;
+          user_id: string;
         };
         Insert: {
           billing_address?: Json | null;
-          id: string;
-          payment_method?: Json | null;
           stripe_customer_id?: string | null;
+          user_id: string;
         };
         Update: {
           billing_address?: Json | null;
-          id?: string;
-          payment_method?: Json | null;
           stripe_customer_id?: string | null;
+          user_id?: string;
         };
         Relationships: [];
       };
@@ -353,6 +350,7 @@ export type Database = {
           ended_at: string | null;
           id: string;
           metadata: Json | null;
+          payment_method: Json | null;
           price_id: string | null;
           quantity: number | null;
           status: Database['public']['Enums']['subscription_status'] | null;
@@ -370,6 +368,7 @@ export type Database = {
           ended_at?: string | null;
           id: string;
           metadata?: Json | null;
+          payment_method?: Json | null;
           price_id?: string | null;
           quantity?: number | null;
           status?: Database['public']['Enums']['subscription_status'] | null;
@@ -387,6 +386,7 @@ export type Database = {
           ended_at?: string | null;
           id?: string;
           metadata?: Json | null;
+          payment_method?: Json | null;
           price_id?: string | null;
           quantity?: number | null;
           status?: Database['public']['Enums']['subscription_status'] | null;

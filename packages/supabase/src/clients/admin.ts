@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import type Stripe from 'stripe';
 import type { Database, Tables, TablesInsert } from '../types/index';
 import { toDateTime } from '../utils/helpers';
-import { stripe } from '../utils/stripe/client';
+import { stripe } from '../utils/stripe/stripe';
 
 type Product = Tables<'products'>;
 type Price = Tables<'prices'>;
@@ -94,10 +94,13 @@ const deletePriceRecord = async (price: Stripe.Price) => {
   console.log(`Price deleted: ${price.id}`);
 };
 
-const upsertCustomerToSupabase = async (uuid: string, customerId: string) => {
+const upsertCustomerToSupabase = async (
+  user_id: string,
+  customerId: string,
+) => {
   const { error: upsertError } = await supabaseAdmin
     .from('customers')
-    .upsert([{ id: uuid, stripe_customer_id: customerId }]);
+    .upsert([{ user_id, stripe_customer_id: customerId }]);
 
   if (upsertError)
     throw new Error(`Supabase customer record creation failed: ${upsertError}`);
@@ -105,32 +108,56 @@ const upsertCustomerToSupabase = async (uuid: string, customerId: string) => {
   return customerId;
 };
 
-const createCustomerInStripe = async (uuid: string, email: string) => {
-  const customerData = { metadata: { supabaseUUID: uuid }, email: email };
+const createCustomerInStripe = async (user_id: string, email: string) => {
+  const customerData = {
+    email: email,
+    metadata: { supabase_user_id: user_id },
+  };
   const newCustomer = await stripe.customers.create(customerData);
   if (!newCustomer) throw new Error('Stripe customer creation failed.');
 
   return newCustomer.id;
 };
 
-const createOrRetrieveStripeCustomerId = async ({
-  email,
-  uuid,
-}: {
-  email: string;
-  uuid: string;
-}) => {
+const getExistingCustomer = async ({ user_id }: { user_id: string }) => {
   // Check if the customer already exists in Supabase
   const { data: existingSupabaseCustomer, error: queryError } =
     await supabaseAdmin
       .from('customers')
       .select('*')
-      .eq('id', uuid)
+      .eq('user_id', user_id)
       .maybeSingle();
 
   if (queryError) {
-    throw new Error(`Supabase customer lookup failed: ${queryError}`);
+    throw new Error(`Supabase existing customer lookup failed: ${queryError}`);
   }
+
+  return existingSupabaseCustomer;
+};
+
+const getSubStatusByUserId = async ({ user_id }: { user_id: string }) => {
+  const { data: subStatus, error } = await supabaseAdmin
+    .from('subscriptions')
+    .select('status')
+    .eq('user_id', user_id)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Supabase subscription lookup failed: ${error}`);
+  }
+
+  return subStatus?.status;
+};
+
+const createOrRetrieveStripeCustomerId = async ({
+  email,
+  user_id,
+}: {
+  email: string;
+  user_id: string;
+}) => {
+  // Check if the customer already exists in Supabase
+  const existingSupabaseCustomer = await getExistingCustomer({ user_id });
 
   // Retrieve the Stripe customer ID using the Supabase customer ID, with email fallback
   let stripeCustomerId: string | undefined;
@@ -149,7 +176,8 @@ const createOrRetrieveStripeCustomerId = async ({
   // If still no stripeCustomerId, create a new customer in Stripe
   const stripeIdToInsert = stripeCustomerId
     ? stripeCustomerId
-    : await createCustomerInStripe(uuid, email);
+    : await createCustomerInStripe(user_id, email);
+
   if (!stripeIdToInsert) throw new Error('Stripe customer creation failed.');
 
   if (existingSupabaseCustomer && stripeCustomerId) {
@@ -158,12 +186,13 @@ const createOrRetrieveStripeCustomerId = async ({
       const { error: updateError } = await supabaseAdmin
         .from('customers')
         .update({ stripe_customer_id: stripeCustomerId })
-        .eq('id', uuid);
+        .eq('user_id', user_id);
 
       if (updateError)
         throw new Error(
           `Supabase customer record update failed: ${updateError}`,
         );
+
       console.warn(
         `Supabase customer record mismatched Stripe ID. Supabase record updated.`,
       );
@@ -177,7 +206,7 @@ const createOrRetrieveStripeCustomerId = async ({
 
     // If Supabase has no record, create a new record and return Stripe customer ID
     const upsertedStripeCustomer = await upsertCustomerToSupabase(
-      uuid,
+      user_id,
       stripeIdToInsert,
     );
     if (!upsertedStripeCustomer)
@@ -192,7 +221,7 @@ const createOrRetrieveStripeCustomerId = async ({
  */
 // ?? NOT SURE IF WE NEED THIS
 // const copyBillingDetailsToCustomer = async (
-//   uuid: string,
+//   user_id: string,
 //   payment_method: Stripe.PaymentMethod,
 // ) => {
 //   //Todo: check this assertion
@@ -207,26 +236,26 @@ const createOrRetrieveStripeCustomerId = async ({
 //       billing_address: { ...address },
 //       payment_method: { ...payment_method[payment_method.type] },
 //     })
-//     .eq('id', uuid);
+//     .eq('user_id', user_id);
 //   if (updateError) throw new Error(`Customer update failed: ${updateError}`);
 // };
 
-const manageSubscriptionStatusChange = async (
+const syncSubscriptionData = async (
   subscriptionId: string,
   customerId: string,
-  createAction = false,
+  // createAction = false,
 ) => {
-  // Get customer's UUID from mapping table.
+  // Get customer's user_id from mapping table.
   const { data: customerData, error: noCustomerError } = await supabaseAdmin
     .from('customers')
-    .select('id')
+    .select('user_id')
     .eq('stripe_customer_id', customerId)
     .single();
 
   if (noCustomerError)
     throw new Error(`Customer lookup failed: ${noCustomerError}`);
 
-  const { id: uuid } = customerData;
+  const { user_id } = customerData;
 
   // returns a single subscription object.
   const subscription = await stripe.subscriptions.retrieve(subscriptionId, {
@@ -235,13 +264,19 @@ const manageSubscriptionStatusChange = async (
   // Upsert the latest status of the subscription object.
   const subscriptionData: TablesInsert<'subscriptions'> = {
     id: subscription.id,
-    user_id: uuid,
+    user_id: user_id,
     metadata: subscription.metadata,
     status: subscription.status,
     price_id: subscription.items.data[0]?.price?.id,
-    //TODO check quantity on subscription
-    // @ts-ignore
-    quantity: subscription.quantity,
+    quantity: subscription.items.data[0]?.quantity,
+    payment_method:
+      subscription.default_payment_method &&
+      typeof subscription.default_payment_method === 'object'
+        ? {
+            brand: subscription.default_payment_method.card?.brand ?? null,
+            last4: subscription.default_payment_method.card?.last4 ?? null,
+          }
+        : null,
     cancel_at_period_end: subscription.cancel_at_period_end,
     cancel_at: subscription.cancel_at
       ? toDateTime(subscription.cancel_at).toISOString()
@@ -273,15 +308,15 @@ const manageSubscriptionStatusChange = async (
   if (upsertError)
     throw new Error(`Subscription insert/update failed: ${upsertError}`);
   console.log(
-    `Inserted/updated subscription [${subscription.id}] for user [${uuid}]`,
+    `Inserted/updated subscription [${subscription.id}] for user [${user_id}]`,
   );
 
   // For a new subscription copy the billing details to the customer object.
   // NOTE: This is a costly operation and should happen at the very end.
   // ?? NOT SURE IF WE NEED THIS
-  // if (createAction && subscription.default_payment_method && uuid)
+  // if (createAction && subscription.default_payment_method && user_id)
   //   await copyBillingDetailsToCustomer(
-  //     uuid,
+  //     user_id,
   //     subscription.default_payment_method as Stripe.PaymentMethod,
   //   );
 };
@@ -291,6 +326,8 @@ export {
   upsertPriceRecord,
   deleteProductRecord,
   deletePriceRecord,
+  getExistingCustomer,
+  getSubStatusByUserId,
   createOrRetrieveStripeCustomerId,
-  manageSubscriptionStatusChange,
+  syncSubscriptionData,
 };

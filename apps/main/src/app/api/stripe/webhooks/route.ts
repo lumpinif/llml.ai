@@ -1,5 +1,5 @@
 import { tryCatch } from '@/utils/try-catch';
-import { stripe } from '@llml/supabase/stripe/client';
+import { stripe } from '@llml/supabase/stripe';
 import { syncStripeDataToDB } from '@llml/supabase/stripe/sync-stripe-data-to-db';
 import { waitUntil } from '@vercel/functions';
 import { headers } from 'next/headers';

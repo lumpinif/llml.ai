@@ -16,9 +16,17 @@ export type Document = Tables<'document'>;
 export type Attachment = Tables<'attachment'>;
 export type UserFavoriteChat = Tables<'user_favorite_chat'>;
 
+export type Price = Tables<'prices'>;
+export type Product = Tables<'products'>;
+export type Subscription = Tables<'subscriptions'>;
+export type Customer = Tables<'customers'>;
+
 export type VisibilityType = Enums<'visibility_type'>;
 export type BlockKind = Enums<'block_kind'>;
 export type MessageRole = Enums<'message_role'>;
+
+export type PricingPlanInterval = Enums<'pricing_plan_interval'>;
+export type PricingType = Enums<'pricing_type'>;
 
 export type ChatWithUserFavorite = Chat & {
   user_favorite_chat: UserFavoriteChat[];

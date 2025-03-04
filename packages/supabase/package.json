@@ -21,7 +21,9 @@
     "./schemas": "./src/schemas/index.ts",
     "./auth": "./src/auth/index.ts",
     "./queries/cached-queries": "./src/queries/cached-queries.ts",
-    "./stripe/*": "./src/utils/stripe/*.ts"
+    "./stripe": "./src/utils/stripe/stripe.ts",
+    "./stripe/*": "./src/utils/stripe/*.ts",
+    "./utils/*": "./src/utils/*.ts"
   },
   "private": true,
   "scripts": {
