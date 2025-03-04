@@ -1,4 +1,3 @@
-
 import { Faq } from '@/components/faq';
 import { PricingFooter } from '@/components/footer';
 import { Pricing } from '@/components/pricing';

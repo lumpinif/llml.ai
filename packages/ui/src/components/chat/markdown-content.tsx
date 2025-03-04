@@ -291,14 +291,15 @@ const MemoizedMarkdownBlock = memo(
     ];
 
     return (
-      <ReactMarkdown
-        remarkPlugins={remarkPlugins}
-        rehypePlugins={rehypePlugins}
-        components={components}
-        className={className}
-      >
-        {content}
-      </ReactMarkdown>
+      <div className={className}>
+        <ReactMarkdown
+          remarkPlugins={remarkPlugins}
+          rehypePlugins={rehypePlugins}
+          components={components}
+        >
+          {content}
+        </ReactMarkdown>
+      </div>
     );
   },
   (prevProps, nextProps) => {
@@ -328,10 +329,7 @@ export const MarkdownContent = memo(
       <MemoizedMarkdownBlock
         content={block}
         className={className}
-        key={`${id}-block_${
-          // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
-          index
-        }`}
+        key={`${id}-block_${index}`}
         {...props}
       />
     ));
