@@ -50,6 +50,11 @@ export async function POST(req: Request) {
       throw new Error("[STRIPE HOOK] Header isn't a string???");
     }
 
+    // Ensure stripe instance is properly initialized with required methods
+    if (!stripe.webhooks?.constructEvent) {
+      throw new Error("[STRIPE HOOK] Stripe instance not properly initialized");
+    }
+
     const event = stripe.webhooks.constructEvent(
       body,
       signature,

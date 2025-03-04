@@ -21,7 +21,12 @@
         "NEXT_PUBLIC_SITE_URL",
         "STRIPE_PUBLISHABLE_KEY",
         "STRIPE_SECRET_KEY",
-        "STRIPE_WEBHOOK_SECRET"
+        "STRIPE_WEBHOOK_SECRET",
+        "NODE_ENV",
+        "CI",
+        "DEEPSEEK_API_KEY",
+        "OPENAI_API_KEY",
+        "GROQ_API_KEY"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env"],
       "dependsOn": ["^build"],
