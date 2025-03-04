@@ -73,6 +73,7 @@
         "noForEach": "warn"
       },
       "suspicious": {
+        "noArrayIndexKey": "off",
         "noShadowRestrictedNames": "off"
       },
       "security": {
