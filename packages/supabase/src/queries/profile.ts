@@ -33,24 +33,25 @@ export async function getProfileQuery(supabase: TypedSupabaseClient) {
   }
 }
 
-export async function getUserProfileWithActiveSub(user_id?: string) {
-  let userId: string | undefined = user_id;
-
+export async function getUserProfileWithActiveSub() {
   const supabase = await supabaseServerClient();
 
-  if (!user_id) {
-    const {
-      data: { user },
-    } = await getUserCached(supabase);
-    userId = user?.id;
-  }
+  const {
+    data: { user },
+  } = await getUser(supabase);
+
+  if (!user?.id)
+    return {
+      userProfileWithActiveSub: null,
+      error: null,
+    };
 
   const { data: userProfileWithActiveSub, error } = await supabase
     .from('profile')
     .select(`*, subscriptions!inner(*,prices!inner(*, products!inner(*)))`)
-    .limit(1, { foreignTable: 'subscriptions' })
-    .eq('id', userId ?? '')
+    .eq('id', user.id)
     .in('subscriptions.status', ['trialing', 'active'])
+    .limit(1, { foreignTable: 'subscriptions' })
     .maybeSingle();
 
   if (error) throw error;

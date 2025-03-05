@@ -2,12 +2,12 @@
 
 import { logger } from '@llml/logger';
 import { supabaseServerClient } from '@llml/supabase/server';
-import type { Chat, User } from '@llml/supabase/types';
+import type { Chat, Profile } from '@llml/supabase/types';
 
 export async function getChatsByUserId({
   user_id,
 }: {
-  user_id: User['id'];
+  user_id: Profile['id'];
 }) {
   try {
     const supabase = await supabaseServerClient();
