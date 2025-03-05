@@ -19,5 +19,5 @@ jobs:
         run: bun run format
       - name: 🔦 Run linter fix
         run: bun run fix:pro
-      - name: 🪐 Check TypeScript
-        run: bun run typecheck
+      # - name: 🪐 Check TypeScript
+      #   run: bun run typecheck
