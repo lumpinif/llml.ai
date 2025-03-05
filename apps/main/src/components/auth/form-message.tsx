@@ -1,7 +1,8 @@
 export type Message =
   | { success: string }
-  | { error: string }
-  | { message: string };
+  | { error: string; error_description?: string }
+  | { message: string }
+  | { warning: string };
 
 export function FormMessage({ message }: { message: Message }) {
   return (
@@ -14,6 +15,14 @@ export function FormMessage({ message }: { message: Message }) {
       {'error' in message && (
         <div className="border-red-600 border-l-2 px-4 text-red-600">
           {message.error}
+          {message.error_description && (
+            <span className="text-red-600">. {message.error_description}</span>
+          )}
+        </div>
+      )}
+      {'warning' in message && (
+        <div className="border-yellow-600 border-l-2 px-4 text-yellow-600">
+          {message.warning}
         </div>
       )}
       {'message' in message && (

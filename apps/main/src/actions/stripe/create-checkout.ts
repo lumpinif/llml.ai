@@ -23,7 +23,7 @@ export type CreateCheckoutSessionParams = z.infer<typeof checkoutSessionSchema>;
  */
 export async function createCheckoutSession(
   params: CreateCheckoutSessionParams,
-): Promise<{ url: string | null; error?: string }> {
+): Promise<{ url?: string | null; error?: string }> {
   try {
     // Validate input parameters
     const validatedParams = checkoutSessionSchema.parse(params);
@@ -40,7 +40,7 @@ export async function createCheckoutSession(
         url: getErrorRedirect(
           '/login',
           'Authentication required',
-          'Please sign in to continue with checkout.',
+          'Please login to continue with checkout.',
         ),
         error: 'Authentication required',
       };
@@ -113,18 +113,14 @@ export async function createCheckoutSession(
     // Return the URL to redirect to
     return { url: checkoutSession.url };
   } catch (error) {
-    console.error('Error creating checkout session:', error);
+    console.error(
+      'Error creating checkout session:',
+      error instanceof Error ? error.message : String(error),
+    );
 
     // For any other errors, return error URL
     return {
-      url: getErrorRedirect(
-        '/',
-        'Checkout error',
-        error instanceof Error
-          ? error.message
-          : 'An unexpected error occurred during checkout.',
-      ),
-      error: 'Checkout error',
+      error: error instanceof Error ? error.message : String(error),
     };
   }
 }

@@ -105,7 +105,7 @@ export function Pricing({ user, products, subscription }: PricingProps) {
 
     if (!user) {
       setPriceIdLoading(undefined);
-      return router.push('/sign-up');
+      // return router.push('/login');
     }
 
     if (subscription) {
@@ -129,7 +129,10 @@ export function Pricing({ user, products, subscription }: PricingProps) {
         toast.error(result.error);
       }
     } catch (error) {
-      console.error('Error creating checkout session:', error);
+      console.error(
+        'Error creating checkout session:',
+        error instanceof Error ? error.message : String(error),
+      );
       toast.error('Error', {
         description: 'An unexpected error occurred. Please try again.',
       });
@@ -220,7 +223,7 @@ export function Pricing({ user, products, subscription }: PricingProps) {
               <Button
                 className="w-full"
                 onClick={() => {
-                  user ? router.push('/') : router.push('/sign-up');
+                  user ? router.push('/') : router.push('/login');
                 }}
               >
                 Get Started

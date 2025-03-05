@@ -143,11 +143,12 @@ const getSubStatusByUserId = async ({ user_id }: { user_id: string }) => {
   const { data: subStatus, error } = await supabaseAdmin
     .from('subscriptions')
     .select('status')
+    .in('status', ['trialing', 'active'])
     .eq('user_id', user_id)
     .maybeSingle();
 
   if (error) {
-    throw new Error(`Subscription lookup failed: ${error}`);
+    throw new Error(`Subscription lookup failed: ${error.message}`);
   }
 
   return subStatus?.status;

@@ -71,6 +71,7 @@ export const calculateTrialEndUnixTimestamp = (
 const toastKeyMap: { [key: string]: string[] } = {
   status: ['status', 'status_description'],
   error: ['error', 'error_description'],
+  warning: ['warning', 'warning_description'],
 };
 
 const getToastRedirect = (
@@ -99,22 +100,6 @@ const getToastRedirect = (
 
   return redirectPath;
 };
-
-export const getStatusRedirect = (
-  path: string,
-  statusName: string,
-  statusDescription = '',
-  disableButton = false,
-  arbitraryParams = '',
-) =>
-  getToastRedirect(
-    path,
-    'status',
-    statusName,
-    statusDescription,
-    disableButton,
-    arbitraryParams,
-  );
 
 export const getErrorRedirect = (
   path: string,

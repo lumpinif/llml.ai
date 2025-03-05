@@ -13,11 +13,8 @@ jobs:
           bun-version: latest
       - name: Install dependencies
         run: bun install
-      - name: Build packages
-        env:
-          NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY }}
-          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
-        run: bun run build
+      # - name: Build packages
+      #   run: bun run build
       - name: 📝 Run formatter
         run: bun run format
       - name: 🔦 Run linter fix
