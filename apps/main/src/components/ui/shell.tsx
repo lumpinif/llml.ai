@@ -34,7 +34,7 @@ export const Shell = React.forwardRef<HTMLDivElement, ShellProps>(
   ({ className, header, children, ...props }, ref) => (
     <Card
       ref={ref}
-      className={cn('overflow-hidden rounded-2xl p-0', className)}
+      className={cn('overflow-hidden rounded-2xl', className)}
       {...props}
     >
       {header && <ShellHeader {...header} />}

@@ -37,22 +37,22 @@ export const PureMessagesArea = ({
   ...props
 }: MessagesAreaProps) => {
   return (
-    <div className="flex h-full flex-1 flex-col overflow-y-auto" {...props}>
-      <ChatMessageArea scrollButtonAlignment="center">
-        <div className="mx-auto w-full max-w-2xl space-y-6 px-4 py-8 2xl:max-w-4xl">
+    <>
+      <div
+        className="relative z-50 flex h-full flex-1 flex-col overflow-y-auto"
+        {...props}
+      >
+        <ChatMessageArea scrollButtonAlignment="right">
           {messages.map((message, index) => {
             if (message.role !== 'user') {
               const isLastAIMessage = index === messages.length - 1;
               const showLoading = isStreaming && isLastAIMessage;
-
               const reasoning = message?.parts?.find(
                 (part) => part.type === 'reasoning',
               )?.reasoning;
-
               const isToolCall = message?.parts?.some(
                 (part) => part.type === 'tool-invocation',
               );
-
               return (
                 <ChatMessage
                   key={message.id}
@@ -72,30 +72,27 @@ export const PureMessagesArea = ({
                         part.toolInvocation.state === 'result'
                       ) {
                         if (!part.toolInvocation?.result) return null;
-
                         if (part.toolInvocation.toolName === 'LLMLCrawlTool') {
                           const result: CrawlResult =
                             part.toolInvocation.result?.result ?? null;
-
                           if (
                             !result ||
                             !result?.url ||
                             !result?.completedTimestamp
                           )
                             return null;
-
                           return (
                             <Card
                               key={part.toolInvocation.toolCallId}
                               className="max-w-md border bg-background-subtle"
                             >
                               {/* {JSON.stringify(
-                                                        part.toolInvocation.state === 'result'
-                                                          ? part.toolInvocation.result.result.content
-                                                          : part.toolInvocation,
-                                                        null,
-                                                        2,
-                                                      )} */}
+                                                          part.toolInvocation.state === 'result'
+                                                            ? part.toolInvocation.result.result.content
+                                                            : part.toolInvocation,
+                                                          null,
+                                                          2,
+                                                        )} */}
                               <CardHeader>
                                 <CardTitle>
                                   {' '}
@@ -128,7 +125,6 @@ export const PureMessagesArea = ({
                         }
                       }
                     })}
-
                     {!isStreaming &&
                       !isToolCall &&
                       message.content.length === 0 && (
@@ -141,7 +137,6 @@ export const PureMessagesArea = ({
                 </ChatMessage>
               );
             }
-
             return (
               <ChatMessage
                 key={message.id}
@@ -165,10 +160,10 @@ export const PureMessagesArea = ({
               </div>
             </div>
           )}
-        </div>
-      </ChatMessageArea>
-      {children}
-    </div>
+        </ChatMessageArea>
+        {children}
+      </div>
+    </>
   );
 };
 

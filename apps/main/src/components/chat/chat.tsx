@@ -189,16 +189,15 @@ export function Chat({
       isSubmitted={isSubmitted}
       className={className}
     >
-      <div className="mx-auto w-full max-w-2xl px-2 py-4 2xl:max-w-4xl">
+      <div className="mx-auto w-full max-w-2xl px-2 pb-2 2xl:max-w-4xl">
         {/* Developing result */}
-        <div className="max-h-40 scroll-m-20 overflow-auto scroll-smooth text-wrap border bg-background-subtle p-1 text-sm">
+        {/* <div className="max-h-40 scroll-m-20 overflow-auto scroll-smooth text-wrap border bg-background-subtle p-1 text-sm">
           <pre>Chat ID: {JSON.stringify(chatId)}</pre>
           <pre>data: {JSON.stringify(data, null, 2)}</pre>
           <pre className="text-wrap p-1">
             messages: {JSON.stringify(messages, null, 2)}
           </pre>
-        </div>
-
+        </div> */}
         <ChatInput
           onStop={stop}
           value={input}

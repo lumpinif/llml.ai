@@ -19,9 +19,9 @@ export function ScrollButton({
   className,
 }: ScrollButtonProps) {
   const alignmentClasses = {
-    left: 'left-4',
+    left: 'left-2',
     center: 'left-1/2 -translate-x-1/2',
-    right: 'right-4',
+    right: 'right-2',
   };
 
   return (
@@ -29,7 +29,7 @@ export function ScrollButton({
       variant="secondary"
       size="icon"
       className={cn(
-        'absolute bottom-4 w-fit rounded-full shadow-lg hover:bg-secondary sm:px-4',
+        'absolute bottom-0 w-fit rounded-full shadow-md hover:bg-secondary sm:px-4',
         alignmentClasses[alignment],
         className,
       )}
@@ -69,14 +69,23 @@ export function ChatMessageArea({
   return (
     <ScrollArea ref={scrollRef} className="relative flex-1">
       <div ref={contentRef}>
-        <div className={cn(className, 'min-h-0')}>{children}</div>
+        <div
+          className={cn(
+            className,
+            'mx-auto min-h-0 w-full max-w-2xl space-y-6 px-4 py-8 2xl:max-w-4xl',
+          )}
+        >
+          {children}
+        </div>
       </div>
       {!isAtBottom && mounted && (
-        <ScrollButton
-          onClick={scrollToBottom}
-          alignment={scrollButtonAlignment}
-          className="absolute bottom-4 rounded-full border bg-background-subtle/70 shadow-lg backdrop-blur transition-transform duration-300 ease-out hover:translate-y-1 hover:bg-secondary/70"
-        />
+        <div className="sticky bottom-0 z-50 mx-auto h-fit w-full max-w-2xl 2xl:max-w-4xl">
+          <ScrollButton
+            onClick={scrollToBottom}
+            alignment={scrollButtonAlignment}
+            className="absolute bottom-3 rounded-full bg-background-subtle/70 backdrop-blur transition-transform duration-300 ease-out hover:translate-y-1 hover:bg-secondary/70 active:scale-95"
+          />
+        </div>
       )}
     </ScrollArea>
   );

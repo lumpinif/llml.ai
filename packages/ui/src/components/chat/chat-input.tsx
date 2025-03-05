@@ -215,14 +215,14 @@ function ChatInputTextArea({
 
   return (
     <Textarea
-      // autoFocus={true}
+      autoFocus={true}
       ref={textareaRef}
       rows={rows}
       value={value}
       onChange={onChange}
       onKeyDown={handleKeyDown}
       className={cn(
-        'max-h-[450px] min-h-10 resize-none overflow-x-hidden px-2 py-1 max-md:min-h-16',
+        'max-h-[450px] min-h-14 resize-none overflow-x-hidden px-2 py-1 max-md:min-h-20 xl:min-h-16',
         variant === 'unstyled' &&
           'border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0',
         className,
