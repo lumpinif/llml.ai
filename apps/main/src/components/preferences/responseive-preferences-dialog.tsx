@@ -146,7 +146,7 @@ export function ResponsivePreferencesDialog({
           </DialogDescription>
           <SidebarProvider className="items-start">
             <Sidebar collapsible="none" className="hidden md:flex">
-              <SidebarContent className="px-2 py-2">
+              <SidebarContent className="p-2">
                 <SidebarGroup>
                   <SidebarGroupLabel>Preferences</SidebarGroupLabel>
                   <SidebarGroupContent>

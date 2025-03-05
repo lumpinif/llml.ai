@@ -1,6 +1,5 @@
 import {
   getChatsByUserId,
-  getUserProfileCached,
   getUserProfileWithActiveSub,
 } from '@llml/supabase/queries';
 import { Toaster } from 'sonner';

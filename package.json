@@ -2,8 +2,10 @@
   "name": "llml.ai",
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
+    "@stripe/stripe-js": "^5.7.0",
     "@t3-oss/env-nextjs": "^0.12.0",
     "@turbo/gen": "^2.4.4",
+    "stripe": "^17.7.0",
     "supabase": "^2.15.8",
     "turbo": "^2.4.4",
     "typescript": "^5.8.2"
@@ -31,9 +33,5 @@
     "test": "turbo test --parallel",
     "typecheck": "turbo typecheck"
   },
-  "workspaces": ["packages/*", "apps/*", "tooling/*"],
-  "dependencies": {
-    "@stripe/stripe-js": "^5.7.0",
-    "stripe": "^17.7.0"
-  }
+  "workspaces": ["packages/*", "apps/*", "tooling/*"]
 }
