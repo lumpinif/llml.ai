@@ -3,7 +3,7 @@ import Stripe from 'stripe';
 // Create a conditional initialization to handle missing API key during build time
 const createStripe = (): Stripe => {
   const apiKey = process.env.STRIPE_SECRET_KEY;
-  
+
   // During build time in CI environments, the API key might not be available
   // This prevents the "Neither apiKey nor config.authenticator provided" error
   if (!apiKey && process.env.NODE_ENV === 'production' && process.env.CI) {

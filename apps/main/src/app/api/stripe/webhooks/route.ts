@@ -52,7 +52,7 @@ export async function POST(req: Request) {
 
     // Ensure stripe instance is properly initialized with required methods
     if (!stripe.webhooks?.constructEvent) {
-      throw new Error("[STRIPE HOOK] Stripe instance not properly initialized");
+      throw new Error('[STRIPE HOOK] Stripe instance not properly initialized');
     }
 
     const event = stripe.webhooks.constructEvent(
