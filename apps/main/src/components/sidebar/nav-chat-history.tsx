@@ -115,7 +115,7 @@ const PureChatItem = ({
         </Link>
       </SidebarMenuButton>
       <AlertDialog>
-        <DropdownMenu modal={false}>
+        <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuAction
               className="mr-0.5 ring-0 ring-transparent focus-within:ring-0 focus:ring-0 active:ring-0 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"

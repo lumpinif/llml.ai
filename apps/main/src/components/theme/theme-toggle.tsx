@@ -1,6 +1,11 @@
 'use client';
 
 import { Button } from '@llml/ui/components/ui/button';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@llml/ui/components/ui/tooltip';
 import { cn } from '@llml/ui/lib/utils';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
@@ -72,7 +77,7 @@ export function DirectThemeToggle() {
   );
 }
 
-export function ThemeGroupToggle() {
+export function ThemeGroupToggle({ className }: { className?: string }) {
   const { setTheme, theme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -94,16 +99,15 @@ export function ThemeGroupToggle() {
   };
 
   return (
-    <Shell
-      className="w-full"
-      header={{
-        icon: <Moon className="size-3.5" />,
-        title: getTitle(),
-      }}
+    <div
+      className={cn(
+        'flex size-fit h-fit flex-nowrap items-center justify-center gap-0.5 rounded-full border p-0.5',
+        className,
+      )}
     >
-      <div className="h-fit p-3 sm:p-7">
-        <div className="mx-auto flex size-fit flex-nowrap items-center justify-center gap-0.5 rounded-full border p-0.5">
-          {themes.map(({ value, icon: Icon }) => (
+      {themes.map(({ value, icon: Icon }) => (
+        <Tooltip key={value}>
+          <TooltipTrigger asChild>
             <Button
               key={value}
               size="icon"
@@ -117,9 +121,16 @@ export function ThemeGroupToggle() {
               <Icon className="size-5" />
               <span className="sr-only">Set {value} theme</span>
             </Button>
-          ))}
-        </div>
-      </div>
-    </Shell>
+          </TooltipTrigger>
+          <TooltipContent
+            side="bottom"
+            align="center"
+            className="w-fit max-w-xs text-pretty border bg-background-subtle text-muted-foreground text-sm shadow-lg"
+          >
+            <span className="font-semibold capitalize">{value}</span>
+          </TooltipContent>
+        </Tooltip>
+      ))}
+    </div>
   );
 }

@@ -5,13 +5,14 @@ import { useSelectedLayoutSegments } from 'next/navigation';
 import * as React from 'react';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
-import type { Chat, Profile } from '@llml/supabase/types';
+import type { Chat } from '@llml/supabase/types';
 import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
   SidebarRail,
 } from '@llml/ui/components/ui/sidebar';
+import type { userProfileWithActiveSub } from '../preferences/responseive-preferences-dialog';
 import { NavChatHistory } from './nav-chat-history';
 import { NavFavorites } from './nav-favorites';
 import { NavFooter } from './nav-footer';
@@ -19,16 +20,16 @@ import { NavHeader } from './nav-header';
 import { NavMain } from './nav-main';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
-  user_profile: Profile | null;
   initialChatHistory: Array<Chat> | null;
+  userProfileWithActiveSub: userProfileWithActiveSub | null;
 }
 
 export function AppSidebar({
-  user_profile,
   initialChatHistory,
+  userProfileWithActiveSub,
   ...props
 }: AppSidebarProps) {
-  const user_id = user_profile?.id;
+  const user_id = userProfileWithActiveSub?.id;
   const segments = useSelectedLayoutSegments();
 
   const navData = {
@@ -99,7 +100,7 @@ export function AppSidebar({
         />
         {/* <NavSecondary items={data.navSecondary} className="mt-auto" /> */}
       </SidebarContent>
-      <NavFooter user_profile={user_profile} />
+      <NavFooter userProfileWithActiveSub={userProfileWithActiveSub} />
       <SidebarRail />
     </Sidebar>
   );

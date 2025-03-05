@@ -1,4 +1,8 @@
-import { getChatsByUserId, getUserProfileCached } from '@llml/supabase/queries';
+import {
+  getChatsByUserId,
+  getUserProfileCached,
+  getUserProfileWithActiveSub,
+} from '@llml/supabase/queries';
 import { Toaster } from 'sonner';
 
 import { initialChatHistory } from '@/config/initial-chat-history';
@@ -17,7 +21,7 @@ type ProviderProps = {
 };
 
 export async function Providers({ children }: ProviderProps) {
-  const user_profile = await getUserProfileCached();
+  const { userProfileWithActiveSub } = await getUserProfileWithActiveSub();
 
   const cookieStore = await cookies();
   const sidebarState = cookieStore.get('sidebar:state')?.value;
@@ -28,8 +32,8 @@ export async function Providers({ children }: ProviderProps) {
     defaultOpen = sidebarState === 'true';
   }
 
-  const userChatHistory = user_profile
-    ? await getChatsByUserId({ user_id: user_profile.id })
+  const userChatHistory = userProfileWithActiveSub
+    ? await getChatsByUserId({ user_id: userProfileWithActiveSub.id })
     : initialChatHistory;
 
   return (
@@ -52,8 +56,8 @@ export async function Providers({ children }: ProviderProps) {
               defaultWidth={sidebarWidth}
             >
               <AppSidebar
-                user_profile={user_profile}
                 initialChatHistory={userChatHistory}
+                userProfileWithActiveSub={userProfileWithActiveSub}
               />
               <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
                 <LayoutHeader />

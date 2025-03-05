@@ -27,6 +27,7 @@ export type MessageRole = Enums<'message_role'>;
 
 export type PricingPlanInterval = Enums<'pricing_plan_interval'>;
 export type PricingType = Enums<'pricing_type'>;
+export type SubscriptionStatus = Enums<'subscription_status'>;
 
 export type ChatWithUserFavorite = Chat & {
   user_favorite_chat: UserFavoriteChat[];

@@ -10,10 +10,7 @@ export async function getUser(client?: TypedSupabaseClient) {
   return supabase.auth.getUser();
 }
 
-export async function getProfileQuery(
-  supabase: TypedSupabaseClient,
-  userId: Profile['id'],
-) {
+export async function getProfileQuery(supabase: TypedSupabaseClient) {
   const {
     data: { user },
   } = await getUserCached(supabase);
@@ -26,7 +23,7 @@ export async function getProfileQuery(
     const { data: profile, error } = await supabase
       .from('profile')
       .select('*')
-      .eq('id', userId)
+      .eq('id', user.id)
       .maybeSingle<Profile>();
     if (error) throw error;
     return profile;
@@ -34,4 +31,32 @@ export async function getProfileQuery(
     logger.error(error);
     throw error;
   }
+}
+
+export async function getUserProfileWithActiveSub(user_id?: string) {
+  let userId: string | undefined = user_id;
+
+  const supabase = await supabaseServerClient();
+
+  if (!user_id) {
+    const {
+      data: { user },
+    } = await getUserCached(supabase);
+    userId = user?.id;
+  }
+
+  const { data: userProfileWithActiveSub, error } = await supabase
+    .from('profile')
+    .select(`*, subscriptions!inner(*,prices!inner(*, products!inner(*)))`)
+    .limit(1, { foreignTable: 'subscriptions' })
+    .eq('id', userId ?? '')
+    .in('subscriptions.status', ['trialing', 'active'])
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return {
+    userProfileWithActiveSub,
+    error,
+  };
 }

@@ -8,7 +8,12 @@ import * as React from 'react';
 import { Button } from '@llml/ui/components/ui/button';
 import { Input } from '@llml/ui/components/ui/input';
 import { Separator } from '@llml/ui/components/ui/separator';
-import { Sheet, SheetContent } from '@llml/ui/components/ui/sheet';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from '@llml/ui/components/ui/sheet';
 import { Skeleton } from '@llml/ui/components/ui/skeleton';
 import {
   Tooltip,
@@ -246,6 +251,8 @@ const Sidebar = React.forwardRef<
     if (isMobile) {
       return (
         <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+          <SheetTitle className="hidden" />
+          <SheetDescription className="hidden" />
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"

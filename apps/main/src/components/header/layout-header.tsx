@@ -8,8 +8,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@llml/ui/components/ui/breadcrumb';
-// import { Separator } from '@llml/ui/components/ui/separator';
-// import { SidebarTrigger } from '@llml/ui/components/ui/sidebar';
+import { Separator } from '@llml/ui/components/ui/separator';
+import { SidebarTrigger } from '@llml/ui/components/ui/sidebar';
+import { useIsMobile } from '@llml/ui/hooks/use-mobile';
 import { usePathname } from 'next/navigation';
 import { LocaleSwitch } from '../locale/locale-switch';
 import { HeaderThemeToggle } from '../theme/theme-toggle';
@@ -17,12 +18,17 @@ import { HeaderThemeToggle } from '../theme/theme-toggle';
 export function LayoutHeader() {
   const currentPath = usePathname();
   const isHomePage = currentPath === '/';
+  const isMobile = useIsMobile();
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-2 overflow-hidden">
       <div className="flex items-center gap-2 px-4">
-        {/* <SidebarTrigger className="-ml-1" />
-        <Separator orientation="vertical" className="mr-2 h-4" /> */}
+        {isMobile && (
+          <>
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+          </>
+        )}
         <Breadcrumb>
           <BreadcrumbList>
             {isHomePage ? (

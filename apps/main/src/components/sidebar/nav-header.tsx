@@ -11,29 +11,35 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
+import { useIsMobile } from '@llml/ui/hooks/use-mobile';
 import { Zap } from 'lucide-react';
 import Link from 'next/link';
 
 export function NavHeader() {
+  const isMobile = useIsMobile();
   return (
     <>
       <SidebarMenu className="my-2">
         <SidebarMenuItem>
           <SidebarMenuButton
             asChild
-            tooltip={{
-              children: (
-                <span>
-                  Toggle Sidebar{' '}
-                  <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                    Ctrl
-                  </kbd>{' '}
-                  <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                    Space
-                  </kbd>
-                </span>
-              ),
-            }}
+            tooltip={
+              !isMobile
+                ? {
+                    children: (
+                      <span>
+                        Toggle Sidebar{' '}
+                        <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                          Ctrl
+                        </kbd>{' '}
+                        <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                          Space
+                        </kbd>
+                      </span>
+                    ),
+                  }
+                : undefined
+            }
             className="group-data-[collapsible=icon]:!p-0 px-0 hover:bg-sidebar-background active:bg-sidebar-background data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
             <div className="flex w-full items-end justify-between">
@@ -59,17 +65,19 @@ export function NavHeader() {
                 <TooltipTrigger asChild>
                   <SidebarTrigger className="text-muted-foreground hover:bg-sidebar-background" />
                 </TooltipTrigger>
-                <TooltipContent side="right">
-                  <span>
-                    Toggle Sidebar{' '}
-                    <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                      Ctrl
-                    </kbd>{' '}
-                    <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                      Space
-                    </kbd>
-                  </span>
-                </TooltipContent>
+                {!isMobile && (
+                  <TooltipContent side="right">
+                    <span>
+                      Toggle Sidebar{' '}
+                      <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                        Ctrl
+                      </kbd>{' '}
+                      <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                        Space
+                      </kbd>
+                    </span>
+                  </TooltipContent>
+                )}
               </Tooltip>
             </div>
           </SidebarMenuButton>

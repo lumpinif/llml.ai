@@ -23,7 +23,7 @@ export const getUserProfileCached = cache(
 
     // Call the function returned by unstable_cache immediately
     return unstable_cache(
-      () => getProfileQuery(supabase, user.id),
+      () => getProfileQuery(supabase),
       ['profile', user.id],
       { tags: [`profile_${user.id}`], revalidate: 180 },
     )(); // Call the function to get the actual profile data

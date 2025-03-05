@@ -38,8 +38,12 @@ export default async function PricingPage() {
   const {
     data: { user },
   } = await getUserCached();
-  const { userSubscription, subscriptionError, products, productsError } =
-    await getUserSubAndProducts(user?.id ?? '');
+  const {
+    userSubscription: userSubscriptionWithPriceAndProduct,
+    subscriptionError,
+    products,
+    productsError,
+  } = await getUserSubAndProducts(user?.id ?? '');
 
   if (subscriptionError) {
     console.log('Subscription error:', subscriptionError);
@@ -54,7 +58,7 @@ export default async function PricingPage() {
       <Pricing
         user={user}
         products={products}
-        subscription={userSubscription}
+        subscription={userSubscriptionWithPriceAndProduct}
       />
       <Faq />
       <PricingFooter />

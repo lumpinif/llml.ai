@@ -68,21 +68,26 @@ const pricingOptions = [
 interface ProductWithPrices extends Product {
   prices: Price[];
 }
+
+export interface SubscriptionWithPriceAndProduct extends Subscription {
+  prices: PriceWithProduct | null;
+}
+
 interface PriceWithProduct extends Price {
   products: Product | null;
-}
-interface SubscriptionWithProduct extends Subscription {
-  prices: PriceWithProduct | null;
 }
 
 interface PricingProps {
   user?: User | null;
   products: ProductWithPrices[];
-  subscription: SubscriptionWithProduct | null;
+  subscription: SubscriptionWithPriceAndProduct | null;
 }
 
 export function Pricing({ user, products, subscription }: PricingProps) {
   const router = useRouter();
+  const userSubPrice = subscription?.prices;
+  const userSubProduct = userSubPrice?.products;
+
   const [pricingPlanInterval, setPricingPlanInterval] =
     useState<PricingPlanInterval>('month');
   const [priceIdLoading, setPriceIdLoading] = useState<string>();
@@ -108,7 +113,7 @@ export function Pricing({ user, products, subscription }: PricingProps) {
       // return router.push('/login');
     }
 
-    if (subscription) {
+    if (subscription && price.id === userSubPrice?.id) {
       const billingPortalUrl = await createStripePortal('/pricing');
       window.location.href = billingPortalUrl;
       return;
@@ -314,10 +319,17 @@ export function Pricing({ user, products, subscription }: PricingProps) {
                   <CardFooter>
                     <Button
                       className="w-full"
-                      disabled={priceIdLoading === price.id}
+                      disabled={
+                        priceIdLoading === price.id ||
+                        product.name !== userSubProduct?.name
+                      }
                       onClick={() => handleStripeCheckout(price)}
                     >
-                      {subscription ? 'Manage Subscription' : 'Subscribe'}
+                      {subscription
+                        ? subscription && product.name === userSubProduct?.name
+                          ? 'Manage Subscription'
+                          : `Already Subscribed with ${userSubProduct?.name}`
+                        : 'Subscribe'}
                       <ArrowRight className="ml-2 size-4" />
                     </Button>
                   </CardFooter>
