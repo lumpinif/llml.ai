@@ -21,13 +21,15 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarTrigger,
+  useSidebar,
 } from '@llml/ui/components/ui/sidebar';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
-import { ChevronsUpDown, LogInIcon, Sparkles } from 'lucide-react';
+import { ChevronsUpDown, LogInIcon, Sparkles, User } from 'lucide-react';
 import Link from 'next/link';
 import { LogOut } from '../auth/log-out';
 import { NavOptInCard } from './nav-opt-in-card';
@@ -36,19 +38,58 @@ interface NavFooterProps {
   user_profile: Profile | null;
 }
 
+export function NavToggleMenuButton() {
+  return (
+    <SidebarMenuButton
+      asChild
+      tooltip={{
+        children: (
+          <span>
+            Toggle Sidebar{' '}
+            <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+              Ctrl
+            </kbd>{' '}
+            <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+              Space
+            </kbd>
+          </span>
+        ),
+      }}
+    >
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <SidebarTrigger className="aspect-square size-8 border text-muted-foreground hover:bg-sidebar-background" />
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          <span>
+            Toggle Sidebar{' '}
+            <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+              Ctrl
+            </kbd>{' '}
+            <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+              Space
+            </kbd>
+          </span>
+        </TooltipContent>
+      </Tooltip>
+    </SidebarMenuButton>
+  );
+}
+
 export function NavFooter({ user_profile }: NavFooterProps) {
+  const { open } = useSidebar();
   if (!user_profile) {
     return (
       <>
         <SidebarFooter className="group-data-[state=expanded]:hidden">
           <SidebarMenu>
-            <SidebarMenuItem>
+            <SidebarMenuItem className="space-y-2">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <SidebarMenuButton size="lg" asChild>
                     <Link href="/login" className="border hover:cursor-pointer">
                       <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-foreground">
-                        <LogInIcon className="size-4" />
+                        <User className="size-4" />
                       </div>
                       <div className="grid flex-1 text-left text-sm leading-tight">
                         <span className="truncate font-semibold">
@@ -70,6 +111,7 @@ export function NavFooter({ user_profile }: NavFooterProps) {
                   Login Here
                 </TooltipContent>
               </Tooltip>
+              {!open && <NavToggleMenuButton />}
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
@@ -88,12 +130,12 @@ export function NavFooter({ user_profile }: NavFooterProps) {
   return (
     <SidebarFooter>
       <SidebarMenu>
-        <SidebarMenuItem>
+        <SidebarMenuItem className="space-y-2">
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton
                 size="lg"
-                className="ring-0 ring-transparent data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                className="rounded-full ring-0 ring-transparent data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               >
                 <Avatar className="size-8 rounded-full">
                   <AvatarImage
@@ -178,6 +220,7 @@ export function NavFooter({ user_profile }: NavFooterProps) {
               <LogOut variant="dropdownItem" />
             </DropdownMenuContent>
           </DropdownMenu>
+          {!open && <NavToggleMenuButton />}
         </SidebarMenuItem>
       </SidebarMenu>
     </SidebarFooter>
