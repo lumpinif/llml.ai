@@ -12,8 +12,6 @@ import { Separator } from '@llml/ui/components/ui/separator';
 import { SidebarTrigger } from '@llml/ui/components/ui/sidebar';
 import { useIsMobile } from '@llml/ui/hooks/use-mobile';
 import { usePathname } from 'next/navigation';
-import { LocaleSwitch } from '../locale/locale-switch';
-import { HeaderThemeToggle } from '../theme/theme-toggle';
 
 export function LayoutHeader() {
   const currentPath = usePathname();
@@ -53,11 +51,11 @@ export function LayoutHeader() {
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      <div className="mr-2 flex items-center justify-end gap-1">
-        {/* <GithubLink /> */}
-        <LocaleSwitch />
-        <HeaderThemeToggle />
-      </div>
+      {/* <div className="mr-2 flex items-center justify-end gap-1"> */}
+      {/* <GithubLink /> */}
+      {/* <LocaleSwitch />
+        <HeaderThemeToggle /> */}
+      {/* </div> */}
     </header>
   );
 }
