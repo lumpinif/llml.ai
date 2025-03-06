@@ -32,8 +32,6 @@ import {
   Shield,
   UserRound,
 } from 'lucide-react';
-
-import Login from '@/app/[locale]/(auth-pages)/login/page';
 import { ThemeGroupToggle } from '@/components/theme/theme-toggle';
 import {
   loginAction,
@@ -42,7 +40,6 @@ import {
 } from '@llml/supabase/auth';
 import { createStripePortal } from '@llml/supabase/stripe/server';
 import type { Profile } from '@llml/supabase/types';
-import { BorderTrail } from '@llml/ui/components/border-trail';
 import GithubIcon from '@llml/ui/components/icons/github-icon';
 import GoogleIcon from '@llml/ui/components/icons/google-icon';
 import XIcon from '@llml/ui/components/icons/x-icon';
@@ -52,12 +49,6 @@ import {
   AvatarImage,
 } from '@llml/ui/components/ui/avatar';
 import { Badge } from '@llml/ui/components/ui/badge';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@llml/ui/components/ui/card';
 import { Input } from '@llml/ui/components/ui/input';
 import { Separator } from '@llml/ui/components/ui/separator';
 import {
@@ -72,7 +63,6 @@ import {
   SidebarProvider,
 } from '@llml/ui/components/ui/sidebar';
 import { useMediaQuery } from '@llml/ui/hooks/use-media-query';
-import { cn } from '@llml/ui/lib/utils';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import * as React from 'react';
@@ -80,7 +70,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { LogOutButton } from '../auth/log-out-button';
 import { SubmitButton } from '../buttons/submit-button';
 import type { SubscriptionWithPriceAndProduct } from '../pricing';
-import { SocialLoginButtons } from '../sidebar/oauth-login-buttons';
 import { usePreferencesDialog } from './preferences-dialog-provider';
 
 export interface userProfileWithActiveSub extends Profile {
