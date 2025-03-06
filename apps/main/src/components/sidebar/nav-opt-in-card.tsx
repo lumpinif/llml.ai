@@ -5,11 +5,23 @@ import {
   CardHeader,
   CardTitle,
 } from '@llml/ui/components/ui/card';
+import { X } from 'lucide-react';
+import { useOptInCard } from '../opt-in-card/opt-in-card-client';
 import { SocialLoginButtons } from './oauth-login-buttons';
 
 export function NavOptInCard() {
+  const { closeCard } = useOptInCard();
+
   return (
     <Card className="hover:-translate-y-1 relative max-h-72 shadow-sm transition-all duration-300 ease-out hover:border hover:shadow-lg">
+      <button
+        type="button"
+        onClick={closeCard}
+        className="absolute top-2 right-2 rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        aria-label="Close opt-in card"
+      >
+        <X className="size-4" />
+      </button>
       <CardHeader className="p-4 pb-0">
         <CardTitle className="text-sm">Login for more features</CardTitle>
         <div className="text-muted-foreground text-xs leading-tight">

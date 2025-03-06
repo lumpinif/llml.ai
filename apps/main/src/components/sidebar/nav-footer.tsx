@@ -29,6 +29,7 @@ import {
 } from '@llml/ui/components/ui/tooltip';
 import { ChevronsUpDown, Settings, Sparkles, User } from 'lucide-react';
 import Link from 'next/link';
+import { useOptInCard } from '../opt-in-card/opt-in-card-client';
 import { LogOutButton } from '../auth/log-out-button';
 import { usePreferencesDialog } from '../preferences/preferences-dialog-provider';
 import type { userProfileWithActiveSub } from '../preferences/responseive-preferences-dialog';
@@ -80,11 +81,13 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
   const { open, isMobile } = useSidebar();
   const { openDialog } = usePreferencesDialog();
   const user_profile = userProfileWithActiveSub;
+  const { isCardClosed } = useOptInCard();
 
   if (!user_profile) {
     return (
       <>
-        <SidebarFooter className="group-data-[state=expanded]:hidden">
+        {/* Always show login button, but hide it when sidebar is expanded and card is visible */}
+        <SidebarFooter className={isCardClosed ? '' : 'group-data-[state=expanded]:hidden'}>
           <SidebarMenu>
             <SidebarMenuItem className="space-y-2">
               <Tooltip>
@@ -119,13 +122,16 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
           </SidebarMenu>
         </SidebarFooter>
 
-        <SidebarFooter className="group-data-[collapsible=icon]:hidden">
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <NavOptInCard />
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
+        {/* Only show opt-in card if not closed */}
+        {!isCardClosed && (
+          <SidebarFooter className="group-data-[collapsible=icon]:hidden">
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <NavOptInCard />
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarFooter>
+        )}
       </>
     );
   }
