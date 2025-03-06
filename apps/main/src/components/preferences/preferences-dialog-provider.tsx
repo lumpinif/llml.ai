@@ -1,11 +1,9 @@
 'use client';
 
+import type { userProfileWithActiveSub } from '@llml/supabase/types';
 import { useSidebar } from '@llml/ui/components/ui/sidebar';
 import { type ReactNode, createContext, useContext, useState } from 'react';
-import {
-  ResponsivePreferencesDialog,
-  type userProfileWithActiveSub,
-} from './responseive-preferences-dialog';
+import { ResponsivePreferencesDialog } from './responseive-preferences-dialog';
 
 interface PreferencesContextType {
   isOpen: boolean;

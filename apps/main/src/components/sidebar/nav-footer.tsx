@@ -1,5 +1,6 @@
 'use client';
 
+import type { userProfileWithActiveSub } from '@llml/supabase/types';
 import { BorderTrail } from '@llml/ui/components/border-trail';
 import {
   Avatar,
@@ -33,7 +34,6 @@ import Link from 'next/link';
 import { LogOutButton } from '../auth/log-out-button';
 import { AuthOptInCard } from '../opt-in-card/auth-opt-in-card';
 import { usePreferencesDialog } from '../preferences/preferences-dialog-provider';
-import type { userProfileWithActiveSub } from '../preferences/responseive-preferences-dialog';
 
 interface NavFooterProps {
   userProfileWithActiveSub: userProfileWithActiveSub | null;

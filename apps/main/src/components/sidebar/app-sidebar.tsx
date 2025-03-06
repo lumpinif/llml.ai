@@ -5,14 +5,13 @@ import { useSelectedLayoutSegments } from 'next/navigation';
 import * as React from 'react';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
-import type { Chat } from '@llml/supabase/types';
+import type { Chat, userProfileWithActiveSub } from '@llml/supabase/types';
 import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
   SidebarRail,
 } from '@llml/ui/components/ui/sidebar';
-import type { userProfileWithActiveSub } from '../preferences/responseive-preferences-dialog';
 import { NavChatHistory } from './nav-chat-history';
 import { NavFavorites } from './nav-favorites';
 import { NavFooter } from './nav-footer';

@@ -32,3 +32,15 @@ export type SubscriptionStatus = Enums<'subscription_status'>;
 export type ChatWithUserFavorite = Chat & {
   user_favorite_chat: UserFavoriteChat[];
 };
+
+export interface PriceWithProduct extends Price {
+  products: Product | null;
+}
+
+export interface SubscriptionWithPriceAndProduct extends Subscription {
+  prices: PriceWithProduct | null;
+}
+
+export interface userProfileWithActiveSub extends Profile {
+  subscriptions: SubscriptionWithPriceAndProduct[] | null;
+}

@@ -21,17 +21,6 @@ import {
   DrawerTrigger,
 } from '@llml/ui/components/ui/drawer';
 
-import {
-  Check,
-  Code,
-  CreditCard,
-  Globe,
-  Mail,
-  MessageCircle,
-  Paintbrush,
-  Shield,
-  UserRound,
-} from 'lucide-react';
 import { ThemeGroupToggle } from '@/components/theme/theme-toggle';
 import {
   loginAction,
@@ -39,7 +28,6 @@ import {
   loginWithGoogleAction,
 } from '@llml/supabase/auth';
 import { createStripePortal } from '@llml/supabase/stripe/server';
-import type { Profile } from '@llml/supabase/types';
 import GithubIcon from '@llml/ui/components/icons/github-icon';
 import GoogleIcon from '@llml/ui/components/icons/google-icon';
 import XIcon from '@llml/ui/components/icons/x-icon';
@@ -63,18 +51,24 @@ import {
   SidebarProvider,
 } from '@llml/ui/components/ui/sidebar';
 import { useMediaQuery } from '@llml/ui/hooks/use-media-query';
+import {
+  Check,
+  Code,
+  CreditCard,
+  Globe,
+  Mail,
+  MessageCircle,
+  Paintbrush,
+  Shield,
+  UserRound,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import * as React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LogOutButton } from '../auth/log-out-button';
 import { SubmitButton } from '../buttons/submit-button';
-import type { SubscriptionWithPriceAndProduct } from '../pricing';
 import { usePreferencesDialog } from './preferences-dialog-provider';
-
-export interface userProfileWithActiveSub extends Profile {
-  subscriptions: SubscriptionWithPriceAndProduct[] | null;
-}
 
 // This is sample data.
 const data = {

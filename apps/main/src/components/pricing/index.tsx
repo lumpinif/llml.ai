@@ -4,7 +4,7 @@ import type {
   Price,
   PricingPlanInterval,
   Product,
-  Subscription,
+  SubscriptionWithPriceAndProduct,
   User,
 } from '@llml/supabase/types';
 import { createStripePortal } from '@llml/supabase/utils/stripe/server';
@@ -67,14 +67,6 @@ const pricingOptions = [
 
 interface ProductWithPrices extends Product {
   prices: Price[];
-}
-
-export interface SubscriptionWithPriceAndProduct extends Subscription {
-  prices: PriceWithProduct | null;
-}
-
-interface PriceWithProduct extends Price {
-  products: Product | null;
 }
 
 interface PricingProps {
