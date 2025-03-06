@@ -2,15 +2,16 @@
 
 import { logOutAction } from '@llml/supabase/auth';
 import { Icons } from '@llml/ui/components/icons';
-import { Button } from '@llml/ui/components/ui/button';
+import { Button, type ButtonProps } from '@llml/ui/components/ui/button';
 import { DropdownMenuItem } from '@llml/ui/components/ui/dropdown-menu';
 import { useRouter } from 'next/navigation';
 
 interface LogOutProps {
   variant?: 'button' | 'dropdownItem';
+  buttonProps?: ButtonProps;
 }
 
-export function LogOut({ variant = 'button' }: LogOutProps) {
+export function LogOutButton({ variant = 'button', buttonProps }: LogOutProps) {
   const router = useRouter();
 
   const handleSignOut = async () => {
@@ -33,6 +34,7 @@ export function LogOut({ variant = 'button' }: LogOutProps) {
       onClick={handleSignOut}
       variant="outline"
       className="flex w-full items-center gap-2"
+      {...buttonProps}
     >
       <Icons.SignOut className="size-4" />
       <span>Log out</span>

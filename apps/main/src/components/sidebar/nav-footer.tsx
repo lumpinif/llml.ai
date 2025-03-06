@@ -30,7 +30,7 @@ import {
 import { ChevronsUpDown, Settings, Sparkles, User } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LogOut } from '../auth/log-out';
+import { LogOutButton } from '../auth/log-out-button';
 import {
   ResponsivePreferencesDialog,
   type userProfileWithActiveSub,
@@ -210,7 +210,7 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <LogOut variant="dropdownItem" />
+                <LogOutButton variant="dropdownItem" />
               </DropdownMenuContent>
             </DropdownMenu>
           </ResponsivePreferencesDialog>
