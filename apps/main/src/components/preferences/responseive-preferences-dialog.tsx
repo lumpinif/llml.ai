@@ -139,7 +139,7 @@ export function ResponsivePreferencesDialog({
     return (
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogTrigger asChild>{trigger}</DialogTrigger>
-        <DialogContent className="overflow-hidden p-0 sm:max-w-xl md:max-h-[700px] md:max-w-2xl lg:max-w-3xl xl:max-w-4xl 2xl:max-w-5xl">
+        <DialogContent className="overflow-hidden bg-background p-0 sm:max-w-xl md:max-h-[700px] md:max-w-2xl lg:max-w-3xl xl:max-w-4xl 2xl:max-w-5xl">
           <DialogTitle className="sr-only hidden">Account Settings</DialogTitle>
           <DialogDescription className="sr-only hidden">
             Make changes to your account here.
