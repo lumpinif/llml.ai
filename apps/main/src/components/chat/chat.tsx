@@ -153,8 +153,7 @@ export function Chat({
     if (!isError) setInput('');
   };
 
-  const placeholder =
-    'paste the url here and ask anything about it e.g. https://example.com';
+  const placeholder = 'What would you like me to do?';
 
   if (messages.length === 0) {
     return (
