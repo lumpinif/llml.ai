@@ -1,6 +1,6 @@
 export default function TermsOfServicePage() {
   return (
-    <div className="overflow-y-auto py-10">
+    <div className="overflow-y-auto px-4 py-10">
       <div className="mx-auto max-w-2xl space-y-4 text-pretty">
         <h1 className="font-bold text-3xl sm:text-4xl">TERMS OF SERVICE</h1>
         <p className="text-sm">Last updated February 18, 2025</p>
