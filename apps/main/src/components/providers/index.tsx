@@ -13,6 +13,7 @@ import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
 import { SWRConfig } from 'swr';
 import { LayoutHeader } from '../header/layout-header';
+import { PreferencesDialogProvider } from '../preferences/preferences-dialog-provider';
 import { AppSidebar } from '../sidebar/app-sidebar';
 
 type ProviderProps = {
@@ -54,14 +55,18 @@ export async function Providers({ children }: ProviderProps) {
               defaultOpen={defaultOpen}
               defaultWidth={sidebarWidth}
             >
-              <AppSidebar
-                initialChatHistory={userChatHistory}
+              <PreferencesDialogProvider
                 userProfileWithActiveSub={userProfileWithActiveSub}
-              />
-              <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
-                <LayoutHeader />
-                {children}
-              </SidebarInset>
+              >
+                <AppSidebar
+                  initialChatHistory={userChatHistory}
+                  userProfileWithActiveSub={userProfileWithActiveSub}
+                />
+                <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
+                  <LayoutHeader />
+                  {children}
+                </SidebarInset>
+              </PreferencesDialogProvider>
             </SidebarProvider>
           </TooltipProvider>
         </ThemeProvider>

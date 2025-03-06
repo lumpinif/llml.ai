@@ -77,7 +77,17 @@ export function DirectThemeToggle() {
   );
 }
 
-export function ThemeGroupToggle({ className }: { className?: string }) {
+export function ThemeGroupToggle({
+  className,
+  buttonClassName,
+  iconClassName,
+  withLabel,
+}: {
+  className?: string;
+  buttonClassName?: string;
+  iconClassName?: string;
+  withLabel?: boolean;
+}) {
   const { setTheme, theme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -112,13 +122,21 @@ export function ThemeGroupToggle({ className }: { className?: string }) {
               key={value}
               size="icon"
               className={cn(
-                'rounded-full border-none outline-none',
-                mounted && theme === value ? 'bg-muted' : 'hover:bg-muted/50',
+                buttonClassName,
+                'rounded-full',
+                mounted && theme === value
+                  ? 'bg-muted text-primary shadow-md'
+                  : 'hover:bg-muted/50',
               )}
               variant={mounted && theme === value ? 'outline' : 'ghost'}
               onClick={() => setTheme(value)}
             >
-              <Icon className="size-5" />
+              <Icon className={cn('size-5', iconClassName)} />
+              {withLabel && (
+                <span className="capitalize">
+                  {value === 'system' ? 'follow device' : value}
+                </span>
+              )}
               <span className="sr-only">Set {value} theme</span>
             </Button>
           </TooltipTrigger>

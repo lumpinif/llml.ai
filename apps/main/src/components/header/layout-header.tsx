@@ -5,16 +5,19 @@ import {
   BreadcrumbItem,
   BreadcrumbList,
 } from '@llml/ui/components/ui/breadcrumb';
+import { Button } from '@llml/ui/components/ui/button';
 import { SidebarTrigger } from '@llml/ui/components/ui/sidebar';
 import { useIsMobile } from '@llml/ui/hooks/use-mobile';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Settings } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
+import { usePreferencesDialog } from '../preferences/preferences-dialog-provider';
 
 export function LayoutHeader() {
-  const currentPath = usePathname();
-  const isHomePage = currentPath === '/';
-  const isMobile = useIsMobile();
   const router = useRouter();
+  const pathname = usePathname();
+  const isMobile = useIsMobile();
+  const isHomePage = pathname === '/';
+  const { openDialog } = usePreferencesDialog();
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-2 overflow-hidden">
@@ -34,6 +37,17 @@ export function LayoutHeader() {
             )}
           </BreadcrumbList>
         </Breadcrumb>
+      </div>
+      <div className="mr-4 flex items-center gap-2">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => openDialog()}
+          className="text-muted-foreground hover:text-foreground"
+          aria-label="Open preferences"
+        >
+          <Settings className="size-5" />
+        </Button>
       </div>
     </header>
   );

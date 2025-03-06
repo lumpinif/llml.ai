@@ -29,12 +29,9 @@ import {
 } from '@llml/ui/components/ui/tooltip';
 import { ChevronsUpDown, Settings, Sparkles, User } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
 import { LogOutButton } from '../auth/log-out-button';
-import {
-  ResponsivePreferencesDialog,
-  type userProfileWithActiveSub,
-} from '../preferences/responseive-preferences-dialog';
+import { usePreferencesDialog } from '../preferences/preferences-dialog-provider';
+import type { userProfileWithActiveSub } from '../preferences/responseive-preferences-dialog';
 import { NavOptInCard } from './nav-opt-in-card';
 
 interface NavFooterProps {
@@ -81,8 +78,7 @@ export function NavToggleMenuButton() {
 
 export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
   const { open, isMobile } = useSidebar();
-  const [isPreferenecesDialogOpen, setIsPreferencesDialogOpen] =
-    useState(false);
+  const { openDialog } = usePreferencesDialog();
   const user_profile = userProfileWithActiveSub;
 
   if (!user_profile) {
@@ -138,27 +134,44 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
     <SidebarFooter>
       <SidebarMenu>
         <SidebarMenuItem className="space-y-2">
-          <ResponsivePreferencesDialog
-            open={isPreferenecesDialogOpen}
-            setOpen={setIsPreferencesDialogOpen}
-            userProfileWithActiveSub={userProfileWithActiveSub}
-          >
-            <DropdownMenu modal={isMobile}>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                  size="lg"
-                  className="rounded-full ring-0 ring-transparent data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+          <DropdownMenu modal={isMobile}>
+            <DropdownMenuTrigger asChild>
+              <SidebarMenuButton
+                size="lg"
+                className="rounded-full ring-0 ring-transparent data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              >
+                <Avatar className="size-8 rounded-full">
+                  <AvatarImage
+                    src={user_profile?.avatar_url ?? undefined}
+                    alt={user_profile?.username as string}
+                  />
+                  <AvatarFallback className="rounded-full border bg-background-subtle">
+                    {user_profile?.username?.slice(0, 2).toUpperCase() ||
+                      user_profile?.email?.slice(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-semibold">
+                    {user_profile?.full_name ?? user_profile?.username}
+                  </span>
+                  <span className="truncate text-xs">
+                    {user_profile?.email}
+                  </span>
+                </div>
+                <ChevronsUpDown className="ml-auto size-4" />
+              </SidebarMenuButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg bg-background-subtle"
+              side="bottom"
+              align="start"
+              sideOffset={10}
+            >
+              <DropdownMenuGroup className="p-0 font-normal">
+                <DropdownMenuItem
+                  onClick={() => openDialog()}
+                  className="flex items-center gap-2 px-2 py-1.5 text-left text-sm"
                 >
-                  <Avatar className="size-8 rounded-full">
-                    <AvatarImage
-                      src={user_profile?.avatar_url ?? undefined}
-                      alt={user_profile?.username as string}
-                    />
-                    <AvatarFallback className="rounded-full border bg-background-subtle">
-                      {user_profile?.username?.slice(0, 2).toUpperCase() ||
-                        user_profile?.email?.slice(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-semibold">
                       {user_profile?.full_name ?? user_profile?.username}
@@ -167,53 +180,28 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
                       {user_profile?.email}
                     </span>
                   </div>
-                  <ChevronsUpDown className="ml-auto size-4" />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg bg-background-subtle"
-                side="bottom"
-                align="start"
-                sideOffset={10}
-              >
-                <DropdownMenuGroup className="p-0 font-normal">
-                  <DropdownMenuItem
-                    onClick={() => setIsPreferencesDialogOpen(true)}
-                    className="flex items-center gap-2 px-2 py-1.5 text-left text-sm"
-                  >
-                    <div className="grid flex-1 text-left text-sm leading-tight">
-                      <span className="truncate font-semibold">
-                        {user_profile?.full_name ?? user_profile?.username}
-                      </span>
-                      <span className="truncate text-xs">
-                        {user_profile?.email}
-                      </span>
-                    </div>
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  <DropdownMenuItem
-                    onClick={() => setIsPreferencesDialogOpen(true)}
-                  >
-                    <Settings />
-                    Preferences
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  <DropdownMenuItem asChild>
-                    <Link href="/pricing">
-                      <Sparkles />
-                      Upgrade to Pro
-                    </Link>
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <LogOutButton variant="dropdownItem" />
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </ResponsivePreferencesDialog>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuItem onClick={() => openDialog()}>
+                  <Settings />
+                  Preferences
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuItem asChild>
+                  <Link href="/pricing">
+                    <Sparkles />
+                    Upgrade to Pro
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <LogOutButton variant="dropdownItem" />
+            </DropdownMenuContent>
+          </DropdownMenu>
           {!open && !isMobile && <NavToggleMenuButton />}
         </SidebarMenuItem>
       </SidebarMenu>

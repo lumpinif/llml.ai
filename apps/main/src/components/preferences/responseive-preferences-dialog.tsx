@@ -26,16 +26,25 @@ import {
   Code,
   CreditCard,
   Globe,
+  Mail,
   MessageCircle,
   Paintbrush,
   Shield,
   UserRound,
 } from 'lucide-react';
 
+import Login from '@/app/[locale]/(auth-pages)/login/page';
 import { ThemeGroupToggle } from '@/components/theme/theme-toggle';
+import {
+  loginAction,
+  loginWithGithubAction,
+  loginWithGoogleAction,
+} from '@llml/supabase/auth';
 import { createStripePortal } from '@llml/supabase/stripe/server';
 import type { Profile } from '@llml/supabase/types';
+import { BorderTrail } from '@llml/ui/components/border-trail';
 import GithubIcon from '@llml/ui/components/icons/github-icon';
+import GoogleIcon from '@llml/ui/components/icons/google-icon';
 import XIcon from '@llml/ui/components/icons/x-icon';
 import {
   Avatar,
@@ -49,6 +58,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@llml/ui/components/ui/card';
+import { Input } from '@llml/ui/components/ui/input';
 import { Separator } from '@llml/ui/components/ui/separator';
 import {
   Sidebar,
@@ -62,11 +72,20 @@ import {
   SidebarProvider,
 } from '@llml/ui/components/ui/sidebar';
 import { useMediaQuery } from '@llml/ui/hooks/use-media-query';
+import { cn } from '@llml/ui/lib/utils';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import * as React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LogOutButton } from '../auth/log-out-button';
+import { SubmitButton } from '../buttons/submit-button';
 import type { SubscriptionWithPriceAndProduct } from '../pricing';
+import { SocialLoginButtons } from '../sidebar/oauth-login-buttons';
+import { usePreferencesDialog } from './preferences-dialog-provider';
+
+export interface userProfileWithActiveSub extends Profile {
+  subscriptions: SubscriptionWithPriceAndProduct[] | null;
+}
 
 // This is sample data.
 const data = {
@@ -80,35 +99,24 @@ const data = {
   ],
 };
 
-export interface userProfileWithActiveSub extends Profile {
-  subscriptions: SubscriptionWithPriceAndProduct[] | null;
-}
-
 export interface ResponsiveAccountDialogProps {
   children?: React.ReactNode;
   trigger?: React.ReactNode | boolean;
-  userProfileWithActiveSub?: userProfileWithActiveSub | null;
   defaultOpen?: boolean;
-  open?: boolean;
-  setOpen?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export function ResponsivePreferencesDialog({
   children,
   trigger,
-  userProfileWithActiveSub,
-  defaultOpen = false,
-  open: openProp,
-  setOpen: setOpenProp,
 }: ResponsiveAccountDialogProps) {
-  // Use local state as fallback if no external state is provided
-  const [localOpen, setLocalOpen] = React.useState(defaultOpen);
-
-  // Use either the provided state or local state
-  const isOpen = openProp !== undefined ? openProp : localOpen;
-  const setIsOpen = setOpenProp || setLocalOpen;
-
-  const [activeSection, setActiveSection] = React.useState('Account');
+  // Use the preferences context directly
+  const {
+    isOpen,
+    closeDialog,
+    activeSection,
+    setActiveSection,
+    userProfileWithActiveSub,
+  } = usePreferencesDialog();
 
   // Add a state to track if component is mounted
   const [isMounted, setIsMounted] = React.useState(false);
@@ -127,13 +135,9 @@ export function ResponsivePreferencesDialog({
   const renderContent = () => {
     switch (activeSection) {
       case 'Account':
-        return (
-          <AccountContent userProfileWithActiveSub={userProfileWithActiveSub} />
-        );
+        return <AccountContent />;
       case 'Billing':
-        return (
-          <BillingContent userProfileWithActiveSub={userProfileWithActiveSub} />
-        );
+        return <BillingContent />;
       case 'Appearance':
         return <AppearanceContent />;
       case 'Contacts & terms':
@@ -143,15 +147,13 @@ export function ResponsivePreferencesDialog({
       // case 'Connected accounts':
       //   return <ConnectedAccountsContent />;
       default:
-        return (
-          <AccountContent userProfileWithActiveSub={userProfileWithActiveSub} />
-        );
+        return <AccountContent />;
     }
   };
 
   if (isDesktop) {
     return (
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <Dialog open={isOpen} onOpenChange={closeDialog}>
         <DialogTrigger asChild>{trigger}</DialogTrigger>
         <DialogContent className="overflow-hidden bg-background p-0 sm:max-w-xl md:max-h-[700px] md:max-w-2xl lg:max-w-3xl xl:max-w-4xl 2xl:max-w-5xl">
           <DialogTitle className="sr-only hidden">Account Settings</DialogTitle>
@@ -200,7 +202,7 @@ export function ResponsivePreferencesDialog({
   }
 
   return (
-    <Drawer open={isOpen} onOpenChange={setIsOpen}>
+    <Drawer open={isOpen} onOpenChange={closeDialog}>
       <DrawerTrigger asChild>{trigger}</DrawerTrigger>
       <DrawerContent className="min-h-[calc(55svh)]">
         <div className="flex-1 overflow-y-scroll">
@@ -236,17 +238,65 @@ export function ResponsivePreferencesDialog({
       {children}
     </Drawer>
   );
-} // Content components for each section
-interface ContentProps extends ResponsiveAccountDialogProps {}
+}
 
-function AccountContent({ userProfileWithActiveSub }: ContentProps) {
+// Content components for each section
+function AccountContent() {
+  const { userProfileWithActiveSub, closeDialog } = usePreferencesDialog();
+  const router = useRouter();
+  const pathname = usePathname();
+  const isNavigatingRef = useRef(false);
+
+  // Effect to close dialog when navigation to reset-password is complete
+  useEffect(() => {
+    if (
+      isNavigatingRef.current &&
+      (pathname === '/reset-password' ||
+        pathname === '/login' ||
+        pathname === '/magic-link' ||
+        pathname === '/sign-up' ||
+        pathname === '/forgot-password')
+    ) {
+      closeDialog();
+      isNavigatingRef.current = false;
+    }
+  }, [pathname, closeDialog]);
+
+  const handleResetPassword = useCallback(() => {
+    // Set navigating flag to true
+    isNavigatingRef.current = true;
+    // Navigate to reset password page
+    router.push('/reset-password');
+  }, [router]);
+
+  const handleSignUpClick = useCallback(() => {
+    // Set navigating flag to true
+    isNavigatingRef.current = true;
+    // Navigate to login page
+    router.push('/sign-up');
+  }, [router]);
+
+  const handleMagicLinkClick = useCallback(() => {
+    // Set navigating flag to true
+    isNavigatingRef.current = true;
+    // Navigate to login page
+    router.push('/magic-link');
+  }, [router]);
+
+  const handleForgotPasswordClick = useCallback(() => {
+    // Set navigating flag to true
+    isNavigatingRef.current = true;
+    // Navigate to login page
+    router.push('/forgot-password');
+  }, [router]);
+
   const user_profile = userProfileWithActiveSub;
   const user_subscription = userProfileWithActiveSub?.subscriptions?.[0];
   const user_sub_price = user_subscription?.prices;
   const user_sub_product = user_sub_price?.products;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <div className="flex items-center gap-x-4">
           <h2 className="font-semibold text-xl">Account</h2>
@@ -256,63 +306,194 @@ function AccountContent({ userProfileWithActiveSub }: ContentProps) {
         </div>
         <Separator />
       </div>
-      <div className="flex items-center gap-x-4">
-        <Avatar className="size-16 rounded-full">
-          <AvatarImage
-            src={user_profile?.avatar_url ?? undefined}
-            alt={user_profile?.username as string}
-          />
-          <AvatarFallback className="rounded-full border bg-background-subtle">
-            {user_profile?.username?.slice(0, 2).toUpperCase() ||
-              user_profile?.email?.slice(0, 2).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
-        <div className="grid gap-2">
-          <span
-            className="font-medium text-muted-foreground text-xl"
-            id="fullName"
-          >
-            {user_profile?.full_name ||
-              user_profile?.username?.slice(0, 2) ||
-              user_profile?.email?.slice(0, 4)}
-          </span>
-        </div>
-        <div className="ml-auto md:mr-2">
-          <LogOutButton buttonProps={{ variant: 'destructive' }} />
-        </div>
-      </div>
-      <div className="space-y-2">
-        <h2 className="font-semibold text-xl">Account Information</h2>
-        <Separator />
-      </div>
-      <div className="grid gap-4">
-        <div className="grid gap-2">
-          <Label htmlFor="email" className="text-lg">
-            Email
-          </Label>
-          <span className="text-muted-foreground" id="email">
-            {user_profile?.email || 'your@email.com'}
-          </span>
-        </div>
-      </div>
+      {!user_profile ? (
+        <>
+          <div className="mx-auto flex min-w-64 max-w-lg flex-1 flex-col p-2 sm:p-8">
+            <h1 className="font-medium text-2xl">Login</h1>
+            {/* Link to sign-up page for new users */}
+            <div className="text flex items-center justify-between text-muted-foreground text-sm">
+              <p>more messages and higher crawling power</p>
+              <button
+                type="button"
+                className="font-medium text-foreground hover:underline"
+                onClick={handleSignUpClick}
+              >
+                Sign up here
+              </button>
+            </div>
+
+            {/* Social login buttons section */}
+            <div className="mt-8 flex flex-col gap-2">
+              <div className="flex w-full items-center justify-between gap-4">
+                <p className="text-muted-foreground text-xs">
+                  Sign in with Google or GitHub
+                </p>
+                <button
+                  type="button"
+                  className="group text-muted-foreground text-xs"
+                  onClick={handleMagicLinkClick}
+                >
+                  or Magic Link
+                </button>
+              </div>
+              <div className="flex w-full items-center justify-between gap-4">
+                <form className="w-full">
+                  {/* GitHub login button */}
+                  <SubmitButton
+                    variant={'outline'}
+                    pendingText={'Signing In'}
+                    formAction={loginWithGithubAction}
+                    className="flex w-full items-center justify-center gap-2 shadow-md active:scale-[0.98]"
+                  >
+                    <GithubIcon /> GitHub
+                  </SubmitButton>
+                </form>
+                <form className="w-full">
+                  {/* Google login button */}
+                  <SubmitButton
+                    variant={'outline'}
+                    pendingText={'Signing In'}
+                    formAction={loginWithGoogleAction}
+                    className="flex w-full items-center justify-center gap-2 shadow-md active:scale-[0.98]"
+                  >
+                    <GoogleIcon /> Google
+                  </SubmitButton>
+                </form>
+              </div>
+            </div>
+
+            {/* Divider between social login and email/password form */}
+            <div className="my-6 flex items-center">
+              <hr className="grow border" />
+              <span className="mx-4 select-none text-muted-foreground text-sm">
+                or
+              </span>
+              <hr className="grow border" />
+            </div>
+
+            {/* Email and password input section */}
+            <form className="flex flex-col gap-2 [&>input]:mb-3">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                required
+                pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+              />
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                {/* Link to forgot password page */}
+                <button
+                  type="button"
+                  className="text-muted-foreground text-xs hover:text-foreground hover:underline"
+                  onClick={handleForgotPasswordClick}
+                >
+                  Forgot Password?
+                </button>
+              </div>
+              <Input
+                type="password"
+                name="password"
+                placeholder="Your password"
+                required
+              />
+              {/* login button with loading state */}
+              <SubmitButton
+                className="shadow-md"
+                pendingText={'Signing In'}
+                formAction={loginAction}
+              >
+                Sign in with Email
+              </SubmitButton>
+            </form>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="flex items-center gap-x-4">
+            <Avatar className="size-16 rounded-full">
+              <AvatarImage
+                src={user_profile?.avatar_url ?? undefined}
+                alt={user_profile?.username as string}
+              />
+              <AvatarFallback className="rounded-full border bg-background-subtle">
+                {user_profile?.username?.slice(0, 2).toUpperCase() ||
+                  user_profile?.email?.slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <span
+              className="font-normal text-primary text-xl"
+              id="user_profile_name"
+            >
+              {user_profile?.full_name ||
+                user_profile?.username?.slice(0, 2) ||
+                user_profile?.email?.slice(0, 4)}
+            </span>
+            <div className="ml-auto md:mr-2">
+              <LogOutButton buttonProps={{ variant: 'destructive' }} />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <h2 className="font-semibold text-xl">Account Information</h2>
+            <Separator />
+          </div>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="email" className="text-lg">
+              Email
+            </Label>
+            <span className="text-muted-foreground" id="email">
+              {user_profile?.email || 'your@email.com'}
+            </span>
+          </div>
+          <div className="space-y-2">
+            <h2 className="font-semibold text-xl">Account Sercurity</h2>
+            <Separator />
+          </div>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="email" className="text-lg">
+              Reset Password
+            </Label>
+            <Button
+              variant="outline"
+              id="reset_password"
+              onClick={handleResetPassword}
+            >
+              Reset
+            </Button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
 
-interface BillingContentProps extends ResponsiveAccountDialogProps {}
-
-function BillingContent({ userProfileWithActiveSub }: BillingContentProps) {
+function BillingContent() {
+  const { userProfileWithActiveSub, closeDialog } = usePreferencesDialog();
   const router = useRouter();
-  const [isLoading, setIsLoading] = React.useState(false);
+  const pathname = usePathname();
+  const isNavigatingRef = useRef(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Effect to close dialog when navigation to pricing page is complete
+  useEffect(() => {
+    if (isNavigatingRef.current && pathname === '/pricing') {
+      closeDialog();
+      isNavigatingRef.current = false;
+    }
+  }, [pathname, closeDialog]);
+
+  const user_profile = userProfileWithActiveSub;
   const user_subscription = userProfileWithActiveSub?.subscriptions?.[0];
   const user_sub_price = user_subscription?.prices;
   const user_sub_product = user_sub_price?.products;
 
-  const currentPlan = user_subscription?.id ? user_sub_product?.name : 'Free';
-
   const handleSubscribeButtonClick = async () => {
     setIsLoading(true);
     if (!user_subscription) {
+      // Set navigating flag to true
+      isNavigatingRef.current = true;
+      // Navigate to pricing page
       router.push('/pricing');
       setIsLoading(false);
       return;
@@ -325,6 +506,8 @@ function BillingContent({ userProfileWithActiveSub }: BillingContentProps) {
 
     setIsLoading(false);
   };
+
+  const currentPlan = user_subscription?.id ? user_sub_product?.name : 'Free';
 
   return (
     <div className="space-y-4">
@@ -352,23 +535,26 @@ function BillingContent({ userProfileWithActiveSub }: BillingContentProps) {
           </Button>
         </div>
 
-        <div className="space-y-2">
-          <p className="font-medium text-sm">Current Plan Details</p>
-          <ul className="space-y-1">
-            <li className="flex items-center text-sm">
-              <Check className="mr-2 size-4 text-green-500" />
-              <span className="capitalize">{user_subscription?.status}</span>
-            </li>
-            <li className="flex items-center text-sm">
-              <Check className="mr-2 size-4 text-green-500" />
-              {user_sub_price?.currency === 'usd'
-                ? '$'
-                : `${user_sub_price?.currency} `}
-              {user_sub_price?.unit_amount && user_sub_price?.unit_amount / 100}{' '}
-              / {user_sub_price?.interval}
-            </li>
-          </ul>
-        </div>
+        {user_subscription && (
+          <div className="space-y-2">
+            <p className="font-medium text-sm">Current Plan Details</p>
+            <ul className="space-y-1">
+              <li className="flex items-center text-sm">
+                <Check className="mr-2 size-4 text-green-500" />
+                <span className="capitalize">{user_subscription?.status}</span>
+              </li>
+              <li className="flex items-center text-sm">
+                <Check className="mr-2 size-4 text-green-500" />
+                {user_sub_price?.currency === 'usd'
+                  ? '$'
+                  : `${user_sub_price?.currency} `}
+                {user_sub_price?.unit_amount &&
+                  user_sub_price?.unit_amount / 100}{' '}
+                / {user_sub_price?.interval}
+              </li>
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -396,8 +582,35 @@ function AppearanceContent() {
 }
 
 function ContactsTermsContent() {
+  const { closeDialog } = usePreferencesDialog();
+  const router = useRouter();
+  const pathname = usePathname();
+  const isNavigatingRef = useRef<string | null>(null);
+
+  // Effect to close dialog when navigation to policy pages is complete
+  useEffect(() => {
+    if (
+      isNavigatingRef.current &&
+      (pathname === '/private-policy' || pathname === '/terms-of-service')
+    ) {
+      closeDialog();
+      isNavigatingRef.current = null;
+    }
+  }, [pathname, closeDialog]);
+
+  const handleNavigation = useCallback(
+    (path: string) => {
+      // Set navigating flag with the target path
+      isNavigatingRef.current = path;
+      // Navigate to the page
+      router.push(path);
+    },
+    [router],
+  );
+
   const LinkStyles =
     'border rounded-md p-2 text-center bg-card text-muted-foreground hover:text-primary transition-all duration-300 ease-out hover:bg-accent flex items-center justify-center';
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
@@ -421,8 +634,12 @@ function ContactsTermsContent() {
         >
           <GithubIcon className="mr-2 size-4" /> Github
         </a>
-        <Link href="mailto:support@llml.ai" className={LinkStyles}>
-          Contact email
+        <Link
+          href="mailto:support@llml.ai"
+          className={LinkStyles}
+          target="_blank"
+        >
+          <Mail className="mr-2 size-4" /> Contact email
         </Link>
       </div>
 
@@ -432,12 +649,20 @@ function ContactsTermsContent() {
       </div>
 
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
-        <Link href="/private-policy" className={LinkStyles}>
+        <button
+          type="button"
+          onClick={() => handleNavigation('/private-policy')}
+          className={LinkStyles}
+        >
           Privacy Policy
-        </Link>
-        <Link href="/terms-of-service" className={LinkStyles}>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleNavigation('/terms-of-service')}
+          className={LinkStyles}
+        >
           Terms of Service
-        </Link>
+        </button>
       </div>
     </div>
   );
