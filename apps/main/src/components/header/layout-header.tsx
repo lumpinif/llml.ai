@@ -3,59 +3,40 @@
 import {
   Breadcrumb,
   BreadcrumbItem,
-  BreadcrumbLink,
   BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
 } from '@llml/ui/components/ui/breadcrumb';
-import { Separator } from '@llml/ui/components/ui/separator';
 import { SidebarTrigger } from '@llml/ui/components/ui/sidebar';
 import { useIsMobile } from '@llml/ui/hooks/use-mobile';
-import { usePathname } from 'next/navigation';
+import { ChevronLeft } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
 
 export function LayoutHeader() {
   const currentPath = usePathname();
   const isHomePage = currentPath === '/';
   const isMobile = useIsMobile();
+  const router = useRouter();
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-2 overflow-hidden">
       <div className="flex items-center gap-2 px-4">
-        {isMobile && (
-          <>
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
-          </>
-        )}
+        {isMobile && <SidebarTrigger className="-ml-1 text-muted-foreground" />}
         <Breadcrumb>
           <BreadcrumbList>
-            {isHomePage ? (
-              <BreadcrumbItem>
-                <BreadcrumbPage className="font-medium text-muted-foreground">
-                  Welcome to llml.ai
-                </BreadcrumbPage>
+            {!isHomePage && (
+              <BreadcrumbItem className="hidden md:block">
+                <BreadcrumbItem
+                  onClick={() => {
+                    router.back();
+                  }}
+                  className="hover:cursor-pointer hover:text-primary"
+                >
+                  <ChevronLeft className="size-4" />
+                </BreadcrumbItem>
               </BreadcrumbItem>
-            ) : (
-              <>
-                <BreadcrumbItem className="hidden md:block">
-                  <BreadcrumbLink href="/">llml</BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="hidden md:block" />
-                <BreadcrumbItem>
-                  <BreadcrumbPage className="capitalize">
-                    {currentPath.split('/')[1]?.replace(/[^a-zA-Z0-9]/g, ' ')}
-                  </BreadcrumbPage>
-                </BreadcrumbItem>
-              </>
             )}
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      {/* <div className="mr-2 flex items-center justify-end gap-1"> */}
-      {/* <GithubLink /> */}
-      {/* <LocaleSwitch />
-        <HeaderThemeToggle /> */}
-      {/* </div> */}
     </header>
   );
 }

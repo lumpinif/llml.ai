@@ -1,31 +1,34 @@
 import { AuroraText } from '@llml/ui/components/aurora-text';
 
-import { FooterLinks, FooterText } from '../footer/footer';
-import { TabsTransitionPanel } from './tabs-transition-panel';
+// import { FooterLinks, FooterText } from '../footer/footer';
+// import { TabsTransitionPanel } from './tabs-transition-panel';
 
 export function IntroHero({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-full flex-col justify-between">
-      <div className="mt-20 lg:mt-28">
-        <div className="mx-auto max-w-2xl px-4 2xl:max-w-4xl">
-          <div className="mx-auto mb-14 max-w-2xl text-center">
-            <h1 className="font-bold text-4xl tracking-tighter md:text-5xl lg:text-6xl">
-              Paste <AuroraText className="mt-4 pr-2 pb-4">Any Link</AuroraText>{' '}
-              and chat Like a Pro 🚀
+    <div className="flex h-full flex-col justify-between px-4">
+      <div className="size-full">
+        <div className="mx-auto mt-[calc(28svh)] w-full max-w-2xl max-sm:mt-[calc(15svh)] 2xl:max-w-4xl">
+          <div className="mb-4 max-w-2xl text-left md:mb-6 lg:mb-8">
+            <h1 className="select-none font-semibold text-3xl tracking-tighter md:text-4xl lg:text-5xl">
+              Which <AuroraText className="pr-2">Link</AuroraText>
+              <span className="text-pretty text-muted-foreground">
+                can I help you read?
+              </span>
             </h1>
-            <p className="mt-8 text-pretty text-lg text-muted-foreground">
-              Get LLM-ready data from any website. Feed it to your Code editor
-              like Cursor and Windsurf. No more copy-pasting chunks of text.
-              Just drop a link and start chatting!
+            <p className="mt-4 text-pretty text-md text-muted-foreground tracking-tight md:text-lg">
+              llml.ai makes LLMs browse the website link in realtime for you,
+              and with chat
             </p>
           </div>
-          <TabsTransitionPanel>{children}</TabsTransitionPanel>
+          {/* <TabsTransitionPanel> */}
+          {children}
+          {/* </TabsTransitionPanel> */}
         </div>
       </div>
-      <div className="mx-auto mb-4 flex w-full max-w-2xl justify-between px-4 2xl:max-w-4xl">
+      {/* <div className="mx-auto mb-4 flex w-full max-w-2xl justify-between px-4 max-sm:flex-col max-sm:gap-y-2 2xl:max-w-4xl">
         <FooterLinks />
         <FooterText />
-      </div>
+      </div> */}
     </div>
   );
 }

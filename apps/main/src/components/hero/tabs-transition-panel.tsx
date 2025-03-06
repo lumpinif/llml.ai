@@ -81,32 +81,32 @@ const HERO_TAB_ITEMS = [
       </div>
     ),
   },
-  // {
-  //   id: 'crawl',
-  //   title: 'URL To Markdown',
-  //   subtitle: 'Turn any website into a LLM-ready markdown file',
-  //   content: (
-  //     <div className="text-pretty">
-  //       Or try adding{' '}
-  //       <code className="cursor-default rounded bg-muted px-2 italic">
-  //         llml.ai/*
-  //       </code>{' '}
-  //       before any website to start asking AI questions. Oh, by the way...It's a
-  //       more generous and FREE{' '}
-  //       <a
-  //         href="https://www.firecrawl.dev/"
-  //         target="_blank"
-  //         rel="noopener noreferrer"
-  //       >
-  //         🔥
-  //         <p className="inline-block font-medium underline-offset-2 transition-all duration-300 ease-out hover:underline">
-  //           Firecrawl
-  //         </p>
-  //       </a>{' '}
-  //       alternative.
-  //     </div>
-  //   ),
-  // },
+  {
+    id: 'crawl',
+    title: 'URL To Markdown',
+    subtitle: 'Turn any website into a LLM-ready markdown file',
+    content: (
+      <div className="text-pretty">
+        Or try adding{' '}
+        <code className="cursor-default rounded bg-muted px-2 italic">
+          llml.ai/*
+        </code>{' '}
+        before any website to start asking AI questions. Oh, by the way...It's a
+        more generous and FREE{' '}
+        <a
+          href="https://www.firecrawl.dev/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          🔥
+          <p className="inline-block font-medium underline-offset-2 transition-all duration-300 ease-out hover:underline">
+            Firecrawl
+          </p>
+        </a>{' '}
+        alternative.
+      </div>
+    ),
+  },
   // {
   //   id: 'code',
   //   title: 'Code',
@@ -183,7 +183,7 @@ export function TabsTransitionPanel({
 
   return (
     <div className={cn('flex flex-col gap-y-4', className)}>
-      {/* <div className="flex gap-x-2">
+      <div className="flex gap-x-2">
         {HERO_TAB_ITEMS.map((item) => (
           <button
             key={item.id}
@@ -198,7 +198,7 @@ export function TabsTransitionPanel({
             {item.title}
           </button>
         ))}
-      </div> */}
+      </div>
       <div>
         {children}
         <div className="overflow-hidden rounded-xl px-1 py-10">
