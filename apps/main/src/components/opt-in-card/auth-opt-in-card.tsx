@@ -6,11 +6,11 @@ import {
   CardTitle,
 } from '@llml/ui/components/ui/card';
 import { X } from 'lucide-react';
-import { useOptInCard } from '../opt-in-card/opt-in-card-client';
-import { SocialLoginButtons } from './oauth-login-buttons';
+import { SocialLoginButtons } from '../sidebar/oauth-login-buttons';
+import { useOptInCards } from './opt-in-cards-provider';
 
-export function NavOptInCard() {
-  const { closeCard } = useOptInCard();
+export function AuthOptInCard() {
+  const { closeAuthCard: closeCard } = useOptInCards();
 
   return (
     <Card className="hover:-translate-y-1 relative max-h-72 shadow-sm transition-all duration-300 ease-out hover:border hover:shadow-lg">
