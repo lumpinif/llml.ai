@@ -1,10 +1,11 @@
 import { AuroraText } from '@llml/ui/components/aurora-text';
+import { memo } from 'react';
 
 // import { FooterLinks, FooterText } from '../footer/footer';
 // import { TabsTransitionPanel } from './tabs-transition-panel';
 
-export function IntroHero({ children }: { children: React.ReactNode }) {
-  return (
+export const IntroHero = memo(
+  ({ children }: { children: React.ReactNode }) => (
     <div className="flex h-full flex-col justify-between px-4">
       <div className="size-full">
         <div className="mx-auto mt-[calc(28svh)] w-full max-w-2xl max-sm:mt-[calc(15svh)] 2xl:max-w-4xl">
@@ -30,5 +31,6 @@ export function IntroHero({ children }: { children: React.ReactNode }) {
         <FooterText />
       </div> */}
     </div>
-  );
-}
+  ),
+  (prevProps, nextProps) => prevProps.children === nextProps.children,
+);
