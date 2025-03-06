@@ -16,15 +16,17 @@ export default async function ChatPage({
   params,
   searchParams,
 }: {
-  params: Promise<{ id?: string }>;
+  params: Promise<{ id?: string[] }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const { id: chatId } = await params;
+  const { id } = await params;
+  const chatId = id?.[0];
+
   if (!chatId) {
     return redirect('/');
   }
-  const selectedModelId = await getSelectedModel();
   const defaultChat = initialChatHistory.find((chat) => chat.id === chatId);
+  const selectedModelId = await getSelectedModel();
 
   const { userProfileWithActiveSub } = await getUserProfileWithActiveSub();
   const user_profile = userProfileWithActiveSub;
