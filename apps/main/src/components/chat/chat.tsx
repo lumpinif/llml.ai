@@ -1,6 +1,10 @@
 'use client';
 
-import type { Chat as ChatType, VisibilityType } from '@llml/supabase/types';
+import type {
+  Chat as ChatType,
+  UserProfileWithActiveSub,
+  VisibilityType,
+} from '@llml/supabase/types';
 
 import type { UIMessage } from 'ai';
 
@@ -27,10 +31,11 @@ type ChatProps = {
   query?: string;
   user_id?: string;
   className?: string;
-  isOnlyInput?: boolean;
+  isReadonly?: boolean;
   selectedModelId: string;
   initialMessages?: Array<UIMessage>;
   selectedVisibilityType?: VisibilityType;
+  userProfileWithActiveSub?: UserProfileWithActiveSub | null;
 };
 
 export function Chat({
@@ -38,10 +43,11 @@ export function Chat({
   user_id,
   query,
   className,
-  isOnlyInput,
+  isReadonly,
   selectedModelId,
   initialMessages = [],
   selectedVisibilityType = 'private',
+  userProfileWithActiveSub,
 }: ChatProps) {
   const [tab] = useQueryState('tab', parseAsString.withDefault('chat'));
   const {
@@ -169,6 +175,7 @@ export function Chat({
             onChange={handleInputChange}
             onSubmit={handleSubmitMessage}
             isShowCallToUpdate={pathname === '/'}
+            userProfileWithActiveSub={userProfileWithActiveSub}
             className="shadow-md transition-all duration-200 ease-out focus-within:shadow-lg hover:shadow-lg"
           >
             <ChatInputTextArea placeholder={placeholder} />
@@ -205,6 +212,7 @@ export function Chat({
           isAttachment={isAttachment}
           onChange={handleInputChange}
           onSubmit={handleSubmitMessage}
+          userProfileWithActiveSub={userProfileWithActiveSub}
         >
           <ChatInputTextArea />
           <ChatInputToolBar>

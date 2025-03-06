@@ -5,12 +5,13 @@ import { Textarea } from '@llml/ui/components/ui/textarea';
 import Link from 'next/link';
 
 import { useOptInCards } from '@/hooks/opt-in-cards-provider';
+import type { UserProfileWithActiveSub } from '@llml/supabase/types';
 import { useTextareaResize } from '@llml/ui/hooks/use-textarea-resize';
 import { cn } from '@llml/ui/lib/utils';
 import { ArrowUpIcon, Paperclip, Sparkles, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import type React from 'react';
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useRef, useState } from 'react';
 import { GlowEffect } from '../glow-effect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
@@ -25,9 +26,19 @@ interface ChatInputContextValue {
   rows?: number;
   isAttachment?: boolean;
   isShowCallToUpdate?: boolean;
+  userProfileWithActiveSub?: UserProfileWithActiveSub | null;
 }
 
 const ChatInputContext = createContext<ChatInputContextValue>({});
+
+function useChatInput() {
+  const context = useContext(ChatInputContext);
+  if (!context) {
+    throw new Error('useChatInput must be used within a ChatInputProvider.');
+  }
+
+  return context;
+}
 
 interface ChatInputProps extends Omit<ChatInputContextValue, 'variant'> {
   children: React.ReactNode;
@@ -49,6 +60,7 @@ function ChatInput({
   isShowCallToUpdate,
   isAttachment,
   isSubmitted,
+  userProfileWithActiveSub,
 }: ChatInputProps) {
   const contextValue: ChatInputContextValue = {
     value,
@@ -61,6 +73,7 @@ function ChatInput({
     rows,
     isAttachment,
     isShowCallToUpdate,
+    userProfileWithActiveSub,
   };
 
   const showGlowEffect = isStreaming || isSubmitted;
@@ -110,6 +123,7 @@ interface ChatInputCallToUpdateProps {
 }
 
 function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
+  const { userProfileWithActiveSub } = useChatInput();
   const [showGlowEffect, setShowGlowEffect] = useState(false);
   const { isCallToUpdateCardClosed, closeCallToUpdateCard } = useOptInCards();
 
@@ -141,32 +155,33 @@ function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
         </motion.div>
       )}
       <div className="relative h-fit w-full rounded-2xl bg-muted text-xs">
-        {!isCallToUpdateCardClosed && (
-          <div className="relative mb-1 flex items-center justify-between pt-2 pr-2 pl-4">
-            <p className="text-muted-foreground">
-              Need more messages or crawling jobs? Get higher limits with Pro.
-            </p>
-            <div className="relative flex items-center gap-x-2">
-              <Link
-                href={'/pricing'}
-                className="peer inline-flex items-center rounded-full bg-transparent font-semibold text-foreground/70 text-xs leading-5 outline-none transition-all duration-300 ease-out hover:text-foreground"
-                onMouseEnter={() => setShowGlowEffect(true)}
-                onMouseLeave={() => setShowGlowEffect(false)}
-              >
-                <Sparkles className="mr-1 size-4" />
-                Upgrade
-              </Link>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="ml-1 size-4 text-muted-foreground hover:text-foreground [&_svg]:size-3"
-                onClick={closeCard}
-              >
-                <X />
-              </Button>
+        {!isCallToUpdateCardClosed &&
+          !userProfileWithActiveSub?.subscriptions && (
+            <div className="relative mb-1 flex items-center justify-between pt-2 pr-2 pl-4">
+              <p className="text-muted-foreground">
+                Need more messages or crawling jobs? Get higher limits with Pro.
+              </p>
+              <div className="relative flex items-center gap-x-2">
+                <Link
+                  href={'/pricing'}
+                  className="peer inline-flex items-center rounded-full bg-transparent font-semibold text-foreground/70 text-xs leading-5 outline-none transition-all duration-300 ease-out hover:text-foreground"
+                  onMouseEnter={() => setShowGlowEffect(true)}
+                  onMouseLeave={() => setShowGlowEffect(false)}
+                >
+                  <Sparkles className="mr-1 size-4" />
+                  Upgrade
+                </Link>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="ml-1 size-4 text-muted-foreground hover:text-foreground [&_svg]:size-3"
+                  onClick={closeCard}
+                >
+                  <X />
+                </Button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
         {children}
       </div>
     </div>

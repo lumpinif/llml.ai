@@ -61,7 +61,7 @@ export async function getChatWithMessagesByChatId({ id }: { id: Chat['id'] }) {
     const { data, error } = await supabase
       .from('chat')
       .select(`
-          id,
+          *,
           message!message_chat_id_fkey (*)
         `)
       .eq('id', id)
