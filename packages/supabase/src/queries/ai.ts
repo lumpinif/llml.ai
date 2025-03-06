@@ -49,6 +49,12 @@ export async function getChatById({ id }: { id: Chat['id'] }) {
 
 export async function getChatWithMessagesByChatId({ id }: { id: Chat['id'] }) {
   try {
+    // Check if the id is a valid UUID
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!id || !uuidRegex.test(id)) {
+      return null;
+    }
+
     const supabase = await supabaseServerClient();
 
     const { data, error } = await supabase

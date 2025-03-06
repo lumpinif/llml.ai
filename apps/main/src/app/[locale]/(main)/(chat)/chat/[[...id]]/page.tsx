@@ -10,17 +10,22 @@ import {
   getChatWithMessagesByChatId,
   getUserProfileCached,
 } from '@llml/supabase/queries';
+import { redirect } from 'next/navigation';
 
 export default async function ChatPage({
   params,
   searchParams,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id?: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const { id: chatId } = await params;
+  if (!chatId) {
+    return redirect('/');
+  }
+
   const user_profile = await getUserProfileCached();
 
-  const { id: chatId } = await params;
   const defaultChat = initialChatHistory.find((chat) => chat.id === chatId);
 
   if (defaultChat) {
@@ -44,6 +49,10 @@ export default async function ChatPage({
   const chatWithMessages = await getChatWithMessagesByChatId({
     id: chatId,
   });
+
+  if (!chatWithMessages) {
+    return redirect('/');
+  }
 
   const initialMessages = convertToUIMessages(chatWithMessages?.message);
 
