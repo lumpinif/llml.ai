@@ -34,3 +34,5 @@ export const IntroHero = memo(
   ),
   (prevProps, nextProps) => prevProps.children === nextProps.children,
 );
+
+IntroHero.displayName = 'IntroHero';
