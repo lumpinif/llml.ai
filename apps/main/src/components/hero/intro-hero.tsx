@@ -12,7 +12,7 @@ export function IntroHero({ children }: { children: React.ReactNode }) {
             <h1 className="select-none font-semibold text-3xl tracking-tighter md:text-4xl lg:text-5xl">
               Which <AuroraText className="pr-2">Link</AuroraText>
               <span className="text-pretty text-muted-foreground">
-                can I help you read?
+                can I help you browse?
               </span>
             </h1>
             <p className="mt-4 text-pretty text-md text-muted-foreground tracking-tight md:text-lg">
