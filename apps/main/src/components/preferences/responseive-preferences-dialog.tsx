@@ -28,18 +28,27 @@ import {
   Globe,
   MessageCircle,
   Paintbrush,
+  Shield,
   UserRound,
 } from 'lucide-react';
 
 import { ThemeGroupToggle } from '@/components/theme/theme-toggle';
 import { createStripePortal } from '@llml/supabase/stripe/server';
 import type { Profile } from '@llml/supabase/types';
+import GithubIcon from '@llml/ui/components/icons/github-icon';
+import XIcon from '@llml/ui/components/icons/x-icon';
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
 } from '@llml/ui/components/ui/avatar';
 import { Badge } from '@llml/ui/components/ui/badge';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@llml/ui/components/ui/card';
 import { Separator } from '@llml/ui/components/ui/separator';
 import {
   Sidebar,
@@ -53,16 +62,19 @@ import {
   SidebarProvider,
 } from '@llml/ui/components/ui/sidebar';
 import { useMediaQuery } from '@llml/ui/hooks/use-media-query';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
+import { LogOutButton } from '../auth/log-out-button';
 import type { SubscriptionWithPriceAndProduct } from '../pricing';
 
 // This is sample data.
 const data = {
   nav: [
     { name: 'Account', icon: UserRound },
-    { name: 'Billing', icon: CreditCard },
     { name: 'Appearance', icon: Paintbrush },
+    { name: 'Billing', icon: CreditCard },
+    { name: 'Contacts & terms', icon: Shield },
     // { name: 'Connected accounts', icon: Link },
     // { name: 'Language & region', icon: Globe },
   ],
@@ -124,6 +136,8 @@ export function ResponsivePreferencesDialog({
         );
       case 'Appearance':
         return <AppearanceContent />;
+      case 'Contacts & terms':
+        return <ContactsTermsContent />;
       //   case 'Language & region':
       //     return <LanguageContent />;
       // case 'Connected accounts':
@@ -188,34 +202,36 @@ export function ResponsivePreferencesDialog({
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       <DrawerTrigger asChild>{trigger}</DrawerTrigger>
-      <DrawerContent className="max-h-[calc(70svh)] min-h-[calc(70svh)]">
-        <DrawerHeader className="text-left">
-          <DrawerTitle>Account Settings</DrawerTitle>
-          <DrawerDescription>
-            Make changes to your account here.
-          </DrawerDescription>
-        </DrawerHeader>
-        <div className="px-4 py-2">
-          <div className="flex flex-col gap-2 rounded-lg border-none outline-none">
-            {data.nav.map((item) => (
-              <Button
-                key={item.name}
-                variant={item.name === activeSection ? 'default' : 'ghost'}
-                className="justify-start border-none outline-none ring-0 ring-transparent"
-                onClick={() => setActiveSection(item.name)}
-              >
-                <item.icon className="mr-2 size-4" />
-                {item.name}
-              </Button>
-            ))}
+      <DrawerContent className="min-h-[calc(55svh)]">
+        <div className="flex-1 overflow-y-scroll">
+          <DrawerHeader className="text-left">
+            <DrawerTitle>Account Settings</DrawerTitle>
+            <DrawerDescription>
+              Make changes to your account here.
+            </DrawerDescription>
+          </DrawerHeader>
+          <div className="px-4 py-2">
+            <div className="flex flex-col gap-2 rounded-lg">
+              {data.nav.map((item) => (
+                <Button
+                  key={item.name}
+                  variant={item.name === activeSection ? 'default' : 'outline'}
+                  className="justify-start border-none outline-none ring-0 ring-transparent"
+                  onClick={() => setActiveSection(item.name)}
+                >
+                  <item.icon className="mr-2 size-4" />
+                  {item.name}
+                </Button>
+              ))}
+            </div>
+            <div className="mt-10">{renderContent()}</div>
           </div>
-          <div className="mt-10">{renderContent()}</div>
+          <DrawerFooter className="pt-2">
+            <DrawerClose asChild>
+              <Button variant="outline">Close</Button>
+            </DrawerClose>
+          </DrawerFooter>
         </div>
-        <DrawerFooter className="pt-2">
-          <DrawerClose asChild>
-            <Button variant="outline">Close</Button>
-          </DrawerClose>
-        </DrawerFooter>
       </DrawerContent>
       {children}
     </Drawer>
@@ -232,7 +248,12 @@ function AccountContent({ userProfileWithActiveSub }: ContentProps) {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h2 className="font-semibold text-xl">Account</h2>
+        <div className="flex items-center gap-x-4">
+          <h2 className="font-semibold text-xl">Account</h2>
+          <Badge className="mb-0.2">
+            {user_subscription?.id ? user_sub_product?.name : 'Free'}
+          </Badge>
+        </div>
         <Separator />
       </div>
       <div className="flex items-center gap-x-4">
@@ -256,10 +277,8 @@ function AccountContent({ userProfileWithActiveSub }: ContentProps) {
               user_profile?.email?.slice(0, 4)}
           </span>
         </div>
-        <div className="ml-auto">
-          <Badge>
-            {user_subscription?.id ? user_sub_product?.name : 'Free'}
-          </Badge>
+        <div className="ml-auto md:mr-2">
+          <LogOutButton buttonProps={{ variant: 'destructive' }} />
         </div>
       </div>
       <div className="space-y-2">
@@ -366,7 +385,59 @@ function AppearanceContent() {
         <Label htmlFor="theme" className="text-base">
           Customize how LLM.ai looks on your device
         </Label>
-        <ThemeGroupToggle className="mr-4 w-fit" />
+      </div>
+      <ThemeGroupToggle
+        withLabel
+        className="w-full gap-x-2 rounded-none border-none"
+        buttonClassName="w-full border !rounded-md py-4 h-24 text-muted-foreground"
+      />
+    </div>
+  );
+}
+
+function ContactsTermsContent() {
+  const LinkStyles =
+    'border rounded-md p-2 text-center bg-card text-muted-foreground hover:text-primary transition-all duration-300 ease-out hover:bg-accent flex items-center justify-center';
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <h2 className="font-semibold text-xl">Contacts</h2>
+        <Separator />
+      </div>
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://x.com/felixlyu_1018"
+          className={LinkStyles}
+        >
+          <XIcon className="mr-2 size-4" /> Me
+        </a>
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://github.com/lumpinif"
+          className={LinkStyles}
+        >
+          <GithubIcon className="mr-2 size-4" /> Github
+        </a>
+        <Link href="mailto:support@llml.ai" className={LinkStyles}>
+          Contact email
+        </Link>
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="font-semibold text-xl">Terms & privacy</h2>
+        <Separator />
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+        <Link href="/private-policy" className={LinkStyles}>
+          Privacy Policy
+        </Link>
+        <Link href="/terms-of-service" className={LinkStyles}>
+          Terms of Service
+        </Link>
       </div>
     </div>
   );

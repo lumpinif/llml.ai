@@ -66,22 +66,24 @@ export function FooterLinks() {
 
 export function FooterText() {
   return (
-    <div className="flex items-center gap-x-6 text-muted-foreground text-sm">
+    <div className="flex items-center gap-x-6 text-muted-foreground text-sm max-sm:justify-between">
       Follow and Contact
-      <a
-        target="_blank"
-        rel="noopener noreferrer"
-        href="https://x.com/felixlyu_1018"
-      >
-        <XIcon className="size-4" />
-      </a>
-      <a
-        target="_blank"
-        rel="noopener noreferrer"
-        href="https://github.com/llml-ai"
-      >
-        <GithubIcon className="size-4" />
-      </a>
+      <div className="flex items-center gap-x-4">
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://x.com/felixlyu_1018"
+        >
+          <XIcon className="size-4" />
+        </a>
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://github.com/llml-ai"
+        >
+          <GithubIcon className="size-4" />
+        </a>
+      </div>
     </div>
   );
 }
