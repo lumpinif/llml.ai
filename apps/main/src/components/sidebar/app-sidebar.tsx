@@ -5,7 +5,7 @@ import { useSelectedLayoutSegments } from 'next/navigation';
 import * as React from 'react';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
-import type { Chat, userProfileWithActiveSub } from '@llml/supabase/types';
+import type { Chat, UserProfileWithActiveSub } from '@llml/supabase/types';
 import {
   Sidebar,
   SidebarContent,
@@ -20,7 +20,7 @@ import { NavMain } from './nav-main';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   initialChatHistory: Array<Chat> | null;
-  userProfileWithActiveSub: userProfileWithActiveSub | null;
+  userProfileWithActiveSub: UserProfileWithActiveSub | null;
 }
 
 export function AppSidebar({

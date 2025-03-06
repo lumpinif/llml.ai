@@ -1,6 +1,6 @@
 'use client';
 
-import type { userProfileWithActiveSub } from '@llml/supabase/types';
+import type { UserProfileWithActiveSub } from '@llml/supabase/types';
 import { BorderTrail } from '@llml/ui/components/border-trail';
 import {
   Avatar,
@@ -36,7 +36,7 @@ import { AuthOptInCard } from '../opt-in-card/auth-opt-in-card';
 import { usePreferencesDialog } from '../preferences/preferences-dialog-provider';
 
 interface NavFooterProps {
-  userProfileWithActiveSub: userProfileWithActiveSub | null;
+  userProfileWithActiveSub: UserProfileWithActiveSub | null;
 }
 
 export function NavToggleMenuButton() {

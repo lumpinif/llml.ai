@@ -1,6 +1,6 @@
 'use client';
 
-import type { userProfileWithActiveSub } from '@llml/supabase/types';
+import type { UserProfileWithActiveSub } from '@llml/supabase/types';
 import { useSidebar } from '@llml/ui/components/ui/sidebar';
 import { type ReactNode, createContext, useContext, useState } from 'react';
 import { ResponsivePreferencesDialog } from './responseive-preferences-dialog';
@@ -12,7 +12,7 @@ interface PreferencesContextType {
   togglePreferences: () => void;
   setActiveSection: (section: string) => void;
   activeSection: string;
-  userProfileWithActiveSub: userProfileWithActiveSub | null;
+  userProfileWithActiveSub: UserProfileWithActiveSub | null;
 }
 
 const PreferencesContext = createContext<PreferencesContextType | undefined>(
@@ -22,7 +22,7 @@ const PreferencesContext = createContext<PreferencesContextType | undefined>(
 interface PreferencesDialogProviderProps {
   children: ReactNode;
   initialActiveSection?: string;
-  userProfileWithActiveSub?: userProfileWithActiveSub | null;
+  userProfileWithActiveSub?: UserProfileWithActiveSub | null;
 }
 
 export function PreferencesDialogProvider({

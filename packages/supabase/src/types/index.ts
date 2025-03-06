@@ -41,6 +41,6 @@ export interface SubscriptionWithPriceAndProduct extends Subscription {
   prices: PriceWithProduct | null;
 }
 
-export interface userProfileWithActiveSub extends Profile {
+export interface UserProfileWithActiveSub extends Profile {
   subscriptions: SubscriptionWithPriceAndProduct[] | null;
 }
