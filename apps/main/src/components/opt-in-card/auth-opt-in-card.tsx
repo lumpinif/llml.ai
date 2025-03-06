@@ -5,18 +5,18 @@ import {
   CardHeader,
   CardTitle,
 } from '@llml/ui/components/ui/card';
+import { useOptInCards } from '@llml/ui/hooks/opt-in-cards-provider';
 import { X } from 'lucide-react';
 import { SocialLoginButtons } from '../sidebar/oauth-login-buttons';
-import { useOptInCards } from './opt-in-cards-provider';
 
 export function AuthOptInCard() {
-  const { closeAuthCard: closeCard } = useOptInCards();
+  const { closeAuthCard } = useOptInCards();
 
   return (
     <Card className="hover:-translate-y-1 relative max-h-72 shadow-sm transition-all duration-300 ease-out hover:border hover:shadow-lg">
       <button
         type="button"
-        onClick={closeCard}
+        onClick={closeAuthCard}
         className="absolute top-2 right-2 rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         aria-label="Close opt-in card"
       >

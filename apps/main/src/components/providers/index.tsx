@@ -6,19 +6,23 @@ import { Toaster } from 'sonner';
 
 import {
   AUTH_OPT_IN_CARD_COOKIE_KEY,
+  CALL_TO_UPDATE_CARD_COOKIE_KEY,
   COOKIE_EXPIRY_HOURS,
 } from '@/config/constans';
 import { initialChatHistory } from '@/config/initial-chat-history';
-import { getAuthOptInCardState } from '@/lib/opt-in-card-helpers';
+import {
+  getAuthOptInCardState,
+  getCallToUpdateCardState,
+} from '@/lib/opt-in-card-helpers';
 import { SidebarInset, SidebarProvider } from '@llml/ui/components/ui/sidebar';
 import { TooltipProvider } from '@llml/ui/components/ui/tooltip';
+import { OptInCardsProvider } from '@llml/ui/hooks/opt-in-cards-provider';
 import { ThemeProvider } from 'next-themes';
 import { cookies } from 'next/headers';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
 import { SWRConfig } from 'swr';
 import { LayoutHeader } from '../header/layout-header';
-import { OptInCardsProvider } from '../opt-in-card/opt-in-cards-provider';
 import { PreferencesDialogProvider } from '../preferences/preferences-dialog-provider';
 import { AppSidebar } from '../sidebar/app-sidebar';
 
@@ -33,8 +37,9 @@ export async function Providers({ children }: ProviderProps) {
   const sidebarState = cookieStore.get('sidebar:state')?.value;
   const sidebarWidth = cookieStore.get('sidebar:width')?.value;
 
-  // Get opt-in card state and constants from server-side
+  // Get opt-in card states from server-side
   const authOptInCardState = await getAuthOptInCardState();
+  const callToUpdateCardState = await getCallToUpdateCardState();
 
   let defaultOpen = true;
   if (sidebarState) {
@@ -66,8 +71,10 @@ export async function Providers({ children }: ProviderProps) {
             >
               <OptInCardsProvider
                 authCardCookieKey={AUTH_OPT_IN_CARD_COOKIE_KEY}
-                expiryHours={COOKIE_EXPIRY_HOURS}
                 authCardState={authOptInCardState}
+                callToUpdateCardCookieKey={CALL_TO_UPDATE_CARD_COOKIE_KEY}
+                callToUpdateCardState={callToUpdateCardState}
+                expiryHours={COOKIE_EXPIRY_HOURS}
               >
                 <PreferencesDialogProvider
                   userProfileWithActiveSub={userProfileWithActiveSub}

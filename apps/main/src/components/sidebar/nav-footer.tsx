@@ -27,11 +27,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
+import { useOptInCards } from '@llml/ui/hooks/opt-in-cards-provider';
 import { ChevronsUpDown, Settings, Sparkles, User } from 'lucide-react';
 import Link from 'next/link';
 import { LogOutButton } from '../auth/log-out-button';
 import { AuthOptInCard } from '../opt-in-card/auth-opt-in-card';
-import { useOptInCards } from '../opt-in-card/opt-in-cards-provider';
 import { usePreferencesDialog } from '../preferences/preferences-dialog-provider';
 import type { userProfileWithActiveSub } from '../preferences/responseive-preferences-dialog';
 

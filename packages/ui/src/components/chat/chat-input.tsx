@@ -4,12 +4,13 @@ import { Button } from '@llml/ui/components/ui/button';
 import { Textarea } from '@llml/ui/components/ui/textarea';
 import Link from 'next/link';
 
+import { useOptInCards } from '@/hooks/opt-in-cards-provider';
 import { useTextareaResize } from '@llml/ui/hooks/use-textarea-resize';
 import { cn } from '@llml/ui/lib/utils';
 import { ArrowUpIcon, Paperclip, Sparkles, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import type React from 'react';
-import { createContext, useContext, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { GlowEffect } from '../glow-effect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
@@ -109,11 +110,12 @@ interface ChatInputCallToUpdateProps {
 }
 
 function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
-  const context = useContext(ChatInputContext);
-  const { isShowCallToUpdate } = context;
-
-  const [open, setOpen] = useState(isShowCallToUpdate);
   const [showGlowEffect, setShowGlowEffect] = useState(false);
+  const { isCallToUpdateCardClosed, closeCallToUpdateCard } = useOptInCards();
+
+  const closeCard = () => {
+    closeCallToUpdateCard();
+  };
 
   return (
     <div className="relative h-fit w-full rounded-2xl bg-muted">
@@ -139,7 +141,7 @@ function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
         </motion.div>
       )}
       <div className="relative h-fit w-full rounded-2xl bg-muted text-xs">
-        {open && (
+        {!isCallToUpdateCardClosed && (
           <div className="relative mb-1 flex items-center justify-between pt-2 pr-2 pl-4">
             <p className="text-muted-foreground">
               Need more messages or crawling jobs? Get higher limits with Pro.
@@ -158,7 +160,7 @@ function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
                 size="icon"
                 variant="ghost"
                 className="ml-1 size-4 text-muted-foreground hover:text-foreground [&_svg]:size-3"
-                onClick={() => setOpen(false)}
+                onClick={closeCard}
               >
                 <X />
               </Button>

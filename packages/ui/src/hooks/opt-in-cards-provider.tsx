@@ -5,16 +5,20 @@ import { createContext, useContext, useEffect, useState } from 'react';
 interface OptInCardsContextType {
   isAuthCardClosed: boolean;
   closeAuthCard: () => void;
+  isCallToUpdateCardClosed: boolean;
+  closeCallToUpdateCard: () => void;
 }
 
 const OptInCardsContext = createContext<OptInCardsContextType | undefined>(
   undefined,
 );
 
-interface OptInCardClientProps {
+interface OptInCardsProviderProps {
   children: React.ReactNode;
   authCardState: boolean;
   authCardCookieKey: string;
+  callToUpdateCardState?: boolean;
+  callToUpdateCardCookieKey?: string;
   expiryHours: number;
 }
 
@@ -25,12 +29,16 @@ export function OptInCardsProvider({
   children,
   authCardState,
   authCardCookieKey,
+  callToUpdateCardState = false,
+  callToUpdateCardCookieKey = '',
   expiryHours,
-}: OptInCardClientProps): React.ReactNode {
+}: OptInCardsProviderProps): React.ReactNode {
   const [isAuthCardClosed, setIsAuthCardClosed] =
     useState<boolean>(authCardState);
+  const [isCallToUpdateCardClosed, setIsCallToUpdateCardClosed] =
+    useState<boolean>(callToUpdateCardState);
 
-  // Set cookie with expiration
+  // Set cookie with expiration for auth card
   const closeAuthCard = () => {
     const expiryDate = new Date();
     expiryDate.setTime(expiryDate.getTime() + expiryHours * 60 * 60 * 1000);
@@ -39,10 +47,23 @@ export function OptInCardsProvider({
     setIsAuthCardClosed(true);
   };
 
+  // Set cookie with expiration for call-to-update card
+  const closeCallToUpdateCard = () => {
+    if (!callToUpdateCardCookieKey) return;
+    
+    const expiryDate = new Date();
+    expiryDate.setTime(expiryDate.getTime() + expiryHours * 60 * 60 * 1000);
+
+    document.cookie = `${callToUpdateCardCookieKey}=true; expires=${expiryDate.toUTCString()}; path=/`;
+    setIsCallToUpdateCardClosed(true);
+  };
+
   // Listen for cookie changes (for cross-tab sync)
   useEffect(() => {
-    const checkCookie = () => {
+    const checkCookies = () => {
       const cookies = document.cookie.split(';');
+      
+      // Check auth card cookie
       const authCardCookie = cookies.find((cookie) =>
         cookie.trim().startsWith(`${authCardCookieKey}=`),
       );
@@ -53,19 +74,36 @@ export function OptInCardsProvider({
       } else {
         setIsAuthCardClosed(false);
       }
+
+      // Check call-to-update card cookie if key is provided
+      if (callToUpdateCardCookieKey) {
+        const callToUpdateCookie = cookies.find((cookie) =>
+          cookie.trim().startsWith(`${callToUpdateCardCookieKey}=`),
+        );
+
+        if (callToUpdateCookie) {
+          const cardClosed = callToUpdateCookie.split('=')[1] === 'true';
+          setIsCallToUpdateCardClosed(cardClosed);
+        } else {
+          setIsCallToUpdateCardClosed(false);
+        }
+      }
     };
 
-    // Check on focus to handle cross-tab updates
-    window.addEventListener('focus', checkCookie);
+    // Check on mount and on focus to handle cross-tab updates
+    checkCookies();
+    window.addEventListener('focus', checkCookies);
 
     return () => {
-      window.removeEventListener('focus', checkCookie);
+      window.removeEventListener('focus', checkCookies);
     };
-  }, [authCardCookieKey]);
+  }, [authCardCookieKey, callToUpdateCardCookieKey]);
 
   const contextValue = {
     isAuthCardClosed,
     closeAuthCard,
+    isCallToUpdateCardClosed,
+    closeCallToUpdateCard,
   };
 
   return (
