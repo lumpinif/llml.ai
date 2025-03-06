@@ -23,15 +23,13 @@ export function LayoutHeader() {
         <Breadcrumb>
           <BreadcrumbList>
             {!isHomePage && (
-              <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbItem
-                  onClick={() => {
-                    router.back();
-                  }}
-                  className="hover:cursor-pointer hover:text-primary"
-                >
-                  <ChevronLeft className="size-4" />
-                </BreadcrumbItem>
+              <BreadcrumbItem
+                onClick={() => {
+                  router.back();
+                }}
+                className="hidden hover:cursor-pointer hover:text-primary md:block"
+              >
+                <ChevronLeft className="size-4" />
               </BreadcrumbItem>
             )}
           </BreadcrumbList>
