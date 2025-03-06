@@ -50,7 +50,7 @@ export function OptInCardsProvider({
   // Set cookie with expiration for call-to-update card
   const closeCallToUpdateCard = () => {
     if (!callToUpdateCardCookieKey) return;
-    
+
     const expiryDate = new Date();
     expiryDate.setTime(expiryDate.getTime() + expiryHours * 60 * 60 * 1000);
 
@@ -62,7 +62,7 @@ export function OptInCardsProvider({
   useEffect(() => {
     const checkCookies = () => {
       const cookies = document.cookie.split(';');
-      
+
       // Check auth card cookie
       const authCardCookie = cookies.find((cookie) =>
         cookie.trim().startsWith(`${authCardCookieKey}=`),

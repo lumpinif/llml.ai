@@ -4,8 +4,8 @@ import { Button } from '@llml/ui/components/ui/button';
 import { Textarea } from '@llml/ui/components/ui/textarea';
 import Link from 'next/link';
 
-import { useOptInCards } from '@/hooks/opt-in-cards-provider';
 import type { UserProfileWithActiveSub } from '@llml/supabase/types';
+import { useOptInCards } from '@llml/ui/hooks/opt-in-cards-provider';
 import { useTextareaResize } from '@llml/ui/hooks/use-textarea-resize';
 import { cn } from '@llml/ui/lib/utils';
 import { ArrowUpIcon, Paperclip, Sparkles, X } from 'lucide-react';
