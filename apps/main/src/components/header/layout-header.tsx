@@ -32,7 +32,7 @@ export function LayoutHeader() {
             {isHomePage ? (
               <BreadcrumbItem>
                 <BreadcrumbPage className="font-medium text-muted-foreground">
-                  Welcome to llml.ai - Best AI crawling agent
+                  Welcome to llml.ai
                 </BreadcrumbPage>
               </BreadcrumbItem>
             ) : (
