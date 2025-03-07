@@ -9,7 +9,7 @@ import {
   CALL_TO_UPDATE_CARD_COOKIE_KEY,
   COOKIE_EXPIRY_HOURS,
 } from '@/config/constans';
-import { initialChatHistory } from '@/config/initial-chat-history';
+import { DEMOCHATHISTORY } from '@/config/initial-chat-history';
 import {
   getAuthOptInCardState,
   getCallToUpdateCardState,
@@ -48,7 +48,7 @@ export async function Providers({ children }: ProviderProps) {
 
   const userChatHistory = userProfileWithActiveSub
     ? await getChatsByUserId({ user_id: userProfileWithActiveSub.id })
-    : initialChatHistory;
+    : DEMOCHATHISTORY;
 
   return (
     <SWRConfig

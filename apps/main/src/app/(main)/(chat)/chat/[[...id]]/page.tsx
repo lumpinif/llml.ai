@@ -1,6 +1,6 @@
 import { Chat } from '@/components/chat/chat';
 import { WHY_LLML_MESSAGES } from '@/config/default-chat-messages';
-import { initialChatHistory } from '@/config/initial-chat-history';
+import { DEMOCHATHISTORY } from '@/config/initial-chat-history';
 import { FULL_MARKDOWN_SHOWCASE } from '@/config/markdown-test';
 
 import { getSelectedModel } from '@/lib/ai/cookies';
@@ -25,7 +25,7 @@ export default async function ChatPage({
   if (!chatId) {
     return redirect('/');
   }
-  const demoChat = initialChatHistory.find((chat) => chat.id === chatId);
+  const demoChat = DEMOCHATHISTORY.find((chat) => chat.id === chatId);
   const selectedModelId = await getSelectedModel();
 
   const { userProfileWithActiveSub } = await getUserProfileWithActiveSub();
