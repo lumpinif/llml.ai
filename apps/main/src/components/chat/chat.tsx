@@ -34,6 +34,7 @@ type ChatProps = {
   query?: string;
   user_id?: string;
   className?: string;
+  isDemoMode?: boolean;
   isReadonly?: boolean;
   selectedModelId: string;
   initialMessages?: Array<UIMessage>;
@@ -46,6 +47,7 @@ export function Chat({
   user_id,
   query,
   className,
+  isDemoMode,
   isReadonly,
   selectedModelId,
   initialMessages = [],

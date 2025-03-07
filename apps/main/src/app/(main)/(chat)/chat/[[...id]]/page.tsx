@@ -25,7 +25,7 @@ export default async function ChatPage({
   if (!chatId) {
     return redirect('/');
   }
-  const defaultChat = initialChatHistory.find((chat) => chat.id === chatId);
+  const demoChat = initialChatHistory.find((chat) => chat.id === chatId);
   const selectedModelId = await getSelectedModel();
 
   const { userProfileWithActiveSub } = await getUserProfileWithActiveSub();
@@ -34,15 +34,16 @@ export default async function ChatPage({
     id: chatId,
   });
 
-  if (defaultChat) {
+  if (demoChat) {
     return (
       <Chat
+        isDemoMode={true}
         chatId={chatId}
         user_id={user_profile?.id}
         selectedModelId={DEFAULT_MODEL_NAME}
         userProfileWithActiveSub={userProfileWithActiveSub}
         initialMessages={
-          defaultChat?.title === 'Why llml.ai?'
+          demoChat?.title === 'Why llml.ai?'
             ? WHY_LLML_MESSAGES
             : FULL_MARKDOWN_SHOWCASE
         }
