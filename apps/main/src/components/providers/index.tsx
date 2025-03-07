@@ -63,34 +63,32 @@ export async function Providers({ children }: ProviderProps) {
           defaultTheme="dark"
           disableTransitionOnChange
         >
-          <TooltipProvider>
-            <Toaster position="top-center" />
-            <SidebarProvider
-              defaultOpen={defaultOpen}
-              defaultWidth={sidebarWidth}
+          <Toaster position="top-center" />
+          <SidebarProvider
+            defaultOpen={defaultOpen}
+            defaultWidth={sidebarWidth}
+          >
+            <OptInCardsProvider
+              authCardCookieKey={AUTH_OPT_IN_CARD_COOKIE_KEY}
+              authCardState={authOptInCardState}
+              callToUpdateCardCookieKey={CALL_TO_UPDATE_CARD_COOKIE_KEY}
+              callToUpdateCardState={callToUpdateCardState}
+              expiryHours={COOKIE_EXPIRY_HOURS}
             >
-              <OptInCardsProvider
-                authCardCookieKey={AUTH_OPT_IN_CARD_COOKIE_KEY}
-                authCardState={authOptInCardState}
-                callToUpdateCardCookieKey={CALL_TO_UPDATE_CARD_COOKIE_KEY}
-                callToUpdateCardState={callToUpdateCardState}
-                expiryHours={COOKIE_EXPIRY_HOURS}
+              <PreferencesDialogProvider
+                userProfileWithActiveSub={userProfileWithActiveSub}
               >
-                <PreferencesDialogProvider
+                <AppSidebar
+                  initialChatHistory={userChatHistory}
                   userProfileWithActiveSub={userProfileWithActiveSub}
-                >
-                  <AppSidebar
-                    initialChatHistory={userChatHistory}
-                    userProfileWithActiveSub={userProfileWithActiveSub}
-                  />
-                  <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
-                    <LayoutHeader />
-                    {children}
-                  </SidebarInset>
-                </PreferencesDialogProvider>
-              </OptInCardsProvider>
-            </SidebarProvider>
-          </TooltipProvider>
+                />
+                <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
+                  <LayoutHeader />
+                  {children}
+                </SidebarInset>
+              </PreferencesDialogProvider>
+            </OptInCardsProvider>
+          </SidebarProvider>
         </ThemeProvider>
       </NuqsAdapter>
     </SWRConfig>
