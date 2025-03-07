@@ -55,6 +55,7 @@ export function Chat({
     mutate,
     addNewChatMutate,
   } = useChatHistory(user_id);
+
   const router = useRouter();
   const {
     data,
@@ -145,11 +146,10 @@ export function Chat({
         selectedVisibilityType,
       });
     }
-    if (isReady)
-      void append(
-        { content: input, role: 'user' },
-        { body: { isCrawlingMode: true } },
-      );
+
+    // append user message or body
+    if (isReady) void append({ content: input, role: 'user' });
+
     if (user_id)
       window.history.replaceState(
         {},

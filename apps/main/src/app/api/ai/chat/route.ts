@@ -42,9 +42,10 @@ export async function POST(req: Request) {
     data: { user },
   } = await getUserCached();
 
-  if (!user || !user.id) {
-    return new Response('You need to login to use llml.ai', { status: 401 });
-  }
+  // We will allow anonymous users to use llml.ai
+  // if (!user || !user.id) {
+  //   return new Response('You need to login to use llml.ai', { status: 401 });
+  // }
 
   // get user's last message
   const userMessage = getMostRecentUserMessage(messages);
@@ -60,7 +61,7 @@ export async function POST(req: Request) {
 
   // get chat or create a new one
   const exsitingChat = await getChatById({ id: chatId });
-  if (!exsitingChat) {
+  if (!exsitingChat && user) {
     const title = await generateTitleFromUserMessage({
       model: model,
       message: userMessage,
@@ -73,16 +74,19 @@ export async function POST(req: Request) {
     });
   }
 
-  await saveMessage({
-    chat_id: chatId,
-    user_id: user.id,
-    id: userMessage.id,
-    role: userMessage.role,
-    content: userMessage.content,
-    parts: userMessage.parts ? (userMessage.parts as JSONValue) : null,
-    usage: null,
-    finish_reason: null,
-  });
+  // if user is authenticated, save user message
+  if (user) {
+    await saveMessage({
+      chat_id: chatId,
+      user_id: user.id,
+      id: userMessage.id,
+      role: userMessage.role,
+      content: userMessage.content,
+      parts: userMessage.parts ? (userMessage.parts as JSONValue) : null,
+      usage: null,
+      finish_reason: null,
+    });
+  }
 
   const supportsToolCalling = isToolCallSupported(model);
 
@@ -118,7 +122,9 @@ export async function POST(req: Request) {
             messages: sanitizedResponseMessages,
           });
 
-          await saveMessages({ DBmessages: responseMessages });
+          if (user) {
+            await saveMessages({ DBmessages: responseMessages });
+          }
 
           // // message annotation:
           // dataStream.writeMessageAnnotation({
@@ -137,7 +143,7 @@ export async function POST(req: Request) {
     },
     onError: (error) => {
       console.error(
-        'ERROR 🚀 ~ route.ts:67 ~ error:',
+        '[ERROR AI Route] ~ route.ts:67 ~ error:',
         error instanceof Error ? error.message : String(error),
       );
 
