@@ -23,7 +23,7 @@ const IntroHeroComponent = ({
   title = {
     prefix: 'Which ',
     highlight: 'Link',
-    suffix: 'can I help you browse?',
+    suffix: 'can I browse for you?',
   },
   subtitle = 'llml.ai browses the URL in realtime, with your favorite LLMs',
   className = 'flex h-full flex-col justify-between px-4',
