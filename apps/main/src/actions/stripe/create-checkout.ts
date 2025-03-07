@@ -38,7 +38,7 @@ export async function createCheckoutSession(
     if (!user || error) {
       return {
         url: getErrorRedirect(
-          '/login',
+          `/login?redirect_to=${encodeURIComponent(`/pricing?priceId=${priceId}`)}`,
           'Authentication required',
           'Please login to continue with checkout.',
         ),
@@ -91,7 +91,7 @@ export async function createCheckoutSession(
       line_items: [
         {
           price: priceId,
-          quantity,
+          quantity: 1,
         },
       ],
       allow_promotion_codes: true,

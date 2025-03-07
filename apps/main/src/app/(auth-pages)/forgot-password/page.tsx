@@ -1,4 +1,7 @@
-import { FormMessage, type Message } from '@/components/auth/form-message';
+import {
+  type AuthFormMessage,
+  FormMessage,
+} from '@/components/auth/form-message';
 import { SubmitButton } from '@/components/buttons/submit-button';
 import { forgotPasswordAction } from '@llml/supabase/auth';
 import { Input } from '@llml/ui/components/ui/input';
@@ -6,7 +9,7 @@ import { Label } from '@llml/ui/components/ui/label';
 import Link from 'next/link';
 
 export default async function ForgotPassword(props: {
-  searchParams: Promise<Message>;
+  searchParams: Promise<AuthFormMessage>;
 }) {
   const searchParams = await props.searchParams;
 

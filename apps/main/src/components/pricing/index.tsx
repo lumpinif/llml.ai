@@ -4,9 +4,9 @@ import type {
   Price,
   PricingPlanInterval,
   Product,
-  SubscriptionWithPriceAndProduct,
-  User,
+  UserProfileWithActiveSub,
 } from '@llml/supabase/types';
+import { getErrorRedirect } from '@llml/supabase/utils/helpers';
 import { createStripePortal } from '@llml/supabase/utils/stripe/server';
 import { Button } from '@llml/ui/components/ui/button';
 import {
@@ -22,7 +22,7 @@ import { cn } from '@llml/ui/lib/utils';
 import NumberFlow from '@number-flow/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
 const pricingOptions = [
@@ -70,20 +70,60 @@ interface ProductWithPrices extends Product {
 }
 
 interface PricingProps {
-  user?: User | null;
   products: ProductWithPrices[];
-  subscription: SubscriptionWithPriceAndProduct | null;
+  autoCheckoutPriceId?: string;
+  userProfileWithActiveSub?: UserProfileWithActiveSub | null;
 }
 
-export function Pricing({ user, products, subscription }: PricingProps) {
+export function Pricing({
+  products,
+  autoCheckoutPriceId,
+  userProfileWithActiveSub,
+}: PricingProps) {
   const router = useRouter();
-  const userSubPrice = subscription?.prices;
+  const user_profile = userProfileWithActiveSub;
+  const userSub = userProfileWithActiveSub?.subscriptions?.[0];
+  const userSubPrice = userSub?.prices;
   const userSubProduct = userSubPrice?.products;
 
   const [pricingPlanInterval, setPricingPlanInterval] =
     useState<PricingPlanInterval>('month');
-  const [priceIdLoading, setPriceIdLoading] = useState<string>();
+  const [priceIdLoading, setPriceIdLoading] = useState<string | boolean>();
+  const [isAutoProcessing, setIsAutoProcessing] = useState(false);
   const currentPath = usePathname();
+
+  // Effect to handle auto-checkout when user returns from login
+  useEffect(() => {
+    const processAutoCheckout = async () => {
+      if (
+        user_profile &&
+        autoCheckoutPriceId &&
+        !priceIdLoading &&
+        !userSubProduct &&
+        !isAutoProcessing
+      ) {
+        // Find the price object that matches the autoCheckoutPriceId
+        const priceToCheckout = products.flatMap((product) =>
+          product.prices.filter((price) => price.id === autoCheckoutPriceId),
+        )[0];
+
+        if (priceToCheckout) {
+          // Set isAutoProcessing to true to disable all buttons during auto-checkout
+          setIsAutoProcessing(true);
+          setPriceIdLoading(priceToCheckout.id);
+
+          try {
+            await handleStripeCheckout(priceToCheckout);
+          } finally {
+            // Ensure we reset the state even if there's an error
+            setIsAutoProcessing(false);
+          }
+        }
+      }
+    };
+
+    processAutoCheckout();
+  }, [user_profile, autoCheckoutPriceId]);
 
   if (!products.length) {
     return (
@@ -98,14 +138,22 @@ export function Pricing({ user, products, subscription }: PricingProps) {
   }
 
   const handleStripeCheckout = async (price: Price) => {
+    // If we're already processing a checkout, don't allow another one
+    if (isAutoProcessing || priceIdLoading) return;
+
     setPriceIdLoading(price.id);
 
-    if (!user) {
+    if (!user_profile) {
       setPriceIdLoading(undefined);
-      // return router.push('/login');
+      window.location.href = getErrorRedirect(
+        `/login?redirect_to=${encodeURIComponent(`/pricing?priceId=${price.id}`)}`,
+        'Authentication required',
+        'Please login to continue with checkout.',
+      );
+      return;
     }
 
-    if (subscription && price.id === userSubPrice?.id) {
+    if (userSub && price.id === userSubPrice?.id) {
       const billingPortalUrl = await createStripePortal('/pricing');
       window.location.href = billingPortalUrl;
       return;
@@ -135,6 +183,7 @@ export function Pricing({ user, products, subscription }: PricingProps) {
       });
     } finally {
       setPriceIdLoading(undefined);
+      setIsAutoProcessing(false);
     }
   };
 
@@ -220,7 +269,7 @@ export function Pricing({ user, products, subscription }: PricingProps) {
               <Button
                 className="w-full"
                 onClick={() => {
-                  user ? router.push('/') : router.push('/login');
+                  user_profile ? router.push('/') : router.push('/login');
                 }}
               >
                 Get Started
@@ -312,19 +361,24 @@ export function Pricing({ user, products, subscription }: PricingProps) {
                     <Button
                       className="w-full"
                       disabled={
+                        isAutoProcessing ||
                         priceIdLoading === price.id ||
                         Boolean(
                           userSubProduct &&
-                            product.name !== userSubProduct?.name,
+                            userSubProduct.name !== product.name,
                         )
                       }
                       onClick={() => handleStripeCheckout(price)}
                     >
-                      {subscription
-                        ? subscription && product.name === userSubProduct?.name
+                      {userSub
+                        ? userSub && product.name === userSubProduct?.name
                           ? 'Manage Subscription'
                           : `Already Subscribed with ${userSubProduct?.name}`
-                        : 'Subscribe'}
+                        : isAutoProcessing
+                          ? 'Processing...'
+                          : priceIdLoading === price.id
+                            ? 'Processing...'
+                            : 'Subscribe'}
                       <ArrowRight className="ml-2 size-4" />
                     </Button>
                   </CardFooter>

@@ -1,6 +1,9 @@
 import Link from 'next/link';
 
-import { FormMessage, type Message } from '@/components/auth/form-message';
+import {
+  type AuthFormMessage,
+  FormMessage,
+} from '@/components/auth/form-message';
 import {
   loginAction,
   loginWithGithubAction,
@@ -12,11 +15,13 @@ import GithubIcon from '@llml/ui/components/icons/github-icon';
 import GoogleIcon from '@llml/ui/components/icons/google-icon';
 import { Input } from '@llml/ui/components/ui/input';
 import { Label } from '@llml/ui/components/ui/label';
+
 // Main component for the login page
 export default async function Login(props: {
-  searchParams: Promise<Message>;
+  searchParams: Promise<Partial<AuthFormMessage> & { redirect_to?: string }>;
 }) {
   const searchParams = await props.searchParams;
+  const { redirect_to } = searchParams;
 
   return (
     <div className="mx-auto flex min-w-64 flex-1 flex-col p-2 sm:p-8">
@@ -48,6 +53,7 @@ export default async function Login(props: {
         <div className="flex w-full items-center justify-between gap-4">
           <form className="w-full">
             {/* GitHub login button */}
+            <input type="hidden" name="redirect_to" value={redirect_to || ''} />
             <SubmitButton
               variant={'outline'}
               pendingText="Signing In..."
@@ -59,6 +65,7 @@ export default async function Login(props: {
           </form>
           <form className="w-full">
             {/* Google login button */}
+            <input type="hidden" name="redirect_to" value={redirect_to || ''} />
             <SubmitButton
               variant={'outline'}
               pendingText="Signing In..."
@@ -82,6 +89,7 @@ export default async function Login(props: {
 
       {/* Email and password input section */}
       <form className="flex flex-col gap-2 [&>input]:mb-3">
+        <input type="hidden" name="redirect_to" value={redirect_to || ''} />
         <Label htmlFor="email">Email</Label>
         <Input
           name="email"

@@ -84,7 +84,13 @@ const getToastRedirect = (
 ): string => {
   const [nameKey, descriptionKey] = toastKeyMap[toastType] as string[];
 
-  let redirectPath = `${path}?${nameKey}=${encodeURIComponent(toastName)}`;
+  // Check if the path already contains query parameters
+  const hasQueryParams = path.includes('?');
+  let redirectPath = path;
+
+  // Add the toast message parameters
+  redirectPath += hasQueryParams ? '&' : '?';
+  redirectPath += `${nameKey}=${encodeURIComponent(toastName)}`;
 
   if (toastDescription) {
     redirectPath += `&${descriptionKey}=${encodeURIComponent(toastDescription)}`;

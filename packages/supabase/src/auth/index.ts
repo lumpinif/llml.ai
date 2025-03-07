@@ -43,11 +43,20 @@ export const signUpAction = async (formData: FormData) => {
   );
 };
 
-export const loginAction = async (formData: FormData) => {
-  const email = formData.get('email') as string;
-  const password = formData.get('password') as string;
-  const supabase = await supabaseServerClient();
+export async function loginAction(formData: FormData) {
+  const email = formData.get('email')?.toString();
+  const password = formData.get('password')?.toString();
+  const redirect_to = formData.get('redirect_to')?.toString();
 
+  if (!email || !password) {
+    return encodedRedirect(
+      'error',
+      '/login',
+      'Email and password are required',
+    );
+  }
+
+  const supabase = await supabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword({
     email,
     password,
@@ -57,8 +66,12 @@ export const loginAction = async (formData: FormData) => {
     return encodedRedirect('error', '/login', error.message);
   }
 
+  if (redirect_to) {
+    return redirect(redirect_to);
+  }
+
   return redirect('/');
-};
+}
 
 export const forgotPasswordAction = async (formData: FormData) => {
   const email = formData.get('email')?.toString();
@@ -129,14 +142,15 @@ export const logOutAction = async () => {
   return redirect('/');
 };
 
-export const loginWithGoogleAction = async () => {
+export const loginWithGoogleAction = async (formData: FormData) => {
   const origin = (await headers()).get('origin');
+  const redirect_to = formData.get('redirect_to') as string;
   const supabase = await supabaseServerClient();
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: `${origin}/api/auth/callback`,
+      redirectTo: `${origin}/api/auth/callback${redirect_to ? `?redirect_to=${encodeURIComponent(redirect_to)}` : ''}`,
     },
   });
 
@@ -152,14 +166,15 @@ export const loginWithGoogleAction = async () => {
   return encodedRedirect('error', '/login', 'Something went wrong');
 };
 
-export const loginWithGithubAction = async () => {
+export const loginWithGithubAction = async (formData: FormData) => {
   const supabase = await supabaseServerClient();
   const origin = (await headers()).get('origin');
+  const redirect_to = formData.get('redirect_to') as string;
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'github',
     options: {
-      redirectTo: `${origin}/api/auth/callback`,
+      redirectTo: `${origin}/api/auth/callback${redirect_to ? `?redirect_to=${encodeURIComponent(redirect_to)}` : ''}`,
     },
   });
 
@@ -186,6 +201,7 @@ export const sendMagicLinkAction = async (formData: FormData) => {
   }
 
   const { error } = await supabase.auth.signInWithOtp({
+    // TODO: ADD REDIRECT_TO
     email,
     options: {
       emailRedirectTo: `${origin}/api/auth/callback`,

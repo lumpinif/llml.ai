@@ -338,6 +338,20 @@ const syncSubscriptionData = async ({
   //   );
 };
 
+async function getSubProducts() {
+  const { data: products, error } = await supabaseAdmin
+    .from('products')
+    .select('*, prices(*)')
+    .eq('active', true)
+    .eq('prices.active', true)
+    .order('metadata->index')
+    .order('unit_amount', { referencedTable: 'prices' });
+
+  if (error) throw new Error(`Product lookup failed: ${error}`);
+
+  return { data: products, error };
+}
+
 export {
   upsertProductRecord,
   upsertPriceRecord,
@@ -347,4 +361,5 @@ export {
   getSubStatusByUserId,
   syncSubscriptionData,
   createOrRetrieveStripeCustomerId,
+  getSubProducts,
 };
