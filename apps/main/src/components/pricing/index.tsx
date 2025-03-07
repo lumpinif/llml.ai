@@ -22,7 +22,7 @@ import { cn } from '@llml/ui/lib/utils';
 import NumberFlow from '@number-flow/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 
 const pricingOptions = [
@@ -92,6 +92,67 @@ export function Pricing({
   const [isAutoProcessing, setIsAutoProcessing] = useState(false);
   const currentPath = usePathname();
 
+  // Memoize the handleStripeCheckout function to prevent infinite loops
+  const handleStripeCheckout = useCallback(
+    async (price: Price) => {
+      // If we're already processing a checkout, don't allow another one
+      if (isAutoProcessing || priceIdLoading) return;
+
+      setPriceIdLoading(price.id);
+
+      if (!user_profile) {
+        setPriceIdLoading(undefined);
+        window.location.href = getErrorRedirect(
+          `/login?redirect_to=${encodeURIComponent(`/pricing?priceId=${price.id}`)}`,
+          'Authentication required',
+          'Please login to continue with checkout.',
+        );
+        return;
+      }
+
+      if (userSub && price.id === userSubPrice?.id) {
+        const billingPortalUrl = await createStripePortal('/pricing');
+        window.location.href = billingPortalUrl;
+        return;
+      }
+
+      try {
+        const result = await createCheckoutSession({
+          priceId: price.id,
+          quantity: 1,
+          return_url: currentPath,
+        });
+
+        if (result.url) {
+          // Open Stripe checkout in a new tab
+          window.location.href = result.url;
+        } else if (result.error) {
+          console.error('Error creating checkout session:', result.error);
+          toast.error(result.error);
+        }
+      } catch (error) {
+        console.error(
+          'Error creating checkout session:',
+          error instanceof Error ? error.message : String(error),
+        );
+        toast.error('Error', {
+          description: 'An unexpected error occurred. Please try again.',
+        });
+      } finally {
+        setPriceIdLoading(undefined);
+        setIsAutoProcessing(false);
+      }
+    },
+    [
+      currentPath,
+      isAutoProcessing,
+      priceIdLoading,
+      user_profile,
+      userSub,
+      userSubPrice?.id,
+    ],
+  );
+
   // Effect to handle auto-checkout when user returns from login
   useEffect(() => {
     const processAutoCheckout = async () => {
@@ -123,7 +184,15 @@ export function Pricing({
     };
 
     processAutoCheckout();
-  }, [user_profile, autoCheckoutPriceId]);
+  }, [
+    user_profile,
+    autoCheckoutPriceId,
+    priceIdLoading,
+    userSubProduct,
+    isAutoProcessing,
+    products,
+    handleStripeCheckout,
+  ]);
 
   if (!products.length) {
     return (
@@ -136,56 +205,6 @@ export function Pricing({
       </section>
     );
   }
-
-  const handleStripeCheckout = async (price: Price) => {
-    // If we're already processing a checkout, don't allow another one
-    if (isAutoProcessing || priceIdLoading) return;
-
-    setPriceIdLoading(price.id);
-
-    if (!user_profile) {
-      setPriceIdLoading(undefined);
-      window.location.href = getErrorRedirect(
-        `/login?redirect_to=${encodeURIComponent(`/pricing?priceId=${price.id}`)}`,
-        'Authentication required',
-        'Please login to continue with checkout.',
-      );
-      return;
-    }
-
-    if (userSub && price.id === userSubPrice?.id) {
-      const billingPortalUrl = await createStripePortal('/pricing');
-      window.location.href = billingPortalUrl;
-      return;
-    }
-
-    try {
-      const result = await createCheckoutSession({
-        priceId: price.id,
-        quantity: 1,
-        return_url: currentPath,
-      });
-
-      if (result.url) {
-        // Open Stripe checkout in a new tab
-        window.location.href = result.url;
-      } else if (result.error) {
-        console.error('Error creating checkout session:', result.error);
-        toast.error(result.error);
-      }
-    } catch (error) {
-      console.error(
-        'Error creating checkout session:',
-        error instanceof Error ? error.message : String(error),
-      );
-      toast.error('Error', {
-        description: 'An unexpected error occurred. Please try again.',
-      });
-    } finally {
-      setPriceIdLoading(undefined);
-      setIsAutoProcessing(false);
-    }
-  };
 
   return (
     <section id="pricing">
@@ -375,9 +394,9 @@ export function Pricing({
                           ? 'Manage Subscription'
                           : `Already Subscribed with ${userSubProduct?.name}`
                         : isAutoProcessing
-                          ? 'Processing...'
+                          ? 'Redirecting...'
                           : priceIdLoading === price.id
-                            ? 'Processing...'
+                            ? 'Redirecting...'
                             : 'Subscribe'}
                       <ArrowRight className="ml-2 size-4" />
                     </Button>
