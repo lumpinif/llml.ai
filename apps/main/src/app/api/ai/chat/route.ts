@@ -2,7 +2,7 @@ import { generateTitleFromUserMessage } from '@/actions/ai';
 import { generateUUID } from '@/lib/ai/id-generator';
 import { customModel, isToolCallSupported, models } from '@/lib/ai/models';
 import { systemPrompt } from '@/lib/ai/prompts';
-import { LLMLCrawlTool } from '@/lib/ai/tools/llml-crawl';
+import { LLMLBrowseTool } from '@/lib/ai/tools/llml-browse';
 import { weather } from '@/lib/ai/tools/weather';
 
 import {
@@ -102,11 +102,11 @@ export async function POST(req: Request) {
         maxSteps: supportsToolCalling ? 5 : 1,
         toolCallStreaming: true,
         experimental_activeTools: supportsToolCalling
-          ? ['LLMLCrawlTool', 'weather']
+          ? ['LLMLBrowseTool', 'weather']
           : [],
         tools: {
           weather,
-          LLMLCrawlTool: LLMLCrawlTool({ dataStream }),
+          LLMLBrowseTool: LLMLBrowseTool({ dataStream }),
         },
         experimental_generateMessageId: generateUUID,
         experimental_transform: smoothStream({ chunking: 'word' }),
@@ -144,7 +144,7 @@ export async function POST(req: Request) {
     onError: (error) => {
       console.error(
         '[ERROR AI Route] ~ route.ts:67 ~ error:',
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : JSON.stringify(error),
       );
 
       // Handle specific error cases
