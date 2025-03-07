@@ -313,7 +313,10 @@ export function Pricing({ user, products, subscription }: PricingProps) {
                       className="w-full"
                       disabled={
                         priceIdLoading === price.id ||
-                        product.name !== userSubProduct?.name
+                        Boolean(
+                          userSubProduct &&
+                            product.name !== userSubProduct?.name,
+                        )
                       }
                       onClick={() => handleStripeCheckout(price)}
                     >
