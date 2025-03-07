@@ -410,8 +410,8 @@ function AccountContent() {
               id="user_profile_name"
             >
               {user_profile?.full_name ||
-                user_profile?.username?.slice(0, 2) ||
-                user_profile?.email?.slice(0, 4)}
+                user_profile?.username ||
+                user_profile?.email?.split('@')[0]}
             </span>
             <div className="ml-auto md:mr-2">
               <LogOutButton buttonProps={{ variant: 'destructive' }} />
