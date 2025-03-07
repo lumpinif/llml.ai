@@ -414,7 +414,7 @@ function AccountContent() {
                 user_profile?.email?.split('@')[0]}
             </span>
             <div className="ml-auto md:mr-2">
-              <LogOutButton buttonProps={{ variant: 'destructive' }} />
+              <LogOutButton buttonProps={{ variant: 'outline' }} />
             </div>
           </div>
           <div className="space-y-2">
@@ -422,9 +422,7 @@ function AccountContent() {
             <Separator />
           </div>
           <div className="flex items-center justify-between">
-            <Label htmlFor="email" className="text-lg">
-              Email
-            </Label>
+            <Label htmlFor="email">Email</Label>
             <span className="text-muted-foreground" id="email">
               {user_profile?.email || 'your@email.com'}
             </span>
@@ -434,9 +432,7 @@ function AccountContent() {
             <Separator />
           </div>
           <div className="flex items-center justify-between">
-            <Label htmlFor="email" className="text-lg">
-              Reset Password
-            </Label>
+            <Label htmlFor="email">Reset Password</Label>
             <Button
               variant="outline"
               id="reset_password"
