@@ -1,4 +1,4 @@
-import { crawlerSchemas } from '@/schema/llml-crawler';
+
 import type { CrawlResponse } from '@llml/api-types';
 import { getUserCached } from '@llml/supabase/queries';
 import { NextResponse } from 'next/server';
