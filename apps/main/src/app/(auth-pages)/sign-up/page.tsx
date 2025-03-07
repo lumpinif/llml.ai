@@ -1,6 +1,5 @@
 import { FormMessage, type Message } from '@/components/auth/form-message';
 import { SubmitButton } from '@/components/buttons/submit-button';
-import { getI18n } from '@/locales/server';
 import { signUpAction } from '@llml/supabase/auth';
 import { Input } from '@llml/ui/components/ui/input';
 import { Label } from '@llml/ui/components/ui/label';
@@ -10,7 +9,6 @@ export default async function Signup(props: {
   searchParams: Promise<Message>;
 }) {
   const searchParams = await props.searchParams;
-  const t = await getI18n();
 
   if ('message' in searchParams) {
     return (
@@ -23,18 +21,18 @@ export default async function Signup(props: {
   return (
     <>
       <form className="mx-auto flex min-w-64 flex-1 flex-col p-2 sm:p-8">
-        <h1 className="font-medium text-2xl">{t('signup.title')}</h1>
+        <h1 className="font-medium text-2xl">Sign up</h1>
         <div className="text flex items-center justify-between text-muted-foreground text-sm">
-          <p>{t('signup.haveAccount')}</p>
+          <p>Already have an account?</p>
           <Link
             className="font-medium text-foreground hover:underline"
             href="/login"
           >
-            {t('signup.loginHere')}
+            Login here
           </Link>
         </div>
         <div className="mt-8 flex flex-col gap-2 [&>input]:mb-3">
-          <Label htmlFor="email">{t('signup.email')}</Label>
+          <Label htmlFor="email">Email</Label>
           <Input
             name="email"
             type="email"
@@ -42,7 +40,7 @@ export default async function Signup(props: {
             required
             pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
           />
-          <Label htmlFor="password">{t('signup.password')}</Label>
+          <Label htmlFor="password">Password</Label>
           <Input
             type="password"
             name="password"
@@ -50,7 +48,7 @@ export default async function Signup(props: {
             minLength={6}
             required
           />
-          <Label htmlFor="confirmPassword">{t('signup.confirmPassword')}</Label>
+          <Label htmlFor="confirmPassword">Confirm Password</Label>
           <Input
             type="password"
             name="confirmPassword"
@@ -58,11 +56,8 @@ export default async function Signup(props: {
             minLength={6}
             required
           />
-          <SubmitButton
-            formAction={signUpAction}
-            pendingText={t('signup.signingUp')}
-          >
-            {t('signup.signupButton')}
+          <SubmitButton formAction={signUpAction} pendingText="Signing up...">
+            Sign up
           </SubmitButton>
           <FormMessage message={searchParams} />
         </div>

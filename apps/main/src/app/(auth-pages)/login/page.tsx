@@ -8,7 +8,6 @@ import {
 } from '@llml/supabase/auth';
 
 import { SubmitButton } from '@/components/buttons/submit-button';
-import { getI18n } from '@/locales/server';
 import GithubIcon from '@llml/ui/components/icons/github-icon';
 import GoogleIcon from '@llml/ui/components/icons/google-icon';
 import { Input } from '@llml/ui/components/ui/input';
@@ -18,19 +17,18 @@ export default async function Login(props: {
   searchParams: Promise<Message>;
 }) {
   const searchParams = await props.searchParams;
-  const t = await getI18n();
 
   return (
     <div className="mx-auto flex min-w-64 flex-1 flex-col p-2 sm:p-8">
-      <h1 className="font-medium text-2xl">{t('login.title')}</h1>
+      <h1 className="font-medium text-2xl">Login</h1>
       {/* Link to sign-up page for new users */}
       <div className="text flex items-center justify-between text-muted-foreground text-sm">
-        <p>{t('login.noAccount')}</p>
+        <p>Don't have an account?</p>
         <Link
           className="font-medium text-foreground hover:underline"
           href="/sign-up"
         >
-          {t('login.signUp')}
+          Sign up here
         </Link>
       </div>
 
@@ -38,13 +36,13 @@ export default async function Login(props: {
       <div className="mt-8 flex flex-col gap-2">
         <div className="flex w-full items-center justify-between gap-4">
           <p className="text-muted-foreground text-xs">
-            {t('login.socialLogin')}
+            Sign in with Google or GitHub
           </p>
           <Link
-            className="group text-muted-foreground text-xs"
+            className="group text-muted-foreground text-xs hover:underline"
             href="/magic-link"
           >
-            {t('login.orMagicLink')}
+            or Magic Link
           </Link>
         </div>
         <div className="flex w-full items-center justify-between gap-4">
@@ -52,7 +50,7 @@ export default async function Login(props: {
             {/* GitHub login button */}
             <SubmitButton
               variant={'outline'}
-              pendingText={t('login.signingIn')}
+              pendingText="Signing In..."
               formAction={loginWithGithubAction}
               className="flex w-full items-center justify-center gap-2 shadow-md active:scale-[0.98]"
             >
@@ -63,7 +61,7 @@ export default async function Login(props: {
             {/* Google login button */}
             <SubmitButton
               variant={'outline'}
-              pendingText={t('login.signingIn')}
+              pendingText="Signing In..."
               formAction={loginWithGoogleAction}
               className="flex w-full items-center justify-center gap-2 shadow-md active:scale-[0.98]"
             >
@@ -84,7 +82,7 @@ export default async function Login(props: {
 
       {/* Email and password input section */}
       <form className="flex flex-col gap-2 [&>input]:mb-3">
-        <Label htmlFor="email">{t('login.email')}</Label>
+        <Label htmlFor="email">Email</Label>
         <Input
           name="email"
           type="email"
@@ -93,13 +91,13 @@ export default async function Login(props: {
           pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
         />
         <div className="flex items-center justify-between">
-          <Label htmlFor="password">{t('login.password')}</Label>
+          <Label htmlFor="password">Password</Label>
           {/* Link to forgot password page */}
           <Link
             className="text-muted-foreground text-xs hover:text-foreground hover:underline"
             href="/forgot-password"
           >
-            {t('login.forgotPassword')}
+            Forgot Password
           </Link>
         </div>
         <Input
@@ -111,10 +109,10 @@ export default async function Login(props: {
         {/* login button with loading state */}
         <SubmitButton
           className="shadow-md"
-          pendingText={t('login.signingIn')}
+          pendingText="Signing In..."
           formAction={loginAction}
         >
-          {t('login.signInWithEmail')}
+          Sign in with Email
         </SubmitButton>
         {/* Display form messages or errors */}
         <FormMessage message={searchParams} />

@@ -1,51 +1,53 @@
 import { FormMessage, type Message } from '@/components/auth/form-message';
 import { SubmitButton } from '@/components/buttons/submit-button';
-import { getI18n } from '@/locales/server';
 import { resetPasswordAction } from '@llml/supabase/auth';
 import { getUserProfileCached } from '@llml/supabase/queries';
 
 import { Input } from '@llml/ui/components/ui/input';
 import { Label } from '@llml/ui/components/ui/label';
+import Link from 'next/link';
 
 export default async function ResetPassword(props: {
   searchParams: Promise<Message>;
 }) {
   const searchParams = await props.searchParams;
-  const t = await getI18n();
   const profile = await getUserProfileCached();
 
   return (
     <form className="flex w-full max-w-md flex-col gap-2 p-2 sm:p-8 [&>input]:mb-4">
-      <h1 className="font-medium text-2xl">
-        {profile ? t('resetPassword.title') : t('resetPassword.signInFirst')}
-      </h1>
+      <div className="flex items-center justify-between">
+        <h1 className="font-medium text-2xl">
+          {profile ? 'Reset password' : 'You need to login first'}
+        </h1>
+        <Link className="text-foreground text-sm hover:underline" href="/login">
+          Login here
+        </Link>
+      </div>
       <p className="mb-4 text-foreground/60 text-sm">
-        {t('resetPassword.description')}
+        Please enter your new password below.
       </p>
-      <Label htmlFor="password">{t('resetPassword.newPassword')}</Label>
+      <Label htmlFor="password">New password</Label>
       <Input
         type="password"
         name="password"
-        placeholder={t('resetPassword.newPasswordPlaceholder')}
+        placeholder="Enter new password"
         required
         disabled={!profile}
       />
-      <Label htmlFor="confirmPassword">
-        {t('resetPassword.confirmPassword')}
-      </Label>
+      <Label htmlFor="confirmPassword">Confirm password</Label>
       <Input
         type="password"
         name="confirmPassword"
-        placeholder={t('resetPassword.confirmPasswordPlaceholder')}
+        placeholder="Confirm new password"
         required
         disabled={!profile}
       />
       <SubmitButton
         disabled={!profile}
         formAction={resetPasswordAction}
-        pendingText={t('resetPassword.resetting')}
+        pendingText="Resetting password..."
       >
-        {t('resetPassword.resetButton')}
+        Reset password
       </SubmitButton>
       <FormMessage message={searchParams} />
     </form>

@@ -1,4 +1,3 @@
-import { getI18n } from '@/locales/server';
 import { Shell } from '../ui/shell';
 
 export default async function AuthShell({
@@ -8,8 +7,6 @@ export default async function AuthShell({
   children: React.ReactNode;
   className?: string;
 }) {
-  const t = await getI18n();
-
   return (
     <Shell
       className={className}
