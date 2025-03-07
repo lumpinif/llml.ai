@@ -26,15 +26,15 @@ export default function UrlPreviewClient() {
       setIsCrawling(true);
       setCrawlResult(null);
 
-      const response = await fetch('/api/llml/crawl', {
+      const response = await fetch('/api/llml/browse', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ url: urlToCrawl }),
+        body: JSON.stringify({ urls: [urlToCrawl] }),
       });
 
-      const data: CrawlResponse = await response.json();
+      const data = await response.json();
 
       if (data.error) {
         const errorMessages = data.error.issues
@@ -88,16 +88,13 @@ export default function UrlPreviewClient() {
           </div>
 
           {/* Result Section */}
-          {crawlResult?.result &&
-            'content' in crawlResult.result &&
-            crawlResult.result.content?.markdown && (
-              <div className="mt-4">
-                <h2 className="mb-2 font-medium text-sm">Content Preview:</h2>
-                <pre className="whitespace-pre-wrap text-wrap rounded bg-muted p-4 text-xs">
-                  {crawlResult.result.content.markdown}
-                </pre>
-              </div>
-            )}
+
+          <div className="mt-4">
+            <h2 className="mb-2 font-medium text-sm">Content Preview:</h2>
+            <pre className="whitespace-pre-wrap text-wrap rounded bg-muted p-4 text-xs">
+              {JSON.stringify(crawlResult, null, 2)}
+            </pre>
+          </div>
         </div>
       </div>
     </div>
