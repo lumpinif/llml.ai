@@ -1,14 +1,14 @@
 'use client';
 
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-} from '@llml/ui/components/ui/breadcrumb';
+// import {
+//   Breadcrumb,
+//   BreadcrumbItem,
+//   BreadcrumbList,
+// } from '@llml/ui/components/ui/breadcrumb';
 import { Button } from '@llml/ui/components/ui/button';
 import { SidebarTrigger } from '@llml/ui/components/ui/sidebar';
 import { useIsMobile } from '@llml/ui/hooks/use-mobile';
-import { ChevronLeft, Settings } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { usePreferencesDialog } from '../preferences/preferences-dialog-provider';
 
@@ -23,20 +23,21 @@ export function LayoutHeader() {
     <header className="flex h-16 shrink-0 items-center justify-between gap-2 overflow-hidden">
       <div className="flex items-center gap-2 px-4">
         {isMobile && <SidebarTrigger className="-ml-1 text-muted-foreground" />}
-        <Breadcrumb>
+        {/* <Breadcrumb>
           <BreadcrumbList>
             {!isHomePage && (
               <BreadcrumbItem
                 onClick={() => {
                   router.back();
                 }}
-                className="hidden hover:cursor-pointer hover:text-primary md:block"
+                className="hidden text-muted-foreground/50 hover:cursor-pointer hover:text-primary md:block"
               >
                 <ChevronLeft className="size-4" />
+                Back
               </BreadcrumbItem>
             )}
           </BreadcrumbList>
-        </Breadcrumb>
+        </Breadcrumb> */}
       </div>
       <div className="mr-4 flex items-center gap-2">
         <Button
