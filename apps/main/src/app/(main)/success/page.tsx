@@ -4,6 +4,7 @@ import { getUserCached } from '@llml/supabase/queries';
 import { Button } from '@llml/ui/components/ui/button';
 import { ArrowRight, Check } from 'lucide-react';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 interface SuccessPageProps {
@@ -72,6 +73,10 @@ async function ConfirmStripeSession({ sessionId }: { sessionId?: string }) {
 export default async function SuccessPage({ searchParams }: SuccessPageProps) {
   const { stripe_session_id } = await searchParams;
   console.log('[stripe/success] Checkout session ID:', stripe_session_id);
+
+  if (!stripe_session_id) {
+    return redirect('/pricing');
+  }
 
   return (
     <div className="container mx-auto py-20">
