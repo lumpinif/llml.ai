@@ -19,9 +19,12 @@ import { toast } from 'sonner';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
 import { generateUUID } from '@/lib/ai/id-generator';
+import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
+import { AlertTriangle } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
+import { useState } from 'react';
 import { IntroHero } from '../hero/intro-hero';
 import { MessagesArea } from './messages-area';
 import { ModelSelector } from './model-selector';
@@ -80,14 +83,14 @@ export function Chat({
     sendExtraMessageFields: true,
     generateId: generateUUID,
     onError: (error) => {
-      toast.error(error.message || 'An error occurred during the chat');
+      toast.error('An error occurred during the chat');
+      console.log('[Error] Chat message:', error.message);
 
       // set the last message to an error message
       setMessages((messages) => {
         const lastMessage = messages[messages.length - 1];
         if (lastMessage) {
-          lastMessage.content =
-            error.message || 'An error occurred during the chat';
+          lastMessage.content = 'An error occurred during the chat';
         }
         return messages;
       });
@@ -125,6 +128,9 @@ export function Chat({
   });
 
   const pathname = usePathname();
+  const isDemoPages =
+    pathname === '/chat/why-llml' ||
+    pathname === '/chat/full-markdown-showcase';
 
   const isStreaming = status === 'streaming';
   const isSubmitted = status === 'submitted';
@@ -147,8 +153,8 @@ export function Chat({
       });
     }
 
-    // append user message or body
-    if (isReady) void append({ content: input, role: 'user' });
+    // append user message or body if needed
+    if (isReady || isError) void append({ content: input, role: 'user' });
 
     if (user_id)
       window.history.replaceState(
@@ -156,10 +162,16 @@ export function Chat({
         '',
         tab === 'chat' ? `/chat/${chatId}` : `/chat/${chatId}?tab=${tab}`,
       );
-    if (!isError) setInput('');
+
+    // clear input
+    setInput('');
   };
 
   const placeholder = 'What would you like me to do?';
+
+  const [showAnonymousWarning, setShowAnonymousWarning] = useState(
+    !isDemoPages,
+  );
 
   if (messages.length === 0) {
     return (
@@ -204,6 +216,26 @@ export function Chat({
             messages: {JSON.stringify(messages, null, 2)}
           </pre>
         </div> */}
+
+        {!user_id && showAnonymousWarning && (
+          <div className="mb-4 flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 text-sm dark:border-amber-800/30 dark:bg-amber-900/20 dark:text-amber-200">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4" />
+              <p>
+                You are in anonymous mode. Chat history will be lost if you
+                leave the page.
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              className=" text-amber-800 hover:text-amber-900 dark:text-amber-200 dark:hover:text-amber-100"
+              onClick={() => setShowAnonymousWarning(false)}
+            >
+              OK
+            </Button>
+          </div>
+        )}
+
         <ChatInput
           onStop={stop}
           value={input}
