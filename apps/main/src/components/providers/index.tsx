@@ -15,7 +15,6 @@ import {
   getCallToUpdateCardState,
 } from '@/lib/opt-in-card-helpers';
 import { SidebarInset, SidebarProvider } from '@llml/ui/components/ui/sidebar';
-import { TooltipProvider } from '@llml/ui/components/ui/tooltip';
 import { OptInCardsProvider } from '@llml/ui/hooks/opt-in-cards-provider';
 import { ThemeProvider } from 'next-themes';
 import { cookies } from 'next/headers';
