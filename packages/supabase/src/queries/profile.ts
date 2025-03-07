@@ -48,7 +48,7 @@ export async function getUserProfileWithActiveSub() {
 
   const { data: userProfileWithActiveSub, error } = await supabase
     .from('profile')
-    .select(`*, subscriptions!inner(*,prices!inner(*, products!inner(*)))`)
+    .select(`*, subscriptions(*,prices!inner(*, products!inner(*)))`)
     .eq('id', user.id)
     .in('subscriptions.status', ['trialing', 'active'])
     .limit(1, { foreignTable: 'subscriptions' })
