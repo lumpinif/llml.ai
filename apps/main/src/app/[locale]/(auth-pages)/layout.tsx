@@ -7,7 +7,7 @@ export default function AuthLayout({
 }) {
   return (
     <section className="flex size-full flex-1 items-center justify-center">
-      <AuthShell className="w-full max-w-md border px-3 py-2 shadow-none">
+      <AuthShell className="w-full max-w-md border-none bg-background px-3 py-2 shadow-none">
         {children}
       </AuthShell>
     </section>

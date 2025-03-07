@@ -116,38 +116,38 @@ export function ThemeGroupToggle({
       )}
     >
       {themes.map(({ value, icon: Icon }) => (
-        <Tooltip key={value}>
-          <TooltipTrigger asChild>
-            <Button
-              key={value}
-              size="icon"
-              className={cn(
-                buttonClassName,
-                'rounded-full',
-                mounted && theme === value
-                  ? 'bg-muted text-primary shadow-md'
-                  : 'hover:bg-muted/50',
-              )}
-              variant={mounted && theme === value ? 'outline' : 'ghost'}
-              onClick={() => setTheme(value)}
-            >
-              <Icon className={cn('size-5', iconClassName)} />
-              {withLabel && (
-                <span className="capitalize">
-                  {value === 'system' ? 'follow device' : value}
-                </span>
-              )}
-              <span className="sr-only">Set {value} theme</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent
-            side="bottom"
-            align="center"
-            className="w-fit max-w-xs text-pretty border bg-background-subtle text-muted-foreground text-sm shadow-lg"
-          >
-            <span className="font-semibold capitalize">{value}</span>
-          </TooltipContent>
-        </Tooltip>
+        // <Tooltip key={value} disableHoverableContent={true} delayDuration={200}>
+        //   <TooltipTrigger asChild>
+        <Button
+          key={value}
+          size="icon"
+          className={cn(
+            buttonClassName,
+            'rounded-full',
+            mounted && theme === value
+              ? 'bg-muted text-primary shadow-md'
+              : 'hover:bg-muted/50',
+          )}
+          variant={mounted && theme === value ? 'outline' : 'ghost'}
+          onClick={() => setTheme(value)}
+        >
+          <Icon className={cn('size-5', iconClassName)} />
+          {withLabel && (
+            <span className="capitalize">
+              {value === 'system' ? 'follow device' : value}
+            </span>
+          )}
+          <span className="sr-only">Set {value} theme</span>
+        </Button>
+        // </TooltipTrigger>
+        // <TooltipContent
+        //   side="bottom"
+        //   align="center"
+        //   className="w-fit max-w-xs text-pretty border bg-background-subtle text-muted-foreground text-sm shadow-lg"
+        // >
+        //   <span className="font-semibold capitalize">{value}</span>
+        // </TooltipContent>
+        // </Tooltip>
       ))}
     </div>
   );
