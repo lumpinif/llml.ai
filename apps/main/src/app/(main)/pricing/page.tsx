@@ -4,6 +4,7 @@ import { Pricing } from '@/components/pricing';
 import { getUserCached } from '@llml/supabase/queries';
 import { supabaseServerClient } from '@llml/supabase/server';
 import { ScrollArea } from '@llml/ui/components/ui/scroll-area';
+import { Suspense } from 'react';
 
 async function getUserSubAndProducts(user_id: string) {
   const supabase = await supabaseServerClient();
@@ -55,11 +56,13 @@ export default async function PricingPage() {
 
   return (
     <ScrollArea className="mr-1 mb-1">
-      <Pricing
-        user={user}
-        products={products}
-        subscription={userSubscriptionWithPriceAndProduct}
-      />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Pricing
+          user={user}
+          products={products}
+          subscription={userSubscriptionWithPriceAndProduct}
+        />
+      </Suspense>
       <Faq />
       <PricingFooter />
     </ScrollArea>
