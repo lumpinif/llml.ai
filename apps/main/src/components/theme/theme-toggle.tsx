@@ -1,11 +1,6 @@
 'use client';
 
 import { Button } from '@llml/ui/components/ui/button';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@llml/ui/components/ui/tooltip';
 import { cn } from '@llml/ui/lib/utils';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
