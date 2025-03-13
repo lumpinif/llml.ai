@@ -13,6 +13,10 @@ interface ArtifactsContextType {
   toggleVisibility: () => void;
   showArtifacts: () => void;
   hideArtifacts: () => void;
+  width: string;
+  setWidth: (width: string) => void;
+  isDraggingRail: boolean;
+  setIsDraggingRail: (isDragging: boolean) => void;
 }
 
 const ArtifactsContext = createContext<ArtifactsContextType | undefined>(
@@ -20,6 +24,9 @@ const ArtifactsContext = createContext<ArtifactsContextType | undefined>(
 );
 
 const ARTIFACTS_VISIBILITY_KEY = 'artifacts-visibility';
+const ARTIFACTS_WIDTH_COOKIE_NAME = 'artifacts:width';
+const ARTIFACTS_WIDTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
+const DEFAULT_ARTIFACTS_WIDTH = '24rem';
 
 interface ArtifactsProviderProps {
   children: ReactNode;
@@ -28,6 +35,8 @@ interface ArtifactsProviderProps {
 export function ArtifactsProvider({ children }: ArtifactsProviderProps) {
   // Default to visible as per requirements
   const [isVisible, setIsVisible] = useState<boolean>(false);
+  const [width, setWidth] = useState<string>(DEFAULT_ARTIFACTS_WIDTH);
+  const [isDraggingRail, setIsDraggingRail] = useState<boolean>(false);
 
   const toggleVisibility = () => setIsVisible((prev) => !prev);
   const showArtifacts = () => setIsVisible(true);
@@ -39,12 +48,29 @@ export function ArtifactsProvider({ children }: ArtifactsProviderProps) {
     if (savedVisibility !== null) {
       setIsVisible(savedVisibility === 'true');
     }
+
+    // Load width from cookie
+    const cookies = document.cookie.split('; ');
+    const widthCookie = cookies.find((cookie) =>
+      cookie.startsWith(`${ARTIFACTS_WIDTH_COOKIE_NAME}=`),
+    );
+    if (widthCookie) {
+      const savedWidth = widthCookie.split('=')[1];
+      if (savedWidth) {
+        setWidth(savedWidth);
+      }
+    }
   }, []);
 
   // Save state on change
   useEffect(() => {
     localStorage.setItem(ARTIFACTS_VISIBILITY_KEY, isVisible.toString());
   }, [isVisible]);
+
+  // Persist width to cookie when it changes
+  useEffect(() => {
+    document.cookie = `${ARTIFACTS_WIDTH_COOKIE_NAME}=${width}; path=/; max-age=${ARTIFACTS_WIDTH_COOKIE_MAX_AGE}`;
+  }, [width]);
 
   // Add keyboard shortcut listener for Ctrl+B
   useEffect(() => {
@@ -67,7 +93,16 @@ export function ArtifactsProvider({ children }: ArtifactsProviderProps) {
 
   return (
     <ArtifactsContext.Provider
-      value={{ isVisible, toggleVisibility, showArtifacts, hideArtifacts }}
+      value={{ 
+        isVisible, 
+        toggleVisibility, 
+        showArtifacts, 
+        hideArtifacts,
+        width,
+        setWidth,
+        isDraggingRail,
+        setIsDraggingRail
+      }}
     >
       {children}
     </ArtifactsContext.Provider>
