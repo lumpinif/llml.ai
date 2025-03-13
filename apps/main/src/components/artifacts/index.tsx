@@ -9,25 +9,24 @@ import React from 'react';
 import { useArtifacts } from './artifacts-context';
 import { VirtualBrowser } from './virtual-browser';
 
-// Create a motion-enhanced version of SidebarInset
+// Create a motion component from SidebarInset
 const MotionSidebarInset = motion(SidebarInset);
 
 // Constants for min/max width
-const MIN_ARTIFACTS_WIDTH = '16rem';
-const MAX_ARTIFACTS_WIDTH = '60rem';
+const MIN_ARTIFACTS_WIDTH = '40rem';
+const MAX_ARTIFACTS_WIDTH = '80rem';
 
 export function Artifacts() {
   const {
     isVisible,
     width,
-    isDraggingRail,
     setWidth,
+    isDraggingRail,
     setIsDraggingRail,
     toggleVisibility,
   } = useArtifacts();
   const prefersReducedMotion = useReducedMotion();
 
-  // Use the new useInsetResize hook with left direction for artifacts panel
   const { handleMouseDown } = useInsetResize({
     direction: 'left',
     currentWidth: width,

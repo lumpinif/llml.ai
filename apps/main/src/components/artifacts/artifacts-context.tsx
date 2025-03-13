@@ -23,37 +23,52 @@ const ArtifactsContext = createContext<ArtifactsContextType | undefined>(
   undefined,
 );
 
-const ARTIFACTS_VISIBILITY_KEY = 'artifacts-visibility';
+const ARTIFACTS_VISIBILITY_COOKIE_NAME = 'artifacts:state';
 const ARTIFACTS_WIDTH_COOKIE_NAME = 'artifacts:width';
-const ARTIFACTS_WIDTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
-const DEFAULT_ARTIFACTS_WIDTH = '24rem';
+const ARTIFACTS_COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
+export const DEFAULT_ARTIFACTS_WIDTH = '40rem';
 
 interface ArtifactsProviderProps {
   children: ReactNode;
+  defaultVisible?: boolean;
+  defaultWidth?: string;
 }
 
-export function ArtifactsProvider({ children }: ArtifactsProviderProps) {
-  // Default to visible as per requirements
-  const [isVisible, setIsVisible] = useState<boolean>(false);
-  const [width, setWidth] = useState<string>(DEFAULT_ARTIFACTS_WIDTH);
+export function ArtifactsProvider({
+  children,
+  defaultVisible = false,
+  defaultWidth = DEFAULT_ARTIFACTS_WIDTH,
+}: ArtifactsProviderProps) {
+  const [isVisible, setIsVisible] = useState<boolean>(defaultVisible);
+  const [width, setWidth] = useState<string>(defaultWidth);
   const [isDraggingRail, setIsDraggingRail] = useState<boolean>(false);
 
   const toggleVisibility = () => setIsVisible((prev) => !prev);
   const showArtifacts = () => setIsVisible(true);
   const hideArtifacts = () => setIsVisible(false);
 
-  // Load saved state on mount
+  // Load saved state on mount (client-side only)
   useEffect(() => {
-    const savedVisibility = localStorage.getItem(ARTIFACTS_VISIBILITY_KEY);
-    if (savedVisibility !== null) {
-      setIsVisible(savedVisibility === 'true');
+    // Parse cookies
+    const cookies = document.cookie.split('; ');
+
+    // Check for visibility state cookie
+    const stateCookie = cookies.find((cookie) =>
+      cookie.startsWith(`${ARTIFACTS_VISIBILITY_COOKIE_NAME}=`),
+    );
+
+    if (stateCookie) {
+      const savedState = stateCookie.split('=')[1];
+      if (savedState) {
+        setIsVisible(savedState === 'true');
+      }
     }
 
-    // Load width from cookie
-    const cookies = document.cookie.split('; ');
+    // Check for width cookie
     const widthCookie = cookies.find((cookie) =>
       cookie.startsWith(`${ARTIFACTS_WIDTH_COOKIE_NAME}=`),
     );
+
     if (widthCookie) {
       const savedWidth = widthCookie.split('=')[1];
       if (savedWidth) {
@@ -62,14 +77,14 @@ export function ArtifactsProvider({ children }: ArtifactsProviderProps) {
     }
   }, []);
 
-  // Save state on change
+  // Save visibility state to cookie when it changes
   useEffect(() => {
-    localStorage.setItem(ARTIFACTS_VISIBILITY_KEY, isVisible.toString());
+    document.cookie = `${ARTIFACTS_VISIBILITY_COOKIE_NAME}=${isVisible}; path=/; max-age=${ARTIFACTS_COOKIE_MAX_AGE}`;
   }, [isVisible]);
 
   // Persist width to cookie when it changes
   useEffect(() => {
-    document.cookie = `${ARTIFACTS_WIDTH_COOKIE_NAME}=${width}; path=/; max-age=${ARTIFACTS_WIDTH_COOKIE_MAX_AGE}`;
+    document.cookie = `${ARTIFACTS_WIDTH_COOKIE_NAME}=${width}; path=/; max-age=${ARTIFACTS_COOKIE_MAX_AGE}`;
   }, [width]);
 
   // Add keyboard shortcut listener for Ctrl+B
@@ -93,15 +108,15 @@ export function ArtifactsProvider({ children }: ArtifactsProviderProps) {
 
   return (
     <ArtifactsContext.Provider
-      value={{ 
-        isVisible, 
-        toggleVisibility, 
-        showArtifacts, 
+      value={{
+        isVisible,
+        toggleVisibility,
+        showArtifacts,
         hideArtifacts,
         width,
         setWidth,
         isDraggingRail,
-        setIsDraggingRail
+        setIsDraggingRail,
       }}
     >
       {children}

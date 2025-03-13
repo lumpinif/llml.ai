@@ -38,6 +38,10 @@ export async function Providers({ children }: ProviderProps) {
   const sidebarState = cookieStore.get('sidebar:state')?.value;
   const sidebarWidth = cookieStore.get('sidebar:width')?.value;
 
+  // Get artifacts state from cookies
+  const artifactsState = cookieStore.get('artifacts:state')?.value;
+  const artifactsWidth = cookieStore.get('artifacts:width')?.value;
+
   // Get opt-in card states from server-side
   const authOptInCardState = await getAuthOptInCardState();
   const callToUpdateCardState = await getCallToUpdateCardState();
@@ -45,6 +49,11 @@ export async function Providers({ children }: ProviderProps) {
   let defaultOpen = true;
   if (sidebarState) {
     defaultOpen = sidebarState === 'true';
+  }
+
+  let defaultVisible = false;
+  if (artifactsState) {
+    defaultVisible = artifactsState === 'true';
   }
 
   const userChatHistory = userProfileWithActiveSub
@@ -79,7 +88,10 @@ export async function Providers({ children }: ProviderProps) {
               <PreferencesDialogProvider
                 userProfileWithActiveSub={userProfileWithActiveSub}
               >
-                <ArtifactsProvider>
+                <ArtifactsProvider
+                  defaultVisible={defaultVisible}
+                  defaultWidth={artifactsWidth}
+                >
                   <AppSidebar
                     initialChatHistory={userChatHistory}
                     userProfileWithActiveSub={userProfileWithActiveSub}
