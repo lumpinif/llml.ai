@@ -57,11 +57,12 @@ export function Artifacts() {
         <MotionSidebarInset
           layout={shouldReduceMotion ? false : 'size'}
           key="artifacts"
-          initial={{ width: 0, opacity: 0, filter: 'blur(12px)' }}
+          initial={{ width: 0, opacity: 0, filter: 'blur(12px)', scale: 0.85 }}
           animate={{
             width,
             opacity: 1,
             filter: 'blur(0px)',
+            scale: 1,
           }}
           exit={{
             width: 0,
@@ -69,6 +70,7 @@ export function Artifacts() {
             marginRight: 0,
             border: 0,
             opacity: 0,
+            scale: 0.85,
             display: 'none',
             filter: 'blur(12px)',
           }}

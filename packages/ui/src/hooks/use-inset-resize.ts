@@ -138,7 +138,7 @@ export function useInsetResize({
   const lastWidth = React.useRef(0);
   const lastLoggedWidth = React.useRef(0);
 
-  // Refs for enhanced drag behavior
+  // Refs for drag behavior
   const dragStartPoint = React.useRef(0);
   const lastDragDirection = React.useRef<'expand' | 'collapse' | null>(null);
   const lastTogglePoint = React.useRef(0);
@@ -204,18 +204,12 @@ export function useInsetResize({
       lastToggleTime.current = 0;
       dragDistanceFromToggle.current = 0;
 
-      // Calculate initial drag offset (distance from edge of panel to mouse)
-      if (direction === 'left') {
-        // For left-positioned handle (right panel), offset is from right edge
-        dragOffset.current = 0; // No offset needed for right panel
-      } else {
-        // For right-positioned handle (left panel), offset is from right edge of panel
-        dragOffset.current = 0; // No offset needed for left panel
-      }
+      // Reset drag offset
+      dragOffset.current = 0;
 
       e.preventDefault();
     },
-    [enableDrag, isCollapsed, currentWidth, direction],
+    [enableDrag, isCollapsed, currentWidth],
   );
 
   // Handle mouse movement and resizing
