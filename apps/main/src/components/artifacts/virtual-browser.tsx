@@ -1,10 +1,267 @@
-export function VirtualBrowser() {
+'use client';
+
+import type { CrawlResponse } from '@/types/crawler';
+import { MarkdownContent } from '@llml/ui/components/chat/markdown-content';
+import { Button } from '@llml/ui/components/ui/button';
+import { Card, CardContent, CardHeader } from '@llml/ui/components/ui/card';
+import { ScrollArea } from '@llml/ui/components/ui/scroll-area';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@llml/ui/components/ui/tabs';
+import { ExternalLink, PanelRightClose, RefreshCwIcon } from 'lucide-react';
+import { createContext, useContext, useState } from 'react';
+import { useArtifacts } from './artifacts-context';
+
+interface BrowserMetadata {
+  title?: string;
+  favicon?: string;
+}
+
+interface VirtualBrowserContextType {
+  crawlData: CrawlResponse | null;
+  setCrawlData: (data: CrawlResponse | null) => void;
+  clearCrawlData: () => void;
+}
+
+const VirtualBrowserContext = createContext<
+  VirtualBrowserContextType | undefined
+>(undefined);
+
+export function VirtualBrowserProvider({
+  children,
+}: { children: React.ReactNode }) {
+  const [crawlData, setCrawlData] = useState<CrawlResponse | null>(null);
+
+  const clearCrawlData = () => {
+    setCrawlData(null);
+  };
+
   return (
-    <div className="flex h-full w-full items-center justify-center border p-4 bg-white/50">
-      Virtual Browser Lorem ipsum dolor sit, amet consectetur adipisicing elit.
-      Fuga, esse reiciendis ea fugit rem ab nam dolor molestiae soluta vitae
-      fugiat, quibusdam blanditiis necessitatibus assumenda dolorum eveniet
-      numquam maxime quidem.
-    </div>
+    <VirtualBrowserContext.Provider
+      value={{ crawlData, setCrawlData, clearCrawlData }}
+    >
+      {children}
+    </VirtualBrowserContext.Provider>
+  );
+}
+
+export function useVirtualBrowser(): VirtualBrowserContextType {
+  const context = useContext(VirtualBrowserContext);
+  if (context === undefined) {
+    throw new Error(
+      'useVirtualBrowser must be used within a VirtualBrowserProvider',
+    );
+  }
+  return context;
+}
+
+const dumyCrawlData = {
+  requestDuration: '1.90s',
+  successful: [
+    {
+      success: true,
+      url: 'https://hono.dev',
+      completedTimestamp: '2025-03-13T16:48:34.425Z',
+      browserSessionId: 'd399653a-8bab-4af6-aa91-98e538c03c17',
+      data: {
+        markdown: `## HonoWeb application framework\n\nFast, lightweight, built on Web Standards. Support for any JavaScript runtime.\n\n![Hono](https://hono.dev/images/code.webp)\n\n🚀\n\n## Ultrafast & Lightweight\n\nThe router RegExpRouter is really fast. The hono/tiny preset is under 14kB. Using only Web Standard APIs.\n\n🌍\n\n## Multi-runtime\n\nWorks on Cloudflare, Fastly, Deno, Bun, AWS, or Node.js. The same code runs on all platforms.\n\n🔋\n\n## Batteries Included\n\nHono has built-in middleware, custom middleware, third-party middleware, and helpers. Batteries included.\n\n😃\n\n## Delightful DX\n\nSuper clean APIs. First-class TypeScript support. Now, we\'ve got "Types".`,
+        metadata: {
+          language: 'en-US',
+          title: 'Hono - Web framework built on Web Standards',
+          description:
+            'Hono is a small, simple, and ultrafast web framework built on Web Standards. It works on Cloudflare Workers, Fastly Compute, Deno, Bun, Vercel, Netlify, AWS Lambda, Lambda@Edge, and Node.js. Fast, but not only fast.',
+          ogImage: 'https://hono.dev/images/hono-title.png',
+          ogType: 'website',
+          twitterImage: 'https://hono.dev/images/hono-title.png',
+          twitterCard: 'summary_large_image',
+          favicon: 'https://hono.dev/favicon.ico',
+          ogDescription:
+            'Hono is a small, simple, and ultrafast web framework built on Web Standards. It works on Cloudflare Workers, Fastly Compute, Deno, Bun, Vercel, Netlify, AWS Lambda, Lambda@Edge, and Node.js. Fast, but not only fast.',
+        },
+      },
+    },
+  ],
+  failed: [],
+};
+
+export function VirtualBrowser() {
+  const [activeTab, setActiveTab] = useState('content');
+  // const { crawlData } = useVirtualBrowser();
+  const { toggleVisibility } = useArtifacts();
+  const crawlData = dumyCrawlData;
+
+  // Extract metadata from the first successful crawl result
+  const metadata: BrowserMetadata =
+    crawlData?.successful?.[0]?.data?.metadata || {};
+  const markdown = crawlData?.successful?.[0]?.data?.markdown || '';
+  const url = crawlData?.successful?.[0]?.url || '';
+
+  return (
+    <Tabs
+      defaultValue="content"
+      value={activeTab}
+      onValueChange={setActiveTab}
+      className="relative flex h-full w-full flex-col overflow-hidden bg-background"
+    >
+      {/* Browser header */}
+      <div className="flex items-center justify-between gap-x-2 border-b px-2 py-2 pl-4">
+        {/* Browser title */}
+        <div className="flex flex-1 items-center gap-x-2">
+          {metadata.favicon && (
+            <img
+              src={metadata.favicon}
+              alt="Site favicon"
+              className="size-4"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          )}
+          <span className="text-wrap font-medium text-sm">
+            {metadata.title || url || 'Virtual Browser'}
+          </span>
+        </div>
+
+        <TabsList className="w-fit">
+          <TabsTrigger value="content">Markdown Content</TabsTrigger>
+          <TabsTrigger value="raw">Raw Data</TabsTrigger>
+          {crawlData.failed.length > 0 && (
+            <TabsTrigger value="errors">
+              Errors ({crawlData.failed.length})
+            </TabsTrigger>
+          )}
+        </TabsList>
+
+        {/* Browser collapse toggle */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={toggleVisibility}
+          className="group h-8 w-8 text-muted-foreground hover:text-foreground"
+        >
+          <PanelRightClose className="h-4 w-4" />
+        </Button>
+      </div>
+
+      {/* Address bar */}
+      <div className="flex items-center justify-between gap-x-2 border-b bg-background px-2 py-2">
+        {/* Refetch button */}
+        {url && (
+          <Button variant="ghost" size="icon" className="group h-8 w-8">
+            <RefreshCwIcon className="h-4 w-4 transition-all ease-out group-active:rotate-[45deg]" />
+          </Button>
+        )}
+
+        {/* URL input */}
+        <div className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 text-muted-foreground text-sm">
+          {url}
+        </div>
+        {url && (
+          <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open in new tab"
+            >
+              <ExternalLink className="h-4 w-4" />
+            </a>
+          </Button>
+        )}
+      </div>
+
+      {/* Browser content */}
+      <ScrollArea className="flex-1">
+        {!crawlData ? (
+          <div className="flex h-full flex-col items-center justify-center p-8">
+            <h3 className="mb-4 font-medium text-lg">No content to display</h3>
+            <p className="mb-6 text-muted-foreground">
+              Visit the URL preview page to crawl a website or ask llml chatbot
+              to crawl.
+            </p>
+            <Button variant="default" className="w-full max-w-sm">
+              Ask llml chatbot
+            </Button>
+          </div>
+        ) : (
+          <>
+            <TabsContent
+              value="content"
+              className="p-4 focus-visible:outline-none focus-visible:ring-0"
+            >
+              {markdown ? (
+                <div className="container flex flex-col gap-2 py-10">
+                  <MarkdownContent
+                    content={markdown}
+                    id="virtual-browser-content"
+                  />
+                </div>
+              ) : (
+                <div className="flex h-40 items-center justify-center text-muted-foreground">
+                  No markdown content available
+                </div>
+              )}
+            </TabsContent>
+            <TabsContent
+              value="raw"
+              className="p-4 focus-visible:outline-none focus-visible:ring-0"
+            >
+              <Card>
+                <CardHeader className="py-2">
+                  <h3 className="font-medium text-sm">Raw Response Data</h3>
+                </CardHeader>
+                <CardContent>
+                  <pre className="overflow-x-auto whitespace-pre-wrap rounded-md bg-muted p-4 text-xs">
+                    {JSON.stringify(crawlData, null, 2)}
+                  </pre>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            {crawlData.failed.length > 0 && (
+              <TabsContent
+                value="errors"
+                className="p-4 focus-visible:outline-none focus-visible:ring-0"
+              >
+                <Card className="border-destructive/50">
+                  <CardHeader className="py-2">
+                    <h3 className="font-medium text-destructive text-sm">
+                      Crawling Errors
+                    </h3>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="space-y-2">
+                      {crawlData.failed.map((failure, index) => (
+                        <li key={index} className="text-sm">
+                          <div className="font-medium">{failure.url}</div>
+                          <div className="text-destructive text-xs mt-1">
+                            {failure.error}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            )}
+          </>
+        )}
+      </ScrollArea>
+
+      {/* Status bar */}
+      <div className="flex items-center justify-between border-t px-4 py-1 text-muted-foreground text-xs">
+        <div>
+          {crawlData
+            ? `Crawled in ${crawlData.requestDuration || 'unknown time'}`
+            : 'Ready'}
+        </div>
+        <div>
+          {crawlData?.successful.length || 0} successful,{' '}
+          {crawlData?.failed.length || 0} failed
+        </div>
+      </div>
+    </Tabs>
   );
 }

@@ -8,8 +8,9 @@
 import { Button } from '@llml/ui/components/ui/button';
 import { SidebarTrigger } from '@llml/ui/components/ui/sidebar';
 import { useIsMobile } from '@llml/ui/hooks/use-mobile';
-import { Settings } from 'lucide-react';
+import { PanelRightOpen, Settings } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
+import { useArtifacts } from '../artifacts/artifacts-context';
 import { usePreferencesDialog } from '../preferences/preferences-dialog-provider';
 
 export function LayoutHeader() {
@@ -18,9 +19,10 @@ export function LayoutHeader() {
   const isMobile = useIsMobile();
   const isHomePage = pathname === '/';
   const { openDialog } = usePreferencesDialog();
+  const { isVisible, toggleVisibility } = useArtifacts();
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-2 overflow-hidden">
+    <header className="flex shrink-0 items-center justify-between gap-2 overflow-hidden py-2">
       <div className="flex items-center gap-2 px-4">
         {isMobile && <SidebarTrigger className="-ml-1 text-muted-foreground" />}
         {/* <Breadcrumb>
@@ -39,7 +41,7 @@ export function LayoutHeader() {
           </BreadcrumbList>
         </Breadcrumb> */}
       </div>
-      <div className="mr-4 flex items-center gap-2">
+      <div className="mr-4 flex items-center gap-2 ">
         <Button
           variant="ghost"
           size="icon"
@@ -49,6 +51,18 @@ export function LayoutHeader() {
         >
           <Settings className="size-5" />
         </Button>
+
+        {/* Browser collapse toggle */}
+        {!isVisible && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleVisibility}
+            className="group h-8 w-8 text-muted-foreground hover:text-foreground"
+          >
+            <PanelRightOpen className="h-4 w-4" />
+          </Button>
+        )}
       </div>
     </header>
   );

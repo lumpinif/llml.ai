@@ -1,10 +1,12 @@
 'use client';
 
+import { useArtifacts } from '@/components/artifacts/artifacts-context';
+import { useVirtualBrowser } from '@/components/artifacts/virtual-browser';
 import type { CrawlResponse, ErrorIssue } from '@/types/crawler';
 import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
 import { Button } from '@llml/ui/components/ui/button';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function UrlPreviewClient() {
@@ -13,6 +15,19 @@ export default function UrlPreviewClient() {
   const urlToCrawl = urlResult.success ? urlResult.data : '';
   const [isCrawling, setIsCrawling] = useState(false);
   const [crawlResult, setCrawlResult] = useState<CrawlResponse | null>(null);
+
+  // Get artifacts context for showing the panel
+  const { showArtifacts } = useArtifacts();
+
+  // Get virtual browser context for setting crawl data
+  const { setCrawlData } = useVirtualBrowser();
+
+  // Auto-crawl when URL is provided and valid
+  useEffect(() => {
+    if (urlResult.success && urlToCrawl) {
+      handleCrawl();
+    }
+  }, [urlToCrawl]);
 
   const handleCrawl = async () => {
     if (!urlResult.success || !urlToCrawl) {
@@ -44,7 +59,15 @@ export default function UrlPreviewClient() {
         throw new Error(errorMessages || 'Failed to crawl URL');
       }
 
+      // Set the crawl result in local state
       setCrawlResult(data);
+
+      // Update the virtual browser with the crawl data
+      setCrawlData(data);
+
+      // Show the artifacts panel with the virtual browser
+      showArtifacts();
+
       toast.success(data.message || 'URL crawled successfully');
     } catch (error) {
       toast.error(
@@ -88,13 +111,17 @@ export default function UrlPreviewClient() {
           </div>
 
           {/* Result Section */}
-
-          <div className="mt-4">
-            <h2 className="mb-2 font-medium text-sm">Content Preview:</h2>
-            <pre className="whitespace-pre-wrap text-wrap rounded bg-muted p-4 text-xs">
-              {JSON.stringify(crawlResult, null, 2)}
-            </pre>
-          </div>
+          {crawlResult && (
+            <div className="mt-4">
+              <h2 className="mb-2 font-medium text-sm">Content Preview:</h2>
+              <pre className="whitespace-pre-wrap text-wrap rounded bg-muted p-4 text-xs">
+                {JSON.stringify(crawlResult, null, 2)}
+              </pre>
+              <p className="mt-2 text-xs text-muted-foreground">
+                The full content is available in the Virtual Browser panel.
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

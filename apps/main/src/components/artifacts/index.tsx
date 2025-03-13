@@ -14,7 +14,7 @@ const MotionSidebarInset = motion(SidebarInset);
 
 // Constants for min/max width
 const MIN_ARTIFACTS_WIDTH = '40rem';
-const MAX_ARTIFACTS_WIDTH = '80rem';
+const MAX_ARTIFACTS_WIDTH = '100rem';
 
 export function Artifacts() {
   const {

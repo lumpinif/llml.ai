@@ -23,6 +23,7 @@ import type { ReactNode } from 'react';
 import { SWRConfig } from 'swr';
 import { Artifacts } from '../artifacts';
 import { ArtifactsProvider } from '../artifacts/artifacts-context';
+import { VirtualBrowserProvider } from '../artifacts/virtual-browser';
 import { LayoutHeader } from '../header/layout-header';
 import { PreferencesDialogProvider } from '../preferences/preferences-dialog-provider';
 import { AppSidebar } from '../sidebar/app-sidebar';
@@ -92,15 +93,17 @@ export async function Providers({ children }: ProviderProps) {
                   defaultVisible={defaultVisible}
                   defaultWidth={artifactsWidth}
                 >
-                  <AppSidebar
-                    initialChatHistory={userChatHistory}
-                    userProfileWithActiveSub={userProfileWithActiveSub}
-                  />
-                  <SidebarInset className="overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
-                    <LayoutHeader />
-                    {children}
-                  </SidebarInset>
-                  <Artifacts />
+                  <VirtualBrowserProvider>
+                    <AppSidebar
+                      initialChatHistory={userChatHistory}
+                      userProfileWithActiveSub={userProfileWithActiveSub}
+                    />
+                    <SidebarInset className="overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
+                      <LayoutHeader />
+                      {children}
+                    </SidebarInset>
+                    <Artifacts />
+                  </VirtualBrowserProvider>
                 </ArtifactsProvider>
               </PreferencesDialogProvider>
             </OptInCardsProvider>
