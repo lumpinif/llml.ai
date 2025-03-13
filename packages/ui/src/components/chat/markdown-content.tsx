@@ -46,8 +46,8 @@ const HighlightedPre = memo(
     }
 
     return (
-      <div className="group w-fit overflow-hidden rounded-xl border border-border bg-background shadow-sm">
-        <span className="dark:!bg-background !bg-primary flex w-full items-center justify-between border-muted-foreground/80 border-b p-1 dark:border-muted">
+      <div className="group w-full overflow-hidden rounded-xl border shadow-sm">
+        <span className="!bg-background flex w-full items-center justify-between border-b p-1">
           <div className="rounded px-2 4xl:text-sm text-muted-foreground text-xs">
             {language}
           </div>
@@ -60,7 +60,7 @@ const HighlightedPre = memo(
           code={code}
           language={language as BundledLanguage}
           className={cn(
-            'dark:!bg-background !bg-primary w-fit overflow-x-auto p-4 text-foreground',
+            '!bg-background w-full overflow-x-auto p-4 text-foreground',
             className,
           )}
           {...props}
@@ -231,7 +231,7 @@ const components: Partial<Components> = {
   ),
   img: ({ alt, ...props }: React.ImgHTMLAttributes<HTMLImageElement>) => (
     // biome-ignore lint/a11y/useAltText: alt is not required
-    <img className="rounded-md" alt={alt} {...props} />
+    <img className="my-2 max-w-full rounded-md p-0" alt={alt} {...props} />
   ),
   code: ({ children, node, className, ...props }) => {
     const match = /language-(\w+)/.exec(className || '');

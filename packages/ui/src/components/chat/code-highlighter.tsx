@@ -12,6 +12,7 @@ export async function highlight(
   code: string,
   lang: BundledLanguage,
   options: HighlightOptions,
+  theme?: string,
 ) {
   const { className, ...props } = options;
 
@@ -26,7 +27,7 @@ export async function highlight(
 
   const out = await codeToHast(code, {
     lang,
-    theme: 'github-dark',
+    theme: theme === 'light' ? 'github-light' : 'github-dark',
   });
 
   return toJsxRuntime(out, {
