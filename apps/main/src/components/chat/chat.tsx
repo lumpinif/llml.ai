@@ -25,6 +25,7 @@ import { AlertTriangle } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useState } from 'react';
+import { useArtifacts } from '../artifacts/artifacts-context';
 import { IntroHero } from '../hero/intro-hero';
 import { MessagesArea } from './messages-area';
 import { ModelSelector } from './model-selector';
@@ -175,6 +176,9 @@ export function Chat({
     !isDemoPages,
   );
 
+  // Use the artifacts context for toggling visibility
+  const { isVisible, toggleVisibility } = useArtifacts();
+
   if (messages.length === 0) {
     return (
       <IntroHero>
@@ -195,6 +199,14 @@ export function Chat({
             <ChatInputTextArea placeholder={placeholder} />
             <ChatInputToolBar>
               <ModelSelector selectedModelId={selectedModelId} />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={toggleVisibility}
+                className="ml-2"
+              >
+                {isVisible ? 'Hide Artifacts' : 'Show Artifacts'}
+              </Button>
             </ChatInputToolBar>
           </ChatInput>
         </div>
@@ -251,6 +263,14 @@ export function Chat({
           <ChatInputTextArea />
           <ChatInputToolBar>
             <ModelSelector selectedModelId={selectedModelId} />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={toggleVisibility}
+              className="ml-2"
+            >
+              {isVisible ? 'Hide Artifacts' : 'Show Artifacts'}
+            </Button>
           </ChatInputToolBar>
         </ChatInput>
       </div>
