@@ -17,8 +17,14 @@ const MIN_ARTIFACTS_WIDTH = '16rem';
 const MAX_ARTIFACTS_WIDTH = '60rem';
 
 export function Artifacts() {
-  const { isVisible, width, isDraggingRail, setWidth, setIsDraggingRail } =
-    useArtifacts();
+  const {
+    isVisible,
+    width,
+    isDraggingRail,
+    setWidth,
+    setIsDraggingRail,
+    toggleVisibility,
+  } = useArtifacts();
   const prefersReducedMotion = useReducedMotion();
 
   // Use the new useInsetResize hook with left direction for artifacts panel
@@ -26,10 +32,11 @@ export function Artifacts() {
     direction: 'left',
     currentWidth: width,
     onResize: setWidth,
+    onToggle: toggleVisibility,
     isCollapsed: !isVisible,
     minResizeWidth: MIN_ARTIFACTS_WIDTH,
     maxResizeWidth: MAX_ARTIFACTS_WIDTH,
-    enableAutoCollapse: false, // Artifacts panel doesn't auto-collapse
+    enableAutoCollapse: true,
     setIsDraggingRail,
   });
 
