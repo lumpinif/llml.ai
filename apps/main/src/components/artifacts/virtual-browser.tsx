@@ -4,6 +4,7 @@ import type { CrawlResponse } from '@/types/crawler';
 import { MarkdownContent } from '@llml/ui/components/chat/markdown-content';
 import { Button } from '@llml/ui/components/ui/button';
 import { Card, CardContent, CardHeader } from '@llml/ui/components/ui/card';
+import { Input } from '@llml/ui/components/ui/input';
 import { ScrollArea } from '@llml/ui/components/ui/scroll-area';
 import {
   Tabs,
@@ -156,9 +157,11 @@ export function VirtualBrowser() {
         )}
 
         {/* URL input */}
-        <div className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 text-muted-foreground text-sm">
-          {url}
-        </div>
+        <Input
+          readOnly
+          value={url}
+          className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 text-muted-foreground text-sm focus-visible:ring-0"
+        />
         {url && (
           <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
             <a
@@ -190,17 +193,17 @@ export function VirtualBrowser() {
           <>
             <TabsContent
               value="content"
-              className="p-4 focus-visible:outline-none focus-visible:ring-0"
+              className="container flex w-full justify-center focus-visible:outline-none focus-visible:ring-0"
             >
               {markdown ? (
-                <div className="container flex flex-col gap-2 py-10">
+                <div className="flex flex-col gap-2 py-10">
                   <MarkdownContent
                     content={markdown}
                     id="virtual-browser-content"
                   />
                 </div>
               ) : (
-                <div className="flex h-40 items-center justify-center text-muted-foreground">
+                <div className="flex h-40 items-center justify-center text-pretty text-muted-foreground">
                   No markdown content available
                 </div>
               )}
@@ -210,11 +213,11 @@ export function VirtualBrowser() {
               className="p-4 focus-visible:outline-none focus-visible:ring-0"
             >
               <Card>
-                <CardHeader className="py-2">
+                <CardHeader className="py-4">
                   <h3 className="font-medium text-sm">Raw Response Data</h3>
                 </CardHeader>
                 <CardContent>
-                  <pre className="overflow-x-auto whitespace-pre-wrap rounded-md bg-muted p-4 text-xs">
+                  <pre className="overflow-x-auto whitespace-pre-wrap rounded-md p-4 text-xs">
                     {JSON.stringify(crawlData, null, 2)}
                   </pre>
                 </CardContent>
@@ -236,7 +239,7 @@ export function VirtualBrowser() {
                       {crawlData.failed.map((failure, index) => (
                         <li key={index} className="text-sm">
                           <div className="font-medium">{failure.url}</div>
-                          <div className="text-destructive text-xs mt-1">
+                          <div className="mt-1 text-destructive text-xs">
                             {failure.error}
                           </div>
                         </li>
