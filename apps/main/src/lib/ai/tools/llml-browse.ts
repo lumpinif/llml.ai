@@ -1,6 +1,9 @@
-import { LLLMLCrawlSchema } from '@/schema/llml-crawler';
+import {
+  type BrowsePostResponse,
+  browsePostSchema,
+} from '@/types/llml-browser-types';
+import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
 
-// import type { CrawlResponse } from '@/types/crawler';
 import { type DataStreamWriter, tool } from 'ai';
 
 type LLMLCrawlToolProps = {
@@ -10,18 +13,50 @@ type LLMLCrawlToolProps = {
 export const LLMLBrowseTool = ({ dataStream }: LLMLCrawlToolProps) =>
   tool({
     description:
-      'Use LLML Browsing tool to crawl and browse the website content from the url. It can return successful and failed results. The successful result contains LLM-friendly Markdown content, and you can directly return the original Markdown content to user. You can use this tool to get information from the website to answer user questions. If you get a failed result, you can let user know which one failed and why.',
-    parameters: LLLMLCrawlSchema,
-    execute: async ({ url, crawlOptions }) => {
+      'Use LLML Browsing tool to extract web content from URLs in AI-friendly formats. This tool leverages the most advanced browser automation tools to intelligently crawl websites and transform their content. Features include:\n\n- Process up to 8 URLs in a single request with parallel processing\n- Returns content in multiple formats (markdown, HTML, metadata, links)\n- Handles validation and reports which URLs failed and why\n- Optimizes browser sessions for performance\n\nSuccessful responses include LLM-friendly markdown content by default, along with metadata like title, description, and favicon. Failed responses include detailed error information. Use this tool to retrieve accurate, formatted web content to answer user questions about websites, documentation, or online resources.',
+    parameters: browsePostSchema,
+    execute: async ({ urls, ...options }) => {
       // const useLLML = process.env.LLML_API_KEY;
+      if (!urls || urls.length === 0) {
+        throw new Error('No URLs provided');
+      }
+      if (urls.length > 8) {
+        throw new Error('Too many URLs provided');
+      }
+
+      const validUrlsResult = urls.map((url) => ({
+        originalUrl: url,
+        validationResult: validateAndTransformUrl(url),
+      }));
+
+      const validUrls = validUrlsResult
+        .filter((item) => item.validationResult.success)
+        .map((item) => item.validationResult.data as string);
+
+      const invalidUrls = validUrlsResult
+        .filter((item) => !item.validationResult.success)
+        .map((item) => ({
+          url: item.originalUrl as string,
+          error: item.validationResult.error as string,
+        }));
+
+      if (validUrls.length === 0) {
+        throw new Error('All URLs are invalid');
+      }
+
       dataStream.writeData({
-        type: 'url',
-        content: url,
+        type: 'validUrls',
+        content: validUrls,
       });
 
       dataStream.writeData({
-        type: 'crawlOptions',
-        content: crawlOptions,
+        type: 'invalidUrls',
+        content: invalidUrls,
+      });
+
+      dataStream.writeData({
+        type: 'browseOptions',
+        content: options,
       });
 
       try {
@@ -31,7 +66,8 @@ export const LLMLBrowseTool = ({ dataStream }: LLMLCrawlToolProps) =>
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            urls: [url],
+            urls: validUrls,
+            ...options,
           }),
         });
 
@@ -43,28 +79,33 @@ export const LLMLBrowseTool = ({ dataStream }: LLMLCrawlToolProps) =>
           throw new Error(`Browse request failed: ${response.statusText}`);
         }
 
-        const result = await response.json();
-        const successfulResult = result.successful;
-        const failedResult = result.failed;
+        const result = (await response.json()) as BrowsePostResponse;
+        const successfulResults = result.successful;
+        const failedResults = result.failed;
+        const requestDuration = result.requestDuration;
 
-        if (!result || result.error) {
+        if (!result.successful) {
           throw new Error(
-            `Browse job failed: ${result.error?.name || JSON.stringify(result.error?.issues, null, 2) || result.error?.issues[0]?.message}`,
+            `All Browse jobs failed: ${JSON.stringify(failedResults)}`,
           );
         }
 
         dataStream.writeData({
           type: 'finish',
-          content: '',
+          content: 'Browse job completed successfully',
         });
 
         return {
-          jobId: result.jobId,
-          status: result.status,
-          result: { successfulResult, failedResult },
+          // jobId: result.jobId,
+          // status: result.status,
+          result: {
+            requestDuration,
+            successfulResult: successfulResults,
+            failedResult: failedResults,
+          },
         };
       } catch (error) {
-        console.error('Browse error:', error);
+        console.error('Browse tool error:', error);
         return null;
       }
     },

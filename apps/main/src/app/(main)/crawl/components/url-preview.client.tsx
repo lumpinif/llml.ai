@@ -2,7 +2,6 @@
 
 import { useArtifacts } from '@/components/artifacts/artifacts-context';
 import { useVirtualBrowser } from '@/components/artifacts/virtual-browser';
-import type { CrawlResponse, ErrorIssue } from '@/types/crawler';
 import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
 import { Button } from '@llml/ui/components/ui/button';
 import { useSearchParams } from 'next/navigation';
@@ -14,13 +13,13 @@ export default function UrlPreviewClient() {
   const urlResult = validateAndTransformUrl(searchParams.get('url'));
   const urlToCrawl = urlResult.success ? urlResult.data : '';
   const [isCrawling, setIsCrawling] = useState(false);
-  const [crawlResult, setCrawlResult] = useState<CrawlResponse | null>(null);
+  const [crawlResult, setCrawlResult] = useState(null);
 
   // Get artifacts context for showing the panel
   const { showArtifacts } = useArtifacts();
 
   // Get virtual browser context for setting crawl data
-  const { setCrawlData } = useVirtualBrowser();
+  const { setBrowsePostResponse: setCrawlData } = useVirtualBrowser();
 
   // Auto-crawl when URL is provided and valid
   useEffect(() => {
@@ -53,7 +52,7 @@ export default function UrlPreviewClient() {
 
       if (data.error) {
         const errorMessages = data.error.issues
-          .map((issue: ErrorIssue) => issue.message)
+          .map((issue: { message: string }) => issue.message)
           .filter(Boolean)
           .join('\n');
         throw new Error(errorMessages || 'Failed to crawl URL');
@@ -117,7 +116,7 @@ export default function UrlPreviewClient() {
               <pre className="whitespace-pre-wrap text-wrap rounded bg-muted p-4 text-xs">
                 {JSON.stringify(crawlResult, null, 2)}
               </pre>
-              <p className="mt-2 text-xs text-muted-foreground">
+              <p className="mt-2 text-muted-foreground text-xs">
                 The full content is available in the Virtual Browser panel.
               </p>
             </div>

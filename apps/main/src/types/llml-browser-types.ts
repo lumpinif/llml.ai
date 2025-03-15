@@ -59,3 +59,8 @@ export const BrowseOptionsSchema = z.object({
 });
 
 export type BaseBrowseOptions = z.infer<typeof BrowseOptionsSchema>;
+
+export const browsePostSchema = z.object({
+  urls: z.array(z.string()).min(1).max(8),
+  ...BrowseOptionsSchema.shape,
+});

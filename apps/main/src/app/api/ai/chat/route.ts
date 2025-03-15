@@ -21,8 +21,8 @@ import type { VisibilityType } from '@llml/supabase/types';
 import { createDataStreamResponse, smoothStream, streamText } from 'ai';
 import type { JSONValue, Message } from 'ai';
 
-// Allow streaming responses up to 60 seconds
-export const maxDuration = 60;
+// Allow streaming responses up to 30 seconds
+export const maxDuration = 30;
 
 export async function POST(req: Request) {
   const {
