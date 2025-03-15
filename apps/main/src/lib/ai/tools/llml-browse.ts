@@ -98,11 +98,9 @@ export const LLMLBrowseTool = ({ dataStream }: LLMLCrawlToolProps) =>
         return {
           // jobId: result.jobId,
           // status: result.status,
-          result: {
-            requestDuration,
-            successfulResult: successfulResults,
-            failedResult: failedResults,
-          },
+          requestDuration,
+          successfulResult: successfulResults,
+          failedResult: failedResults,
         };
       } catch (error) {
         console.error('Browse tool error:', error);
