@@ -3,26 +3,26 @@ import { z } from 'zod';
 /** Schema for configuring link extraction behavior */
 export const LinkExtractionOptionsSchema = z
   .object({
-    includeInternal: z.boolean().optional(), // Include links from same domain
-    includeExternal: z.boolean().optional(), // Include links from other domains
-    includeMedia: z.boolean().optional(), // Include media files (images, videos, docs)
+    includeInternal: z.boolean().optional().default(true), // Include links from same domain
+    includeExternal: z.boolean().optional().default(false), // Include links from other domains
+    includeMedia: z.boolean().optional().default(false), // Include media files (images, videos, docs)
     excludePatterns: z.array(z.string()).optional(), // Regex patterns to exclude URLs
     removeQueryParams: z.boolean().optional(), // Remove query parameters from URLs
   })
   .strict();
 
 /** Schema for storing extracted links by category */
-export const ExtractedLinksSchema = z
-  .object({
-    internal: z.array(z.string()),
-    external: z.array(z.string()),
-    media: z.object({
-      images: z.array(z.string()),
-      videos: z.array(z.string()),
-      documents: z.array(z.string()),
-    }),
-  })
-  .strict();
+export const ExtractedLinksSchema = z.object({
+  internal: z.array(z.string()).optional(),
+  external: z.array(z.string()).optional(),
+  media: z
+    .object({
+      images: z.array(z.string()).optional(),
+      videos: z.array(z.string()).optional(),
+      documents: z.array(z.string()).optional(),
+    })
+    .optional(),
+});
 
 /**
  * Configuration options for link extraction behavior.
