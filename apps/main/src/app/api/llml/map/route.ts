@@ -3,15 +3,14 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { mapOptionsSchema, type MapResponse } from '@/types/map/types';
 
-
 /**
  * POST handler for the map endpoint
  * Forwards requests to the Cloudflare backend
  */
 export async function POST(request: Request) {
-//   const {
-//     data: { user },
-//   } = await getUserCached();
+  //   const {
+  //     data: { user },
+  //   } = await getUserCached();
 
   // Uncomment if authentication is required
   // if (!user || !user.id) {
@@ -20,7 +19,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    
+
     // Validate the request body using the schema
     const validatedData = mapOptionsSchema.parse(body);
 

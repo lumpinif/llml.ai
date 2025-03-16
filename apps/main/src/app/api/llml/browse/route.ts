@@ -1,4 +1,3 @@
-
 import type { CrawlResponse } from '@llml/api-types';
 import { getUserCached } from '@llml/supabase/queries';
 import { NextResponse } from 'next/server';

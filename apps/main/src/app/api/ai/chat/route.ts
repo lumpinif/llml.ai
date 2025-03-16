@@ -103,7 +103,7 @@ export async function POST(req: Request) {
         maxSteps: supportsToolCalling ? 5 : 1,
         toolCallStreaming: true,
         experimental_activeTools: supportsToolCalling
-          ? ['LLMLBrowseTool', 'LLMLMapTool','weather']
+          ? ['LLMLBrowseTool', 'LLMLMapTool', 'weather']
           : [],
         tools: {
           weather,
