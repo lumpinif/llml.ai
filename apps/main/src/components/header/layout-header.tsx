@@ -71,9 +71,9 @@ export function LayoutHeader() {
                 variant="ghost"
                 size="icon"
                 onClick={toggleVisibility}
-                className="group h-8 w-8 text-muted-foreground hover:text-foreground"
+                className="group size-8 text-muted-foreground hover:text-foreground"
               >
-                <PanelRightOpen className="h-4 w-4" />
+                <PanelRightOpen className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent align="end">

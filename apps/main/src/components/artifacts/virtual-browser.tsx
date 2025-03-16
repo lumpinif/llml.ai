@@ -120,17 +120,17 @@ export function VirtualBrowser() {
   const url = browsePostResponse?.successful?.[0]?.url || '';
 
   return (
-    <div className="flex h-full w-full">
+    <div className="flex size-full">
       <BrowserSidebar />
       <ArtifactsSidebarInset>
         <Tabs
           defaultValue="content"
           value={activeTab}
           onValueChange={setActiveTab}
-          className="relative flex h-full w-full flex-col overflow-hidden bg-background"
+          className="relative flex size-full flex-col overflow-hidden bg-background"
         >
           {/* Browser header */}
-          <div className="flex items-center justify-between gap-x-2 border-b px-2 py-2">
+          <div className="flex items-center justify-between gap-x-2 border-b p-2">
             {/* Browser tabs triggers */}
             {browsePostResponse && (
               <div className="flex items-center gap-x-2">
@@ -192,9 +192,9 @@ export function VirtualBrowser() {
                   variant="ghost"
                   size="icon"
                   onClick={toggleVisibility}
-                  className="group h-8 w-8 text-muted-foreground hover:text-foreground"
+                  className="group size-8 text-muted-foreground hover:text-foreground"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="size-4" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent align="end">
@@ -213,11 +213,11 @@ export function VirtualBrowser() {
 
           {/* Address bar */}
           {url && (
-            <div className="flex items-center justify-between gap-x-2 border-b bg-background px-2 py-2">
+            <div className="flex items-center justify-between gap-x-2 border-b bg-background p-2">
               {/* Refetch button */}
 
-              <Button variant="ghost" size="icon" className="group h-8 w-8">
-                <RefreshCwIcon className="h-4 w-4 transition-all ease-out group-active:rotate-[45deg]" />
+              <Button variant="ghost" size="icon" className="group size-8">
+                <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
               </Button>
 
               {/* URL input */}
@@ -228,14 +228,14 @@ export function VirtualBrowser() {
                 className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 text-muted-foreground text-sm focus-visible:ring-0"
               />
 
-              <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
+              <Button variant="ghost" size="icon" className="size-8" asChild>
                 <a
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Open in new tab"
                 >
-                  <ExternalLink className="h-4 w-4" />
+                  <ExternalLink className="size-4" />
                 </a>
               </Button>
             </div>
@@ -261,7 +261,7 @@ export function VirtualBrowser() {
             <>
               <TabsContent
                 value="content"
-                className="container flex h-full w-full justify-center focus-visible:outline-none focus-visible:ring-0"
+                className="container flex size-full justify-center focus-visible:outline-none focus-visible:ring-0"
               >
                 {markdown ? (
                   <div className="flex flex-col gap-2 py-10">
