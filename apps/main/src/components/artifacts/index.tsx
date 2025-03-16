@@ -14,7 +14,7 @@ const MotionSidebarInset = motion.create(SidebarInset);
 
 // Constants for min/max width
 const MIN_ARTIFACTS_WIDTH = '40rem';
-const MAX_ARTIFACTS_WIDTH = '100rem';
+const MAX_ARTIFACTS_WIDTH = '200rem';
 
 export function Artifacts() {
   const {
@@ -27,7 +27,7 @@ export function Artifacts() {
   } = useArtifacts();
   const prefersReducedMotion = useReducedMotion();
 
-  const { handleMouseDown } = useInsetResize({
+  const { handleMouseDown, dragRef } = useInsetResize({
     direction: 'left',
     currentWidth: width,
     onResize: setWidth,
@@ -37,6 +37,7 @@ export function Artifacts() {
     maxResizeWidth: MAX_ARTIFACTS_WIDTH,
     enableAutoCollapse: true,
     setIsDraggingRail,
+    isNested: true,
   });
 
   // Determine if we should use animations
@@ -53,42 +54,70 @@ export function Artifacts() {
   return (
     <AnimatePresence initial={false}>
       {isVisible && (
-        <MotionSidebarInset
-          layout={shouldReduceMotion ? false : 'size'}
-          key="artifacts"
-          initial={{ width: 0, opacity: 0, filter: 'blur(12px)', scale: 0.85 }}
-          animate={{
-            width,
-            opacity: 1,
-            filter: 'blur(0px)',
-            scale: 1,
-          }}
-          exit={{
-            width: 0,
-            marginLeft: 0,
-            marginRight: 0,
-            border: 0,
-            opacity: 0,
-            scale: 0.85,
-            display: 'none',
-            filter: 'blur(12px)',
-          }}
-          transition={transitionSettings}
-          style={{ flex: 'initial', marginLeft: 0, position: 'relative' }}
-          className={cn(
-            'overflow-hidden bg-muted peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border',
-            isDraggingRail && 'transition-none',
-          )}
-        >
-          <button
-            type="button"
-            onMouseDown={handleMouseDown}
-            className="-left-2 absolute inset-y-0 z-20 hidden w-4 cursor-w-resize transition-all ease-out after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex"
-            aria-label="Resize Artifacts Panel"
-            title="Resize Artifacts Panel"
-          />
-          <VirtualBrowser />
-        </MotionSidebarInset>
+        <>
+          {/* Resizing handler */}
+          <motion.div
+            initial={{
+              width: 0,
+              opacity: 0,
+              scale: 0.85,
+            }}
+            animate={{
+              width: 4,
+              opacity: 1,
+              scale: 1,
+            }}
+            exit={{
+              width: 0,
+              opacity: 0,
+              scale: 0.85,
+            }}
+            transition={transitionSettings}
+            className="group hidden h-full items-center justify-center md:flex"
+          >
+            <button
+              type="button"
+              ref={dragRef}
+              onMouseDown={handleMouseDown}
+              className="-translate-x-1 h-14 w-2 cursor-e-resize rounded-full bg-primary/10 transition-all duration-200 ease-out hover:cursor-e-resize group-hover:bg-primary/50"
+              title="Resize Artifacts Panel"
+            />
+          </motion.div>
+          <MotionSidebarInset
+            layout={shouldReduceMotion ? false : 'size'}
+            key="artifacts"
+            initial={{
+              width: 0,
+              opacity: 0,
+              filter: 'blur(12px)',
+              scale: 0.85,
+            }}
+            animate={{
+              width,
+              opacity: 1,
+              filter: 'blur(0px)',
+              scale: 1,
+            }}
+            exit={{
+              width: 0,
+              marginLeft: 0,
+              marginRight: 0,
+              border: 0,
+              opacity: 0,
+              scale: 0.85,
+              display: 'none',
+              filter: 'blur(12px)',
+            }}
+            transition={transitionSettings}
+            style={{ flex: 'initial', marginLeft: 0, position: 'relative' }}
+            className={cn(
+              'overflow-hidden bg-muted peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border',
+              isDraggingRail && 'transition-none',
+            )}
+          >
+            <VirtualBrowser />
+          </MotionSidebarInset>
+        </>
       )}
     </AnimatePresence>
   );
