@@ -7,6 +7,11 @@
 // } from '@llml/ui/components/ui/breadcrumb';
 import { Button } from '@llml/ui/components/ui/button';
 import { SidebarTrigger } from '@llml/ui/components/ui/sidebar';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@llml/ui/components/ui/tooltip';
 import { useIsMobile } from '@llml/ui/hooks/use-mobile';
 import { PanelRightOpen, Settings } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -41,27 +46,48 @@ export function LayoutHeader() {
           </BreadcrumbList>
         </Breadcrumb> */}
       </div>
-      <div className="mr-4 flex items-center gap-2 ">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => openDialog()}
-          className="text-muted-foreground hover:text-foreground"
-          aria-label="Open preferences"
-        >
-          <Settings className="size-5" />
-        </Button>
-
+      <div className="mr-2 flex items-center">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => openDialog()}
+              className="text-muted-foreground hover:text-foreground"
+              aria-label="Open preferences"
+            >
+              <Settings className="size-5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent align="end">
+            <span>Open Preferences</span>
+          </TooltipContent>
+        </Tooltip>
         {/* Browser collapse toggle */}
         {!isVisible && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleVisibility}
-            className="group h-8 w-8 text-muted-foreground hover:text-foreground"
-          >
-            <PanelRightOpen className="h-4 w-4" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleVisibility}
+                className="group h-8 w-8 text-muted-foreground hover:text-foreground"
+              >
+                <PanelRightOpen className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent align="end">
+              <span>
+                Open Browser{' '}
+                <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                  Ctrl
+                </kbd>{' '}
+                <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                  B
+                </kbd>
+              </span>
+            </TooltipContent>
+          </Tooltip>
         )}
       </div>
     </header>
