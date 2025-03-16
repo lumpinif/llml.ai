@@ -77,6 +77,11 @@ export interface UseInsetResizeProps {
    * Cookie max age in seconds
    */
   widthCookieMaxAge?: number;
+
+  /**
+   * Whether this is a nested sidebar (not at the edge of the screen)
+   */
+  isNested?: boolean;
 }
 
 interface WidthUnit {
@@ -128,47 +133,90 @@ export function useInsetResize({
   setIsDraggingRail = () => {},
   widthCookieName,
   widthCookieMaxAge = 60 * 60 * 24 * 7, // 1 week default
+  isNested = false,
 }: UseInsetResizeProps) {
   // Refs for tracking drag state
   const dragRef = React.useRef<HTMLButtonElement>(null);
-  const isDragging = React.useRef(false);
-  const startX = React.useRef(0);
   const startWidth = React.useRef(0);
+  const startX = React.useRef(0);
+  const isDragging = React.useRef(false);
   const isInteractingWithRail = React.useRef(false);
   const lastWidth = React.useRef(0);
   const lastLoggedWidth = React.useRef(0);
-
-  // Refs for drag behavior
   const dragStartPoint = React.useRef(0);
   const lastDragDirection = React.useRef<'expand' | 'collapse' | null>(null);
   const lastTogglePoint = React.useRef(0);
-  const minWidthPxRef = React.useRef(0);
-  const maxWidthPxRef = React.useRef(0);
-  const previousCollapsedState = React.useRef(isCollapsed);
+  const lastToggleWidth = React.useRef(0);
   const toggleCooldown = React.useRef(false);
   const lastToggleTime = React.useRef(0);
   const dragDistanceFromToggle = React.useRef(0);
-  const lastToggleWidth = React.useRef(0);
   const dragOffset = React.useRef(0);
+  const railRect = React.useRef<DOMRect | null>(null);
 
-  // Calculate auto-collapse threshold based on minWidth
+  // Refs for auto-collapse threshold
   const autoCollapseThresholdPx = React.useRef(0);
 
-  // Update width refs when min/max resize width changes
-  React.useEffect(() => {
-    minWidthPxRef.current = toPx(minResizeWidth);
-    maxWidthPxRef.current = toPx(maxResizeWidth);
+  // Memoize min/max width calculations for performance
+  const minWidthPx = React.useMemo(
+    () => toPx(minResizeWidth),
+    [minResizeWidth],
+  );
+  const maxWidthPx = React.useMemo(
+    () => toPx(maxResizeWidth),
+    [maxResizeWidth],
+  );
 
-    // Set auto-collapse threshold based on minWidth and threshold percentage
+  // Helper function to determine if width is increasing based on direction and mouse movement
+  const isIncreasingWidth = React.useCallback(
+    (currentX: number, referenceX: number): boolean => {
+      return direction === 'left'
+        ? currentX < referenceX // For left-positioned handle, moving left increases width
+        : currentX > referenceX; // For right-positioned handle, moving right increases width
+    },
+    [direction],
+  );
+
+  // Helper function to calculate width based on mouse position and direction
+  const calculateWidth = React.useCallback(
+    (
+      e: MouseEvent,
+      initialX: number,
+      initialWidth: number,
+      currentRailRect: DOMRect | null,
+    ): number => {
+      if (isNested && currentRailRect) {
+        // For nested sidebars, use the delta from start position for precise tracking
+        const deltaX = e.clientX - initialX;
+
+        if (direction === 'left') {
+          // For left-positioned handle (right panel)
+          // Width increases as mouse moves left (negative deltaX)
+          return initialWidth - deltaX;
+        } else {
+          // For right-positioned handle (left panel)
+          // Width increases as mouse moves right (positive deltaX)
+          return initialWidth + deltaX;
+        }
+      } else {
+        // For standard sidebars at window edges
+        if (direction === 'left') {
+          // For left-positioned handle (right panel)
+          return window.innerWidth - e.clientX;
+        } else {
+          // For right-positioned handle (left panel)
+          return e.clientX;
+        }
+      }
+    },
+    [direction, isNested],
+  );
+
+  // Update auto-collapse threshold when dependencies change
+  React.useEffect(() => {
     autoCollapseThresholdPx.current = enableAutoCollapse
-      ? minWidthPxRef.current * autoCollapseThreshold
+      ? minWidthPx * autoCollapseThreshold
       : 0;
-  }, [
-    minResizeWidth,
-    maxResizeWidth,
-    autoCollapseThreshold,
-    enableAutoCollapse,
-  ]);
+  }, [minWidthPx, enableAutoCollapse, autoCollapseThreshold]);
 
   // Persist width to cookie if cookie name is provided
   const persistWidth = React.useCallback(
@@ -196,7 +244,6 @@ export function useInsetResize({
       dragStartPoint.current = e.clientX;
       lastWidth.current = currentWidthPx;
       lastLoggedWidth.current = currentWidthPx;
-      previousCollapsedState.current = isCollapsed;
       lastTogglePoint.current = e.clientX;
       lastToggleWidth.current = currentWidthPx;
       lastDragDirection.current = null;
@@ -207,9 +254,16 @@ export function useInsetResize({
       // Reset drag offset
       dragOffset.current = 0;
 
+      // Store the rail element's position for nested sidebars
+      if (isNested && dragRef.current) {
+        railRect.current = dragRef.current.getBoundingClientRect();
+      } else {
+        railRect.current = null;
+      }
+
       e.preventDefault();
     },
-    [enableDrag, isCollapsed, currentWidth],
+    [enableDrag, isCollapsed, currentWidth, isNested],
   );
 
   // Handle mouse movement and resizing
@@ -226,18 +280,20 @@ export function useInsetResize({
       if (isDragging.current) {
         // Get unit for width calculations
         const { unit } = parseWidth(currentWidth);
-        const minWidthPx = minWidthPxRef.current;
-        const maxWidthPx = maxWidthPxRef.current;
+
+        // Get current rail position for ultra-precise tracking
+        let currentRailRect = railRect.current;
+        if (isNested && dragRef.current) {
+          currentRailRect = dragRef.current.getBoundingClientRect();
+        }
 
         // Determine current drag direction
-        const currentDragDirection =
-          direction === 'left'
-            ? e.clientX < lastTogglePoint.current
-              ? 'expand'
-              : 'collapse'
-            : e.clientX > lastTogglePoint.current
-              ? 'expand'
-              : 'collapse';
+        const currentDragDirection = isIncreasingWidth(
+          e.clientX,
+          lastTogglePoint.current,
+        )
+          ? 'expand'
+          : 'collapse';
 
         // Update direction tracking
         if (lastDragDirection.current !== currentDragDirection) {
@@ -260,15 +316,12 @@ export function useInsetResize({
           // Handle collapsing when expanded
           if (enableAutoCollapse && onToggle && !isCollapsed) {
             // Calculate precise width based on mouse position
-            let currentDragWidth = 0;
-
-            if (direction === 'left') {
-              // For left-positioned handle (right panel)
-              currentDragWidth = window.innerWidth - e.clientX;
-            } else {
-              // For right-positioned handle (left panel)
-              currentDragWidth = e.clientX;
-            }
+            const currentDragWidth = calculateWidth(
+              e,
+              startX.current,
+              startWidth.current,
+              currentRailRect,
+            );
 
             // Determine if we should collapse based on threshold
             let shouldCollapse = false;
@@ -311,15 +364,12 @@ export function useInsetResize({
             onToggle(); // Expand
 
             // Calculate initial width based on exact mouse position
-            let initialWidth = 0;
-
-            if (direction === 'left') {
-              // For left-positioned handle (right panel)
-              initialWidth = window.innerWidth - e.clientX;
-            } else {
-              // For right-positioned handle (left panel)
-              initialWidth = e.clientX;
-            }
+            const initialWidth = calculateWidth(
+              e,
+              startX.current,
+              startWidth.current,
+              currentRailRect,
+            );
 
             // Clamp to min/max
             const clampedWidth = Math.max(
@@ -348,18 +398,13 @@ export function useInsetResize({
           return;
         }
 
-        // Calculate precise width based on mouse position
-        let newWidthPx = 0;
-
-        if (direction === 'left') {
-          // For left-positioned handle (right panel)
-          // Width increases as mouse moves left
-          newWidthPx = window.innerWidth - e.clientX;
-        } else {
-          // For right-positioned handle (left panel)
-          // Width increases as mouse moves right
-          newWidthPx = e.clientX;
-        }
+        // Calculate new width based on mouse position and drag direction
+        const newWidthPx = calculateWidth(
+          e,
+          startX.current,
+          startWidth.current,
+          currentRailRect,
+        );
 
         // Clamp width between min and max
         const clampedWidthPx = Math.max(
@@ -400,6 +445,7 @@ export function useInsetResize({
       lastToggleTime.current = 0;
       dragDistanceFromToggle.current = 0;
       dragOffset.current = 0;
+      railRect.current = null;
       setIsDraggingRail(false);
     };
 
@@ -417,7 +463,11 @@ export function useInsetResize({
     currentWidth,
     persistWidth,
     setIsDraggingRail,
-    direction,
+    minWidthPx,
+    maxWidthPx,
+    isIncreasingWidth,
+    calculateWidth,
+    isNested,
     enableAutoCollapse,
     expandThreshold,
   ]);

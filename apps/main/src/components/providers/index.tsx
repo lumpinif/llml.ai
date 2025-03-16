@@ -24,6 +24,7 @@ import { SWRConfig } from 'swr';
 import { Artifacts } from '../artifacts';
 import { ArtifactsProvider } from '../artifacts/artifacts-context';
 import { VirtualBrowserProvider } from '../artifacts/virtual-browser';
+import { ArtifactsSidebarProvider } from '../artifacts/virtual-browser/artifacts-sidebar';
 import { LayoutHeader } from '../header/layout-header';
 import { PreferencesDialogProvider } from '../preferences/preferences-dialog-provider';
 import { AppSidebar } from '../sidebar/app-sidebar';
@@ -38,6 +39,12 @@ export async function Providers({ children }: ProviderProps) {
   const cookieStore = await cookies();
   const sidebarState = cookieStore.get('sidebar:state')?.value;
   const sidebarWidth = cookieStore.get('sidebar:width')?.value;
+  const artifactsSidebarState = cookieStore.get(
+    'artifacts:sidebar:state',
+  )?.value;
+  const artifactsSidebarWidth = cookieStore.get(
+    'artifacts:sidebar:width',
+  )?.value;
 
   // Get artifacts state from cookies
   const artifactsState = cookieStore.get('artifacts:state')?.value;
@@ -48,8 +55,12 @@ export async function Providers({ children }: ProviderProps) {
   const callToUpdateCardState = await getCallToUpdateCardState();
 
   let defaultOpen = true;
+  let defaultArtifactsSidebarOpen = true;
   if (sidebarState) {
     defaultOpen = sidebarState === 'true';
+  }
+  if (artifactsSidebarState) {
+    defaultArtifactsSidebarOpen = artifactsSidebarState === 'true';
   }
 
   let defaultVisible = false;
@@ -93,17 +104,22 @@ export async function Providers({ children }: ProviderProps) {
                   defaultVisible={defaultVisible}
                   defaultWidth={artifactsWidth}
                 >
-                  <VirtualBrowserProvider>
-                    <AppSidebar
-                      initialChatHistory={userChatHistory}
-                      userProfileWithActiveSub={userProfileWithActiveSub}
-                    />
-                    <SidebarInset className="overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
-                      <LayoutHeader />
-                      {children}
-                    </SidebarInset>
-                    <Artifacts />
-                  </VirtualBrowserProvider>
+                  <ArtifactsSidebarProvider
+                    defaultOpen={defaultArtifactsSidebarOpen}
+                    defaultWidth={artifactsSidebarWidth}
+                  >
+                    <VirtualBrowserProvider>
+                      <AppSidebar
+                        initialChatHistory={userChatHistory}
+                        userProfileWithActiveSub={userProfileWithActiveSub}
+                      />
+                      <SidebarInset className="overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
+                        <LayoutHeader />
+                        {children}
+                      </SidebarInset>
+                      <Artifacts />
+                    </VirtualBrowserProvider>
+                  </ArtifactsSidebarProvider>
                 </ArtifactsProvider>
               </PreferencesDialogProvider>
             </OptInCardsProvider>
