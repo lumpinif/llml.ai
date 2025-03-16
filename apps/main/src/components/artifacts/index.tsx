@@ -10,7 +10,7 @@ import { useArtifacts } from './artifacts-context';
 import { VirtualBrowser } from './virtual-browser';
 
 // Create a motion component from SidebarInset
-const MotionSidebarInset = motion(SidebarInset);
+const MotionSidebarInset = motion.create(SidebarInset);
 
 // Constants for min/max width
 const MIN_ARTIFACTS_WIDTH = '40rem';
