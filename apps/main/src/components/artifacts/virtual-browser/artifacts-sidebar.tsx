@@ -2,7 +2,7 @@
 
 import { Slot } from '@radix-ui/react-slot';
 import { type VariantProps, cva } from 'class-variance-authority';
-import { PanelLeft } from 'lucide-react';
+import { PanelLeftClose } from 'lucide-react';
 import * as React from 'react';
 
 import { Button } from '@llml/ui/components/ui/button';
@@ -23,8 +23,7 @@ import {
 } from '@llml/ui/components/ui/tooltip';
 import { useInsetResize } from '@llml/ui/hooks/use-inset-resize';
 import { useIsMobile } from '@llml/ui/hooks/use-mobile';
-import { cn } from '@llml/ui/lib/utils';
-import { mergeButtonRefs } from '@llml/ui/lib/utils';
+import { cn, mergeButtonRefs } from '@llml/ui/lib/utils';
 
 const SIDEBAR_COOKIE_NAME = 'artifacts:sidebar:state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -322,8 +321,8 @@ ArtifactsSidebar.displayName = 'Sidebar';
 
 const ArtifactsSidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
-  React.ComponentProps<typeof Button>
->(({ className, onClick, ...props }, ref) => {
+  React.ComponentProps<typeof Button> & { icon?: React.ReactNode }
+>(({ className, onClick, icon, ...props }, ref) => {
   const { toggleSidebar } = useArtifactsSidebar();
 
   return (
@@ -332,14 +331,17 @@ const ArtifactsSidebarTrigger = React.forwardRef<
       data-sidebar="trigger"
       variant="ghost"
       size="icon"
-      className={cn('h-7 w-7', className)}
+      className={cn(
+        'h-7 w-7 text-muted-foreground transition-all duration-200 ease-out hover:bg-background hover:text-foreground',
+        className,
+      )}
       onClick={(event) => {
         onClick?.(event);
         toggleSidebar();
       }}
       {...props}
     >
-      <PanelLeft />
+      {icon || <PanelLeftClose />}
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   );
@@ -351,11 +353,18 @@ const ArtifactsSidebarRail = React.forwardRef<
   React.ComponentProps<'button'> & {
     //* new prop for enabling drag
     enableDrag?: boolean;
+    enableToggle?: boolean;
     enableAutoCollapse?: boolean;
   }
 >(
   (
-    { className, enableDrag = true, enableAutoCollapse = false, ...props },
+    {
+      className,
+      enableDrag = true,
+      enableToggle = true,
+      enableAutoCollapse = true,
+      ...props
+    },
     ref,
   ) => {
     const { toggleSidebar, setWidth, state, width, setIsDraggingRail } =
@@ -364,6 +373,7 @@ const ArtifactsSidebarRail = React.forwardRef<
     const { dragRef, handleMouseDown } = useInsetResize({
       direction: 'right',
       enableDrag,
+      enableToggle,
       enableAutoCollapse,
       onResize: setWidth,
       onToggle: toggleSidebar,
@@ -388,12 +398,11 @@ const ArtifactsSidebarRail = React.forwardRef<
         //* updated ref to use combinedRef
         ref={combinedRef}
         data-sidebar="rail"
+        data-enabletoggle={enableToggle}
         aria-label="Toggle Sidebar"
         tabIndex={-1}
-        // onClick={toggleSidebar}
-        //* replace onClick with onMouseDown
         onMouseDown={handleMouseDown}
-        title="Toggle Sidebar"
+        title="Drag to resize"
         className={cn(
           '-translate-x-1/2 group-data-[side=left]:-right-4 absolute inset-y-0 z-20 hidden w-4 transition-all ease-out after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border group-data-[side=right]:left-0 sm:flex',
           '[[data-side=left]_&]:cursor-w-resize [[data-side=right]_&]:cursor-e-resize',

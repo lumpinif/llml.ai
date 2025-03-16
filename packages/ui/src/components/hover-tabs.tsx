@@ -13,10 +13,16 @@ const tabs = [
 ];
 
 interface TabsProps {
+  className?: string;
+  children: React.ReactNode;
   variant?: 'vertical' | 'horizontal';
 }
 
-export function Tabs({ variant = 'horizontal' }: TabsProps) {
+export function HoverTabs({
+  className,
+  children,
+  variant = 'horizontal',
+}: TabsProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [hoverStyle, setHoverStyle] = useState({});
@@ -95,11 +101,13 @@ export function Tabs({ variant = 'horizontal' }: TabsProps) {
 
   return (
     <div
-      className={`relative flex w-full ${
+      className={cn(
+        'relative flex w-full border-none shadow-none',
         variant === 'horizontal'
           ? 'items-center justify-center'
-          : 'flex-col items-start'
-      } border-none shadow-none`}
+          : 'flex-col items-start',
+        className,
+      )}
     >
       <div className="p-0">
         <div className="relative">
@@ -136,7 +144,7 @@ export function Tabs({ variant = 'horizontal' }: TabsProps) {
                 : 'flex-col items-start space-y-2'
             }`}
           >
-            {tabs.map((tab, index) => (
+            {/* {tabs.map((tab, index) => (
               <button
                 type="button"
                 key={index}
@@ -164,10 +172,56 @@ export function Tabs({ variant = 'horizontal' }: TabsProps) {
                   {tab}
                 </div>
               </button>
-            ))}
+            ))} */}
+            {children}
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+export function HoverTab({
+  children,
+  index,
+  variant = 'horizontal',
+  activeIndex,
+  setActiveIndex,
+  setHoveredIndex,
+  setTabRef,
+}: {
+  children: React.ReactNode;
+  index: number;
+  variant?: 'vertical' | 'horizontal';
+  activeIndex: number;
+  setActiveIndex: (index: number) => void;
+  setHoveredIndex: (index: number | null) => void;
+  setTabRef: (el: HTMLDivElement | null, index: number) => void;
+}) {
+  return (
+    <button
+      type="button"
+      ref={(el) => setTabRef(el as unknown as HTMLDivElement, index)}
+      className={`${
+        variant === 'horizontal' ? 'h-[30px]' : 'w-full text-left'
+      } cursor-pointer rounded-[6px] bg-transparent px-3 py-2 transition-colors duration-300 ${
+        index === activeIndex ? 'text-primary' : 'text-muted-foreground'
+      }`}
+      onMouseEnter={() => setHoveredIndex(index)}
+      onMouseLeave={() => setHoveredIndex(null)}
+      onClick={() => setActiveIndex(index)}
+      aria-selected={index === activeIndex}
+      role="tab"
+    >
+      <div
+        className={`flex ${
+          variant === 'horizontal'
+            ? 'h-full items-center justify-center'
+            : 'items-start justify-start'
+        } whitespace-nowrap text-normal leading-5`}
+      >
+        {children}
+      </div>
+    </button>
   );
 }

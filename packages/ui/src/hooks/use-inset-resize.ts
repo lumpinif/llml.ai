@@ -82,6 +82,11 @@ export interface UseInsetResizeProps {
    * Whether this is a nested sidebar (not at the edge of the screen)
    */
   isNested?: boolean;
+
+  /**
+   * Whether to enable toggle functionality
+   */
+  enableToggle?: boolean;
 }
 
 interface WidthUnit {
@@ -126,6 +131,7 @@ export function useInsetResize({
   isCollapsed = false,
   minResizeWidth = '14rem',
   maxResizeWidth = '24rem',
+  enableToggle = true,
   enableAutoCollapse = true,
   autoCollapseThreshold = 1.5, // Default to collapsing at minWidth + 50%
   expandThreshold = 0.2,
@@ -429,7 +435,7 @@ export function useInsetResize({
       if (!isInteractingWithRail.current) return;
 
       // Handle click (not drag) behavior
-      if (!isDragging.current && onToggle) {
+      if (!isDragging.current && onToggle && enableToggle) {
         onToggle();
       }
 
@@ -470,6 +476,7 @@ export function useInsetResize({
     isNested,
     enableAutoCollapse,
     expandThreshold,
+    enableToggle,
   ]);
 
   return {

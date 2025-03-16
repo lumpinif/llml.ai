@@ -8,6 +8,11 @@ import {
 } from '@llml/ui/components/ui/collapsible';
 
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@llml/ui/components/ui/tooltip';
+import {
   ArtifactsSidebar,
   ArtifactsSidebarContent,
   ArtifactsSidebarGroup,
@@ -19,6 +24,7 @@ import {
   ArtifactsSidebarMenuItem,
   ArtifactsSidebarMenuSub,
   ArtifactsSidebarRail,
+  ArtifactsSidebarTrigger,
 } from './artifacts-sidebar';
 
 // This is sample data.
@@ -70,9 +76,19 @@ export function BrowserSidebar({
 }: React.ComponentProps<typeof ArtifactsSidebar>) {
   return (
     <ArtifactsSidebar {...props}>
-      <ArtifactsSidebarContent>
+      <ArtifactsSidebarContent className="bg-background">
         <ArtifactsSidebarGroup>
-          <ArtifactsSidebarGroupLabel>Changes</ArtifactsSidebarGroupLabel>
+          <ArtifactsSidebarGroupLabel className="flex items-center justify-between pr-0">
+            <span className="select-none font-medium text-xs">Browser</span>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <ArtifactsSidebarTrigger />
+              </TooltipTrigger>
+              <TooltipContent side="left">
+                <span>Close Browser Sidebar</span>
+              </TooltipContent>
+            </Tooltip>
+          </ArtifactsSidebarGroupLabel>
           <ArtifactsSidebarGroupContent>
             <ArtifactsSidebarMenu>
               {data.changes.map((item, index) => (
