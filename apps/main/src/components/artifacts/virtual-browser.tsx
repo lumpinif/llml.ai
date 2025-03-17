@@ -21,7 +21,6 @@ import { ExternalLink, PanelLeftOpen, RefreshCwIcon, X } from 'lucide-react';
 import { createContext, useContext, useState } from 'react';
 import { useArtifacts } from './artifacts-context';
 import {
-  ArtifactsSidebarInset,
   ArtifactsSidebarTrigger,
   useArtifactsSidebar,
 } from './virtual-browser/artifacts-sidebar';
