@@ -30,10 +30,7 @@ export function NavHeader() {
                       <span>
                         Toggle Sidebar{' '}
                         <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                          Ctrl
-                        </kbd>{' '}
-                        <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                          Space
+                          Ctrl + Space
                         </kbd>
                       </span>
                     ),
@@ -70,10 +67,7 @@ export function NavHeader() {
                     <span>
                       Toggle Sidebar{' '}
                       <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                        Ctrl
-                      </kbd>{' '}
-                      <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                        Space
+                        Ctrl + Space
                       </kbd>
                     </span>
                   </TooltipContent>

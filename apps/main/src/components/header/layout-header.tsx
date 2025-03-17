@@ -80,10 +80,7 @@ export function LayoutHeader() {
               <span>
                 Open Browser{' '}
                 <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                  Ctrl
-                </kbd>{' '}
-                <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                  B
+                  Ctrl + B
                 </kbd>
               </span>
             </TooltipContent>

@@ -85,7 +85,12 @@ export function BrowserSidebar({
                 <ArtifactsSidebarTrigger />
               </TooltipTrigger>
               <TooltipContent side="left">
-                <span>Close Browser Sidebar</span>
+                <span>
+                  Close Browser Sidebar{' '}
+                  <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                    Ctrl + /
+                  </kbd>
+                </span>
               </TooltipContent>
             </Tooltip>
           </ArtifactsSidebarGroupLabel>

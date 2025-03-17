@@ -122,54 +122,58 @@ export function VirtualBrowser() {
   return (
     <div className="flex size-full">
       <BrowserSidebar />
-      <ArtifactsSidebarInset>
-        <Tabs
-          defaultValue="content"
-          value={activeTab}
-          onValueChange={setActiveTab}
-          className="relative flex size-full flex-col overflow-hidden bg-background"
-        >
-          {/* Browser header */}
-          <div className="flex items-center justify-between gap-x-2 border-b p-2">
-            {/* Browser tabs triggers */}
-            {browsePostResponse && (
-              <div className="flex items-center gap-x-2">
-                {state === 'collapsed' && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <ArtifactsSidebarTrigger icon={<PanelLeftOpen />} />
-                    </TooltipTrigger>
-                    <TooltipContent side="left">
-                      <span>Open Browser Sidebar</span>
-                    </TooltipContent>
-                  </Tooltip>
-                )}
+      <Tabs
+        defaultValue="content"
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="relative flex size-full flex-col overflow-hidden bg-background"
+      >
+        {/* Browser header */}
+        <div className="flex items-center justify-between gap-x-2 border-b p-2">
+          {/* Browser tabs triggers */}
+          {browsePostResponse && (
+            <div className="flex items-center gap-x-2">
+              {state === 'collapsed' && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <ArtifactsSidebarTrigger icon={<PanelLeftOpen />} />
+                  </TooltipTrigger>
+                  <TooltipContent side="left">
+                    <span>
+                      Open Browser Sidebar{' '}
+                      <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                        Ctrl + /
+                      </kbd>
+                    </span>
+                  </TooltipContent>
+                </Tooltip>
+              )}
 
-                <TabsList className="w-fit bg-background">
-                  <TabsTrigger
-                    value="content"
-                    className="rounded-sm data-[state=active]:bg-accent"
-                  >
-                    Markdown
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="raw"
-                    className="rounded-sm data-[state=active]:bg-accent"
-                  >
-                    Raw Data
-                  </TabsTrigger>
-                  {browsePostResponse?.failed &&
-                    browsePostResponse.failed.length > 0 && (
-                      <TabsTrigger value="errors">
-                        Errors ({browsePostResponse.failed.length})
-                      </TabsTrigger>
-                    )}
-                </TabsList>
-              </div>
-            )}
+              <TabsList className="w-fit bg-background">
+                <TabsTrigger
+                  value="content"
+                  className="rounded-sm data-[state=active]:bg-accent"
+                >
+                  Markdown
+                </TabsTrigger>
+                <TabsTrigger
+                  value="raw"
+                  className="rounded-sm data-[state=active]:bg-accent"
+                >
+                  Raw Data
+                </TabsTrigger>
+                {browsePostResponse?.failed &&
+                  browsePostResponse.failed.length > 0 && (
+                    <TabsTrigger value="errors">
+                      Errors ({browsePostResponse.failed.length})
+                    </TabsTrigger>
+                  )}
+              </TabsList>
+            </div>
+          )}
 
-            {/* Browser title */}
-            {/* <div className="flex flex-1 items-center gap-x-2">
+          {/* Browser title */}
+          {/* <div className="flex flex-1 items-center gap-x-2">
               {metadata.favicon && (
                 <img
                   src={metadata.favicon}
@@ -185,156 +189,150 @@ export function VirtualBrowser() {
               </span>
             </div> */}
 
-            {/* Browser collapse toggle */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={toggleVisibility}
-                  className="group size-8 text-muted-foreground hover:text-foreground"
-                >
-                  <X className="size-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent align="end">
-                <span>
-                  Close Browser{' '}
-                  <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                    Ctrl
-                  </kbd>{' '}
-                  <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                    B
-                  </kbd>
-                </span>
-              </TooltipContent>
-            </Tooltip>
-          </div>
-
-          {/* Address bar */}
-          {url && (
-            <div className="flex items-center justify-between gap-x-2 border-b bg-background p-2">
-              {/* Refetch button */}
-
-              <Button variant="ghost" size="icon" className="group size-8">
-                <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
-              </Button>
-
-              {/* URL input */}
-
-              <Input
-                readOnly
-                value={url}
-                className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 text-muted-foreground text-sm focus-visible:ring-0"
-              />
-
-              <Button variant="ghost" size="icon" className="size-8" asChild>
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Open in new tab"
-                >
-                  <ExternalLink className="size-4" />
-                </a>
-              </Button>
-            </div>
-          )}
-
-          {!browsePostResponse && (
-            <div className="flex h-full flex-col items-center justify-center p-8">
-              <h3 className="mb-4 font-medium text-lg">
-                No content to display
-              </h3>
-              <p className="mb-6 text-muted-foreground">
-                Visit the URL preview page to crawl a website or ask llml
-                chatbot to crawl.
-              </p>
-              <Button variant="default" className="w-full max-w-sm">
-                Ask llml chatbot to browse
-              </Button>
-            </div>
-          )}
-
-          {/* Browser content */}
-          <ScrollArea className="flex-1">
-            <>
-              <TabsContent
-                value="content"
-                className="container flex size-full justify-center focus-visible:outline-none focus-visible:ring-0"
+          {/* Browser collapse toggle */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleVisibility}
+                className="group size-8 text-muted-foreground hover:text-foreground"
               >
-                {markdown ? (
-                  <div className="flex flex-col gap-2 py-10">
-                    <MarkdownContent
-                      content={markdown}
-                      id="virtual-browser-content"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex h-40 items-center justify-center text-pretty text-muted-foreground">
-                    No markdown content available
-                  </div>
-                )}
-              </TabsContent>
-              <TabsContent
-                value="raw"
-                className="p-4 focus-visible:outline-none focus-visible:ring-0"
-              >
-                <Card>
-                  <CardHeader className="py-4">
-                    <h3 className="font-medium text-sm">Raw Response Data</h3>
-                  </CardHeader>
-                  <CardContent>
-                    <pre className="overflow-x-auto whitespace-pre-wrap rounded-md p-4 text-xs">
-                      {JSON.stringify(browsePostResponse, null, 2)}
-                    </pre>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-              {browsePostResponse?.failed &&
-                browsePostResponse?.failed?.length > 0 && (
-                  <TabsContent
-                    value="errors"
-                    className="p-4 focus-visible:outline-none focus-visible:ring-0"
-                  >
-                    <Card className="border-destructive/50">
-                      <CardHeader className="py-2">
-                        <h3 className="font-medium text-destructive text-sm">
-                          Crawling Errors
-                        </h3>
-                      </CardHeader>
-                      <CardContent>
-                        <ul className="space-y-2">
-                          {browsePostResponse.failed.map((failure, index) => (
-                            <li key={index} className="text-sm">
-                              <div className="font-medium">{failure.url}</div>
-                              <div className="mt-1 text-destructive text-xs">
-                                {failure.error}
-                              </div>
-                            </li>
-                          ))}
-                        </ul>
-                      </CardContent>
-                    </Card>
-                  </TabsContent>
-                )}
-            </>
-          </ScrollArea>
+                <X className="size-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent align="end">
+              <span>
+                Close Browser{' '}
+                <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                  Ctrl + B
+                </kbd>
+              </span>
+            </TooltipContent>
+          </Tooltip>
+        </div>
 
-          {/* Status bar */}
-          <div className="flex items-center justify-between border-t px-4 py-1 text-muted-foreground text-xs">
-            <div>
-              {browsePostResponse
-                ? `Crawled in ${browsePostResponse.requestDuration || 'unknown time'}`
-                : 'Ready'}
-            </div>
-            <div>
-              {browsePostResponse?.successful.length || 0} successful,{' '}
-              {browsePostResponse?.failed.length || 0} failed
-            </div>
+        {/* Address bar */}
+        {url && (
+          <div className="flex items-center justify-between gap-x-2 border-b bg-background p-2">
+            {/* Refetch button */}
+
+            <Button variant="ghost" size="icon" className="group size-8">
+              <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
+            </Button>
+
+            {/* URL input */}
+
+            <Input
+              readOnly
+              value={url}
+              className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 text-muted-foreground text-sm focus-visible:ring-0"
+            />
+
+            <Button variant="ghost" size="icon" className="size-8" asChild>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open in new tab"
+              >
+                <ExternalLink className="size-4" />
+              </a>
+            </Button>
           </div>
-        </Tabs>
-      </ArtifactsSidebarInset>
+        )}
+
+        {!browsePostResponse && (
+          <div className="flex h-full flex-col items-center justify-center p-8">
+            <h3 className="mb-4 font-medium text-lg">No content to display</h3>
+            <p className="mb-6 text-muted-foreground">
+              Visit the URL preview page to crawl a website or ask llml chatbot
+              to crawl.
+            </p>
+            <Button variant="default" className="w-full max-w-sm">
+              Ask llml chatbot to browse
+            </Button>
+          </div>
+        )}
+
+        {/* Browser content */}
+        <ScrollArea className="flex-1">
+          <>
+            <TabsContent
+              value="content"
+              className="container flex size-full justify-center focus-visible:outline-none focus-visible:ring-0"
+            >
+              {markdown ? (
+                <div className="flex flex-col gap-2 py-10">
+                  <MarkdownContent
+                    content={markdown}
+                    id="virtual-browser-content"
+                  />
+                </div>
+              ) : (
+                <div className="flex h-40 items-center justify-center text-pretty text-muted-foreground">
+                  No markdown content available
+                </div>
+              )}
+            </TabsContent>
+            <TabsContent
+              value="raw"
+              className="p-4 focus-visible:outline-none focus-visible:ring-0"
+            >
+              <Card>
+                <CardHeader className="py-4">
+                  <h3 className="font-medium text-sm">Raw Response Data</h3>
+                </CardHeader>
+                <CardContent>
+                  <pre className="overflow-x-auto whitespace-pre-wrap rounded-md p-4 text-xs">
+                    {JSON.stringify(browsePostResponse, null, 2)}
+                  </pre>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            {browsePostResponse?.failed &&
+              browsePostResponse?.failed?.length > 0 && (
+                <TabsContent
+                  value="errors"
+                  className="p-4 focus-visible:outline-none focus-visible:ring-0"
+                >
+                  <Card className="border-destructive/50">
+                    <CardHeader className="py-2">
+                      <h3 className="font-medium text-destructive text-sm">
+                        Crawling Errors
+                      </h3>
+                    </CardHeader>
+                    <CardContent>
+                      <ul className="space-y-2">
+                        {browsePostResponse.failed.map((failure, index) => (
+                          <li key={index} className="text-sm">
+                            <div className="font-medium">{failure.url}</div>
+                            <div className="mt-1 text-destructive text-xs">
+                              {failure.error}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              )}
+          </>
+        </ScrollArea>
+
+        {/* Status bar */}
+        <div className="flex items-center justify-between border-t px-4 py-1 text-muted-foreground text-xs">
+          <div>
+            {browsePostResponse
+              ? `Crawled in ${browsePostResponse.requestDuration || 'unknown time'}`
+              : 'Ready'}
+          </div>
+          <div>
+            {browsePostResponse?.successful.length || 0} successful,{' '}
+            {browsePostResponse?.failed.length || 0} failed
+          </div>
+        </div>
+      </Tabs>
     </div>
   );
 }
