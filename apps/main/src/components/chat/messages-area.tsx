@@ -1,4 +1,3 @@
-import type { CrawlResult } from '@llml/api-types';
 import {
   ChatMessage,
   ChatMessageContent,
@@ -12,11 +11,7 @@ import type { UIMessage } from 'ai';
 import equal from 'fast-deep-equal';
 import { memo } from 'react';
 
-import type {
-  BrowseErrorResponse,
-  BrowsePostResponse,
-  BrowseSuccessfulResponse,
-} from '@/types/browse/types';
+import type { BrowsePostResponse } from '@/types/browse/types';
 import type { MapPostResponse } from '@/types/map/types';
 import type { ComponentPropsWithoutRef } from 'react';
 import { BrowseResponse } from './browse-response';
