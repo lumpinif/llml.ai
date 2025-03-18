@@ -222,14 +222,11 @@ export function Chat({
       className={className}
     >
       <div className="mx-auto w-full max-w-2xl px-2 pb-2 2xl:max-w-4xl">
-        {/* Developing result */}
-        <div className="max-h-60 scroll-my-px overflow-auto scroll-smooth text-wrap border bg-background-subtle p-1 text-sm">
-          <pre>Chat ID: {JSON.stringify(chatId)}</pre>
-          <pre>data: {JSON.stringify(data, null, 2)}</pre>
-          <pre className="text-wrap p-1">
-            messages: {JSON.stringify(messages, null, 2)}
-          </pre>
-        </div>
+        {/* Developing debugging tool */}
+        <textarea
+          defaultValue={JSON.stringify({ chatId, data, messages }, null, 2)}
+          className="fixed bottom-36 max-h-[70rem] w-full max-w-4xl scroll-my-px overflow-auto scroll-smooth text-wrap border bg-background-subtle/60 p-2 text-sm backdrop-blur-md"
+        />
 
         {!user_id && showAnonymousWarning && (
           <div className="mb-4 flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 text-sm dark:border-amber-800/30 dark:bg-amber-900/20 dark:text-amber-200">

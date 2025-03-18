@@ -7,20 +7,20 @@ import {
 } from '@llml/ui/components/chat/chat-message';
 import { ChatMessageArea } from '@llml/ui/components/chat/chat-message-area';
 import { LoadingTextShimmer } from '@llml/ui/components/chat/loading-text-shimmer';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@llml/ui/components/ui/card';
 import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import equal from 'fast-deep-equal';
 import { memo } from 'react';
 
+import type {
+  BrowseErrorResponse,
+  BrowsePostResponse,
+  BrowseSuccessfulResponse,
+} from '@/types/browse/types';
+import type { MapPostResponse } from '@/types/map/types';
 import type { ComponentPropsWithoutRef } from 'react';
+import { BrowseResponse } from './browse-response';
+import { MapResponse } from './map-response';
 
 interface MessagesAreaProps extends ComponentPropsWithoutRef<'div'> {
   messages: Array<UIMessage>;
@@ -59,71 +59,52 @@ export const PureMessagesArea = ({
                   id={message.id}
                   content={message.content}
                 >
-                  {/* <ChatMessageAvatar isLoading={showLoading} /> */}
                   <ChatMessageContent
                     isStreaming={showLoading}
                     reasoning={reasoning}
                     content={message.content}
                     messageRole={message.role}
                   >
-                    {message.parts.map((part) => {
+                    {message.parts?.map((part) => {
                       if (
                         part.type === 'tool-invocation' &&
                         part.toolInvocation.state === 'result'
                       ) {
                         if (!part.toolInvocation?.result) return null;
-                        if (part.toolInvocation.toolName === 'LLMLCrawlTool') {
-                          const result: CrawlResult =
-                            part.toolInvocation.result?.result ?? null;
-                          if (
-                            !result ||
-                            !result?.url ||
-                            !result?.completedTimestamp
-                          )
-                            return null;
+
+                        // Handle LLMLBrowseTool responses
+                        if (part.toolInvocation.toolName === 'LLMLBrowseTool') {
+                          const result = part.toolInvocation
+                            .result as BrowsePostResponse;
+                          if (!result) return null;
+
                           return (
-                            <Card
+                            <div
                               key={part.toolInvocation.toolCallId}
-                              className="max-w-md border bg-background-subtle"
+                              className="my-2 space-y-2"
                             >
-                              {/* {JSON.stringify(
-                                                          part.toolInvocation.state === 'result'
-                                                            ? part.toolInvocation.result.result.content
-                                                            : part.toolInvocation,
-                                                          null,
-                                                          2,
-                                                        )} */}
-                              <CardHeader>
-                                <CardTitle>
-                                  {' '}
-                                  <a
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-xl underline-offset-4 transition-all duration-200 ease-out hover:underline hover:opacity-80"
-                                    href={result.url}
-                                  >
-                                    {result.url}
-                                  </a>
-                                </CardTitle>
-                              </CardHeader>
-                              <CardContent>
-                                {result?.metadata?.title}
-                                <CardDescription>
-                                  {result?.metadata?.description}
-                                </CardDescription>
-                              </CardContent>
-                              <CardFooter>
-                                <div className="text-muted-foreground">
-                                  crawled at{' '}
-                                  {new Date(
-                                    result.completedTimestamp,
-                                  ).toLocaleString()}
-                                </div>
-                              </CardFooter>
-                            </Card>
+                              <BrowseResponse response={result} />
+                            </div>
+                          );
+                        }
+
+                        // Handle LLMLMapTool responses
+                        if (part.toolInvocation.toolName === 'LLMLMapTool') {
+                          const result = part.toolInvocation
+                            .result as MapPostResponse;
+                          if (!result) return null;
+
+                          return (
+                            <div
+                              key={part.toolInvocation.toolCallId}
+                              className="my-2"
+                            >
+                              <MapResponse response={result} />
+                            </div>
                           );
                         }
                       }
+                      return null;
                     })}
                     {!isStreaming &&
                       !isToolCall &&

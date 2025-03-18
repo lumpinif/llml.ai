@@ -84,24 +84,20 @@ export const LLMLBrowseTool = ({ dataStream }: LLMLCrawlToolProps) =>
         const failedResults = result.failed;
         const requestDuration = result.requestDuration;
 
-        if (!result.successful) {
-          throw new Error(
-            `All Browse jobs failed: ${JSON.stringify(failedResults)}`,
-          );
-        }
+        // ?? CHECK IF WE NEED THIS
+        // if (!result.successful) {
+        //   // throw new Error(
+        //   //   `All Browse jobs failed: ${JSON.stringify(failedResults)}`,
+        //   // );
+        //   return result
+        // }
 
         dataStream.writeData({
           type: 'finish',
           content: 'Browse job completed successfully',
         });
 
-        return {
-          // jobId: result.jobId,
-          // status: result.status,
-          requestDuration,
-          successfulResult: successfulResults,
-          failedResult: failedResults,
-        };
+        return result;
       } catch (error) {
         console.error('Browse tool error:', error);
         return null;

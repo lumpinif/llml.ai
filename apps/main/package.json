@@ -30,7 +30,7 @@
     "@llml/utils": "workspace:*",
     "@number-flow/react": "^0.5.5",
     "@vercel/functions": "^2.0.0",
-    "ai": "^4.1.46",
+    "ai": "^4.1.61",
     "date-fns": "^4.1.0",
     "dub": "^0.57.0",
     "eslint-config-next": "^15.2.0",

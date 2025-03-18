@@ -61,7 +61,9 @@ export const LLMLMapTool = ({ dataStream }: LLMLMapToolProps) =>
             type: 'error',
             content: result.error,
           });
-          throw new Error(`Map job failed: ${result.error}`);
+          // ? should we return the failed response instead of throwing error
+          // throw new Error(`Map job failed: ${result.error}`);
+          return result;
         }
 
         dataStream.writeData({
@@ -69,10 +71,7 @@ export const LLMLMapTool = ({ dataStream }: LLMLMapToolProps) =>
           content: 'Map job completed successfully',
         });
 
-        return {
-          requestDuration: result.requestDuration,
-          siteMap: result.data,
-        };
+        return result;
       } catch (error) {
         console.error('Map tool error:', error);
         return null;

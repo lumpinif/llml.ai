@@ -11,7 +11,7 @@ import {
 
 export type BrowsePostResponse = {
   requestDuration: string;
-  successful: Array<BrowseResponse>;
+  successful: Array<BrowseSuccessfulResponse>;
   failed: Array<BrowseErrorResponse>;
 };
 
@@ -21,7 +21,7 @@ export type BrowseErrorResponse = {
   error: string;
 };
 
-export interface BrowseResponse {
+export interface BrowseSuccessfulResponse {
   success: boolean;
   url: string;
   status?: number;
