@@ -121,7 +121,7 @@ function organizeUrlsByDomain(
   return domains;
 }
 
-const dummyBrowseResponses = {
+const realBrowseResponses: BrowsePostResponse = {
   requestDuration: '4.71s',
   successful: [
     {
@@ -193,7 +193,7 @@ const dummyBrowseResponses = {
   failed: [],
 };
 
-const dummyMapResponses: MapResponse = {
+const realMapResponses: MapResponse = {
   requestDuration: '384.00ms',
   status: 'success',
   data: {
@@ -379,8 +379,8 @@ export function BrowserSidebar({
     setActiveUrl,
   } = useVirtualBrowser();
 
-  const browseResponses = dummyBrowseResponses;
-  const mapResponses = dummyMapResponses;
+  const browseResponses = realBrowseResponses;
+  const mapResponses = realMapResponses;
 
   // Organize URLs by domain
   const domains = useMemo(() => {
