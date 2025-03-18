@@ -115,6 +115,7 @@ function URLNodeItem({ node }: URLNodeItemProps) {
               <ArtifactsSidebarMenuButton
                 title={title}
                 onClick={handleNodeClick}
+                isActive={activeUrl === node.url}
               >
                 <ChevronRight className="transition-transform" />
                 {node.depth === 0 && favicon ? (
@@ -140,6 +141,7 @@ function URLNodeItem({ node }: URLNodeItemProps) {
         ) : (
           <ArtifactsSidebarMenuButton
             title={title}
+            isActive={activeUrl === node.url}
             onClick={() => setActiveUrl(node.url)}
           >
             {favicon ? (
