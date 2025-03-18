@@ -1,7 +1,7 @@
+import { type MapPostResponse, mapOptionsSchema } from '@/types/map/types';
 // import { getUserCached } from '@llml/supabase/queries';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { mapOptionsSchema, type MapResponse } from '@/types/map/types';
 
 /**
  * POST handler for the map endpoint
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
       throw new Error(`Map request failed: ${response.statusText}`);
     }
 
-    const data: MapResponse = await response.json();
+    const data: MapPostResponse = await response.json();
     return NextResponse.json(data, { status: 200 });
   } catch (error) {
     if (error instanceof z.ZodError) {

@@ -1,4 +1,3 @@
-import type { MapResponse } from '@/types/map/types';
 import { MarkdownContent } from '@llml/ui/components/chat/markdown-content';
 import { Card, CardContent, CardHeader } from '@llml/ui/components/ui/card';
 import { ScrollArea } from '@llml/ui/components/ui/scroll-area';
@@ -9,7 +8,7 @@ import {
   TabsTrigger,
 } from '@llml/ui/components/ui/tabs';
 import { useState } from 'react';
-import { useVirtualBrowser } from '../virtual-browser';
+import { useVirtualBrowser } from './virtual-browser';
 
 interface BrowserContentProps {
   activeUrl: string | null;
@@ -17,22 +16,22 @@ interface BrowserContentProps {
 
 export function BrowserContent({ activeUrl }: BrowserContentProps) {
   const [activeTab, setActiveTab] = useState('content');
-  const { browseResponses, mapResponses } = useVirtualBrowser();
+  const { getNodeByUrl } = useVirtualBrowser();
 
-  const browseResponse = activeUrl ? browseResponses[activeUrl] : null;
-  const mapResponse = activeUrl
-    ? (mapResponses[activeUrl] as MapResponse)
-    : null;
+  // Get the active node from the URL tree
+  const activeNode = activeUrl ? getNodeByUrl(activeUrl) : undefined;
 
   // Extract content from browse response
+  const browseResponse = activeNode?.browsePostResponse;
   const markdown = browseResponse?.successful?.[0]?.data?.markdown || '';
-  const metadata = browseResponse?.successful?.[0]?.data?.metadata || {};
+  const metadata = activeNode?.metadata || {};
 
   // Extract content from map response
+  const mapResponse = activeNode?.mapPostResponse;
   const hasSiteMap = mapResponse?.status === 'success' && !!mapResponse.data;
   const siteMapData = hasSiteMap ? mapResponse.data : null;
 
-  if (!activeUrl) {
+  if (!activeUrl || !activeNode) {
     return (
       <div className="flex h-full flex-col items-center justify-center p-8">
         <h3 className="mb-4 font-medium text-lg">No content to display</h3>
@@ -47,7 +46,7 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
     <Tabs
       value={activeTab}
       onValueChange={setActiveTab}
-      className="flex-1 overflow-hidden"
+      className="flex h-full flex-col"
     >
       <TabsList className="w-fit bg-background">
         <TabsTrigger
@@ -64,7 +63,7 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
             Site Map
           </TabsTrigger>
         )}
-        {siteMapData?.metadata && (
+        {metadata && Object.keys(metadata).length > 0 && (
           <TabsTrigger
             value="metadata"
             className="rounded-sm data-[state=active]:bg-accent"
@@ -174,7 +173,7 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
                       <h4 className="font-medium text-sm">Skipped URLs</h4>
                       {siteMapData.skippedUrls.internal && (
                         <div>
-                          <h5 className="font-medium text-xs mt-2">Internal</h5>
+                          <h5 className="mt-2 font-medium text-xs">Internal</h5>
                           <ul className="list-disc pl-5 text-sm">
                             {siteMapData.skippedUrls.internal.map(
                               (item, index) => (
@@ -206,21 +205,28 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
                           </ul>
                         </div>
                       )}
-                      {siteMapData.skippedUrls.media?.images && (
+                      {siteMapData.skippedUrls.media && (
                         <div>
-                          <h5 className="font-medium text-xs mt-2">Images</h5>
-                          <ul className="list-disc pl-5 text-sm">
-                            {siteMapData.skippedUrls.media.images.map(
-                              (item, index) => (
-                                <li key={index} className="text-xs">
-                                  {item.url}{' '}
-                                  <span className="text-muted-foreground">
-                                    ({item.reason})
-                                  </span>
-                                </li>
-                              ),
-                            )}
-                          </ul>
+                          <h5 className="mt-2 font-medium text-xs">Media</h5>
+                          {siteMapData.skippedUrls.media.images && (
+                            <div>
+                              <h6 className="mt-1 font-medium text-xs">
+                                Images
+                              </h6>
+                              <ul className="list-disc pl-5 text-sm">
+                                {siteMapData.skippedUrls.media.images.map(
+                                  (item, index) => (
+                                    <li key={index} className="text-xs">
+                                      {item.url}{' '}
+                                      <span className="text-muted-foreground">
+                                        ({item.reason})
+                                      </span>
+                                    </li>
+                                  ),
+                                )}
+                              </ul>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -231,44 +237,27 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
           </TabsContent>
         )}
 
-        {siteMapData?.metadata && (
+        {metadata && Object.keys(metadata).length > 0 && (
           <TabsContent
             value="metadata"
             className="p-4 focus-visible:outline-none focus-visible:ring-0"
           >
             <Card>
               <CardHeader className="py-4">
-                <h3 className="font-medium text-sm">Page Metadata</h3>
+                <h3 className="font-medium text-sm">Metadata</h3>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {Object.entries(siteMapData.metadata).map(([key, value]) => (
+                  {Object.entries(metadata).map(([key, value]) => (
                     <div key={key}>
-                      <h4 className="font-medium text-sm capitalize">{key}</h4>
-                      {typeof value === 'string' ? (
-                        key.toLowerCase().includes('image') ? (
-                          <div className="mt-1">
-                            <p className="text-sm break-all">{value}</p>
-                            <div className="mt-2 max-w-xs">
-                              <img
-                                src={value}
-                                alt={`${key} preview`}
-                                className="max-h-32 object-contain rounded border border-border"
-                                onError={(e) => {
-                                  // Hide image on error
-                                  e.currentTarget.style.display = 'none';
-                                }}
-                              />
-                            </div>
-                          </div>
-                        ) : (
-                          <p className="text-sm break-all">{value}</p>
-                        )
-                      ) : (
-                        <pre className="text-xs bg-muted p-2 rounded mt-1 overflow-auto">
-                          {JSON.stringify(value, null, 2)}
-                        </pre>
-                      )}
+                      <h4 className="font-medium text-sm">
+                        {key.charAt(0).toUpperCase() + key.slice(1)}
+                      </h4>
+                      <p className="text-wrap text-sm">
+                        {typeof value === 'string'
+                          ? value
+                          : JSON.stringify(value, null, 2)}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -283,30 +272,26 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
         >
           <Card>
             <CardHeader className="py-4">
-              <h3 className="font-medium text-sm">Raw Response Data</h3>
+              <h3 className="font-medium text-sm">Raw Data</h3>
             </CardHeader>
             <CardContent>
-              <Tabs defaultValue="browse" className="w-full">
-                <TabsList>
-                  <TabsTrigger value="browse">Browse Response</TabsTrigger>
-                  {mapResponse && (
-                    <TabsTrigger value="map">Map Response</TabsTrigger>
-                  )}
-                </TabsList>
-                <TabsContent value="browse">
-                  <pre className="overflow-x-auto whitespace-pre-wrap rounded-md p-4 text-xs">
-                    {JSON.stringify(browseResponse, null, 2) ||
-                      'No browse data available'}
-                  </pre>
-                </TabsContent>
-                {mapResponse && (
-                  <TabsContent value="map">
-                    <pre className="overflow-x-auto whitespace-pre-wrap rounded-md p-4 text-xs">
-                      {JSON.stringify(mapResponse, null, 2)}
-                    </pre>
-                  </TabsContent>
+              <pre className="max-h-96 overflow-auto rounded-md bg-muted p-4 text-xs">
+                {JSON.stringify(
+                  {
+                    url: activeUrl,
+                    browseResponse,
+                    mapResponse,
+                    node: {
+                      ...activeNode,
+                      // Remove circular references
+                      browsePostResponse: undefined,
+                      mapResponse: undefined,
+                    },
+                  },
+                  null,
+                  2,
                 )}
-              </Tabs>
+              </pre>
             </CardContent>
           </Card>
         </TabsContent>
@@ -316,23 +301,19 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
             value="errors"
             className="p-4 focus-visible:outline-none focus-visible:ring-0"
           >
-            <Card className="border-destructive/50">
-              <CardHeader className="py-2">
-                <h3 className="font-medium text-destructive text-sm">
-                  Crawling Errors
-                </h3>
+            <Card>
+              <CardHeader className="py-4">
+                <h3 className="font-medium text-sm">Errors</h3>
               </CardHeader>
               <CardContent>
-                <ul className="space-y-2">
-                  {browseResponse.failed.map((failure, index) => (
-                    <li key={index} className="text-sm">
-                      <div className="font-medium">{failure.url}</div>
-                      <div className="mt-1 text-destructive text-xs">
-                        {failure.error}
-                      </div>
-                    </li>
+                <div className="space-y-4">
+                  {browseResponse.failed.map((error, index) => (
+                    <div key={index} className="rounded-md bg-muted p-4">
+                      <h4 className="font-medium text-sm">{error.url}</h4>
+                      <p className="text-destructive text-sm">{error.error}</p>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

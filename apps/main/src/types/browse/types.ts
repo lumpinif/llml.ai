@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import { HTMLCleaningOptionsSchema } from './html-cleaning/types';
+import { HTMLCleaningOptionsSchema } from '../html-cleaning/types';
 import {
   ExtractedLinksSchema,
   LinkExtractionOptionsSchema,
-} from './link-service/types';
+} from '../link-service/types';
 import {
   MetadataOptionsSchema,
   PageMetadataSchema,
-} from './metadata-service/types';
+} from '../metadata-service/types';
 
 export type BrowsePostResponse = {
   requestDuration: string;

@@ -1,4 +1,4 @@
-import { type MapResponse, mapOptionsSchema } from '@/types/map/types';
+import { type MapPostResponse, mapOptionsSchema } from '@/types/map/types';
 import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
 import { type DataStreamWriter, tool } from 'ai';
 
@@ -54,7 +54,7 @@ export const LLMLMapTool = ({ dataStream }: LLMLMapToolProps) =>
           throw new Error(`Map request failed: ${response.statusText}`);
         }
 
-        const result = (await response.json()) as MapResponse;
+        const result = (await response.json()) as MapPostResponse;
 
         if (result.status === 'failed') {
           dataStream.writeData({

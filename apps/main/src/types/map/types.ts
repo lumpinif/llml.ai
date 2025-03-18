@@ -118,4 +118,4 @@ export interface MapErrorResponse {
 /**
  * Map Response Type - union of success and error responses
  */
-export type MapResponse = MapSuccessResponse | MapErrorResponse;
+export type MapPostResponse = MapSuccessResponse | MapErrorResponse;

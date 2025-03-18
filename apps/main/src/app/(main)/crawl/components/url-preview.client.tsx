@@ -1,7 +1,7 @@
 'use client';
 
 import { useArtifacts } from '@/components/artifacts/artifacts-context';
-import { useVirtualBrowser } from '@/components/artifacts/virtual-browser';
+import { useVirtualBrowser } from '@/components/artifacts/virtual-browser/virtual-browser';
 import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
 import { Button } from '@llml/ui/components/ui/button';
 import { useSearchParams } from 'next/navigation';

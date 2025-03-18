@@ -1,7 +1,7 @@
 import {
   type BrowsePostResponse,
   browsePostSchema,
-} from '@/types/llml-browser-types';
+} from '@/types/browse/types';
 import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
 
 import { type DataStreamWriter, tool } from 'ai';
