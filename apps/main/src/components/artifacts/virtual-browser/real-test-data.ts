@@ -76,7 +76,7 @@ export const realBrowseResponses: BrowsePostResponse = {
 };
 
 export const realMapResponses: MapPostResponse = {
-  requestDuration: '384.00ms',
+  requestDuration: '218.00ms',
   status: 'success',
   data: {
     url: 'https://hono.dev',
@@ -93,7 +93,13 @@ export const realMapResponses: MapPostResponse = {
       ogDescription:
         'Hono is a small, simple, and ultrafast web framework built on Web Standards. It works on Cloudflare Workers, Fastly Compute, Deno, Bun, Vercel, Netlify, AWS Lambda, Lambda@Edge, and Node.js. Fast, but not only fast.',
     },
-    internal: ['https://hono.dev/docs', 'https://hono.dev/examples'],
+    internal: [
+      'https://hono.dev/docs',
+      'https://hono.dev/examples',
+      'https://hono.dev/llms-full.txt',
+      'https://hono.dev/llms-small.txt',
+      'https://hono.dev/llms.txt',
+    ],
     children: [
       {
         url: 'https://hono.dev/docs',
@@ -174,9 +180,6 @@ export const realMapResponses: MapPostResponse = {
           'https://hono.dev/docs/middleware/builtin/timing',
           'https://hono.dev/docs/middleware/builtin/trailing-slash',
           'https://hono.dev/docs/middleware/third-party',
-          'https://hono.dev/llms-full.txt',
-          'https://hono.dev/llms-small.txt',
-          'https://hono.dev/llms.txt',
         ],
         metadata: {
           language: 'en-US',
