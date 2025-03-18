@@ -22,7 +22,10 @@ export function VirtualBrowser() {
   const { toggleVisibility } = useArtifacts();
   const { state } = useArtifactsSidebar();
 
+  // TODO: Consider a better way to show status data
   const browsePostResponse = browseResponses[activeUrl || ''];
+
+  // TODO: Consider just using activeUrl || ''
   const url = browsePostResponse?.successful?.[0]?.url || activeUrl || '';
 
   return (
