@@ -32,22 +32,22 @@ const VirtualBrowserContext = createContext<VirtualBrowserContextType | null>(
 /**
  * Initial test data setup
  */
-const initialBrowseResponses: Record<string, BrowsePostResponse> = {};
-const initialMapResponses: Record<string, MapPostResponse> = {};
+// const initialBrowseResponses: Record<string, BrowsePostResponse> = {};
+// const initialMapResponses: Record<string, MapPostResponse> = {};
 
 // Transform test data into the correct format
-for (const response of realBrowseResponses.successful) {
-  initialBrowseResponses[response.url] = {
-    requestDuration: realBrowseResponses.requestDuration,
-    successful: [response],
-    failed: [],
-  };
-}
+// for (const response of realBrowseResponses.successful) {
+//   initialBrowseResponses[response.url] = {
+//     requestDuration: realBrowseResponses.requestDuration,
+//     successful: [response],
+//     failed: [],
+//   };
+// }
 
 // Add the map response for hono.dev
-if (realMapResponses.status === 'success' && realMapResponses.data?.url) {
-  initialMapResponses[realMapResponses.data.url] = realMapResponses;
-}
+// if (realMapResponses.status === 'success' && realMapResponses.data?.url) {
+//   initialMapResponses[realMapResponses.data.url] = realMapResponses;
+// }
 
 /**
  * Provider component for virtual browser context
@@ -59,10 +59,11 @@ export function VirtualBrowserProvider({
 }) {
   const [browseResponses, setBrowseResponses] = useState<
     Record<string, BrowsePostResponse>
-  >(initialBrowseResponses);
+  >({});
 
-  const [mapResponses, setMapResponses] =
-    useState<Record<string, MapPostResponse>>(initialMapResponses);
+  const [mapResponses, setMapResponses] = useState<
+    Record<string, MapPostResponse>
+  >({});
 
   const [urlTree, setUrlTree] = useState<URLTree>(() =>
     buildURLTree(browseResponses, mapResponses),
