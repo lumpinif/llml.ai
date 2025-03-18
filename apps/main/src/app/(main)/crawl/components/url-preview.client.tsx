@@ -1,7 +1,7 @@
 'use client';
 
 import { useArtifacts } from '@/components/artifacts/artifacts-context';
-import { useVirtualBrowser } from '@/components/artifacts/virtual-browser/virtual-browser';
+import { useVirtualBrowser } from '@/components/artifacts/virtual-browser/virtual-browser-context';
 import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
 import { Button } from '@llml/ui/components/ui/button';
 import { useSearchParams } from 'next/navigation';
@@ -19,7 +19,7 @@ export default function UrlPreviewClient() {
   const { showArtifacts } = useArtifacts();
 
   // Get virtual browser context for setting crawl data
-  const { setBrowsePostResponse: setCrawlData } = useVirtualBrowser();
+  const { addBrowseResponse } = useVirtualBrowser();
 
   // Auto-crawl when URL is provided and valid
   useEffect(() => {
@@ -62,7 +62,7 @@ export default function UrlPreviewClient() {
       setCrawlResult(data);
 
       // Update the virtual browser with the crawl data
-      setCrawlData(data);
+      addBrowseResponse(urlToCrawl, data);
 
       // Show the artifacts panel with the virtual browser
       showArtifacts();
