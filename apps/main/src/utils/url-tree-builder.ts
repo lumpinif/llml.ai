@@ -98,7 +98,7 @@ export function createURLNode(
     children: [],
     browsePostResponse: browseData,
     mapPostResponse: mapData,
-    isExpanded: depth <= 1, // Auto-expand first level by default
+    isExpanded: depth <= 0, // Auto-expand root level by default
   };
 }
 
@@ -255,7 +255,7 @@ export function buildURLTree(
           if (child.internal) {
             for (const nestedUrl of child.internal) {
               // Create path for each internal URL
-              const nestedNode = findOrCreatePath(
+              findOrCreatePath(
                 tree,
                 nestedUrl,
                 mapResponses,
