@@ -34,7 +34,7 @@ import { useVirtualBrowser } from './virtual-browser-context';
 export function BrowserSidebar({
   ...props
 }: React.ComponentProps<typeof ArtifactsSidebar>) {
-  const { urlTree, setActiveUrl } = useVirtualBrowser();
+  const { urlTree } = useVirtualBrowser();
 
   return (
     <ArtifactsSidebar {...props}>
