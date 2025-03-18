@@ -92,62 +92,64 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
         )}
       </TabsList>
 
-      <ScrollArea className="container h-full flex-1 overflow-hidden">
-        <TabsContent
-          value="content"
-          className="h-full data-[state=active]:flex data-[state=active]:flex-col"
-        >
-          {successfulBrowse ? (
-            <BrowseView response={successfulBrowse} />
-          ) : (
-            <div className="flex h-40 items-center justify-center text-pretty text-muted-foreground">
-              No content available for this URL
-            </div>
+      <ScrollArea className="h-full flex-1 overflow-hidden">
+        <div className="container">
+          <TabsContent
+            value="content"
+            className="h-full data-[state=active]:flex data-[state=active]:flex-col"
+          >
+            {successfulBrowse ? (
+              <BrowseView response={successfulBrowse} />
+            ) : (
+              <div className="flex h-40 items-center justify-center text-pretty text-muted-foreground">
+                No content available for this URL
+              </div>
+            )}
+          </TabsContent>
+
+          {cleanedHtml && (
+            <TabsContent
+              value="cleanedHtml"
+              className="h-full data-[state=active]:flex data-[state=active]:flex-col"
+            >
+              <pre>{JSON.stringify(cleanedHtml, null, 2)}</pre>
+            </TabsContent>
           )}
-        </TabsContent>
 
-        {cleanedHtml && (
-          <TabsContent
-            value="cleanedHtml"
-            className="h-full data-[state=active]:flex data-[state=active]:flex-col"
-          >
-            <pre>{JSON.stringify(cleanedHtml, null, 2)}</pre>
-          </TabsContent>
-        )}
+          {hasSiteMap && (
+            <TabsContent
+              value="sitemap"
+              className="h-full data-[state=active]:flex data-[state=active]:flex-col"
+            >
+              <MapView response={mapResponse} />
+            </TabsContent>
+          )}
 
-        {hasSiteMap && (
-          <TabsContent
-            value="sitemap"
-            className="h-full data-[state=active]:flex data-[state=active]:flex-col"
-          >
-            <MapView response={mapResponse} />
-          </TabsContent>
-        )}
-
-        {browseResponse?.failed && browseResponse.failed.length > 0 && (
-          <TabsContent
-            value="errors"
-            className="p-4 focus-visible:outline-none focus-visible:ring-0"
-          >
-            <div className="space-y-4">
-              {browseResponse.failed.map((error, index) => (
-                <Card
-                  key={index}
-                  className="border-destructive/20 bg-destructive/5"
-                >
-                  <CardHeader className="py-4">
-                    <h3 className="font-medium text-destructive text-sm">
-                      Error for {error.url}
-                    </h3>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm">{error.error}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </TabsContent>
-        )}
+          {browseResponse?.failed && browseResponse.failed.length > 0 && (
+            <TabsContent
+              value="errors"
+              className="p-4 focus-visible:outline-none focus-visible:ring-0"
+            >
+              <div className="space-y-4">
+                {browseResponse.failed.map((error, index) => (
+                  <Card
+                    key={index}
+                    className="border-destructive/20 bg-destructive/5"
+                  >
+                    <CardHeader className="py-4">
+                      <h3 className="font-medium text-destructive text-sm">
+                        Error for {error.url}
+                      </h3>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm">{error.error}</p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </TabsContent>
+          )}
+        </div>
       </ScrollArea>
     </Tabs>
   );

@@ -225,7 +225,7 @@ export function Chat({
         {/* Developing debugging tool */}
         <textarea
           defaultValue={JSON.stringify({ chatId, data, messages }, null, 2)}
-          className="fixed bottom-36 max-h-[70rem] w-full max-w-4xl scroll-my-px overflow-auto scroll-smooth text-wrap border bg-background-subtle/60 p-2 text-sm backdrop-blur-md"
+          className="fixed bottom-36 max-h-[70rem] w-full max-w-xl scroll-my-px overflow-auto scroll-smooth text-wrap border bg-background-subtle/60 p-2 text-sm backdrop-blur-md"
         />
 
         {!user_id && showAnonymousWarning && (

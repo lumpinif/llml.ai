@@ -34,7 +34,7 @@ export const PureMessagesArea = ({
   return (
     <>
       <div
-        className="relative z-50 flex h-full flex-1 flex-col overflow-y-auto"
+        className="relative z-50 flex h-full flex-1 flex-col overflow-y-auto overflow-x-hidden"
         {...props}
       >
         <ChatMessageArea scrollButtonAlignment="right">

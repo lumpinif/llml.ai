@@ -113,7 +113,7 @@ export async function Providers({ children }: ProviderProps) {
                         initialChatHistory={userChatHistory}
                         userProfileWithActiveSub={userProfileWithActiveSub}
                       />
-                      <SidebarInset className="overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
+                      <SidebarInset className="!overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
                         <LayoutHeader />
                         {children}
                       </SidebarInset>
