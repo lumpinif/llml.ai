@@ -5,7 +5,6 @@ import type { URLNode, URLTree } from '@/types/browser/types';
 import type { MapPostResponse } from '@/types/map/types';
 import { buildURLTree } from '@/utils/url-tree-builder';
 import { createContext, useContext, useEffect, useState } from 'react';
-import { realBrowseResponses, realMapResponses } from './real-test-data';
 
 /**
  * Virtual Browser Context Type Definition
@@ -30,7 +29,7 @@ const VirtualBrowserContext = createContext<VirtualBrowserContextType | null>(
 );
 
 /**
- * Initial test data setup
+ * Initial test data setup COMMENTED OUT
  */
 // const initialBrowseResponses: Record<string, BrowsePostResponse> = {};
 // const initialMapResponses: Record<string, MapPostResponse> = {};
