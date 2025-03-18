@@ -89,7 +89,6 @@ export function createURLNode(
 
   return {
     url,
-    fullUrl: url,
     name,
     type: isFolder ? 'folder' : 'file',
     depth,

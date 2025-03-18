@@ -24,7 +24,7 @@ import { SWRConfig } from 'swr';
 import { Artifacts } from '../artifacts';
 import { ArtifactsProvider } from '../artifacts/artifacts-context';
 import { ArtifactsSidebarProvider } from '../artifacts/virtual-browser/artifacts-sidebar';
-import { VirtualBrowserProvider } from '../artifacts/virtual-browser/virtual-browser';
+import { VirtualBrowserProvider } from '../artifacts/virtual-browser/virtual-browser-context';
 import { LayoutHeader } from '../header/layout-header';
 import { PreferencesDialogProvider } from '../preferences/preferences-dialog-provider';
 import { AppSidebar } from '../sidebar/app-sidebar';

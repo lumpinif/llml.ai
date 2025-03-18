@@ -3,8 +3,7 @@ import type { MapPostResponse } from '@/types/map/types';
 import type { PageMetadata } from '@/types/metadata-service/types';
 
 export interface URLNode {
-  url: string;
-  fullUrl: string; // The complete URL including protocol, domain, path, etc.
+  url: string; // The complete URL including protocol, domain, path, etc.
   name: string; // Display name (last path segment or domain)
   type: 'file' | 'folder'; // Whether this is a leaf node or has children
   depth: number; // Depth in the URL tree (0 for domain, 1+ for paths)

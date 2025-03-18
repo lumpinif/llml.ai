@@ -8,7 +8,7 @@ import {
   TabsTrigger,
 } from '@llml/ui/components/ui/tabs';
 import { useState } from 'react';
-import { useVirtualBrowser } from './virtual-browser';
+import { useVirtualBrowser } from './virtual-browser-context';
 
 interface BrowserContentProps {
   activeUrl: string | null;

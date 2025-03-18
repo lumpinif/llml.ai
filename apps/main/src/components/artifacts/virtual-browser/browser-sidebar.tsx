@@ -26,7 +26,7 @@ import {
   ArtifactsSidebarRail,
   ArtifactsSidebarTrigger,
 } from './artifacts-sidebar';
-import { useVirtualBrowser } from './virtual-browser';
+import { useVirtualBrowser } from './virtual-browser-context';
 
 /**
  * Browser sidebar component that displays the URL tree
