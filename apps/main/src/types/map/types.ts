@@ -56,26 +56,13 @@ export interface MetaFiles {
  * Link Node Interface - represents a node in the site map tree
  */
 export interface LinkNode extends ExtractedLinks {
-  url: string;
+  url?: string;
   children?: LinkNode[];
   error?: string;
   metadata?: PageMetadata;
   cleanedHtml?: string;
-  skippedUrls?: Array<{ url: string; reason: string }>;
-}
-
-/**
- * Site Map Interface - represents the complete site map for a URL
- */
-export interface SiteMap {
-  url?: string;
-  title?: string;
-  description?: string;
-  metadata?: PageMetadata;
-  cleanedHtml?: string;
-  map?: Omit<LinkNode, 'url'>;
+  skippedUrls?: SkippedLinks;
   metaFiles?: MetaFiles;
-  skippedUrls?: Array<{ url: string; reason: string }>;
 }
 
 /**
@@ -85,6 +72,7 @@ export interface SiteMapContext {
   visitedUrls: Set<string>;
   urlToNode: Map<string, LinkNode>;
   skippedUrls?: Map<string, string>;
+  processedUrls: Set<string>;
 }
 
 /**
@@ -96,12 +84,26 @@ export interface SkippedUrl {
 }
 
 /**
+ * Categorized collection of skipped URLs, following the ExtractedLinks structure
+ */
+export interface SkippedLinks {
+  internal?: SkippedUrl[];
+  external?: SkippedUrl[];
+  media?: {
+    images?: SkippedUrl[];
+    videos?: SkippedUrl[];
+    documents?: SkippedUrl[];
+  };
+  other?: SkippedUrl[]; // For URLs that don't fit into the above categories
+}
+
+/**
  * Map Success Response Interface - returned when the scraping is successful
  */
 export interface MapSuccessResponse {
   requestDuration: string;
   status: 'success';
-  data: SiteMap;
+  data: LinkNode;
 }
 
 /**

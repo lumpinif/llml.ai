@@ -1,17 +1,9 @@
 'use client';
 
 import type { BrowsePostResponse } from '@/types/llml-browser-types';
-import { MarkdownContent } from '@llml/ui/components/chat/markdown-content';
+import type { MapResponse } from '@/types/map/types';
 import { Button } from '@llml/ui/components/ui/button';
-import { Card, CardContent, CardHeader } from '@llml/ui/components/ui/card';
 import { Input } from '@llml/ui/components/ui/input';
-import { ScrollArea } from '@llml/ui/components/ui/scroll-area';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@llml/ui/components/ui/tabs';
 import {
   Tooltip,
   TooltipContent,
@@ -24,17 +16,17 @@ import {
   ArtifactsSidebarTrigger,
   useArtifactsSidebar,
 } from './virtual-browser/artifacts-sidebar';
+import { BrowserContent } from './virtual-browser/browser-content';
 import { BrowserSidebar } from './virtual-browser/browser-sidebar';
 
-interface BrowserMetadata {
-  title?: string;
-  favicon?: string;
-}
-
 interface VirtualBrowserContextType {
-  browsePostResponse: BrowsePostResponse | null;
-  setBrowsePostResponse: (data: BrowsePostResponse | null) => void;
-  clearBrowsePostResponse: () => void;
+  browseResponses: Record<string, BrowsePostResponse>;
+  mapResponses: Record<string, MapResponse>;
+  addBrowseResponse: (response: BrowsePostResponse) => void;
+  addMapResponse: (response: MapResponse) => void;
+  clearResponses: () => void;
+  activeUrl: string | null;
+  setActiveUrl: (url: string | null) => void;
 }
 
 const VirtualBrowserContext = createContext<
@@ -44,19 +36,52 @@ const VirtualBrowserContext = createContext<
 export function VirtualBrowserProvider({
   children,
 }: { children: React.ReactNode }) {
-  const [browsePostResponse, setBrowsePostResponse] =
-    useState<BrowsePostResponse | null>(null);
+  const [browseResponses, setBrowseResponses] = useState<
+    Record<string, BrowsePostResponse>
+  >({});
+  const [mapResponses, setMapResponses] = useState<Record<string, MapResponse>>(
+    {},
+  );
+  const [activeUrl, setActiveUrl] = useState<string | null>(null);
 
-  const clearBrowsePostResponse = () => {
-    setBrowsePostResponse(null);
+  const addBrowseResponse = (response: BrowsePostResponse) => {
+    setBrowseResponses((prev) => {
+      const url = response.successful?.[0]?.url || '';
+      return {
+        ...prev,
+        [url as string]: response,
+      };
+    });
+  };
+
+  const addMapResponse = (response: MapResponse) => {
+    if (response.status === 'success' && response.data?.url) {
+      setMapResponses((prev) => {
+        const url = response.data.url as string;
+        return {
+          ...prev,
+          [url]: response,
+        };
+      });
+    }
+  };
+
+  const clearResponses = () => {
+    setBrowseResponses({});
+    setMapResponses({});
+    setActiveUrl(null);
   };
 
   return (
     <VirtualBrowserContext.Provider
       value={{
-        browsePostResponse,
-        setBrowsePostResponse,
-        clearBrowsePostResponse,
+        browseResponses,
+        mapResponses,
+        addBrowseResponse,
+        addMapResponse,
+        clearResponses,
+        activeUrl,
+        setActiveUrl,
       }}
     >
       {children}
@@ -74,102 +99,38 @@ export function useVirtualBrowser(): VirtualBrowserContextType {
   return context;
 }
 
-const dummyBrowsePostResponse: BrowsePostResponse = {
-  requestDuration: '1.90s',
-  successful: [
-    {
-      success: true,
-      url: 'https://hono.dev',
-      completedTimestamp: '2025-03-13T16:48:34.425Z',
-      browserSessionId: 'd399653a-8bab-4af6-aa91-98e538c03c17',
-      data: {
-        markdown: `## HonoWeb application framework\n\nFast, lightweight, built on Web Standards. Support for any JavaScript runtime.\n\n![Hono](https://hono.dev/images/code.webp)\n\n🚀\n\n## Ultrafast & Lightweight\n\nThe router RegExpRouter is really fast. The hono/tiny preset is under 14kB. Using only Web Standard APIs.\n\n🌍\n\n## Multi-runtime\n\nWorks on Cloudflare, Fastly, Deno, Bun, AWS, or Node.js. The same code runs on all platforms.\n\n🔋\n\n## Batteries Included\n\nHono has built-in middleware, custom middleware, third-party middleware, and helpers. Batteries included.\n\n😃\n\n## Delightful DX\n\nSuper clean APIs. First-class TypeScript support. Now, we\'ve got "Types".`,
-        metadata: {
-          language: 'en-US',
-          title: 'Hono - Web framework built on Web Standards',
-          description:
-            'Hono is a small, simple, and ultrafast web framework built on Web Standards. It works on Cloudflare Workers, Fastly Compute, Deno, Bun, Vercel, Netlify, AWS Lambda, Lambda@Edge, and Node.js. Fast, but not only fast.',
-          ogImage: 'https://hono.dev/images/hono-title.png',
-          ogType: 'website',
-          twitterImage: 'https://hono.dev/images/hono-title.png',
-          twitterCard: 'summary_large_image',
-          favicon: 'https://hono.dev/favicon.ico',
-          ogDescription:
-            'Hono is a small, simple, and ultrafast web framework built on Web Standards. It works on Cloudflare Workers, Fastly Compute, Deno, Bun, Vercel, Netlify, AWS Lambda, Lambda@Edge, and Node.js. Fast, but not only fast.',
-        },
-      },
-    },
-  ],
-  failed: [],
-};
-
 export function VirtualBrowser() {
-  const [activeTab, setActiveTab] = useState('content');
-  // const { browsePostResponse, setBrowsePostResponse, clearBrowsePostResponse } =
-  //   useVirtualBrowser();
+  const { browseResponses, mapResponses, activeUrl } = useVirtualBrowser();
   const { toggleVisibility } = useArtifacts();
   const { state } = useArtifactsSidebar();
 
-  const browsePostResponse = dummyBrowsePostResponse;
-
-  // Extract metadata from the first successful crawl result
-  const metadata: BrowserMetadata =
-    browsePostResponse?.successful?.[0]?.data?.metadata || {};
-  const markdown = browsePostResponse?.successful?.[0]?.data?.markdown || '';
-  const url = browsePostResponse?.successful?.[0]?.url || '';
+  const browsePostResponse = browseResponses[activeUrl || ''];
+  const url = browsePostResponse?.successful?.[0]?.url || activeUrl || '';
 
   return (
     <div className="flex size-full">
       <BrowserSidebar />
-      <Tabs
-        defaultValue="content"
-        value={activeTab}
-        onValueChange={setActiveTab}
-        className="relative flex size-full flex-col overflow-hidden bg-background"
-      >
+      <div className="relative flex size-full flex-col overflow-hidden bg-background">
         {/* Browser header */}
         <div className="flex items-center justify-between gap-x-2 border-b p-2">
-          {/* Browser tabs triggers */}
-          {browsePostResponse && (
-            <div className="flex items-center gap-x-2">
-              {state === 'collapsed' && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <ArtifactsSidebarTrigger icon={<PanelLeftOpen />} />
-                  </TooltipTrigger>
-                  <TooltipContent side="left">
-                    <span>
-                      Open Browser Sidebar{' '}
-                      <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                        Ctrl + /
-                      </kbd>
-                    </span>
-                  </TooltipContent>
-                </Tooltip>
-              )}
-
-              <TabsList className="w-fit bg-background">
-                <TabsTrigger
-                  value="content"
-                  className="rounded-sm data-[state=active]:bg-accent"
-                >
-                  Markdown
-                </TabsTrigger>
-                <TabsTrigger
-                  value="raw"
-                  className="rounded-sm data-[state=active]:bg-accent"
-                >
-                  Raw Data
-                </TabsTrigger>
-                {browsePostResponse?.failed &&
-                  browsePostResponse.failed.length > 0 && (
-                    <TabsTrigger value="errors">
-                      Errors ({browsePostResponse.failed.length})
-                    </TabsTrigger>
-                  )}
-              </TabsList>
-            </div>
-          )}
+          {/* Browser sidebar toggle */}
+          <div className="flex items-center gap-x-2">
+            {state === 'collapsed' && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <ArtifactsSidebarTrigger icon={<PanelLeftOpen />} />
+                </TooltipTrigger>
+                <TooltipContent side="left">
+                  <span>
+                    Open Browser Sidebar{' '}
+                    <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                      Ctrl + /
+                    </kbd>
+                  </span>
+                </TooltipContent>
+              </Tooltip>
+            )}
+          </div>
 
           {/* Browser title */}
           {/* <div className="flex flex-1 items-center gap-x-2">
@@ -215,13 +176,11 @@ export function VirtualBrowser() {
         {url && (
           <div className="flex items-center justify-between gap-x-2 border-b bg-background p-2">
             {/* Refetch button */}
-
             <Button variant="ghost" size="icon" className="group size-8">
               <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
             </Button>
 
             {/* URL input */}
-
             <Input
               readOnly
               value={url}
@@ -241,83 +200,10 @@ export function VirtualBrowser() {
           </div>
         )}
 
-        {!browsePostResponse && (
-          <div className="flex h-full flex-col items-center justify-center p-8">
-            <h3 className="mb-4 font-medium text-lg">No content to display</h3>
-            <p className="mb-6 text-muted-foreground">
-              Visit the URL preview page to crawl a website or ask llml chatbot
-              to crawl.
-            </p>
-            <Button variant="default" className="w-full max-w-sm">
-              Ask llml chatbot to browse
-            </Button>
-          </div>
-        )}
-
         {/* Browser content */}
-        <ScrollArea className="flex-1">
-          <>
-            <TabsContent
-              value="content"
-              className="container flex size-full justify-center focus-visible:outline-none focus-visible:ring-0"
-            >
-              {markdown ? (
-                <div className="flex flex-col gap-2 py-10">
-                  <MarkdownContent
-                    content={markdown}
-                    id="virtual-browser-content"
-                  />
-                </div>
-              ) : (
-                <div className="flex h-40 items-center justify-center text-pretty text-muted-foreground">
-                  No markdown content available
-                </div>
-              )}
-            </TabsContent>
-            <TabsContent
-              value="raw"
-              className="p-4 focus-visible:outline-none focus-visible:ring-0"
-            >
-              <Card>
-                <CardHeader className="py-4">
-                  <h3 className="font-medium text-sm">Raw Response Data</h3>
-                </CardHeader>
-                <CardContent>
-                  <pre className="overflow-x-auto whitespace-pre-wrap rounded-md p-4 text-xs">
-                    {JSON.stringify(browsePostResponse, null, 2)}
-                  </pre>
-                </CardContent>
-              </Card>
-            </TabsContent>
-            {browsePostResponse?.failed &&
-              browsePostResponse?.failed?.length > 0 && (
-                <TabsContent
-                  value="errors"
-                  className="p-4 focus-visible:outline-none focus-visible:ring-0"
-                >
-                  <Card className="border-destructive/50">
-                    <CardHeader className="py-2">
-                      <h3 className="font-medium text-destructive text-sm">
-                        Crawling Errors
-                      </h3>
-                    </CardHeader>
-                    <CardContent>
-                      <ul className="space-y-2">
-                        {browsePostResponse.failed.map((failure, index) => (
-                          <li key={index} className="text-sm">
-                            <div className="font-medium">{failure.url}</div>
-                            <div className="mt-1 text-destructive text-xs">
-                              {failure.error}
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-              )}
-          </>
-        </ScrollArea>
+        <div className="flex-1 overflow-hidden">
+          <BrowserContent activeUrl={activeUrl} />
+        </div>
 
         {/* Status bar */}
         <div className="flex items-center justify-between border-t px-4 py-1 text-muted-foreground text-xs">
@@ -331,7 +217,7 @@ export function VirtualBrowser() {
             {browsePostResponse?.failed.length || 0} failed
           </div>
         </div>
-      </Tabs>
+      </div>
     </div>
   );
 }
