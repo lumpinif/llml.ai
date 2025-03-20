@@ -37,7 +37,7 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
   // Set default active tab based on available content
   useEffect(() => {
     if (successfulBrowse?.data) {
-      setActiveTab('content');
+      setActiveTab('markdown');
     } else if (cleanedHtml) {
       setActiveTab('cleanedHtml');
     } else if (hasSiteMap) {
@@ -67,11 +67,11 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
       <TabsList className="w-fit bg-background px-4 pt-2">
         {successfulBrowse?.data && (
           <TabsTrigger
-            value="content"
+            value="markdown"
             className="flex items-center gap-1 rounded-sm data-[state=active]:bg-accent"
           >
             <FileText className="h-4 w-4" />
-            <span>Browse Content</span>
+            <span>Markdown</span>
           </TabsTrigger>
         )}
 
@@ -108,7 +108,7 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
       <ScrollArea className="h-full flex-1 overflow-hidden">
         <div className="container">
           <TabsContent
-            value="content"
+            value="markdown"
             className="h-full data-[state=active]:flex data-[state=active]:flex-col"
           >
             {successfulBrowse ? (
