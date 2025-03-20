@@ -7,7 +7,7 @@ import {
   TabsTrigger,
 } from '@llml/ui/components/ui/tabs';
 import { AlertCircle, FileText, Map } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BrowseView } from './browse-view';
 import { MapView } from './map-view';
 import { useVirtualBrowser } from './virtual-browser-context';
@@ -33,6 +33,19 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
   const hasSiteMap = mapResponse?.status === 'success' && !!mapResponse.data;
   const cleanedHtml =
     mapResponse?.status === 'success' && mapResponse.data?.cleanedHtml;
+
+  // Set default active tab based on available content
+  useEffect(() => {
+    if (successfulBrowse?.data) {
+      setActiveTab('content');
+    } else if (cleanedHtml) {
+      setActiveTab('cleanedHtml');
+    } else if (hasSiteMap) {
+      setActiveTab('sitemap');
+    } else if (browseResponse?.failed && browseResponse.failed.length > 0) {
+      setActiveTab('errors');
+    }
+  }, [activeUrl, successfulBrowse, cleanedHtml, hasSiteMap, browseResponse]);
 
   if (!activeUrl || !activeNode) {
     return (
