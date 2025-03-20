@@ -27,6 +27,7 @@ import { parseAsString, useQueryState } from 'nuqs';
 import { useState } from 'react';
 import { useArtifacts } from '../artifacts/artifacts-context';
 import { IntroHero } from '../hero/intro-hero';
+import { ChatDebugger } from './debugger/chat-debugger';
 import { MessagesArea } from './messages-area';
 import { ModelSelector } from './model-selector';
 
@@ -68,13 +69,13 @@ export function Chat({
     stop,
     input,
     status,
+    error,
     reload,
     append,
     setInput,
     messages,
     setMessages,
     handleInputChange,
-    error,
   } = useChat({
     id: chatId,
     api: '/api/ai/chat',
@@ -181,6 +182,9 @@ export function Chat({
   // Use the artifacts context for toggling visibility
   const { isVisible, toggleVisibility } = useArtifacts();
 
+  // State for debugger visibility
+  const [showDebugger, setShowDebugger] = useState(false);
+
   if (messages.length === 0) {
     return (
       <IntroHero>
@@ -209,6 +213,14 @@ export function Chat({
               >
                 {isVisible ? 'Hide Artifacts' : 'Show Artifacts'}
               </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowDebugger(!showDebugger)}
+                className="ml-2"
+              >
+                {showDebugger ? 'Hide Debugger' : 'Show Debugger'}
+              </Button>
             </ChatInputToolBar>
           </ChatInput>
         </div>
@@ -225,9 +237,6 @@ export function Chat({
       setMessages={setMessages}
       isSubmitted={isSubmitted}
     >
-      <pre className="fixed bottom-24 left-0 max-h-[50rem] w-full max-w-[17rem] scroll-my-px overflow-auto scroll-smooth text-wrap border bg-background-subtle/60 p-2 text-sm backdrop-blur-sm">
-        {JSON.stringify({ error, chatId, data, messages }, null, 2)}
-      </pre>
       <div className="mx-auto w-full max-w-2xl px-2 pb-2 2xl:max-w-4xl">
         {!user_id && showAnonymousWarning && (
           <div className="mb-4 flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 text-sm dark:border-amber-800/30 dark:bg-amber-900/20 dark:text-amber-200">
@@ -269,9 +278,29 @@ export function Chat({
             >
               {isVisible ? 'Hide Artifacts' : 'Show Artifacts'}
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowDebugger(!showDebugger)}
+              className="ml-2"
+            >
+              {showDebugger ? 'Hide Debugger' : 'Show Debugger'}
+            </Button>
           </ChatInputToolBar>
         </ChatInput>
       </div>
+
+      {/* Chat Debugger */}
+      {showDebugger && (
+        <ChatDebugger
+          data={data}
+          error={error}
+          chatId={chatId}
+          status={status}
+          messages={messages}
+          onClose={() => setShowDebugger(false)}
+        />
+      )}
     </MessagesArea>
   );
 }
