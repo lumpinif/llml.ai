@@ -183,7 +183,7 @@ export function Chat({
   const { isVisible, toggleVisibility } = useArtifacts();
 
   // State for debugger visibility
-  const [showDebugger, setShowDebugger] = useState(true);
+  const [showDebugger, setShowDebugger] = useState(false);
 
   if (messages.length === 0) {
     return (
