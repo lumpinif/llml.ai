@@ -183,7 +183,7 @@ export function Chat({
   const { isVisible, toggleVisibility } = useArtifacts();
 
   // State for debugger visibility
-  const [showDebugger, setShowDebugger] = useState(false);
+  const [showDebugger, setShowDebugger] = useState(true);
 
   if (messages.length === 0) {
     return (
@@ -270,22 +270,18 @@ export function Chat({
           <ChatInputTextArea />
           <ChatInputToolBar>
             <ModelSelector selectedModelId={selectedModelId} />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={toggleVisibility}
-              className="ml-2"
-            >
+            <Button variant="outline" size="sm" onClick={toggleVisibility}>
               {isVisible ? 'Hide Artifacts' : 'Show Artifacts'}
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowDebugger(!showDebugger)}
-              className="ml-2"
-            >
-              {showDebugger ? 'Hide Debugger' : 'Show Debugger'}
-            </Button>
+            {messages.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowDebugger(!showDebugger)}
+              >
+                {showDebugger ? 'Hide Debugger' : 'Show Debugger'}
+              </Button>
+            )}
           </ChatInputToolBar>
         </ChatInput>
       </div>
