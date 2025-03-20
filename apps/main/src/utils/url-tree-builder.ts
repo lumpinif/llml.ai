@@ -181,9 +181,22 @@ export function findOrCreatePath(
         tree.allUrls[childNode.url] = childNode;
       } else if (isLastSegment) {
         // Update existing leaf node with new data
-        childNode.browsePostResponse =
-          browseData || childNode.browsePostResponse;
-        childNode.mapPostResponse = mapData || childNode.mapPostResponse;
+        if (childNode.browsePostResponse && browseData) {
+          childNode.browsePostResponse = {
+            ...childNode.browsePostResponse,
+            ...browseData,
+          };
+        } else if (browseData) {
+          childNode.browsePostResponse = browseData;
+        }
+        if (childNode.mapPostResponse && mapData) {
+          childNode.mapPostResponse = {
+            ...childNode.mapPostResponse,
+            ...mapData,
+          };
+        } else if (mapData) {
+          childNode.mapPostResponse = mapData;
+        }
         childNode.metadata = mergeMetadata(
           childNode.browsePostResponse,
           childNode.mapPostResponse,
@@ -196,9 +209,22 @@ export function findOrCreatePath(
 
     // If URL has no path (just domain), update domain node
     if (pathSegments.length === 0) {
-      currentNode.browsePostResponse =
-        browseData || currentNode.browsePostResponse;
-      currentNode.mapPostResponse = mapData || currentNode.mapPostResponse;
+      if (currentNode.browsePostResponse && browseData) {
+        currentNode.browsePostResponse = {
+          ...currentNode.browsePostResponse,
+          ...browseData,
+        };
+      } else if (browseData) {
+        currentNode.browsePostResponse = browseData;
+      }
+      if (currentNode.mapPostResponse && mapData) {
+        currentNode.mapPostResponse = {
+          ...currentNode.mapPostResponse,
+          ...mapData,
+        };
+      } else if (mapData) {
+        currentNode.mapPostResponse = mapData;
+      }
       currentNode.metadata = mergeMetadata(
         currentNode.browsePostResponse,
         currentNode.mapPostResponse,
@@ -229,13 +255,13 @@ export function buildURLTree(
 
   // Process browse responses first to establish base nodes
   for (const [url, response] of Object.entries(browseResponses)) {
-    findOrCreatePath(tree, url, mapResponses, response, undefined);
+    findOrCreatePath(tree, url, mapResponses, response, mapResponses[url]);
   }
 
   // Process map responses to add structure
   for (const [url, response] of Object.entries(mapResponses)) {
     // Add the main URL from the map response
-    findOrCreatePath(tree, url, mapResponses, undefined, response);
+    findOrCreatePath(tree, url, mapResponses, browseResponses[url], response);
 
     // Process internal links if available
     if (response.status === 'success' && response.data?.internal) {
