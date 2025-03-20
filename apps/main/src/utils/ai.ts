@@ -18,7 +18,7 @@ import type {
 
 import type { Message as DBMessage } from '@llml/supabase/types';
 
-export function getMostRecentUserMessage(messages: Array<Message>) {
+export function getMostRecentUserMessage(messages: Array<UIMessage>) {
   const userMessages = messages.filter((message) => message.role === 'user');
   return userMessages.at(-1);
 }
@@ -237,4 +237,16 @@ export function sanitizeResponseMessages({
   });
 
   return sanitizedMessages.filter((msg): msg is Message => msg !== null);
+}
+
+export function getTrailingMessageId({
+  messages,
+}: {
+  messages: Array<ResponseMessage>;
+}): string | null {
+  const trailingMessage = messages.at(-1);
+
+  if (!trailingMessage) return null;
+
+  return trailingMessage.id;
 }

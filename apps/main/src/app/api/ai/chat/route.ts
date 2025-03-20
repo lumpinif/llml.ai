@@ -6,11 +6,7 @@ import { LLMLBrowseTool } from '@/lib/ai/tools/llml-browse';
 import { LLMLMapTool } from '@/lib/ai/tools/llml-map';
 import { weather } from '@/lib/ai/tools/weather';
 
-import {
-  getMostRecentUserMessage,
-  prepareResponseMessagesForDB,
-  sanitizeResponseMessages,
-} from '@/utils/ai';
+import { getMostRecentUserMessage, getTrailingMessageId } from '@/utils/ai';
 import {
   saveMessage,
   saveMessages,
@@ -19,8 +15,13 @@ import {
 import { getChatById, getUserCached } from '@llml/supabase/queries';
 
 import type { VisibilityType } from '@llml/supabase/types';
-import { createDataStreamResponse, smoothStream, streamText } from 'ai';
-import type { JSONValue, Message } from 'ai';
+import {
+  appendResponseMessages,
+  createDataStreamResponse,
+  smoothStream,
+  streamText,
+} from 'ai';
+import type { JSONValue, UIMessage } from 'ai';
 
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30;
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
     chatId,
     visibilityType,
   }: {
-    messages: Message[];
+    messages: Array<UIMessage>;
     chatId: string;
     modelId: string;
     visibilityType: VisibilityType;
@@ -110,24 +111,67 @@ export async function POST(req: Request) {
         },
         experimental_generateMessageId: generateUUID,
         experimental_transform: smoothStream({ chunking: 'word' }),
-        onFinish: async ({ finishReason, usage, response, reasoning }) => {
-          const sanitizedResponseMessages = sanitizeResponseMessages({
-            messages: response.messages,
-            reasoning,
-          });
-          const responseMessages = prepareResponseMessagesForDB({
-            usage,
-            finishReason,
-            chatId: chatId,
-            user_id: user ? user.id : null,
-            messages: sanitizedResponseMessages,
-          });
+        onFinish: async ({ finishReason, usage, response }) => {
+          try {
+            const assistantId = getTrailingMessageId({
+              messages: response.messages.filter(
+                (message) => message.role === 'assistant',
+              ),
+            });
 
-          if (user) {
-            await saveMessages({ DBmessages: responseMessages });
+            if (!assistantId) {
+              throw new Error('No assistant message found!');
+            }
+
+            const [, assistantMessage] = appendResponseMessages({
+              messages: [userMessage],
+              responseMessages: response.messages,
+            });
+
+            /* DEPRECATED APPROACH LEFT FOR REFERENCE */
+            /* const sanitizedResponseMessages = sanitizeResponseMessages({
+              messages: response.messages,
+              reasoning,
+            });
+            const responseMessages = prepareResponseMessagesForDB({
+              usage,
+              finishReason,
+              chatId: chatId,
+              user_id: user ? user.id : null,
+              messages: sanitizedResponseMessages,
+            });
+            if (user) {
+              await saveMessages({ DBmessages: responseMessages });
+            } */
+
+            if (user && assistantMessage) {
+              await saveMessages({
+                DBmessages: [
+                  {
+                    usage,
+                    chat_id: chatId,
+                    id: assistantId,
+                    user_id: user.id,
+                    role: 'assistant',
+                    content: assistantMessage?.content,
+                    parts: assistantMessage?.parts as JSONValue,
+                    finish_reason: finishReason,
+                  },
+                ],
+              });
+            }
+          } catch (error) {
+            console.error(
+              '[ERROR AI Chat Route] ~ route.ts:131 ~ error:',
+              error instanceof Error ? error.message : JSON.stringify(error),
+            );
           }
         },
       });
+
+      // consume the stream to ensure it runs to completion & triggers onFinish
+      // even when the client response is aborted:
+      result.consumeStream();
 
       result.mergeIntoDataStream(dataStream, {
         sendReasoning: true,
