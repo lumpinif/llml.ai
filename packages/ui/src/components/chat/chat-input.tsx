@@ -80,7 +80,7 @@ function ChatInput({
 
   return (
     <ChatInputContext.Provider value={contextValue}>
-      <ChatInputCallToUpdate>
+      <div className="relative">
         {showGlowEffect && (
           <motion.div
             className="pointer-events-none absolute inset-0"
@@ -100,18 +100,20 @@ function ChatInput({
             />
           </motion.div>
         )}
-        <div
-          className={cn(
-            'relative z-50',
-            variant === 'default' &&
-              'flex w-full flex-col items-end rounded-2xl border border-input bg-background-subtle p-2 focus-within:outline-none focus-within:ring-1 focus-within:ring-ring/30',
-            variant === 'unstyled' && 'flex w-full items-start gap-2',
-            className,
-          )}
-        >
-          {children}
-        </div>
-      </ChatInputCallToUpdate>
+        <ChatInputCallToUpdate>
+          <div
+            className={cn(
+              'relative z-50',
+              variant === 'default' &&
+                'flex w-full flex-col items-end rounded-2xl border border-input bg-background-subtle p-2 focus-within:outline-none focus-within:ring-1 focus-within:ring-ring/30',
+              variant === 'unstyled' && 'flex w-full items-start gap-2',
+              className,
+            )}
+          >
+            {children}
+          </div>
+        </ChatInputCallToUpdate>
+      </div>
     </ChatInputContext.Provider>
   );
 }
@@ -132,7 +134,7 @@ function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
   };
 
   return (
-    <div className="relative h-fit w-full rounded-2xl bg-muted">
+    <div className="!z-50 relative h-fit w-full rounded-2xl bg-muted">
       {showGlowEffect && (
         <motion.div
           className="pointer-events-none absolute inset-0"
@@ -154,7 +156,7 @@ function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
           />
         </motion.div>
       )}
-      <div className="relative h-fit w-full rounded-2xl bg-muted text-xs">
+      <div className="!z-50 relative h-fit w-full rounded-2xl bg-muted text-xs">
         {!isCallToUpdateCardClosed &&
           !userProfileWithActiveSub?.subscriptions && (
             <div className="relative mb-1 flex items-center justify-between pt-2 pr-2 pl-4">
