@@ -145,13 +145,15 @@ export const PureMessagesArea = ({
             );
           })}
           {/* immediate default loading */}
-          {isSubmitted && messages.filter((m) => m.role !== 'user').at(-1) && (
-            <div className={cn(chatMessageVariants())}>
-              <div className={cn(chatMessageContentVariants())} {...props}>
-                <Loader size="lg" variant="typing" />
+          {isSubmitted &&
+            ((messages.length === 1 && messages[0]?.role === 'user') ||
+              messages.filter((m) => m.role !== 'user').at(-1)) && (
+              <div className={cn(chatMessageVariants())}>
+                <div className={cn(chatMessageContentVariants())} {...props}>
+                  <Loader size="lg" variant="typing" />
+                </div>
               </div>
-            </div>
-          )}
+            )}
         </ChatMessageArea>
         {children}
       </div>
