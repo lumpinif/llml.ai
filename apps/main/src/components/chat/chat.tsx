@@ -65,16 +65,18 @@ export function Chat({
   const router = useRouter();
   const {
     data,
-    messages,
+    stop,
     input,
     status,
-    setMessages,
-    stop,
+    reload,
     append,
     setInput,
+    messages,
+    setMessages,
     handleInputChange,
+    error,
   } = useChat({
-    // id: 'CHAT_ID',
+    id: chatId,
     api: '/api/ai/chat',
     initialMessages,
     body: {
@@ -216,18 +218,17 @@ export function Chat({
 
   return (
     <MessagesArea
+      reload={reload}
       messages={messages}
-      isStreaming={isStreaming}
-      isSubmitted={isSubmitted}
       className={className}
+      isStreaming={isStreaming}
+      setMessages={setMessages}
+      isSubmitted={isSubmitted}
     >
+      <pre className="fixed bottom-24 left-0 max-h-[50rem] w-full max-w-[17rem] scroll-my-px overflow-auto scroll-smooth text-wrap border bg-background-subtle/60 p-2 text-sm backdrop-blur-sm">
+        {JSON.stringify({ error, chatId, data, messages }, null, 2)}
+      </pre>
       <div className="mx-auto w-full max-w-2xl px-2 pb-2 2xl:max-w-4xl">
-        {/* Developing debugging tool */}
-        <textarea
-          defaultValue={JSON.stringify({ chatId, data, messages }, null, 2)}
-          className="fixed bottom-36 max-h-[70rem] w-full max-w-xl scroll-my-px overflow-auto scroll-smooth text-wrap border bg-background-subtle/60 p-2 text-sm backdrop-blur-md"
-        />
-
         {!user_id && showAnonymousWarning && (
           <div className="mb-4 flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 text-sm dark:border-amber-800/30 dark:bg-amber-900/20 dark:text-amber-200">
             <div className="flex items-center gap-2">

@@ -1,3 +1,4 @@
+import type { UseChatHelpers } from '@ai-sdk/react';
 import {
   ChatMessage,
   ChatMessageContent,
@@ -5,7 +6,6 @@ import {
   chatMessageVariants,
 } from '@llml/ui/components/chat/chat-message';
 import { ChatMessageArea } from '@llml/ui/components/chat/chat-message-area';
-import { LoadingTextShimmer } from '@llml/ui/components/chat/loading-text-shimmer';
 import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import equal from 'fast-deep-equal';
@@ -13,14 +13,18 @@ import { memo } from 'react';
 
 import type { BrowsePostResponse } from '@/types/browse/types';
 import type { MapPostResponse } from '@/types/map/types';
+import { Loader } from '@llml/ui/components/chat/loader';
 import type { ComponentPropsWithoutRef } from 'react';
 import { BrowseResponse } from './browse-response';
 import { MapResponse } from './map-response';
+import { MessageActions } from './message-actions';
 
 interface MessagesAreaProps extends ComponentPropsWithoutRef<'div'> {
   messages: Array<UIMessage>;
   isStreaming?: boolean;
   isSubmitted?: boolean;
+  reload: UseChatHelpers['reload'];
+  setMessages: UseChatHelpers['setMessages'];
 }
 
 export const PureMessagesArea = ({
@@ -29,6 +33,8 @@ export const PureMessagesArea = ({
   isStreaming,
   isSubmitted,
   className,
+  reload,
+  setMessages,
   ...props
 }: MessagesAreaProps) => {
   return (
@@ -54,6 +60,7 @@ export const PureMessagesArea = ({
                   id={message.id}
                   content={message.content}
                   messageRole={message.role}
+                  className="flex-col gap-y-2"
                 >
                   <ChatMessageContent
                     reasoning={reasoning}
@@ -111,6 +118,14 @@ export const PureMessagesArea = ({
                         </div>
                       )}
                   </ChatMessageContent>
+                  <MessageActions
+                    reload={reload}
+                    message={message}
+                    isLoading={showLoading}
+                    content={message.content}
+                    messageRole={message.role}
+                    setMessages={setMessages}
+                  />
                 </ChatMessage>
               );
             }
@@ -118,9 +133,9 @@ export const PureMessagesArea = ({
               <ChatMessage
                 key={message.id}
                 id={message.id}
-                messageRole={message.role}
                 variant="bubble"
                 type="outgoing"
+                messageRole={message.role}
               >
                 <ChatMessageContent
                   className="px-4 py-3"
@@ -133,7 +148,7 @@ export const PureMessagesArea = ({
           {isSubmitted && (
             <div className={cn(chatMessageVariants())}>
               <div className={cn(chatMessageContentVariants())} {...props}>
-                <LoadingTextShimmer />
+                <Loader variant="typing" size="lg" />
               </div>
             </div>
           )}

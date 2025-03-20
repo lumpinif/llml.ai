@@ -1,24 +1,12 @@
-import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { MarkdownContent } from '@llml/ui/components/chat/markdown-content';
 import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import { type VariantProps, cva } from 'class-variance-authority';
-import {
-  Check,
-  Copy,
-  RefreshCw,
-  SparklesIcon,
-  ThumbsDown,
-  ThumbsUp,
-  UserIcon,
-} from 'lucide-react';
+import { SparklesIcon, UserIcon } from 'lucide-react';
 import React, { type ReactNode, memo } from 'react';
-import { Button } from '../ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
-import { LoadingTextShimmer } from './loading-text-shimmer';
 import { ReasoningMessage } from './reasoning-message';
 
-export const chatMessageVariants = cva('flex gap-4 w-full', {
+export const chatMessageVariants = cva('group/message flex gap-4 w-full', {
   variants: {
     variant: {
       default: '',
@@ -50,14 +38,14 @@ export const chatMessageVariants = cva('flex gap-4 w-full', {
 
 interface MessageContextValue extends VariantProps<typeof chatMessageVariants> {
   id: string;
-  messageRole?: UIMessage['role'];
+  messageRole: UIMessage['role'];
 }
 
 const ChatMessageContext = React.createContext<MessageContextValue | null>(
   null,
 );
 
-const useChatMessage = () => {
+export const useChatMessage = () => {
   const context = React.useContext(ChatMessageContext);
   return context;
 };
@@ -68,7 +56,7 @@ interface ChatMessageProps
     VariantProps<typeof chatMessageVariants> {
   children?: React.ReactNode;
   id: string;
-  messageRole?: UIMessage['role'];
+  messageRole: UIMessage['role'];
 }
 
 const ChatMessage = memo(
@@ -172,38 +160,35 @@ ChatMessageAvatar.displayName = 'ChatMessageAvatar';
 
 // Content component
 
-export const chatMessageContentVariants = cva(
-  'group/content flex flex-col gap-2',
-  {
-    variants: {
-      variant: {
-        default: 'p-1',
-        bubble: 'rounded-xl px-3 py-2',
-        full: '',
-      },
-      type: {
-        incoming: '',
-        outgoing: '',
-      },
+export const chatMessageContentVariants = cva('flex flex-col gap-2', {
+  variants: {
+    variant: {
+      default: 'p-1',
+      bubble: 'rounded-xl px-3 py-2',
+      full: '',
     },
-    compoundVariants: [
-      {
-        variant: 'bubble',
-        type: 'incoming',
-        className: 'bg-secondary text-secondary-foreground',
-      },
-      {
-        variant: 'bubble',
-        type: 'outgoing',
-        className: 'bg-muted text-primary',
-      },
-    ],
-    defaultVariants: {
-      variant: 'default',
-      type: 'incoming',
+    type: {
+      incoming: '',
+      outgoing: '',
     },
   },
-);
+  compoundVariants: [
+    {
+      variant: 'bubble',
+      type: 'incoming',
+      className: 'bg-secondary text-secondary-foreground',
+    },
+    {
+      variant: 'bubble',
+      type: 'outgoing',
+      className: 'bg-muted text-primary',
+    },
+  ],
+  defaultVariants: {
+    variant: 'default',
+    type: 'incoming',
+  },
+});
 
 interface ChatMessageContentProps extends React.HTMLAttributes<HTMLDivElement> {
   id?: string;
@@ -227,7 +212,6 @@ const ChatMessageContent = memo(
       ref,
     ) => {
       const context = useChatMessage();
-      const { isCopied, copyToClipboard } = useCopyToClipboard();
 
       const variant = context?.variant ?? 'default';
       const type = context?.type ?? 'incoming';
@@ -246,9 +230,6 @@ const ChatMessageContent = memo(
             )}
             {...props}
           >
-            {isStreaming && content.length === 0 && !reasoning && (
-              <LoadingTextShimmer />
-            )}
             {reasoning && reasoning.length > 0 && (
               <ReasoningMessage id={id} reasoning={reasoning} />
             )}
@@ -262,59 +243,6 @@ const ChatMessageContent = memo(
             ) : (
               <MarkdownContent id={id} content={content} />
             )}
-            {messageRole !== 'user' && (
-              <ChatMessageActions
-                className={cn(
-                  '-ml-2 mt-2 w-fit opacity-0 transition-all duration-200 ease-out group-hover/content:opacity-100',
-                  isCopied && 'opacity-100',
-                )}
-              >
-                <ChatMessageAction tooltip="Copy to clipboard">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 rounded-full"
-                    onClick={() => copyToClipboard(content)}
-                  >
-                    {isCopied ? (
-                      <Check className="size-4 text-green-500" />
-                    ) : (
-                      <Copy className="size-4" />
-                    )}
-                  </Button>
-                </ChatMessageAction>
-                <ChatMessageAction tooltip="Retry">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-8 w-8 rounded-full transition-all duration-200 ease-out hover:rotate-45"
-                    onClick={() => copyToClipboard(content)}
-                  >
-                    <RefreshCw className="size-4" />
-                  </Button>
-                </ChatMessageAction>
-                <ChatMessageAction tooltip="Good response">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="hover:-rotate-12 h-8 w-8 rounded-full transition-all duration-200 ease-out"
-                    onClick={() => copyToClipboard(content)}
-                  >
-                    <ThumbsUp className="size-4" />
-                  </Button>
-                </ChatMessageAction>
-                <ChatMessageAction tooltip="Bad response">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="hover:-rotate-12 h-8 w-8 rounded-full transition-all duration-200 ease-out"
-                    onClick={() => copyToClipboard(content)}
-                  >
-                    <ThumbsDown className="size-4" />
-                  </Button>
-                </ChatMessageAction>
-              </ChatMessageActions>
-            )}
           </div>
         </>
       );
@@ -323,56 +251,4 @@ const ChatMessageContent = memo(
 );
 ChatMessageContent.displayName = 'ChatMessageContent';
 
-export type ChatMessageActionsProps = {
-  children: React.ReactNode;
-  className?: string;
-} & React.HTMLProps<HTMLDivElement>;
-
-const ChatMessageActions = ({
-  children,
-  className,
-  ...props
-}: ChatMessageActionsProps) => (
-  <div
-    className={cn('flex items-center text-muted-foreground', className)}
-    {...props}
-  >
-    {children}
-  </div>
-);
-
-ChatMessageActions.displayName = 'ChatMessageActions';
-
-export type ChatMessageActionProps = {
-  className?: string;
-  tooltip: React.ReactNode;
-  children: React.ReactNode;
-  side?: 'top' | 'bottom' | 'left' | 'right';
-} & React.ComponentProps<typeof Tooltip>;
-
-const ChatMessageAction = ({
-  tooltip,
-  children,
-  className,
-  side = 'bottom',
-  ...props
-}: ChatMessageActionProps) => {
-  return (
-    <Tooltip {...props}>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side={side} className={className}>
-        {tooltip}
-      </TooltipContent>
-    </Tooltip>
-  );
-};
-
-ChatMessageAction.displayName = 'ChatMessageAction';
-
-export {
-  ChatMessage,
-  ChatMessageAction,
-  ChatMessageActions,
-  ChatMessageAvatar,
-  ChatMessageContent,
-};
+export { ChatMessage, ChatMessageAvatar, ChatMessageContent };

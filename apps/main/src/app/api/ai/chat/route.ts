@@ -94,8 +94,6 @@ export async function POST(req: Request) {
   // immediately start streaming
   return createDataStreamResponse({
     execute: (dataStream) => {
-      dataStream.writeData('start streaming data');
-
       const result = streamText({
         model: customModel(model.apiIdentifier),
         system: systemPrompt({ selectedChatModel: model.id }),
@@ -121,21 +119,13 @@ export async function POST(req: Request) {
             usage,
             finishReason,
             chatId: chatId,
+            user_id: user ? user.id : null,
             messages: sanitizedResponseMessages,
           });
 
           if (user) {
             await saveMessages({ DBmessages: responseMessages });
           }
-
-          // // message annotation:
-          // dataStream.writeMessageAnnotation({
-          //   id: response.id, // e.g. response id
-          //   other: 'information e.g. id from saved DB record',
-          // });
-
-          // call annotation:
-          dataStream.writeData('streaming completed');
         },
       });
 

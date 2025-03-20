@@ -127,17 +127,19 @@ export function prepareResponseMessagesForDB({
   chatId,
   finishReason,
   usage,
+  user_id,
 }: {
   messages: Array<Message>;
   chatId: string;
   finishReason?: LanguageModelV1FinishReason;
   usage: LanguageModelUsage;
+  user_id: DBMessage['user_id'];
 }): Omit<DBMessage, 'created_at' | 'updated_at'>[] {
   // Transform messages into the database schema format
   return messages.map((message) => ({
     id: message.id,
     chat_id: chatId,
-    user_id: null, // typically set this to null as they are usually server generated response messages
+    user_id: user_id, // set a user_id if there is one typically meaning generated assistant message belongs to a user
     role: message.role,
     content: message.content,
     parts: message.parts ? (message.parts as JSONValue) : null,
