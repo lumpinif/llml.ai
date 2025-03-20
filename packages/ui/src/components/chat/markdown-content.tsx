@@ -101,14 +101,14 @@ CodeBlock.displayName = 'CodeBlock';
 
 const components: Partial<Components> = {
   h1: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h1 className="mb-1 scroll-m-20 font-bold 4xl:text-5xl text-4xl" {...props}>
+    <h1 className="mb-1 scroll-m-20 font-bold 3xl:text-5xl text-4xl" {...props}>
       {children}
     </h1>
   ),
   h2: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h2
       // biome-ignore lint/nursery/useSortedClasses: <explanation>
-      className="mt-8 scroll-m-20 pb-2 font-semibold text-2xl 4xl:text-4xl tracking-tight first:mt-0"
+      className="mt-8 scroll-m-20 pb-2 font-semibold text-2xl 3xl:text-4xl tracking-tight first:mt-0"
       {...props}
     >
       {children}
@@ -116,7 +116,7 @@ const components: Partial<Components> = {
   ),
   h3: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h3
-      className="mt-4 scroll-m-20 font-semibold 4xl:text-3xl text-xl tracking-tight"
+      className="mt-4 scroll-m-20 font-semibold 3xl:text-3xl text-xl tracking-tight"
       {...props}
     >
       {children}
@@ -124,7 +124,7 @@ const components: Partial<Components> = {
   ),
   h4: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h4
-      className="mt-4 scroll-m-20 font-semibold 4xl:text-2xl text-lg tracking-tight"
+      className="mt-4 scroll-m-20 font-semibold 3xl:text-2xl text-lg tracking-tight"
       {...props}
     >
       {children}
@@ -132,7 +132,7 @@ const components: Partial<Components> = {
   ),
   h5: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h5
-      className="mt-4 scroll-m-20 font-semibold 4xl:text-xl text-lg tracking-tight"
+      className="mt-4 scroll-m-20 font-semibold 3xl:text-xl text-lg tracking-tight"
       {...props}
     >
       {children}
@@ -140,7 +140,7 @@ const components: Partial<Components> = {
   ),
   h6: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h6
-      className="mt-4 scroll-m-20 font-semibold 4xl:text-lg text-base tracking-tight"
+      className="mt-4 scroll-m-20 font-semibold 3xl:text-lg text-base tracking-tight"
       {...props}
     >
       {children}
@@ -148,14 +148,14 @@ const components: Partial<Components> = {
   ),
   p: ({ children, ...props }: React.HTMLAttributes<HTMLParagraphElement>) => (
     <p
-      className="4xl:text-lg text-base 4xl:leading-8 leading-7 tracking-wide [&:not(:first-child)]:mt-4"
+      className="3xl:text-lg text-base 3xl:leading-8 leading-7 tracking-wide [&:not(:first-child)]:mt-4"
       {...props}
     >
       {children}
     </p>
   ),
   strong: ({ children, ...props }: React.HTMLAttributes<HTMLElement>) => (
-    <span className="4xl:font-bold font-semibold" {...props}>
+    <span className="3xl:font-bold font-semibold" {...props}>
       {children}
     </span>
   ),
@@ -164,7 +164,7 @@ const components: Partial<Components> = {
     ...props
   }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <a
-      className="4xl:font-bold font-medium underline underline-offset-4 transition-opacity duration-200 ease-out hover:opacity-80"
+      className="3xl:font-bold font-medium underline underline-offset-4 transition-opacity duration-200 ease-out hover:opacity-80"
       target="_blank"
       rel="noreferrer"
       {...props}
@@ -178,12 +178,12 @@ const components: Partial<Components> = {
     </ol>
   ),
   ul: ({ children, ...props }: React.HTMLAttributes<HTMLUListElement>) => (
-    <ul className="my-4 ml-6 list-disc" {...props}>
+    <ul className="my-4 ml-6 list-disc 3xl:text-lg text-base" {...props}>
       {children}
     </ul>
   ),
   li: ({ children, ...props }: React.LiHTMLAttributes<HTMLLIElement>) => (
-    <li className="mt-2" {...props}>
+    <li className="mt-2 3xl:text-lg text-base" {...props}>
       {children}
     </li>
   ),
@@ -201,7 +201,7 @@ const components: Partial<Components> = {
   table: ({ children, ...props }: React.HTMLAttributes<HTMLTableElement>) => (
     <div className="my-6 w-full overflow-y-auto">
       <table
-        className="relative w-full overflow-hidden border-none 4xl:text-base text-sm 4xl:leading-8 leading-7 tracking-wide [&:not(:first-child)]:mt-4"
+        className="relative w-full overflow-hidden border-none 3xl:text-base text-sm 3xl:leading-8 leading-7 tracking-wide [&:not(:first-child)]:mt-4"
         {...props}
       >
         {children}
@@ -249,7 +249,7 @@ const components: Partial<Components> = {
     return (
       <code
         className={cn(
-          'mx-[0.1rem] rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono 4xl:text-base text-sm',
+          'mx-[0.1rem] rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono 3xl:text-base text-sm',
           className,
         )}
         {...props}
