@@ -10,6 +10,7 @@ import {
 } from '@llml/ui/components/ui/card';
 import { ExternalLink } from 'lucide-react';
 import { useArtifacts } from '../artifacts/artifacts-context';
+import { useArtifactsSidebar } from '../artifacts/virtual-browser/artifacts-sidebar';
 import { useVirtualBrowser } from '../artifacts/virtual-browser/virtual-browser-context';
 
 interface BrowseResponseProps {
@@ -17,8 +18,9 @@ interface BrowseResponseProps {
 }
 
 export function BrowseResponse({ response }: BrowseResponseProps) {
-  const { addBrowseResponse } = useVirtualBrowser();
+  const { addBrowseResponse, setActiveUrl } = useVirtualBrowser();
   const { showArtifacts } = useArtifacts();
+  const { state, setOpen } = useArtifactsSidebar();
 
   if (!response.successful && response?.failed?.length > 0) {
     return (
@@ -51,6 +53,10 @@ export function BrowseResponse({ response }: BrowseResponseProps) {
   // Add response to virtual browser context
   const handleViewInBrowser = (url: string) => {
     addBrowseResponse(url, response);
+    setActiveUrl(url);
+    if (state !== 'expanded') {
+      setOpen(true);
+    }
     showArtifacts();
   };
 

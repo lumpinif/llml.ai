@@ -64,11 +64,11 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
 
         {cleanedHtml && (
           <TabsTrigger
-            value="map"
+            value="cleanedHtml"
             className="flex items-center gap-1 rounded-sm data-[state=active]:bg-accent"
           >
             <FileText className="h-4 w-4" />
-            <span>Cleaned HTML</span>
+            <span>HTML</span>
           </TabsTrigger>
         )}
 
@@ -112,7 +112,17 @@ export function BrowserContent({ activeUrl }: BrowserContentProps) {
               value="cleanedHtml"
               className="h-full data-[state=active]:flex data-[state=active]:flex-col"
             >
-              <pre>{JSON.stringify(cleanedHtml, null, 2)}</pre>
+              {/* TODO: USE BETTER WAY TO DISPLAY HTML */}
+              {/* <iframe
+                title="HTML"
+                srcDoc={cleanedHtml}
+                className="h-svh w-full"
+              /> */}
+              <div
+                // biome-ignore lint/security/noDangerouslySetInnerHtml: <explanation>
+                dangerouslySetInnerHTML={{ __html: cleanedHtml }}
+                className="size-full"
+              />
             </TabsContent>
           )}
 

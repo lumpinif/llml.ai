@@ -11,6 +11,7 @@ import {
 } from '@llml/ui/components/ui/card';
 import { ExternalLink, Map } from 'lucide-react';
 import { useArtifacts } from '../artifacts/artifacts-context';
+import { useArtifactsSidebar } from '../artifacts/virtual-browser/artifacts-sidebar';
 import { useVirtualBrowser } from '../artifacts/virtual-browser/virtual-browser-context';
 
 interface MapResponseProps {
@@ -18,8 +19,9 @@ interface MapResponseProps {
 }
 
 export function MapResponse({ response }: MapResponseProps) {
-  const { addMapResponse } = useVirtualBrowser();
+  const { addMapResponse, setActiveUrl } = useVirtualBrowser();
   const { showArtifacts } = useArtifacts();
+  const { state, setOpen } = useArtifactsSidebar();
 
   if (response.status === 'failed') {
     return (
@@ -49,6 +51,10 @@ export function MapResponse({ response }: MapResponseProps) {
   const handleViewInBrowser = () => {
     if (url) {
       addMapResponse(url, response);
+      setActiveUrl(url);
+      if (state !== 'expanded') {
+        setOpen(true);
+      }
       showArtifacts();
     }
   };
