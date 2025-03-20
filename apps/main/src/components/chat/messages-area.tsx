@@ -53,12 +53,13 @@ export const PureMessagesArea = ({
                   key={message.id}
                   id={message.id}
                   content={message.content}
+                  messageRole={message.role}
                 >
                   <ChatMessageContent
-                    isStreaming={showLoading}
                     reasoning={reasoning}
+                    isStreaming={showLoading}
                     content={message.content}
-                    messageRole={message.role}
+                    className="w-full"
                   >
                     {message.parts?.map((part) => {
                       if (
@@ -117,13 +118,13 @@ export const PureMessagesArea = ({
               <ChatMessage
                 key={message.id}
                 id={message.id}
+                messageRole={message.role}
                 variant="bubble"
                 type="outgoing"
               >
                 <ChatMessageContent
                   className="px-4 py-3"
                   content={message.content}
-                  messageRole={message.role}
                 />
               </ChatMessage>
             );
