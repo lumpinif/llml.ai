@@ -1,5 +1,5 @@
 import { type MapPostResponse, mapOptionsSchema } from '@/types/map/types';
-import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
+import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import { type DataStreamWriter, tool } from 'ai';
 
 type LLMLMapToolProps = {

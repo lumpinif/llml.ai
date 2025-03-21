@@ -2,7 +2,7 @@ import { useArtifacts } from '@/components/artifacts/artifacts-context';
 import { useArtifactsSidebar } from '@/components/artifacts/virtual-browser/artifacts-sidebar';
 import { useVirtualBrowser } from '@/components/artifacts/virtual-browser/virtual-browser-context';
 import type { BrowsePostResponse } from '@/types/browse/types';
-import { cleanUrl } from '@/utils/url-utils';
+import { cleanUrl } from '@/utils/urls/url-utils';
 import { Button } from '@llml/ui/components/ui/button';
 import {
   Card,
@@ -53,7 +53,14 @@ export function BrowseResponse({ response }: BrowseResponseProps) {
       }
       showArtifacts();
     }
-  }, [response, addBrowseResponse, showArtifacts, state, setOpen, setActiveUrl]);
+  }, [
+    response,
+    addBrowseResponse,
+    showArtifacts,
+    state,
+    setOpen,
+    setActiveUrl,
+  ]);
 
   if (!response.successful && response?.failed?.length > 0) {
     return (

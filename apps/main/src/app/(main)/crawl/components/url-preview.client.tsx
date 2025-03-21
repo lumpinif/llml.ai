@@ -2,7 +2,7 @@
 
 import { useArtifacts } from '@/components/artifacts/artifacts-context';
 import { useVirtualBrowser } from '@/components/artifacts/virtual-browser/virtual-browser-context';
-import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
+import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import { Button } from '@llml/ui/components/ui/button';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';

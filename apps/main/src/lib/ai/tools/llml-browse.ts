@@ -2,7 +2,7 @@ import {
   type BrowsePostResponse,
   browsePostSchema,
 } from '@/types/browse/types';
-import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
+import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 
 import { type DataStreamWriter, tool } from 'ai';
 

@@ -2,7 +2,7 @@ import { useArtifacts } from '@/components/artifacts/artifacts-context';
 import { useArtifactsSidebar } from '@/components/artifacts/virtual-browser/artifacts-sidebar';
 import { useVirtualBrowser } from '@/components/artifacts/virtual-browser/virtual-browser-context';
 import type { LinkNode, MapPostResponse } from '@/types/map/types';
-import { cleanUrl } from '@/utils/url-utils';
+import { cleanUrl } from '@/utils/urls/url-utils';
 import { Badge } from '@llml/ui/components/ui/badge';
 import { Button } from '@llml/ui/components/ui/button';
 import {

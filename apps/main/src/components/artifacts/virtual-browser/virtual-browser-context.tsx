@@ -3,7 +3,7 @@
 import type { BrowsePostResponse } from '@/types/browse/types';
 import type { URLNode, URLTree } from '@/types/browser/types';
 import type { MapPostResponse } from '@/types/map/types';
-import { buildURLTree } from '@/utils/url-tree-builder';
+import { buildURLTree } from '@/utils/urls/url-tree-builder';
 import { createContext, useContext, useEffect, useState } from 'react';
 
 /**
