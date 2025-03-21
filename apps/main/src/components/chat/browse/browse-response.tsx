@@ -2,6 +2,7 @@ import { useArtifacts } from '@/components/artifacts/artifacts-context';
 import { useArtifactsSidebar } from '@/components/artifacts/virtual-browser/artifacts-sidebar';
 import { useVirtualBrowser } from '@/components/artifacts/virtual-browser/virtual-browser-context';
 import type { BrowsePostResponse } from '@/types/browse/types';
+import { cleanUrl } from '@/utils/url-utils';
 import { Button } from '@llml/ui/components/ui/button';
 import {
   Card,
@@ -12,6 +13,7 @@ import {
   CardTitle,
 } from '@llml/ui/components/ui/card';
 import { ExternalLink } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 
 interface BrowseResponseProps {
   response: BrowsePostResponse;
@@ -21,6 +23,37 @@ export function BrowseResponse({ response }: BrowseResponseProps) {
   const { addBrowseResponse, setActiveUrl } = useVirtualBrowser();
   const { showArtifacts } = useArtifacts();
   const { state, setOpen } = useArtifactsSidebar();
+  const responseAddedRef = useRef(false);
+
+  // Add response to virtual browser context automatically when component mounts
+  useEffect(() => {
+    // Only add the response once to prevent infinite loops
+    if (
+      !responseAddedRef.current &&
+      response.successful &&
+      response.successful.length > 0
+    ) {
+      responseAddedRef.current = true;
+
+      // Add all successful responses to the virtual browser
+      for (const res of response.successful) {
+        addBrowseResponse(res.url, response);
+      }
+
+      // Only set the active URL on initial load
+      const firstUrl = response.successful[0]?.url;
+      if (firstUrl) {
+        const cleanedUrl = cleanUrl(firstUrl);
+        setActiveUrl(cleanedUrl);
+      }
+
+      // Show the artifacts panel
+      if (state !== 'expanded') {
+        setOpen(true);
+      }
+      showArtifacts();
+    }
+  }, [response, addBrowseResponse, showArtifacts, state, setOpen, setActiveUrl]);
 
   if (!response.successful && response?.failed?.length > 0) {
     return (
@@ -50,10 +83,12 @@ export function BrowseResponse({ response }: BrowseResponseProps) {
     );
   }
 
-  // Add response to virtual browser context
+  // Function to handle viewing a specific URL in the browser
   const handleViewInBrowser = (url: string) => {
     addBrowseResponse(url, response);
-    setActiveUrl(url);
+    // Clean the URL by removing hash fragments before setting as active
+    const cleanedUrl = cleanUrl(url);
+    setActiveUrl(cleanedUrl);
     if (state !== 'expanded') {
       setOpen(true);
     }

@@ -2,6 +2,7 @@ import { useArtifacts } from '@/components/artifacts/artifacts-context';
 import { useArtifactsSidebar } from '@/components/artifacts/virtual-browser/artifacts-sidebar';
 import { useVirtualBrowser } from '@/components/artifacts/virtual-browser/virtual-browser-context';
 import type { LinkNode, MapPostResponse } from '@/types/map/types';
+import { cleanUrl } from '@/utils/url-utils';
 import { Badge } from '@llml/ui/components/ui/badge';
 import { Button } from '@llml/ui/components/ui/button';
 import {
@@ -13,6 +14,7 @@ import {
   CardTitle,
 } from '@llml/ui/components/ui/card';
 import { ExternalLink, Map } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 
 interface MapResponseProps {
   response: MapPostResponse;
@@ -22,6 +24,30 @@ export function MapResponse({ response }: MapResponseProps) {
   const { addMapResponse, setActiveUrl } = useVirtualBrowser();
   const { showArtifacts } = useArtifacts();
   const { state, setOpen } = useArtifactsSidebar();
+  const responseAddedRef = useRef(false);
+
+  // Add response to virtual browser context automatically when component mounts
+  useEffect(() => {
+    // Only add the response once to prevent infinite loops
+    if (
+      !responseAddedRef.current &&
+      response.status === 'success' &&
+      response.data?.url
+    ) {
+      responseAddedRef.current = true;
+
+      addMapResponse(response.data.url, response);
+
+      // Only set the active URL on initial load
+      const cleanedUrl = cleanUrl(response.data.url);
+      setActiveUrl(cleanedUrl);
+
+      if (state !== 'expanded') {
+        setOpen(true);
+      }
+      showArtifacts();
+    }
+  }, [response, addMapResponse, setActiveUrl, showArtifacts, state, setOpen]);
 
   if (response.status === 'failed') {
     return (
@@ -47,11 +73,15 @@ export function MapResponse({ response }: MapResponseProps) {
   const url = response.data?.url || '';
   const metadata = response.data.metadata;
 
-  // Add response to virtual browser context
+  // Function to handle viewing in the browser
   const handleViewInBrowser = () => {
     if (url) {
       addMapResponse(url, response);
-      setActiveUrl(url);
+
+      // Clean the URL by removing hash fragments before setting as active
+      const cleanedUrl = cleanUrl(url);
+      setActiveUrl(cleanedUrl);
+
       if (state !== 'expanded') {
         setOpen(true);
       }
