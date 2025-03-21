@@ -18,7 +18,7 @@ export interface VirtualBrowserContextType {
   addBrowseResponse: (url: string, response: BrowsePostResponse) => void;
   addMapResponse: (url: string, response: MapPostResponse) => void;
   getNodeByUrl: (url: string) => URLNode | undefined;
-  toggleNodeExpansion: (url: string) => void;
+  toggleNodeExpansion: (url: string, forceExpand?: boolean) => void;
 }
 
 /**
@@ -87,10 +87,10 @@ export function VirtualBrowserProvider({
     return urlTree.allUrls[url];
   };
 
-  const toggleNodeExpansion = (url: string) => {
+  const toggleNodeExpansion = (url: string, forceExpand?: boolean) => {
     const node = urlTree.allUrls[url];
     if (node) {
-      node.isExpanded = !node.isExpanded;
+      node.isExpanded = forceExpand ?? !node.isExpanded;
       setUrlTree({ ...urlTree }); // Trigger re-render
     }
   };

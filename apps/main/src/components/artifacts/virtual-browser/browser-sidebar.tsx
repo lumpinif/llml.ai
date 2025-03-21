@@ -89,7 +89,9 @@ function URLNodeItem({ node }: URLNodeItemProps) {
   const { activeUrl, setActiveUrl, toggleNodeExpansion } = useVirtualBrowser();
 
   const handleNodeClick = () => {
-    setActiveUrl(node.url);
+    if (activeUrl !== node.url) {
+      setActiveUrl(node.url);
+    }
   };
 
   const favicon = node.metadata?.favicon;
