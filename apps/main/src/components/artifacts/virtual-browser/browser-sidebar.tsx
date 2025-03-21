@@ -89,14 +89,7 @@ function URLNodeItem({ node }: URLNodeItemProps) {
   const { activeUrl, setActiveUrl, toggleNodeExpansion } = useVirtualBrowser();
 
   const handleNodeClick = () => {
-    if (node.type === 'file') {
-      setActiveUrl(node.url);
-    } else {
-      setActiveUrl(node.url);
-      if (activeUrl === node.url) {
-        toggleNodeExpansion(node.url);
-      }
-    }
+    setActiveUrl(node.url);
   };
 
   const favicon = node.metadata?.favicon;
@@ -108,8 +101,12 @@ function URLNodeItem({ node }: URLNodeItemProps) {
         {node.type === 'folder' ? (
           <Collapsible
             className="group/collapsible [&[data-state=open]>button>svg:first-child]:rotate-90"
-            defaultOpen={node.isExpanded}
             open={node.isExpanded}
+            onOpenChange={(isOpen) => {
+              if (isOpen !== node.isExpanded && activeUrl === node.url) {
+                toggleNodeExpansion(node.url);
+              }
+            }}
           >
             <CollapsibleTrigger asChild>
               <ArtifactsSidebarMenuButton
