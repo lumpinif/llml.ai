@@ -1,3 +1,6 @@
+import { useArtifacts } from '@/components/artifacts/artifacts-context';
+import { useArtifactsSidebar } from '@/components/artifacts/virtual-browser/artifacts-sidebar';
+import { useVirtualBrowser } from '@/components/artifacts/virtual-browser/virtual-browser-context';
 import type { BrowsePostResponse } from '@/types/browse/types';
 import { Button } from '@llml/ui/components/ui/button';
 import {
@@ -9,9 +12,6 @@ import {
   CardTitle,
 } from '@llml/ui/components/ui/card';
 import { ExternalLink } from 'lucide-react';
-import { useArtifacts } from '../artifacts/artifacts-context';
-import { useArtifactsSidebar } from '../artifacts/virtual-browser/artifacts-sidebar';
-import { useVirtualBrowser } from '../artifacts/virtual-browser/virtual-browser-context';
 
 interface BrowseResponseProps {
   response: BrowsePostResponse;

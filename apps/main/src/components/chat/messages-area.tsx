@@ -15,8 +15,8 @@ import type { BrowsePostResponse } from '@/types/browse/types';
 import type { MapPostResponse } from '@/types/map/types';
 import { Loader } from '@llml/ui/components/chat/loader';
 import type { ComponentPropsWithoutRef } from 'react';
-import { BrowseResponse } from './browse-response';
-import { MapResponse } from './map-response';
+import { BrowseResponse } from './browse/browse-response';
+import { MapResponse } from './map/map-response';
 import { MessageActions } from './message-actions';
 
 interface MessagesAreaProps extends ComponentPropsWithoutRef<'div'> {

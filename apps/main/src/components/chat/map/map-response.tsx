@@ -1,3 +1,6 @@
+import { useArtifacts } from '@/components/artifacts/artifacts-context';
+import { useArtifactsSidebar } from '@/components/artifacts/virtual-browser/artifacts-sidebar';
+import { useVirtualBrowser } from '@/components/artifacts/virtual-browser/virtual-browser-context';
 import type { LinkNode, MapPostResponse } from '@/types/map/types';
 import { Badge } from '@llml/ui/components/ui/badge';
 import { Button } from '@llml/ui/components/ui/button';
@@ -10,9 +13,6 @@ import {
   CardTitle,
 } from '@llml/ui/components/ui/card';
 import { ExternalLink, Map } from 'lucide-react';
-import { useArtifacts } from '../artifacts/artifacts-context';
-import { useArtifactsSidebar } from '../artifacts/virtual-browser/artifacts-sidebar';
-import { useVirtualBrowser } from '../artifacts/virtual-browser/virtual-browser-context';
 
 interface MapResponseProps {
   response: MapPostResponse;
