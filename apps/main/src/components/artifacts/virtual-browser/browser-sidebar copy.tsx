@@ -7,6 +7,7 @@ import {
   CollapsibleTrigger,
 } from '@llml/ui/components/ui/collapsible';
 
+import { useArtifactContent } from '@/hooks/use-artifact-content';
 import type { URLNode } from '@/types/browser/types';
 import {
   Tooltip,
@@ -35,6 +36,9 @@ export function BrowserSidebar({
   ...props
 }: React.ComponentProps<typeof ArtifactsSidebar>) {
   const { urlTree } = useVirtualBrowser();
+  const { artifact, metadata } = useArtifactContent();
+
+  const links = metadata?.metadata?.internal;
 
   return (
     <ArtifactsSidebar {...props}>
@@ -66,7 +70,7 @@ export function BrowserSidebar({
                 ))
               ) : (
                 <div className="px-2 py-4 text-center text-muted-foreground text-sm">
-                  No browsed content yet
+                  No sidebar content
                 </div>
               )}
             </ArtifactsSidebarMenu>

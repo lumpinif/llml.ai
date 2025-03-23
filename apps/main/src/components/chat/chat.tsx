@@ -162,19 +162,17 @@ export function Chat({
     // append user message or body if needed
     if (isReady || isError) void append({ content: input, role: 'user' });
 
-    if (user_id)
-      window.history.replaceState(
-        {},
-        '',
-        tab === 'chat' ? `/chat/${chatId}` : `/chat/${chatId}?tab=${tab}`,
-      );
+    window.history.replaceState(
+      {},
+      '',
+      tab === 'chat' ? `/chat/${chatId}` : `/chat/${chatId}?tab=${tab}`,
+    );
 
     // clear input
     setInput('');
   };
 
   const placeholder = 'What would you like me to do?';
-
   const [showAnonymousWarning, setShowAnonymousWarning] = useState(
     !isDemoPages,
   );

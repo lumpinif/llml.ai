@@ -1,5 +1,7 @@
 'use client';
 
+import { useArtifactContent } from '@/hooks/use-artifact-content';
+import { artifactDefinitions } from '@/types/artifact/type';
 import { Button } from '@llml/ui/components/ui/button';
 import { Input } from '@llml/ui/components/ui/input';
 import {
@@ -8,19 +10,42 @@ import {
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
 import { ExternalLink, PanelLeftOpen, RefreshCwIcon, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
 import { useArtifacts } from '../artifacts-context';
 import {
   ArtifactsSidebarTrigger,
   useArtifactsSidebar,
-} from './artifacts-sidebar';
-import { BrowserContent } from './browser-content';
-import { BrowserSidebar } from './browser-sidebar';
-import { useVirtualBrowser } from './virtual-browser-context';
+} from '../virtual-browser/artifacts-sidebar';
+import { useVirtualBrowser } from '../virtual-browser/virtual-browser-context';
+// import { BrowserContent } from './browser-content';
+import { BrowserSidebar } from './artifact.sidebar';
 
-export function VirtualBrowser() {
+export function ArtifactBrowser() {
+  const pathname = usePathname();
   const { browseResponses, activeUrl } = useVirtualBrowser();
+  const { artifact, setArtifact, metadata, setMetadata } = useArtifactContent();
   const { toggleVisibility } = useArtifacts();
   const { state } = useArtifactsSidebar();
+
+  const artifactDefinition = artifactDefinitions.find(
+    (definition) => definition.kind === artifact.kind,
+  );
+
+  if (!artifactDefinition) {
+    throw new Error('Artifact definition not found!');
+  }
+
+  useEffect(() => {
+    if (artifact.documentId !== 'init') {
+      if (artifactDefinition.initialize) {
+        artifactDefinition.initialize({
+          documentId: artifact.documentId,
+          setMetadata,
+        });
+      }
+    }
+  }, [artifact.documentId, artifactDefinition, setMetadata]);
 
   // TODO: Consider a better way to show status data
   const browsePostResponse = browseResponses[activeUrl || ''];
@@ -52,23 +77,6 @@ export function VirtualBrowser() {
               </Tooltip>
             )}
           </div>
-
-          {/* Browser title */}
-          {/* <div className="flex flex-1 items-center gap-x-2">
-              {metadata.favicon && (
-                <img
-                  src={metadata.favicon}
-                  alt="Site favicon"
-                  className="size-4"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              )}
-              <span className="text-wrap font-medium text-sm">
-                {metadata.title || url || 'llml Browser'}
-              </span>
-            </div> */}
 
           {/* Browser collapse toggle */}
           <Tooltip>
@@ -122,8 +130,18 @@ export function VirtualBrowser() {
         )}
 
         {/* Browser content */}
-        <div className="flex-1 overflow-hidden">
-          <BrowserContent activeUrl={activeUrl} />
+        <div className="flex-1 overflow-y-auto p-4">
+          {/* <BrowserContent activeUrl={activeUrl} /> */}
+          <pre>Current pathname: {pathname}</pre>
+          <pre className="text-pretty">
+            Artifact: {JSON.stringify(artifact, null, 2)}
+          </pre>
+          <artifactDefinition.content
+            metadata={metadata}
+            status={artifact.status}
+            setMetadata={setMetadata}
+            content={artifact.content}
+          />
         </div>
 
         {/* Status bar */}

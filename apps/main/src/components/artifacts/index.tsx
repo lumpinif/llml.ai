@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Transition } from 'motion/react';
 import React from 'react';
 import { useArtifacts } from './artifacts-context';
-import { VirtualBrowser } from './virtual-browser/virtual-browser';
+import { ArtifactBrowser } from './browser/artifact.browser';
 
 // Create a motion component from SidebarInset
 const MotionSidebarInset = motion.create(SidebarInset);
@@ -115,7 +115,7 @@ export function Artifacts() {
               isDraggingRail && 'transition-none',
             )}
           >
-            <VirtualBrowser />
+            <ArtifactBrowser />
           </MotionSidebarInset>
         </>
       )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useArtifactContent } from '@/hooks/use-artifact-content';
 import {
   type ReactNode,
   createContext,
@@ -39,13 +40,24 @@ export function ArtifactsProvider({
   defaultVisible = false,
   defaultWidth = DEFAULT_ARTIFACTS_WIDTH,
 }: ArtifactsProviderProps) {
-  const [isVisible, setIsVisible] = useState<boolean>(defaultVisible);
+  const { artifact, setArtifact } = useArtifactContent();
+  const [isVisible, setIsVisible] = useState<boolean>(
+    defaultVisible || artifact.isVisible,
+  );
   const [width, setWidth] = useState<string>(defaultWidth);
   const [isDraggingRail, setIsDraggingRail] = useState<boolean>(false);
 
-  const toggleVisibility = () => setIsVisible((prev) => !prev);
-  const showArtifacts = () => setIsVisible(true);
-  const hideArtifacts = () => setIsVisible(false);
+  const toggleVisibility = () =>
+    setArtifact((prev) => ({ ...prev, isVisible: !prev.isVisible }));
+  const showArtifacts = () =>
+    setArtifact((prev) => ({ ...prev, isVisible: true }));
+  const hideArtifacts = () =>
+    setArtifact((prev) => ({ ...prev, isVisible: false }));
+
+  // Sync visibility state with artifact
+  useEffect(() => {
+    setIsVisible(artifact.isVisible);
+  }, [artifact.isVisible]);
 
   // Load saved state on mount (client-side only)
   useEffect(() => {
@@ -60,7 +72,7 @@ export function ArtifactsProvider({
     if (stateCookie) {
       const savedState = stateCookie.split('=')[1];
       if (savedState) {
-        setIsVisible(savedState === 'true');
+        setArtifact((prev) => ({ ...prev, isVisible: savedState === 'true' }));
       }
     }
 
@@ -79,8 +91,8 @@ export function ArtifactsProvider({
 
   // Save visibility state to cookie when it changes
   useEffect(() => {
-    document.cookie = `${ARTIFACTS_VISIBILITY_COOKIE_NAME}=${isVisible}; path=/; max-age=${ARTIFACTS_COOKIE_MAX_AGE}`;
-  }, [isVisible]);
+    document.cookie = `${ARTIFACTS_VISIBILITY_COOKIE_NAME}=${artifact.isVisible}; path=/; max-age=${ARTIFACTS_COOKIE_MAX_AGE}`;
+  }, [artifact]);
 
   // Persist width to cookie when it changes
   useEffect(() => {

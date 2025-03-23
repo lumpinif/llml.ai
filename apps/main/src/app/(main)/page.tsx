@@ -1,7 +1,7 @@
+import { DataStreamHandler } from '@/components/chat/data-stream-handler';
 import { HomeChat } from '@/components/chat/home-chat';
 import { getSelectedModel } from '@/lib/ai/cookies';
 import { generateUUID } from '@/lib/ai/id-generator';
-
 import { getUserProfileWithActiveSub } from '@llml/supabase/queries';
 
 export const metadata = {
@@ -20,6 +20,7 @@ export default async function MainPage() {
         userProfileWithActiveSub={userProfileWithActiveSub}
         selectedModelId={selectedModelId}
       />
+      <DataStreamHandler chatId={chatId} />
     </>
   );
 }

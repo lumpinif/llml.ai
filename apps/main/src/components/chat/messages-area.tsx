@@ -86,7 +86,8 @@ export const PureMessagesArea = ({
                               key={part.toolInvocation.toolCallId}
                               className="my-2 space-y-2"
                             >
-                              <BrowseResponse response={result} />
+                              {/* <BrowseResponse response={result} /> */}
+                              Browse response result
                             </div>
                           );
                         }
@@ -102,7 +103,8 @@ export const PureMessagesArea = ({
                               key={part.toolInvocation.toolCallId}
                               className="my-2"
                             >
-                              <MapResponse response={result} />
+                              {/* <MapResponse response={result} /> */}
+                              Map response result : {JSON.stringify(result)}
                             </div>
                           );
                         }
