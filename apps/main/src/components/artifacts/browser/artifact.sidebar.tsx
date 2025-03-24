@@ -29,6 +29,16 @@ import {
   ArtifactsSidebarTrigger,
 } from '../virtual-browser/artifacts-sidebar';
 import { type GmailItem, gmailData } from '../virtual-browser/gmail';
+
+export type ArtifactSidebarItem = {
+  name: string;
+  documentId?: string;
+  icon?: React.ComponentType;
+  children?: ArtifactSidebarItem[];
+  readOnly?: boolean;
+} & ({ id: string; url?: string } | { id?: string; url: string });
+
+
 /**
  * Browser sidebar component that displays the URL tree
  */
