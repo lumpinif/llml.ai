@@ -6,7 +6,11 @@ import { cn } from '@llml/ui/lib/utils';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Transition } from 'motion/react';
 import React from 'react';
-import { useArtifact } from './artifact.context';
+import {
+  ARTIFACT_COOKIE_MAX_AGE,
+  ARTIFACT_WIDTH_COOKIE_NAME,
+  useArtifactStates,
+} from './artifact-state.context';
 import { ArtifactBrowser } from './browser/browser';
 
 // Create a motion component from SidebarInset
@@ -17,23 +21,18 @@ const MIN_ARTIFACT_WIDTH = '40rem';
 const MAX_ARTIFACT_WIDTH = '200rem';
 
 export function Artifact() {
-  const {
-    isVisible,
-    width,
-    setWidth,
-    isDraggingRail,
-    setIsDraggingRail,
-    toggleVisibility,
-  } = useArtifact();
+  const { isVisible, width, setWidth, isDraggingRail, setIsDraggingRail } =
+    useArtifactStates();
   const prefersReducedMotion = useReducedMotion();
   const { handleMouseDown, dragRef } = useInsetResize({
     direction: 'left',
     currentWidth: width,
     onResize: setWidth,
-    onToggle: toggleVisibility,
     isCollapsed: !isVisible,
     minResizeWidth: MIN_ARTIFACT_WIDTH,
     maxResizeWidth: MAX_ARTIFACT_WIDTH,
+    widthCookieName: ARTIFACT_WIDTH_COOKIE_NAME,
+    widthCookieMaxAge: ARTIFACT_COOKIE_MAX_AGE,
     enableAutoCollapse: true,
     setIsDraggingRail,
     isNested: true,

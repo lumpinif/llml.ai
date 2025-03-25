@@ -17,7 +17,6 @@ import {
   Tree,
   type TreeApi,
 } from 'react-arborist';
-import { useArtifact } from '../artifact.context';
 import {
   ArtifactsSidebar,
   ArtifactsSidebarContent,
@@ -37,11 +36,6 @@ export function BrowserSidebar({
   ...props
 }: React.ComponentProps<typeof ArtifactsSidebar>) {
   const [tree, setTree] = useState<TreeApi<GmailItem> | null | undefined>(null);
-
-  const { artifact, metadata } = useArtifactContent();
-  const { width } = useArtifact();
-
-  const links = metadata?.metadata?.internal;
 
   return (
     <ArtifactsSidebar {...props}>

@@ -10,7 +10,6 @@ export const initialArtifactData: UIArtifact = {
   kind: 'browser',
   title: '',
   status: 'idle',
-  isVisible: false,
 };
 
 type Selector<T> = (state: UIArtifact) => T;

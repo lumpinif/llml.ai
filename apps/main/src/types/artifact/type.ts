@@ -25,6 +25,5 @@ export interface UIArtifact {
   contentId: string;
   kind: ArtifactKind;
   content: string | null | JSONValue;
-  isVisible: boolean;
   status: 'streaming' | 'idle';
 }

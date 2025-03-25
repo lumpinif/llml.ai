@@ -12,7 +12,7 @@ import {
 import { ExternalLink, PanelLeftOpen, RefreshCwIcon, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { useArtifact } from '../artifact.context';
+import { useArtifactVisibility } from '../artifact-state.context';
 import {
   ArtifactsSidebarTrigger,
   useArtifactsSidebar,
@@ -25,7 +25,7 @@ export function ArtifactBrowser() {
   const pathname = usePathname();
   const { browseResponses, activeUrl } = useVirtualBrowser();
   const { artifact, setArtifact, metadata, setMetadata } = useArtifactContent();
-  const { toggleVisibility } = useArtifact();
+  const { toggleVisibility } = useArtifactVisibility();
   const { state } = useArtifactsSidebar();
 
   const artifactDefinition = artifactDefinitions.find(

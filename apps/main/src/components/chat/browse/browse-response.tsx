@@ -1,4 +1,3 @@
-import { useArtifact } from '@/components/artifact/artifact.context';
 import { useArtifactsSidebar } from '@/components/artifact/virtual-browser/artifacts-sidebar';
 import { useVirtualBrowser } from '@/components/artifact/virtual-browser/virtual-browser-context';
 import type { BrowsePostResponse } from '@/types/browse/types';
@@ -21,7 +20,6 @@ interface BrowseResponseProps {
 
 export function BrowseResponse({ response }: BrowseResponseProps) {
   const { addBrowseResponse, setActiveUrl } = useVirtualBrowser();
-  const { showArtifact } = useArtifact();
   const { state, setOpen } = useArtifactsSidebar();
   const responseAddedRef = useRef(false);
 
@@ -51,9 +49,8 @@ export function BrowseResponse({ response }: BrowseResponseProps) {
       if (state !== 'expanded') {
         setOpen(true);
       }
-      showArtifact();
     }
-  }, [response, addBrowseResponse, showArtifact, state, setOpen, setActiveUrl]);
+  }, [response, addBrowseResponse, state, setOpen, setActiveUrl]);
 
   if (!response.successful && response?.failed?.length > 0) {
     return (
@@ -92,7 +89,6 @@ export function BrowseResponse({ response }: BrowseResponseProps) {
     if (state !== 'expanded') {
       setOpen(true);
     }
-    showArtifact();
   };
 
   return (

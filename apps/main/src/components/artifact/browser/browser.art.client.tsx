@@ -10,25 +10,28 @@ export const browserArtifact = new Artifact<'browser', BrowserMetadata>({
   description:
     'Useful for code generation; Code execution is only available for python code.',
   // initialize: async () => {},
-  onStreamPart: ({ streamPart, setArtifact, setMetadata }) => {
+  onStreamPart: ({
+    streamPart,
+    setArtifact,
+    setMetadata,
+    isVisible,
+    showArtifact,
+  }) => {
     if (streamPart.type === 'browser-delta') {
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
         content: JSON.parse(streamPart.content) as JSONValue,
-        isVisible:
-          draftArtifact.status === 'streaming'
-            ? // &&
-              // draftArtifact.content.length > 300 &&
-              // draftArtifact.content.length < 310
-              true
-            : draftArtifact.isVisible,
         status: 'streaming',
       }));
 
-      setMetadata((browserMetadata) => ({
-        ...browserMetadata,
-        metadata: JSON.parse(streamPart.content) as JSONValue,
-      }));
+      if (!isVisible && showArtifact) {
+        showArtifact();
+      }
+
+      // setMetadata((browserMetadata) => ({
+      //   ...browserMetadata,
+      //   metadata: JSON.parse(streamPart.content) as JSONValue,
+      // }));
     }
   },
   content: ({ content, status, metadata }) => {

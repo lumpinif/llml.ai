@@ -1,10 +1,5 @@
 'use client';
 
-// import {
-//   Breadcrumb,
-//   BreadcrumbItem,
-//   BreadcrumbList,
-// } from '@llml/ui/components/ui/breadcrumb';
 import { Button } from '@llml/ui/components/ui/button';
 import { SidebarTrigger } from '@llml/ui/components/ui/sidebar';
 import {
@@ -15,7 +10,7 @@ import {
 import { useIsMobile } from '@llml/ui/hooks/use-mobile';
 import { PanelRightOpen, Settings } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
-import { useArtifact } from '../artifact/artifact.context';
+import { useArtifactVisibility } from '../artifact/artifact-state.context';
 import { usePreferencesDialog } from '../preferences/preferences-dialog-provider';
 
 export function LayoutHeader() {
@@ -24,7 +19,7 @@ export function LayoutHeader() {
   const isMobile = useIsMobile();
   const isHomePage = pathname === '/';
   const { openDialog } = usePreferencesDialog();
-  const { isVisible, toggleVisibility } = useArtifact();
+  const { isVisible, toggleVisibility } = useArtifactVisibility();
 
   return (
     <header className="flex shrink-0 items-center justify-between gap-2 overflow-hidden py-2">

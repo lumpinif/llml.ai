@@ -1,4 +1,3 @@
-import { useArtifact } from '@/components/artifact/artifact.context';
 import { useArtifactsSidebar } from '@/components/artifact/virtual-browser/artifacts-sidebar';
 import { useVirtualBrowser } from '@/components/artifact/virtual-browser/virtual-browser-context';
 import type { LinkNode, MapPostResponse } from '@/types/map/types';
@@ -22,7 +21,6 @@ interface MapResponseProps {
 
 export function MapResponse({ response }: MapResponseProps) {
   const { addMapResponse, setActiveUrl } = useVirtualBrowser();
-  const { showArtifact } = useArtifact();
   const { state, setOpen } = useArtifactsSidebar();
   const responseAddedRef = useRef(false);
 
@@ -45,9 +43,8 @@ export function MapResponse({ response }: MapResponseProps) {
       if (state !== 'expanded') {
         setOpen(true);
       }
-      showArtifact();
     }
-  }, [response, addMapResponse, setActiveUrl, showArtifact, state, setOpen]);
+  }, [response, addMapResponse, setActiveUrl, state, setOpen]);
 
   if (response.status === 'failed') {
     return (
@@ -85,7 +82,6 @@ export function MapResponse({ response }: MapResponseProps) {
       if (state !== 'expanded') {
         setOpen(true);
       }
-      showArtifact();
     }
   };
 

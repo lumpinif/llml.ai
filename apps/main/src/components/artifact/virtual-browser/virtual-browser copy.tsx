@@ -12,7 +12,6 @@ import {
 import { ExternalLink, PanelLeftOpen, RefreshCwIcon, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { useArtifact } from '../artifact.context';
 // import { BrowserContent } from './browser-content';
 import { BrowserSidebar } from '../browser/browser.art.sidebar';
 import {
@@ -25,7 +24,6 @@ export function VirtualBrowser() {
   const pathname = usePathname();
   const { browseResponses, activeUrl } = useVirtualBrowser();
   const { artifact, setArtifact, metadata, setMetadata } = useArtifactContent();
-  const { toggleVisibility } = useArtifact();
   const { state } = useArtifactsSidebar();
 
   const artifactDefinition = artifactDefinitions.find(
@@ -84,7 +82,7 @@ export function VirtualBrowser() {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={toggleVisibility}
+                // onClick={toggleVisibility}
                 className="group size-8 text-muted-foreground hover:text-foreground"
               >
                 <X className="size-4" />

@@ -69,6 +69,8 @@ type ArtifactConfig<T extends string, M = any> = {
     setMetadata: Dispatch<SetStateAction<M>>;
     setArtifact: Dispatch<SetStateAction<UIArtifact>>;
     streamPart: DataStreamDelta;
+    isVisible?: boolean;
+    showArtifact?: () => void;
   }) => void;
 };
 
@@ -84,6 +86,8 @@ export class Artifact<T extends string, M = any> {
     setMetadata: Dispatch<SetStateAction<M>>;
     setArtifact: Dispatch<SetStateAction<UIArtifact>>;
     streamPart: DataStreamDelta;
+    isVisible?: boolean;
+    showArtifact?: () => void;
   }) => void;
 
   constructor(config: ArtifactConfig<T, M>) {

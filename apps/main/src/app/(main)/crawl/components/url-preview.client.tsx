@@ -1,6 +1,6 @@
 'use client';
 
-import { useArtifact } from '@/components/artifact/artifact.context';
+import { useArtifactVisibility } from '@/components/artifact/artifact-state.context';
 import { useVirtualBrowser } from '@/components/artifact/virtual-browser/virtual-browser-context';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import { Button } from '@llml/ui/components/ui/button';
@@ -16,7 +16,7 @@ export default function UrlPreviewClient() {
   const [crawlResult, setCrawlResult] = useState(null);
 
   // Get artifacts context for showing the panel
-  const { showArtifact } = useArtifact();
+  const { showArtifact } = useArtifactVisibility();
 
   // Get virtual browser context for setting crawl data
   const { addBrowseResponse } = useVirtualBrowser();

@@ -22,7 +22,7 @@ import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
 import { SWRConfig } from 'swr';
 import { Artifact } from '../artifact';
-import { ArtifactProvider } from '../artifact/artifact.context';
+import { ArtifactStatesProvider } from '../artifact/artifact-state.context';
 import { ArtifactsSidebarProvider } from '../artifact/virtual-browser/artifacts-sidebar';
 import { VirtualBrowserProvider } from '../artifact/virtual-browser/virtual-browser-context';
 import { LayoutHeader } from '../header/layout-header';
@@ -75,7 +75,9 @@ export async function Providers({ children }: ProviderProps) {
   return (
     <SWRConfig
       value={{
-        fallback: { '/api/ai/chat/history': userChatHistory },
+        fallback: {
+          '/api/ai/chat/history': userChatHistory,
+        },
       }}
     >
       <NuqsAdapter>
@@ -100,7 +102,7 @@ export async function Providers({ children }: ProviderProps) {
               <PreferencesDialogProvider
                 userProfileWithActiveSub={userProfileWithActiveSub}
               >
-                <ArtifactProvider
+                <ArtifactStatesProvider
                   defaultVisible={defaultVisible}
                   defaultWidth={artifactsWidth}
                 >
@@ -120,7 +122,7 @@ export async function Providers({ children }: ProviderProps) {
                       <Artifact />
                     </VirtualBrowserProvider>
                   </ArtifactsSidebarProvider>
-                </ArtifactProvider>
+                </ArtifactStatesProvider>
               </PreferencesDialogProvider>
             </OptInCardsProvider>
           </SidebarProvider>
