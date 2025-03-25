@@ -1,4 +1,5 @@
-import { browserArtifact } from '@/components/artifacts/browser/artifact.client';
+import { browserArtifact } from '@/components/artifact/browser/artifact.client';
+import type { JSONValue } from 'ai';
 
 export const artifactKinds = [
   'browser',
@@ -10,3 +11,20 @@ export const artifactKinds = [
 
 export const artifactDefinitions = [browserArtifact];
 export type ArtifactKind = (typeof artifactDefinitions)[number]['kind'];
+
+export type ArtifactSidebarItem = {
+  name: string;
+  contentId?: string;
+  icon?: React.ComponentType;
+  children?: ArtifactSidebarItem[];
+  readOnly?: boolean;
+} & ({ id: string; url?: string } | { id?: string; url: string });
+
+export interface UIArtifact {
+  title: string;
+  contentId: string;
+  kind: ArtifactKind;
+  content: string | null | JSONValue;
+  isVisible: boolean;
+  status: 'streaming' | 'idle';
+}

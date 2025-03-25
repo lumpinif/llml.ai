@@ -21,10 +21,10 @@ import { cookies } from 'next/headers';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
 import { SWRConfig } from 'swr';
-import { Artifacts } from '../artifacts';
-import { ArtifactsProvider } from '../artifacts/artifacts-context';
-import { ArtifactsSidebarProvider } from '../artifacts/virtual-browser/artifacts-sidebar';
-import { VirtualBrowserProvider } from '../artifacts/virtual-browser/virtual-browser-context';
+import { Artifact } from '../artifact';
+import { ArtifactProvider } from '../artifact/artifact.context';
+import { ArtifactsSidebarProvider } from '../artifact/virtual-browser/artifacts-sidebar';
+import { VirtualBrowserProvider } from '../artifact/virtual-browser/virtual-browser-context';
 import { LayoutHeader } from '../header/layout-header';
 import { PreferencesDialogProvider } from '../preferences/preferences-dialog-provider';
 import { AppSidebar } from '../sidebar/app-sidebar';
@@ -100,7 +100,7 @@ export async function Providers({ children }: ProviderProps) {
               <PreferencesDialogProvider
                 userProfileWithActiveSub={userProfileWithActiveSub}
               >
-                <ArtifactsProvider
+                <ArtifactProvider
                   defaultVisible={defaultVisible}
                   defaultWidth={artifactsWidth}
                 >
@@ -117,10 +117,10 @@ export async function Providers({ children }: ProviderProps) {
                         <LayoutHeader />
                         {children}
                       </SidebarInset>
-                      <Artifacts />
+                      <Artifact />
                     </VirtualBrowserProvider>
                   </ArtifactsSidebarProvider>
-                </ArtifactsProvider>
+                </ArtifactProvider>
               </PreferencesDialogProvider>
             </OptInCardsProvider>
           </SidebarProvider>

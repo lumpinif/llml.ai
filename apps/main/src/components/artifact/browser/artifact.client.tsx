@@ -1,4 +1,4 @@
-import { Artifact } from '@/components/artifacts/create-artifact-client';
+import { Artifact } from '@/components/artifact/artifact.class';
 import type { JSONValue } from 'ai';
 
 export interface BrowserMetadata {

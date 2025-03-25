@@ -1,6 +1,6 @@
-import { useArtifacts } from '@/components/artifacts/artifacts-context';
-import { useArtifactsSidebar } from '@/components/artifacts/virtual-browser/artifacts-sidebar';
-import { useVirtualBrowser } from '@/components/artifacts/virtual-browser/virtual-browser-context';
+import { useArtifact } from '@/components/artifact/artifact.context';
+import { useArtifactsSidebar } from '@/components/artifact/virtual-browser/artifacts-sidebar';
+import { useVirtualBrowser } from '@/components/artifact/virtual-browser/virtual-browser-context';
 import type { LinkNode, MapPostResponse } from '@/types/map/types';
 import { cleanUrl } from '@/utils/urls/url-utils';
 import { Badge } from '@llml/ui/components/ui/badge';
@@ -22,7 +22,7 @@ interface MapResponseProps {
 
 export function MapResponse({ response }: MapResponseProps) {
   const { addMapResponse, setActiveUrl } = useVirtualBrowser();
-  const { showArtifacts } = useArtifacts();
+  const { showArtifact } = useArtifact();
   const { state, setOpen } = useArtifactsSidebar();
   const responseAddedRef = useRef(false);
 
@@ -45,9 +45,9 @@ export function MapResponse({ response }: MapResponseProps) {
       if (state !== 'expanded') {
         setOpen(true);
       }
-      showArtifacts();
+      showArtifact();
     }
-  }, [response, addMapResponse, setActiveUrl, showArtifacts, state, setOpen]);
+  }, [response, addMapResponse, setActiveUrl, showArtifact, state, setOpen]);
 
   if (response.status === 'failed') {
     return (
@@ -85,7 +85,7 @@ export function MapResponse({ response }: MapResponseProps) {
       if (state !== 'expanded') {
         setOpen(true);
       }
-      showArtifacts();
+      showArtifact();
     }
   };
 

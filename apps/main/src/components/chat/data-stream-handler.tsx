@@ -61,7 +61,7 @@ export function DataStreamHandler({ chatId }: { chatId: string }) {
           case 'id':
             return {
               ...draftArtifact,
-              documentId: delta.content as string,
+              contentId: delta.content as string,
               status: 'streaming',
             };
 

@@ -2,7 +2,7 @@ import { ChevronDown, ChevronRight, File, Folder } from 'lucide-react';
 import * as React from 'react';
 import { useState } from 'react';
 
-import { FillFlexParent } from '@/components/artifacts/browser/fill-flex-parent';
+import { FillFlexParent } from '@/components/artifact/browser/fill-flex-parent';
 import { useArtifactContent } from '@/hooks/use-artifact-content';
 import {
   Tooltip,
@@ -17,7 +17,7 @@ import {
   Tree,
   type TreeApi,
 } from 'react-arborist';
-import { useArtifacts } from '../artifacts-context';
+import { useArtifact } from '../artifact.context';
 import {
   ArtifactsSidebar,
   ArtifactsSidebarContent,
@@ -30,15 +30,6 @@ import {
 } from '../virtual-browser/artifacts-sidebar';
 import { type GmailItem, gmailData } from '../virtual-browser/gmail';
 
-export type ArtifactSidebarItem = {
-  name: string;
-  documentId?: string;
-  icon?: React.ComponentType;
-  children?: ArtifactSidebarItem[];
-  readOnly?: boolean;
-} & ({ id: string; url?: string } | { id?: string; url: string });
-
-
 /**
  * Browser sidebar component that displays the URL tree
  */
@@ -48,7 +39,7 @@ export function BrowserSidebar({
   const [tree, setTree] = useState<TreeApi<GmailItem> | null | undefined>(null);
 
   const { artifact, metadata } = useArtifactContent();
-  const { width } = useArtifacts();
+  const { width } = useArtifact();
 
   const links = metadata?.metadata?.internal;
 

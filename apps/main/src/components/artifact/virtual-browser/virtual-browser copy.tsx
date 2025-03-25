@@ -12,7 +12,7 @@ import {
 import { ExternalLink, PanelLeftOpen, RefreshCwIcon, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { useArtifacts } from '../artifacts-context';
+import { useArtifact } from '../artifact.context';
 // import { BrowserContent } from './browser-content';
 import { BrowserSidebar } from '../browser/artifact.sidebar';
 import {
@@ -25,7 +25,7 @@ export function VirtualBrowser() {
   const pathname = usePathname();
   const { browseResponses, activeUrl } = useVirtualBrowser();
   const { artifact, setArtifact, metadata, setMetadata } = useArtifactContent();
-  const { toggleVisibility } = useArtifacts();
+  const { toggleVisibility } = useArtifact();
   const { state } = useArtifactsSidebar();
 
   const artifactDefinition = artifactDefinitions.find(
@@ -37,15 +37,15 @@ export function VirtualBrowser() {
   }
 
   useEffect(() => {
-    if (artifact.documentId !== 'init') {
+    if (artifact.contentId !== 'init') {
       if (artifactDefinition.initialize) {
         artifactDefinition.initialize({
-          documentId: artifact.documentId,
+          documentId: artifact.contentId,
           setMetadata,
         });
       }
     }
-  }, [artifact.documentId, artifactDefinition, setMetadata]);
+  }, [artifact.contentId, artifactDefinition, setMetadata]);
 
   // TODO: Consider a better way to show status data
   const browsePostResponse = browseResponses[activeUrl || ''];

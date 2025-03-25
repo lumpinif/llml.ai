@@ -1,4 +1,4 @@
-import type { UIArtifact } from '@/hooks/use-artifact-content';
+import type { UIArtifact } from '@/types/artifact/type';
 import type { UseChatHelpers } from '@ai-sdk/react';
 import type { JSONValue } from 'ai';
 import type { ComponentType, Dispatch, ReactNode, SetStateAction } from 'react';

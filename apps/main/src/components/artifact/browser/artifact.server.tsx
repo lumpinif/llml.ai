@@ -1,11 +1,11 @@
 import type { MapPostResponse } from '@/types/map/types';
 import { tryCatch } from '@/utils/try-catch';
 import type { JSONValue } from 'ai';
-import { createDocumentHandler } from '../document-handler';
+import { createContentHandler } from '../handler/content-handler';
 
-export const browserDocumentHandler = createDocumentHandler<'browser'>({
+export const browserContentHandler = createContentHandler<'browser'>({
   kind: 'browser',
-  onCreateDocument: async ({ dataStream, url, toolOptions }) => {
+  onCreateContent: async ({ dataStream, url, toolOptions }) => {
     const { data: response, error } = await tryCatch(
       fetch('https://api.llml.ai/map', {
         method: 'POST',

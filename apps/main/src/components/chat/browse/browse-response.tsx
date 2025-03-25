@@ -1,6 +1,6 @@
-import { useArtifacts } from '@/components/artifacts/artifacts-context';
-import { useArtifactsSidebar } from '@/components/artifacts/virtual-browser/artifacts-sidebar';
-import { useVirtualBrowser } from '@/components/artifacts/virtual-browser/virtual-browser-context';
+import { useArtifact } from '@/components/artifact/artifact.context';
+import { useArtifactsSidebar } from '@/components/artifact/virtual-browser/artifacts-sidebar';
+import { useVirtualBrowser } from '@/components/artifact/virtual-browser/virtual-browser-context';
 import type { BrowsePostResponse } from '@/types/browse/types';
 import { cleanUrl } from '@/utils/urls/url-utils';
 import { Button } from '@llml/ui/components/ui/button';
@@ -21,7 +21,7 @@ interface BrowseResponseProps {
 
 export function BrowseResponse({ response }: BrowseResponseProps) {
   const { addBrowseResponse, setActiveUrl } = useVirtualBrowser();
-  const { showArtifacts } = useArtifacts();
+  const { showArtifact } = useArtifact();
   const { state, setOpen } = useArtifactsSidebar();
   const responseAddedRef = useRef(false);
 
@@ -51,16 +51,9 @@ export function BrowseResponse({ response }: BrowseResponseProps) {
       if (state !== 'expanded') {
         setOpen(true);
       }
-      showArtifacts();
+      showArtifact();
     }
-  }, [
-    response,
-    addBrowseResponse,
-    showArtifacts,
-    state,
-    setOpen,
-    setActiveUrl,
-  ]);
+  }, [response, addBrowseResponse, showArtifact, state, setOpen, setActiveUrl]);
 
   if (!response.successful && response?.failed?.length > 0) {
     return (
@@ -99,7 +92,7 @@ export function BrowseResponse({ response }: BrowseResponseProps) {
     if (state !== 'expanded') {
       setOpen(true);
     }
-    showArtifacts();
+    showArtifact();
   };
 
   return (

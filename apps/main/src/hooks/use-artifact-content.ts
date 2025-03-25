@@ -1,21 +1,11 @@
 'use client';
 
-import type { ArtifactKind } from '@/types/artifact/type';
-import type { JSONValue } from 'ai';
+import type { UIArtifact } from '@/types/artifact/type';
 import { useCallback, useMemo } from 'react';
 import useSWR from 'swr';
 
-export interface UIArtifact {
-  title: string;
-  documentId: string;
-  kind: ArtifactKind;
-  content: string | null | JSONValue;
-  isVisible: boolean;
-  status: 'streaming' | 'idle';
-}
-
 export const initialArtifactData: UIArtifact = {
-  documentId: 'init',
+  contentId: 'init',
   content: null,
   kind: 'browser',
   title: '',
@@ -71,7 +61,7 @@ export function useArtifactContent() {
     // biome-ignore lint/suspicious/noExplicitAny: <explanation>
     useSWR<any>(
       () =>
-        artifact.documentId ? `artifact-metadata-${artifact.documentId}` : null,
+        artifact.contentId ? `artifact-metadata-${artifact.contentId}` : null,
       null,
       {
         fallbackData: null,

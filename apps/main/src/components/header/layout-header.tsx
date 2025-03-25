@@ -15,7 +15,7 @@ import {
 import { useIsMobile } from '@llml/ui/hooks/use-mobile';
 import { PanelRightOpen, Settings } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
-import { useArtifacts } from '../artifacts/artifacts-context';
+import { useArtifact } from '../artifact/artifact.context';
 import { usePreferencesDialog } from '../preferences/preferences-dialog-provider';
 
 export function LayoutHeader() {
@@ -24,7 +24,7 @@ export function LayoutHeader() {
   const isMobile = useIsMobile();
   const isHomePage = pathname === '/';
   const { openDialog } = usePreferencesDialog();
-  const { isVisible, toggleVisibility } = useArtifacts();
+  const { isVisible, toggleVisibility } = useArtifact();
 
   return (
     <header className="flex shrink-0 items-center justify-between gap-2 overflow-hidden py-2">

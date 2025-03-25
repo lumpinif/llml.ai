@@ -6,17 +6,17 @@ import { cn } from '@llml/ui/lib/utils';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Transition } from 'motion/react';
 import React from 'react';
-import { useArtifacts } from './artifacts-context';
+import { useArtifact } from './artifact.context';
 import { ArtifactBrowser } from './browser/artifact.browser';
 
 // Create a motion component from SidebarInset
 const MotionSidebarInset = motion.create(SidebarInset);
 
 // Constants for min/max width
-const MIN_ARTIFACTS_WIDTH = '40rem';
-const MAX_ARTIFACTS_WIDTH = '200rem';
+const MIN_ARTIFACT_WIDTH = '40rem';
+const MAX_ARTIFACT_WIDTH = '200rem';
 
-export function Artifacts() {
+export function Artifact() {
   const {
     isVisible,
     width,
@@ -24,17 +24,16 @@ export function Artifacts() {
     isDraggingRail,
     setIsDraggingRail,
     toggleVisibility,
-  } = useArtifacts();
+  } = useArtifact();
   const prefersReducedMotion = useReducedMotion();
-
   const { handleMouseDown, dragRef } = useInsetResize({
     direction: 'left',
     currentWidth: width,
     onResize: setWidth,
     onToggle: toggleVisibility,
     isCollapsed: !isVisible,
-    minResizeWidth: MIN_ARTIFACTS_WIDTH,
-    maxResizeWidth: MAX_ARTIFACTS_WIDTH,
+    minResizeWidth: MIN_ARTIFACT_WIDTH,
+    maxResizeWidth: MAX_ARTIFACT_WIDTH,
     enableAutoCollapse: true,
     setIsDraggingRail,
     isNested: true,

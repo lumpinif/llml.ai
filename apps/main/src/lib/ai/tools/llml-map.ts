@@ -1,4 +1,4 @@
-import { documentHandlersByArtifactKind } from '@/components/artifacts/document-handler';
+import { contentHandlersByArtifactKind } from '@/components/artifact/handler/content-handler';
 import { artifactKinds } from '@/types/artifact/type';
 import { mapOptionsSchema } from '@/types/map/types';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
@@ -47,7 +47,7 @@ export const LLMLMapTool = ({ dataStream }: LLMLMapToolProps) =>
         content: '',
       });
 
-      const documentHandler = documentHandlersByArtifactKind.find(
+      const documentHandler = contentHandlersByArtifactKind.find(
         (documentHandlerByArtifactKind) =>
           documentHandlerByArtifactKind.kind === kind,
       );
@@ -56,7 +56,7 @@ export const LLMLMapTool = ({ dataStream }: LLMLMapToolProps) =>
         throw new Error(`No document handler found for kind: ${kind}`);
       }
 
-      const result = await documentHandler.onCreateDocument({
+      const result = await documentHandler.onCreateContent({
         id,
         url: validUrl,
         dataStream,

@@ -1,6 +1,7 @@
 'use client';
 
 import { useArtifactContent } from '@/hooks/use-artifact-content';
+import type { UIArtifact } from '@/types/artifact/type';
 import {
   type ReactNode,
   createContext,
@@ -8,39 +9,48 @@ import {
   useEffect,
   useState,
 } from 'react';
+import type { KeyedMutator } from 'swr';
 
-interface ArtifactsContextType {
+interface ArtifactContextType {
   isVisible: boolean;
   toggleVisibility: () => void;
-  showArtifacts: () => void;
-  hideArtifacts: () => void;
+  showArtifact: () => void;
+  hideArtifact: () => void;
   width: string;
   setWidth: (width: string) => void;
   isDraggingRail: boolean;
   setIsDraggingRail: (isDragging: boolean) => void;
+  artifact: UIArtifact;
+  setArtifact: (
+    updaterFn: UIArtifact | ((currentArtifact: UIArtifact) => UIArtifact),
+  ) => void;
+  // biome-ignore lint/suspicious/noExplicitAny: <explanation>
+  metadata: any;
+  // biome-ignore lint/suspicious/noExplicitAny: <explanation>
+  setMetadata: KeyedMutator<any>;
 }
 
-const ArtifactsContext = createContext<ArtifactsContextType | undefined>(
+const ArtifactContext = createContext<ArtifactContextType | undefined>(
   undefined,
 );
 
-const ARTIFACTS_VISIBILITY_COOKIE_NAME = 'artifacts:state';
-const ARTIFACTS_WIDTH_COOKIE_NAME = 'artifacts:width';
-const ARTIFACTS_COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
-export const DEFAULT_ARTIFACTS_WIDTH = '40rem';
+const ARTIFACT_VISIBILITY_COOKIE_NAME = 'artifacts:state';
+const ARTIFACT_WIDTH_COOKIE_NAME = 'artifacts:width';
+const ARTIFACT_COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
+export const DEFAULT_ARTIFACT_WIDTH = '40rem';
 
-interface ArtifactsProviderProps {
+interface ArtifactProviderProps {
   children: ReactNode;
   defaultVisible?: boolean;
   defaultWidth?: string;
 }
 
-export function ArtifactsProvider({
+export function ArtifactProvider({
   children,
   defaultVisible = false,
-  defaultWidth = DEFAULT_ARTIFACTS_WIDTH,
-}: ArtifactsProviderProps) {
-  const { artifact, setArtifact } = useArtifactContent();
+  defaultWidth = DEFAULT_ARTIFACT_WIDTH,
+}: ArtifactProviderProps) {
+  const { artifact, setArtifact, metadata, setMetadata } = useArtifactContent();
   const [isVisible, setIsVisible] = useState<boolean>(
     defaultVisible || artifact.isVisible,
   );
@@ -49,9 +59,9 @@ export function ArtifactsProvider({
 
   const toggleVisibility = () =>
     setArtifact((prev) => ({ ...prev, isVisible: !prev.isVisible }));
-  const showArtifacts = () =>
+  const showArtifact = () =>
     setArtifact((prev) => ({ ...prev, isVisible: true }));
-  const hideArtifacts = () =>
+  const hideArtifact = () =>
     setArtifact((prev) => ({ ...prev, isVisible: false }));
 
   // Sync visibility state with artifact
@@ -66,7 +76,7 @@ export function ArtifactsProvider({
 
     // Check for visibility state cookie
     const stateCookie = cookies.find((cookie) =>
-      cookie.startsWith(`${ARTIFACTS_VISIBILITY_COOKIE_NAME}=`),
+      cookie.startsWith(`${ARTIFACT_VISIBILITY_COOKIE_NAME}=`),
     );
 
     if (stateCookie) {
@@ -78,7 +88,7 @@ export function ArtifactsProvider({
 
     // Check for width cookie
     const widthCookie = cookies.find((cookie) =>
-      cookie.startsWith(`${ARTIFACTS_WIDTH_COOKIE_NAME}=`),
+      cookie.startsWith(`${ARTIFACT_WIDTH_COOKIE_NAME}=`),
     );
 
     if (widthCookie) {
@@ -91,12 +101,12 @@ export function ArtifactsProvider({
 
   // Save visibility state to cookie when it changes
   useEffect(() => {
-    document.cookie = `${ARTIFACTS_VISIBILITY_COOKIE_NAME}=${artifact.isVisible}; path=/; max-age=${ARTIFACTS_COOKIE_MAX_AGE}`;
+    document.cookie = `${ARTIFACT_VISIBILITY_COOKIE_NAME}=${artifact.isVisible}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
   }, [artifact]);
 
   // Persist width to cookie when it changes
   useEffect(() => {
-    document.cookie = `${ARTIFACTS_WIDTH_COOKIE_NAME}=${width}; path=/; max-age=${ARTIFACTS_COOKIE_MAX_AGE}`;
+    document.cookie = `${ARTIFACT_WIDTH_COOKIE_NAME}=${width}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
   }, [width]);
 
   // Add keyboard shortcut listener for Ctrl+B
@@ -119,27 +129,31 @@ export function ArtifactsProvider({
   }, []);
 
   return (
-    <ArtifactsContext.Provider
+    <ArtifactContext.Provider
       value={{
         isVisible,
         toggleVisibility,
-        showArtifacts,
-        hideArtifacts,
+        showArtifact: showArtifact,
+        hideArtifact: hideArtifact,
         width,
         setWidth,
         isDraggingRail,
         setIsDraggingRail,
+        artifact,
+        setArtifact,
+        metadata,
+        setMetadata,
       }}
     >
       {children}
-    </ArtifactsContext.Provider>
+    </ArtifactContext.Provider>
   );
 }
 
-export function useArtifacts(): ArtifactsContextType {
-  const context = useContext(ArtifactsContext);
+export function useArtifact(): ArtifactContextType {
+  const context = useContext(ArtifactContext);
   if (context === undefined) {
-    throw new Error('useArtifacts must be used within an ArtifactsProvider');
+    throw new Error('useArtifact must be used within an ArtifactsProvider');
   }
   return context;
 }

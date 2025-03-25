@@ -1,7 +1,7 @@
 'use client';
 
-import { useArtifacts } from '@/components/artifacts/artifacts-context';
-import { useVirtualBrowser } from '@/components/artifacts/virtual-browser/virtual-browser-context';
+import { useArtifact } from '@/components/artifact/artifact.context';
+import { useVirtualBrowser } from '@/components/artifact/virtual-browser/virtual-browser-context';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import { Button } from '@llml/ui/components/ui/button';
 import { useSearchParams } from 'next/navigation';
@@ -16,7 +16,7 @@ export default function UrlPreviewClient() {
   const [crawlResult, setCrawlResult] = useState(null);
 
   // Get artifacts context for showing the panel
-  const { showArtifacts } = useArtifacts();
+  const { showArtifact } = useArtifact();
 
   // Get virtual browser context for setting crawl data
   const { addBrowseResponse } = useVirtualBrowser();
@@ -65,7 +65,7 @@ export default function UrlPreviewClient() {
       addBrowseResponse(urlToCrawl, data);
 
       // Show the artifacts panel with the virtual browser
-      showArtifacts();
+      showArtifact();
 
       toast.success(data.message || 'URL crawled successfully');
     } catch (error) {

@@ -1,9 +1,9 @@
 import type { ArtifactKind } from '@/types/artifact/type';
 import type { MapOptions } from '@/types/map/types';
 import type { DataStreamWriter, JSONValue } from 'ai';
-import { browserDocumentHandler } from '../browser/artifact.server';
+import { browserContentHandler } from '../browser/artifact.server';
 
-export interface CreateDocumentCallbackProps {
+export interface CreateContentCallbackProps {
   id: string;
   url?: string;
   title?: string;
@@ -12,30 +12,42 @@ export interface CreateDocumentCallbackProps {
   // session: Session;
 }
 
-export interface UpdateDocumentCallbackProps {
-  document: Document;
-  description: string;
+export interface UpdateContentCallbackProps {
+  id: string;
+  url?: string;
+  title?: string;
+  toolOptions?: MapOptions | Record<string, unknown>;
   dataStream: DataStreamWriter;
   // session: Session;
 }
 
-export interface DocumentHandler<T = ArtifactKind> {
+export type ContentHandler<T = ArtifactKind> = {
   kind: T;
-  onCreateDocument: (
-    args: CreateDocumentCallbackProps,
+  onCreateContent: (
+    args: CreateContentCallbackProps,
+  ) => Promise<string | JSONValue | undefined> | Promise<void>;
+  onUpdateContent?: (
+    args: UpdateContentCallbackProps,
+  ) => Promise<string | JSONValue | undefined> | Promise<void>;
+};
+
+export interface createContentHandlerProps<T extends ArtifactKind>
+  extends ContentHandler<T> {
+  onCreateContent: (
+    params: CreateContentCallbackProps,
   ) => Promise<string | JSONValue | undefined>;
-  onUpdateDocument?: (
-    args: UpdateDocumentCallbackProps,
+  onUpdateContent?: (
+    params: UpdateContentCallbackProps,
   ) => Promise<string | JSONValue | undefined>;
 }
 
-export function createDocumentHandler<T extends ArtifactKind>(
-  config: DocumentHandler<T>,
-): DocumentHandler<T> {
+export function createContentHandler<T extends ArtifactKind>(
+  config: createContentHandlerProps<T>,
+): ContentHandler<T> {
   return {
     kind: config.kind,
-    onCreateDocument: async (args: CreateDocumentCallbackProps) => {
-      const draftContent = await config.onCreateDocument({
+    onCreateContent: async (args: CreateContentCallbackProps) => {
+      const draftContent = await config.onCreateContent({
         id: args.id,
         url: args.url,
         title: args.title,
@@ -56,11 +68,13 @@ export function createDocumentHandler<T extends ArtifactKind>(
 
       return draftContent;
     },
-    // onUpdateDocument: async (args: UpdateDocumentCallbackProps) => {
-    //   const draftContent = await config.onUpdateDocument?.({
-    //     document: args.document,
-    //     description: args.description,
+    // onUpdateContent: async (args: UpdateContentCallbackProps) => {
+    //   const draftContent = await config.onUpdateContent?.({
+    //     id: args.id,
+    //     url: args.url,
+    //     title: args.title,
     //     dataStream: args.dataStream,
+    //     toolOptions: args.toolOptions,
     //     // session: args.session,
     //   });
 
@@ -74,7 +88,7 @@ export function createDocumentHandler<T extends ArtifactKind>(
     //   //   });
     //   // }
 
-    //   return;
+    //   return draftContent;
     // },
   };
 }
@@ -82,6 +96,6 @@ export function createDocumentHandler<T extends ArtifactKind>(
 /*
  * Use this array to define the document handlers for each artifact kind.
  */
-export const documentHandlersByArtifactKind: Array<DocumentHandler> = [
-  browserDocumentHandler,
+export const contentHandlersByArtifactKind: Array<ContentHandler> = [
+  browserContentHandler,
 ];

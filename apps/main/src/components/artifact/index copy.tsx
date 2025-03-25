@@ -6,7 +6,7 @@ import { cn } from '@llml/ui/lib/utils';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Transition } from 'motion/react';
 import React from 'react';
-import { useArtifacts } from './artifacts-context';
+import { useArtifact } from './artifact.context';
 import { ArtifactBrowser } from './browser/artifact.browser';
 
 // Create a motion component from SidebarInset
@@ -24,7 +24,7 @@ export function Artifacts() {
     isDraggingRail,
     setIsDraggingRail,
     toggleVisibility,
-  } = useArtifacts();
+  } = useArtifact();
   const prefersReducedMotion = useReducedMotion();
 
   const { handleMouseDown, dragRef } = useInsetResize({

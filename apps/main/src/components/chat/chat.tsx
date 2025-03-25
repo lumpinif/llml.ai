@@ -25,7 +25,7 @@ import { AlertTriangle } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useState } from 'react';
-import { useArtifacts } from '../artifacts/artifacts-context';
+import { useArtifact } from '../artifact/artifact.context';
 import { IntroHero } from '../hero/intro-hero';
 import { ChatDebugger } from './debugger/chat-debugger';
 import { MessagesArea } from './messages-area';
@@ -178,7 +178,7 @@ export function Chat({
   );
 
   // Use the artifacts context for toggling visibility
-  const { isVisible, toggleVisibility } = useArtifacts();
+  const { isVisible, toggleVisibility } = useArtifact();
 
   // State for debugger visibility
   const [showDebugger, setShowDebugger] = useState(false);
