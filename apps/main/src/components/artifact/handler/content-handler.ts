@@ -1,7 +1,7 @@
 import type { ArtifactKind } from '@/types/artifact/type';
 import type { MapOptions } from '@/types/map/types';
 import type { DataStreamWriter, JSONValue } from 'ai';
-import { browserContentHandler } from '../browser/artifact.server';
+import { browserContentHandler } from '../browser/browser.art.server';
 
 export interface CreateContentCallbackProps {
   id: string;

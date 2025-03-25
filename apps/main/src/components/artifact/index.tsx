@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Transition } from 'motion/react';
 import React from 'react';
 import { useArtifact } from './artifact.context';
-import { ArtifactBrowser } from './browser/artifact.browser';
+import { ArtifactBrowser } from './browser/browser';
 
 // Create a motion component from SidebarInset
 const MotionSidebarInset = motion.create(SidebarInset);

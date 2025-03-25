@@ -19,7 +19,7 @@ import {
 } from '../virtual-browser/artifacts-sidebar';
 import { useVirtualBrowser } from '../virtual-browser/virtual-browser-context';
 // import { BrowserContent } from './browser-content';
-import { BrowserSidebar } from './artifact.sidebar';
+import { BrowserSidebar } from './browser.art.sidebar';
 
 export function ArtifactBrowser() {
   const pathname = usePathname();

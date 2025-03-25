@@ -14,7 +14,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { useArtifact } from '../artifact.context';
 // import { BrowserContent } from './browser-content';
-import { BrowserSidebar } from '../browser/artifact.sidebar';
+import { BrowserSidebar } from '../browser/browser.art.sidebar';
 import {
   ArtifactsSidebarTrigger,
   useArtifactsSidebar,

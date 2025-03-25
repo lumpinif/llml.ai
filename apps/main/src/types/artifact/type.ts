@@ -1,4 +1,4 @@
-import { browserArtifact } from '@/components/artifact/browser/artifact.client';
+import { browserArtifact } from '@/components/artifact/browser/browser.art.client';
 import type { JSONValue } from 'ai';
 
 export const artifactKinds = [
