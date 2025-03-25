@@ -1,12 +1,10 @@
 'use client';
 
-import {
-  initialArtifactData,
-  useArtifactContent,
-} from '@/hooks/use-artifact-content';
+import { initialArtifactData } from '@/hooks/use-artifact-content';
 import { type ArtifactKind, artifactDefinitions } from '@/types/artifact/type';
 import { useChat } from '@ai-sdk/react';
 import { useEffect, useRef } from 'react';
+import { useArtifact } from '../artifact/artifact.context';
 
 export type DataStreamDelta = {
   type:
@@ -30,7 +28,7 @@ export function DataStreamHandler({ chatId }: { chatId: string }) {
     id: chatId,
     api: '/api/ai/chat',
   });
-  const { artifact, setArtifact, setMetadata } = useArtifactContent();
+  const { artifact, setArtifact, setMetadata } = useArtifact();
   const lastProcessedIndex = useRef(-1);
 
   useEffect(() => {

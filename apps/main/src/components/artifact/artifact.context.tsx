@@ -51,7 +51,7 @@ export function ArtifactProvider({
   defaultWidth = DEFAULT_ARTIFACT_WIDTH,
 }: ArtifactProviderProps) {
   const { artifact, setArtifact, metadata, setMetadata } = useArtifactContent();
-  const [isVisible, setIsVisible] = useState<boolean>(
+  const [isVisible, _setIsVisible] = useState<boolean>(
     defaultVisible || artifact.isVisible,
   );
   const [width, setWidth] = useState<string>(defaultWidth);
@@ -66,7 +66,7 @@ export function ArtifactProvider({
 
   // Sync visibility state with artifact
   useEffect(() => {
-    setIsVisible(artifact.isVisible);
+    _setIsVisible(artifact.isVisible);
   }, [artifact.isVisible]);
 
   // Load saved state on mount (client-side only)
@@ -133,8 +133,8 @@ export function ArtifactProvider({
       value={{
         isVisible,
         toggleVisibility,
-        showArtifact: showArtifact,
-        hideArtifact: hideArtifact,
+        showArtifact,
+        hideArtifact,
         width,
         setWidth,
         isDraggingRail,
