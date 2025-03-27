@@ -15,7 +15,7 @@ export type ArtifactKind = (typeof artifactDefinitions)[number]['kind'];
 export type ArtifactSidebarItem = {
   name: string;
   contentId?: string;
-  icon?: React.ComponentType;
+  icon?: React.ComponentType | string;
   children?: ArtifactSidebarItem[];
   readOnly?: boolean;
 } & ({ id: string; url?: string } | { id?: string; url: string });

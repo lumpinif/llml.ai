@@ -4,12 +4,27 @@ import {
   initialArtifactData,
   useArtifactContent,
 } from '@/hooks/use-artifact-content';
+import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
 import { type ArtifactKind, artifactDefinitions } from '@/types/artifact/type';
+import type { LinkNode } from '@/types/map/types';
+import {
+  convertLinkNodeToSidebarItem,
+  isLinkNode,
+} from '@/utils/convert-to-sidebar-tree';
 import { useChat } from '@ai-sdk/react';
 import { useEffect, useRef } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 
-export type DataStreamDelta = {
+// Browser sidebar specific delta
+type BrowserSidebarDelta = {
+  type: 'browser-sidebar';
+  id: string;
+  url: string;
+  content: LinkNode;
+};
+
+// All other delta types
+type OtherDataStreamDelta = {
   type:
     | 'browser-delta'
     | 'text-delta'
@@ -26,13 +41,17 @@ export type DataStreamDelta = {
   content: string;
 };
 
+// Combined discriminated union type
+export type DataStreamDelta = BrowserSidebarDelta | OtherDataStreamDelta;
+
 export function DataStreamHandler({ chatId }: { chatId: string }) {
   const { data: dataStream } = useChat({
     id: chatId,
     api: '/api/ai/chat',
   });
-  const { artifact, setArtifact, setMetadata } = useArtifactContent();
+  const { setArtifactSidebar } = useArtifactSidebarContent();
   const { isVisible, showArtifact } = useArtifactVisibility();
+  const { artifact, setArtifact, setMetadata } = useArtifactContent();
   const lastProcessedIndex = useRef(-1);
 
   useEffect(() => {
@@ -55,6 +74,40 @@ export function DataStreamHandler({ chatId }: { chatId: string }) {
           streamPart: delta,
         });
       }
+
+      setArtifactSidebar((draftBrowserSidebar) => {
+        // Ensure draftBrowserSidebar is always an array
+        const currentSidebar = Array.isArray(draftBrowserSidebar)
+          ? draftBrowserSidebar
+          : [];
+
+        if (delta.type === 'browser-sidebar') {
+          if (isLinkNode(delta.content)) {
+            const newItem = convertLinkNodeToSidebarItem({
+              node: delta.content,
+              contentId: delta.id,
+              rootUrl: delta.url,
+            });
+
+            // Check if an item with the same URL already exists
+            const existingItemIndex = currentSidebar.findIndex(
+              (item) => item.url === newItem.url,
+            );
+
+            if (existingItemIndex !== -1) {
+              // Replace the existing item
+              const updatedSidebar = [...currentSidebar];
+              updatedSidebar[existingItemIndex] = newItem;
+              return updatedSidebar;
+            } else {
+              // Add as a new item
+              return [...currentSidebar, newItem];
+            }
+          }
+          return currentSidebar;
+        }
+        return currentSidebar;
+      });
 
       setArtifact((draftArtifact) => {
         if (!draftArtifact) {

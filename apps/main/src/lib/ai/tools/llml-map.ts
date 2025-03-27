@@ -2,7 +2,7 @@ import { contentHandlersByArtifactKind } from '@/components/artifact/handler/con
 import { artifactKinds } from '@/types/artifact/type';
 import { mapOptionsSchema } from '@/types/map/types';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
-import { type DataStreamWriter, tool } from 'ai';
+import { type DataStreamWriter, type JSONValue, tool } from 'ai';
 import { z } from 'zod';
 import { generateUUID } from '../id-generator';
 
@@ -42,11 +42,6 @@ export const LLMLMapTool = ({ dataStream }: LLMLMapToolProps) =>
         content: validUrl,
       });
 
-      dataStream.writeData({
-        type: 'clear',
-        content: '',
-      });
-
       const documentHandler = contentHandlersByArtifactKind.find(
         (documentHandlerByArtifactKind) =>
           documentHandlerByArtifactKind.kind === kind,
@@ -61,6 +56,13 @@ export const LLMLMapTool = ({ dataStream }: LLMLMapToolProps) =>
         url: validUrl,
         dataStream,
         toolOptions: options,
+      });
+
+      dataStream.writeData({
+        id,
+        url: validUrl,
+        type: 'browser-sidebar',
+        content: result as JSONValue,
       });
 
       dataStream.writeData({

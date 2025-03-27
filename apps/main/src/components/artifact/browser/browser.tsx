@@ -1,6 +1,7 @@
 'use client';
 
 import { useArtifactContent } from '@/hooks/use-artifact-content';
+import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
 import { artifactDefinitions } from '@/types/artifact/type';
 import { Button } from '@llml/ui/components/ui/button';
 import { Input } from '@llml/ui/components/ui/input';
@@ -25,6 +26,7 @@ export function ArtifactBrowser() {
   const pathname = usePathname();
   const { browseResponses, activeUrl } = useVirtualBrowser();
   const { artifact, setArtifact, metadata, setMetadata } = useArtifactContent();
+  const { artifactSidebar } = useArtifactSidebarContent();
   const { toggleVisibility } = useArtifactVisibility();
   const { state } = useArtifactsSidebar();
 
@@ -133,15 +135,18 @@ export function ArtifactBrowser() {
         <div className="flex-1 overflow-y-auto p-4">
           {/* <BrowserContent activeUrl={activeUrl} /> */}
           <pre>Current pathname: {pathname}</pre>
+          {/* <pre className="text-pretty">
+            LinkNode: {JSON.stringify(artifact.content, null, 2)}
+          </pre> */}
           <pre className="text-pretty">
-            Artifact: {JSON.stringify(artifact, null, 2)}
+            Sidebar: {JSON.stringify(artifactSidebar, null, 2)}
           </pre>
-          <artifactDefinition.content
+          {/* <artifactDefinition.content
             metadata={metadata}
             status={artifact.status}
             setMetadata={setMetadata}
             content={artifact.content}
-          />
+          /> */}
         </div>
 
         {/* Status bar */}

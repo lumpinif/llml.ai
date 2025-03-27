@@ -1,4 +1,4 @@
-import type { UIArtifact } from '@/types/artifact/type';
+import type { ArtifactSidebarItem, UIArtifact } from '@/types/artifact/type';
 import type { UseChatHelpers } from '@ai-sdk/react';
 import type { JSONValue } from 'ai';
 import type { ComponentType, Dispatch, ReactNode, SetStateAction } from 'react';
@@ -71,6 +71,11 @@ type ArtifactConfig<T extends string, M = any> = {
     streamPart: DataStreamDelta;
     isVisible?: boolean;
     showArtifact?: () => void;
+    setSidebarData?: (
+      updaterFn:
+        | ArtifactSidebarItem[]
+        | ((current: ArtifactSidebarItem[]) => ArtifactSidebarItem[]),
+    ) => void;
   }) => void;
 };
 
@@ -88,6 +93,11 @@ export class Artifact<T extends string, M = any> {
     streamPart: DataStreamDelta;
     isVisible?: boolean;
     showArtifact?: () => void;
+    setSidebarData?: (
+      updaterFn:
+        | ArtifactSidebarItem[]
+        | ((current: ArtifactSidebarItem[]) => ArtifactSidebarItem[]),
+    ) => void;
   }) => void;
 
   constructor(config: ArtifactConfig<T, M>) {

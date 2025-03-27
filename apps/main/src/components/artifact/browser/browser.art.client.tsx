@@ -18,9 +18,11 @@ export const browserArtifact = new Artifact<'browser', BrowserMetadata>({
     showArtifact,
   }) => {
     if (streamPart.type === 'browser-delta') {
+      const content = JSON.parse(streamPart.content) as JSONValue;
+
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
-        content: JSON.parse(streamPart.content) as JSONValue,
+        content,
         status: 'streaming',
       }));
 

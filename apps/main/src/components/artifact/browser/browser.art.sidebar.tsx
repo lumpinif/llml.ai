@@ -3,7 +3,8 @@ import * as React from 'react';
 import { useState } from 'react';
 
 import { FillFlexParent } from '@/components/artifact/browser/fill-flex-parent';
-import { useArtifactContent } from '@/hooks/use-artifact-content';
+import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
+import type { ArtifactSidebarItem } from '@/types/artifact/type';
 import {
   Tooltip,
   TooltipContent,
@@ -27,7 +28,27 @@ import {
   ArtifactsSidebarRail,
   ArtifactsSidebarTrigger,
 } from '../virtual-browser/artifacts-sidebar';
-import { type GmailItem, gmailData } from '../virtual-browser/gmail';
+
+/* data sample */
+const data: ArtifactSidebarItem[] = [
+  {
+    name: 'hono.dev',
+    url: 'https://hono.dev',
+    contentId: 'dbe7a9b4-f16d-46a6-ae93-5f6f91b952ce',
+    children: [
+      {
+        name: 'hono.dev/docs',
+        url: 'https://hono.dev/docs',
+        contentId: 'dbe7a9b4-f16d-46a6-ae93-5f6f91b952ce',
+      },
+      {
+        name: 'hono.dev/examples',
+        url: 'https://hono.dev/examples',
+        contentId: 'dbe7a9b4-f16d-46a6-ae93-5f6f91b952ce',
+      },
+    ],
+  },
+];
 
 /**
  * Browser sidebar component that displays the URL tree
@@ -35,7 +56,10 @@ import { type GmailItem, gmailData } from '../virtual-browser/gmail';
 export function BrowserSidebar({
   ...props
 }: React.ComponentProps<typeof ArtifactsSidebar>) {
-  const [tree, setTree] = useState<TreeApi<GmailItem> | null | undefined>(null);
+  const [tree, setTree] = useState<
+    TreeApi<ArtifactSidebarItem> | null | undefined
+  >(null);
+  const { artifactSidebar } = useArtifactSidebarContent();
 
   return (
     <ArtifactsSidebar {...props}>
@@ -64,16 +88,18 @@ export function BrowserSidebar({
               {({ width, height }) => (
                 <ArtifactsSidebarMenu>
                   <Tree
-                    ref={(t) => setTree(t)}
                     indent={14}
                     rowHeight={32}
                     width={width}
                     height={height}
+                    idAccessor={'url'}
                     renderCursor={Cursor}
-                    initialData={gmailData}
+                    data={artifactSidebar}
+                    ref={(t) => setTree(t)}
+                    childrenAccessor={'children'}
                     renderDragPreview={() => null}
-                    disableEdit={(data) => data.readOnly}
                     rowClassName="rounded-md"
+                    openByDefault={false}
                   >
                     {Node}
                   </Tree>
@@ -94,7 +120,7 @@ function Node({
   style,
   dragHandle,
   className,
-}: NodeRendererProps<GmailItem> & { className?: string }) {
+}: NodeRendererProps<ArtifactSidebarItem> & { className?: string }) {
   return (
     // biome-ignore lint/nursery/noStaticElementInteractions: <explanation>
     <div
@@ -121,6 +147,12 @@ function Node({
       <FolderArrow node={node} className="ml-2 shrink-0" />
       {node.isLeaf ? (
         <File className="size-4 shrink-0" />
+      ) : node.data.icon && typeof node.data.icon === 'string' ? (
+        <img
+          className="size-4 shrink-0"
+          src={node.data.icon}
+          alt={node.data.name}
+        />
       ) : (
         <Folder className="size-4 shrink-0" />
       )}
@@ -129,7 +161,7 @@ function Node({
   );
 }
 
-function Input({ node }: { node: NodeApi<GmailItem> }) {
+function Input({ node }: { node: NodeApi<ArtifactSidebarItem> }) {
   return (
     <input
       autoFocus
@@ -148,7 +180,7 @@ function Input({ node }: { node: NodeApi<GmailItem> }) {
 function FolderArrow({
   node,
   className,
-}: { node: NodeApi<GmailItem>; className?: string }) {
+}: { node: NodeApi<ArtifactSidebarItem>; className?: string }) {
   if (node.isLeaf) return <span />;
   return (
     <span className={cn('flex h-4 w-4 items-center justify-center', className)}>
