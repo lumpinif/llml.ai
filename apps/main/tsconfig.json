@@ -4,8 +4,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@llml/ui/*": ["../../packages/ui/src/*"],
-      "next-international/*": ["../../node_modules/next-international/*"]
+      "@llml/ui/*": ["../../packages/ui/src/*"]
     },
     "plugins": [
       {
