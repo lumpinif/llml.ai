@@ -1,4 +1,4 @@
-import type { CrawlResponse } from '@llml/api-types';
+import type { BrowseResponse } from '@llml-browser/types/routers/browse';
 import { getUserCached } from '@llml/supabase/queries';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       throw new Error(`Browse request failed: ${response.statusText}`);
     }
 
-    const data: CrawlResponse = await response.json();
+    const data: BrowseResponse = await response.json();
     return NextResponse.json(data, { status: 200 });
   } catch (error) {
     if (error instanceof z.ZodError) {

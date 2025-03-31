@@ -15,7 +15,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  transpilePackages: ['@llml/api-types'],
   eslint: {
     ignoreDuringBuilds: true,
   },
