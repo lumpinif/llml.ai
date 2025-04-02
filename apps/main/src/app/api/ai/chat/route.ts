@@ -179,7 +179,7 @@ export async function POST(req: Request) {
     },
     onError: (error) => {
       console.error(
-        '[ERROR AI Route] ~ route.ts:67 ~ error:',
+        '[ERROR AI Route] ~ route.ts:182 ~ error:',
         error instanceof Error ? error.message : JSON.stringify(error),
       );
 
