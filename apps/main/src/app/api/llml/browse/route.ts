@@ -1,4 +1,4 @@
-import type { BrowseResponse } from '@llml-browser/types/routers/browse';
+import type { BrowseResponse } from '@llml-browser/types';
 import { getUserCached } from '@llml/supabase/queries';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       throw new Error(`Browse request failed: ${response.statusText}`);
     }
 
-    const data: BrowseResponse = await response.json();
+    const data = (await response.json()) as BrowseResponse;
     return NextResponse.json(data, { status: 200 });
   } catch (error) {
     if (error instanceof z.ZodError) {

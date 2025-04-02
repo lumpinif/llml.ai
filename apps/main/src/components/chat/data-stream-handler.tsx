@@ -6,12 +6,9 @@ import {
 } from '@/hooks/use-artifact-content';
 import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
 import { type ArtifactKind, artifactDefinitions } from '@/types/artifact/type';
-import type { LinkNode } from '@/types/map/types';
-import {
-  convertLinkNodeToSidebarItem,
-  isLinkNode,
-} from '@/utils/convert-to-sidebar-tree';
+// import { convertLinkNodeToSidebarItem } from '@/utils/convert-to-sidebar-tree';
 import { useChat } from '@ai-sdk/react';
+import type { Tree } from '@llml-browser/types';
 import { useEffect, useRef } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 
@@ -20,7 +17,7 @@ type BrowserSidebarDelta = {
   type: 'browser-sidebar';
   id: string;
   url: string;
-  content: LinkNode;
+  content: Tree;
 };
 
 // All other delta types
@@ -82,29 +79,28 @@ export function DataStreamHandler({ chatId }: { chatId: string }) {
           : [];
 
         if (delta.type === 'browser-sidebar') {
-          if (isLinkNode(delta.content)) {
-            const newItem = convertLinkNodeToSidebarItem({
-              node: delta.content,
-              contentId: delta.id,
-              rootUrl: delta.url,
-            });
-
+          // TODO: ADD TYPE CHECK FOR TREE
+          if (delta.content.data) {
+            return [...currentSidebar, delta.content.data];
+            // const newItem = convertLinkNodeToSidebarItem({
+            //   node: delta.content,
+            //   contentId: delta.id,
+            //   rootUrl: delta.url,
+            // });
             // Check if an item with the same URL already exists
-            const existingItemIndex = currentSidebar.findIndex(
-              (item) => item.url === newItem.url,
-            );
-
-            if (existingItemIndex !== -1) {
-              // Replace the existing item
-              const updatedSidebar = [...currentSidebar];
-              updatedSidebar[existingItemIndex] = newItem;
-              return updatedSidebar;
-            } else {
-              // Add as a new item
-              return [...currentSidebar, newItem];
-            }
+            // const existingItemIndex = currentSidebar.findIndex(
+            //   (item) => item.url === newItem.url,
+            // );
+            // if (existingItemIndex !== -1) {
+            //   // Replace the existing item
+            //   const updatedSidebar = [...currentSidebar];
+            //   updatedSidebar[existingItemIndex] = newItem;
+            //   return updatedSidebar;
+            // } else {
+            //   // Add as a new item
+            //   return [...currentSidebar, newItem];
+            // }
           }
-          return currentSidebar;
         }
         return currentSidebar;
       });

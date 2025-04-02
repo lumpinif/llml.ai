@@ -3,7 +3,7 @@ import { generateUUID } from '@/lib/ai/id-generator';
 import { customModel, isToolCallSupported, models } from '@/lib/ai/models';
 import { systemPrompt } from '@/lib/ai/prompts';
 import { LLMLBrowseTool } from '@/lib/ai/tools/llml-browse';
-import { LLMLMapTool } from '@/lib/ai/tools/llml-map';
+import { LLMLLinkTool } from '@/lib/ai/tools/llml-link';
 import { weather } from '@/lib/ai/tools/weather';
 
 import { getMostRecentUserMessage, getTrailingMessageId } from '@/utils/ai';
@@ -102,12 +102,12 @@ export async function POST(req: Request) {
         maxSteps: supportsToolCalling ? 5 : 1,
         toolCallStreaming: true,
         experimental_activeTools: supportsToolCalling
-          ? ['LLMLBrowseTool', 'LLMLMapTool', 'weather']
+          ? ['LLMLBrowseTool', 'LLMLLinkTool', 'weather']
           : [],
         tools: {
           weather,
           LLMLBrowseTool: LLMLBrowseTool({ dataStream }),
-          LLMLMapTool: LLMLMapTool({ dataStream }),
+          LLMLLinkTool: LLMLLinkTool({ dataStream }),
         },
         experimental_generateMessageId: generateUUID,
         experimental_transform: smoothStream({ chunking: 'word' }),

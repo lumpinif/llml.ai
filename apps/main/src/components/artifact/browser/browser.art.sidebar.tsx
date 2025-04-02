@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronRight, File, Folder } from 'lucide-react';
 import * as React from 'react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { FillFlexParent } from '@/components/artifact/browser/fill-flex-parent';
 import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
@@ -121,42 +121,65 @@ function Node({
   dragHandle,
   className,
 }: NodeRendererProps<ArtifactSidebarItem> & { className?: string }) {
+  const [lastClickTime, setLastClickTime] = useState<number>(0);
+  const [lastClickedNodeId, setLastClickedNodeId] = useState<string | null>(
+    null,
+  );
+
+  const handleNodeClick = useCallback(() => {
+    const currentTime = new Date().getTime();
+    const nodeId = node.id as string;
+
+    if (node.isInternal) {
+      // Require double-click for both opening and closing folders
+      if (lastClickedNodeId === nodeId && currentTime - lastClickTime < 500) {
+        // Double click detected (within 300ms), toggle the folder
+        node.toggle();
+      }
+    } else if (node.isLeaf) {
+      // For leaf nodes, select on single click
+      node.select();
+    }
+
+    // Update last click time and node id
+    setLastClickTime(currentTime);
+    setLastClickedNodeId(nodeId);
+  }, [node, lastClickTime, lastClickedNodeId]);
+
   return (
-    // biome-ignore lint/nursery/noStaticElementInteractions: <explanation>
+    // biome-ignore lint/nursery/noStaticElementInteractions: Using div with click handler for tree node interaction
     <div
       ref={dragHandle}
       style={style}
       className={cn(
-        // Base styles
         'flex h-full items-center gap-2 text-nowrap rounded-md px-2 py-1 text-sm transition-colors duration-200 ease-out hover:bg-muted/80 hover:text-primary',
-        // State-based styles
         node.state.isLeaf && 'text-primary/70',
-        node.state.isSelected && 'bg-primary/10 font-medium text-primary',
-        // node.state.isFocused && 'ring-1 ring-primary ring-offset-1',
+        node.state.isSelected && 'bg-primary/10 text-primary',
         node.state.isDragging && 'opacity-50',
         node.state.willReceiveDrop &&
           'border border-primary/50 border-dashed bg-primary/5 shadow-md',
-        // Allow custom classes to be passed in
         tree.dragDestinationParent?.isAncestorOf(node) &&
           tree.dragDestinationParent?.id !== tree.dragNode?.parent?.id &&
           `rounded-none bg-muted transition-opacity duration-200 ease-out dark:bg-muted/30`,
         className,
       )}
-      onClick={() => node.isInternal && node.toggle()}
+      onClick={handleNodeClick}
     >
       <FolderArrow node={node} className="ml-2 shrink-0" />
       {node.isLeaf ? (
         <File className="size-4 shrink-0" />
-      ) : node.data.icon && typeof node.data.icon === 'string' ? (
+      ) : node.isRoot &&
+        node.data.metadata?.favicon &&
+        typeof node.data.metadata.favicon === 'string' ? (
         <img
           className="size-4 shrink-0"
-          src={node.data.icon}
+          src={node.data.metadata.favicon}
           alt={node.data.name}
         />
       ) : (
         <Folder className="size-4 shrink-0" />
       )}
-      <span>{node.isEditing ? <Input node={node} /> : node.data.name}</span>
+      <span>{node.isEditing ? <Input node={node} /> : node.data.url}</span>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import type { ArtifactKind } from '@/types/artifact/type';
-import type { MapOptions } from '@/types/map/types';
+import type { LinkOptions, Tree } from '@llml-browser/types';
 import type { DataStreamWriter, JSONValue } from 'ai';
 import { browserContentHandler } from '../browser/browser.art.server';
 
@@ -7,7 +7,7 @@ export interface CreateContentCallbackProps {
   id: string;
   url?: string;
   title?: string;
-  toolOptions?: MapOptions | Record<string, unknown>;
+  toolOptions?: LinkOptions | Record<string, unknown>;
   dataStream: DataStreamWriter;
   // session: Session;
 }
@@ -16,24 +16,39 @@ export interface UpdateContentCallbackProps {
   id: string;
   url?: string;
   title?: string;
-  toolOptions?: MapOptions | Record<string, unknown>;
+  toolOptions?: LinkOptions | Record<string, unknown>;
   dataStream: DataStreamWriter;
+  // session: Session;
+}
+
+export interface UpdateBrowserSidebarCallbackProps {
+  id: string;
+  url: string;
+  title?: string;
+  dataStream: DataStreamWriter;
+  toolOptions?: LinkOptions | Record<string, unknown>;
   // session: Session;
 }
 
 export type ContentHandler<T = ArtifactKind> = {
   kind: T;
-  onCreateContent: (
+  onUpdateBrowserSidebar?: (
+    args: UpdateBrowserSidebarCallbackProps,
+  ) => Promise<Tree | JSONValue | undefined>;
+  onCreateContent?: (
     args: CreateContentCallbackProps,
-  ) => Promise<string | JSONValue | undefined> | Promise<void>;
+  ) => Promise<string | JSONValue | undefined>;
   onUpdateContent?: (
     args: UpdateContentCallbackProps,
-  ) => Promise<string | JSONValue | undefined> | Promise<void>;
+  ) => Promise<string | JSONValue | undefined>;
 };
 
 export interface createContentHandlerProps<T extends ArtifactKind>
   extends ContentHandler<T> {
-  onCreateContent: (
+  onUpdateBrowserSidebar?: (
+    args: UpdateBrowserSidebarCallbackProps,
+  ) => Promise<Tree | JSONValue | undefined>;
+  onCreateContent?: (
     params: CreateContentCallbackProps,
   ) => Promise<string | JSONValue | undefined>;
   onUpdateContent?: (
@@ -46,8 +61,8 @@ export function createContentHandler<T extends ArtifactKind>(
 ): ContentHandler<T> {
   return {
     kind: config.kind,
-    onCreateContent: async (args: CreateContentCallbackProps) => {
-      const draftContent = await config.onCreateContent({
+    onUpdateBrowserSidebar: async (args: UpdateBrowserSidebarCallbackProps) => {
+      const tree = await config.onUpdateBrowserSidebar?.({
         id: args.id,
         url: args.url,
         title: args.title,
@@ -55,6 +70,8 @@ export function createContentHandler<T extends ArtifactKind>(
         toolOptions: args.toolOptions,
         // session: args.session,
       });
+
+      return tree;
 
       // if (args.session?.user?.id) {
       //   await saveDocument({
@@ -65,9 +82,29 @@ export function createContentHandler<T extends ArtifactKind>(
       //     userId: args.session.user.id,
       //   });
       // }
-
-      return draftContent;
     },
+    // onCreateContent: async (args: CreateContentCallbackProps) => {
+    //   const draftContent = await config.onCreateContent?.({
+    //     id: args.id,
+    //     url: args.url,
+    //     title: args.title,
+    //     dataStream: args.dataStream,
+    //     toolOptions: args.toolOptions,
+    //     // session: args.session,
+    //   });
+
+    //   // if (args.session?.user?.id) {
+    //   //   await saveDocument({
+    //   //     id: args.id,
+    //   //     title: args.title,
+    //   //     content: draftContent,
+    //   //     kind: config.kind,
+    //   //     userId: args.session.user.id,
+    //   //   });
+    //   // }
+
+    //   return draftContent;
+    // },
     // onUpdateContent: async (args: UpdateContentCallbackProps) => {
     //   const draftContent = await config.onUpdateContent?.({
     //     id: args.id,

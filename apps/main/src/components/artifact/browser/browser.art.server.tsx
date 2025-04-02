@@ -1,13 +1,13 @@
-import type { MapPostResponse } from '@/types/map/types';
 import { tryCatch } from '@/utils/try-catch';
+import type { LinkPostResponse } from '@llml-browser/types';
 import type { JSONValue } from 'ai';
 import { createContentHandler } from '../handler/content-handler';
 
 export const browserContentHandler = createContentHandler<'browser'>({
   kind: 'browser',
-  onCreateContent: async ({ dataStream, url, toolOptions }) => {
+  onUpdateBrowserSidebar: async ({ id, dataStream, url, toolOptions }) => {
     const { data: response, error } = await tryCatch(
-      fetch('https://api.llml.ai/map', {
+      fetch('https://api.llml.ai/link', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -28,28 +28,45 @@ export const browserContentHandler = createContentHandler<'browser'>({
 
       dataStream.writeData({
         type: 'error',
-        content: `Map request failed: ${response?.statusText} ${errorMessage}`,
+        content: `Link request failed: ${response?.statusText} ${errorMessage}`,
       });
+
       throw new Error(
-        `Map request failed: ${response?.statusText} ${errorMessage}`,
+        `Link request failed: ${response?.statusText} ${errorMessage}`,
       );
     }
 
-    const result = (await response.json()) as MapPostResponse;
+    const result = (await response.json()) as LinkPostResponse;
 
-    if (result.status === 'failed') {
+    if (result.status === 'error') {
       dataStream.writeData({
         type: 'error',
         content: result.error,
       });
-      throw new Error(`Map job failed: ${result.error}`);
+      throw new Error(`Link job failed: ${result.error}`);
     }
 
+    //TODO: REMOVE THIS ??
     dataStream.writeData({
       type: 'browser-delta',
-      content: JSON.stringify(result.data),
+      content: JSON.stringify(result),
     });
 
-    return result.data as JSONValue;
+    if (!result.tree) {
+      return;
+    }
+
+    // Write the browser sidebar
+    if (result.tree) {
+      dataStream.writeData({
+        id,
+        url,
+        type: 'browser-sidebar',
+        content: result.tree as unknown as JSONValue,
+      });
+    }
+
+    // return to content handler wrapper to handle the tree saving
+    return result.tree;
   },
 });
