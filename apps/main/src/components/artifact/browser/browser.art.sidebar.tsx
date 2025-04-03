@@ -100,11 +100,6 @@ const MemoizedFolderArrow = memo(function FolderArrow({
   node,
   className,
 }: { node: NodeApi<ArtifactSidebarItem>; className?: string }) {
-  if (node.isLeaf) {
-    return null;
-  }
-
-  // Use callback for the toggle handler to prevent recreating on each render
   const handleToggle = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -112,6 +107,10 @@ const MemoizedFolderArrow = memo(function FolderArrow({
     },
     [node],
   );
+
+  if (node.isLeaf) {
+    return null;
+  }
 
   return (
     <button
