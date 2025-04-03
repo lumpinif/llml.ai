@@ -56,10 +56,6 @@ export default async function ChatPage({
     );
   }
 
-  if (!chatWithMessages) {
-    return redirect('/');
-  }
-
   const initialMessages = convertToUIMessages(chatWithMessages?.message);
 
   return (
@@ -69,7 +65,7 @@ export default async function ChatPage({
         user_id={user_profile?.id}
         initialMessages={initialMessages}
         userProfileWithActiveSub={userProfileWithActiveSub}
-        isReadonly={user_profile?.id !== chatWithMessages.user_id}
+        isReadonly={user_profile?.id !== chatWithMessages?.user_id}
         selectedModelId={
           !selectedModelId ? DEFAULT_MODEL_NAME : selectedModelId
         }
