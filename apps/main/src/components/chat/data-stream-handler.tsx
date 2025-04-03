@@ -150,7 +150,15 @@ export function DataStreamHandler({ chatId }: { chatId: string }) {
         }
       });
     }
-  }, [dataStream]);
+  }, [
+    dataStream,
+    isVisible,
+    setArtifact,
+    setArtifactSidebar,
+    setMetadata,
+    showArtifact,
+    artifact.kind,
+  ]);
 
   return null;
 }

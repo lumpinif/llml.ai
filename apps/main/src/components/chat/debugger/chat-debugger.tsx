@@ -315,7 +315,7 @@ export function ChatDebugger({
         aria-label="Drag to move debugger"
       >
         <div className="flex select-none items-center gap-2 text-xs">
-          <GripVertical className="h-4 w-4" />
+          <GripVertical className="size-4" />
           <span className="flex items-center gap-2 text-nowrap">
             Chat Debugger{' '}
             <p
@@ -332,22 +332,22 @@ export function ChatDebugger({
           <Button
             variant="ghost"
             size="icon"
-            className="h-6 w-6"
+            className="size-6"
             onClick={toggleMinimized}
           >
             {state.isMinimized ? (
-              <Maximize className="h-3 w-3" />
+              <Maximize className="size-3" />
             ) : (
-              <Minimize className="h-3 w-3" />
+              <Minimize className="size-3" />
             )}
           </Button>
           <Button
             variant="ghost"
             size="icon"
-            className="h-6 w-6"
+            className="size-6"
             onClick={toggleDebugger}
           >
-            <X className="h-3 w-3" />
+            <X className="size-3" />
           </Button>
         </div>
       </div>
@@ -363,7 +363,7 @@ export function ChatDebugger({
           <button
             ref={horizontalDragRef}
             onMouseDown={handleHorizontalMouseDown}
-            className="absolute top-0 right-0 bottom-0 z-10 w-1 cursor-ew-resize hover:bg-primary/20"
+            className="absolute inset-y-0 right-0 z-10 w-1 cursor-ew-resize hover:bg-primary/20"
             aria-label="Resize width"
             type="button"
           />
@@ -383,7 +383,7 @@ export function ChatDebugger({
               handleHorizontalMouseDown(e);
               handleVerticalMouseDown(e);
             }}
-            className="absolute right-0 bottom-0 h-4 w-4 cursor-nwse-resize"
+            className="absolute right-0 bottom-0 size-4 cursor-nwse-resize"
             aria-label="Resize corner"
             role="button"
             tabIndex={0}

@@ -56,7 +56,7 @@ export function PureMessageActions({
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 rounded-full"
+          className="size-8 rounded-full"
           onClick={() => copyToClipboard(content)}
         >
           {isCopied ? (
@@ -70,7 +70,7 @@ export function PureMessageActions({
         <Button
           size="icon"
           variant="ghost"
-          className="h-8 w-8 rounded-full transition-all duration-200 ease-out hover:rotate-45"
+          className="size-8 rounded-full transition-all duration-200 ease-out hover:rotate-45"
           onClick={() => handleRetry()}
         >
           <RefreshCw className="size-4" />

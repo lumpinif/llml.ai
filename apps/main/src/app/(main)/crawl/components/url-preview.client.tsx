@@ -1,11 +1,11 @@
 'use client';
 
 import { useArtifactVisibility } from '@/components/artifact/artifact-state.context';
-import { useVirtualBrowser } from '@/components/artifact/virtual-browser/virtual-browser-context';
+// import { useVirtualBrowser } from '@/components/artifact/virtual-browser/virtual-browser-context';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import { Button } from '@llml/ui/components/ui/button';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function UrlPreviewClient() {
@@ -19,16 +19,9 @@ export default function UrlPreviewClient() {
   const { showArtifact } = useArtifactVisibility();
 
   // Get virtual browser context for setting crawl data
-  const { addBrowseResponse } = useVirtualBrowser();
+  // const { addBrowseResponse } = useVirtualBrowser();
 
-  // Auto-crawl when URL is provided and valid
-  useEffect(() => {
-    if (urlResult.success && urlToCrawl) {
-      handleCrawl();
-    }
-  }, [urlToCrawl]);
-
-  const handleCrawl = async () => {
+  const handleCrawl = useCallback(async () => {
     if (!urlResult.success || !urlToCrawl) {
       toast.error('Invalid URL', {
         description: urlResult.error,
@@ -62,7 +55,7 @@ export default function UrlPreviewClient() {
       setCrawlResult(data);
 
       // Update the virtual browser with the crawl data
-      addBrowseResponse(urlToCrawl, data);
+      // addBrowseResponse(urlToCrawl, data);
 
       // Show the artifacts panel with the virtual browser
       showArtifact();
@@ -75,7 +68,14 @@ export default function UrlPreviewClient() {
     } finally {
       setIsCrawling(false);
     }
-  };
+  }, [showArtifact, urlResult.error, urlResult.success, urlToCrawl]);
+
+  // Auto-crawl when URL is provided and valid
+  useEffect(() => {
+    if (urlResult.success && urlToCrawl) {
+      handleCrawl();
+    }
+  }, [urlToCrawl, urlResult.success, handleCrawl]);
 
   return (
     <div className="flex flex-col items-center justify-center">

@@ -1,5 +1,4 @@
 import { useArtifactsSidebar } from '@/components/artifact/virtual-browser/artifacts-sidebar';
-import { useVirtualBrowser } from '@/components/artifact/virtual-browser/virtual-browser-context';
 import type { BrowsePostResponse } from '@/types/browse/types';
 import { cleanUrl } from '@/utils/urls/url-utils';
 import { Button } from '@llml/ui/components/ui/button';
@@ -19,7 +18,6 @@ interface BrowseResponseProps {
 }
 
 export function BrowseResponse({ response }: BrowseResponseProps) {
-  const { addBrowseResponse, setActiveUrl } = useVirtualBrowser();
   const { state, setOpen } = useArtifactsSidebar();
   const responseAddedRef = useRef(false);
 
@@ -35,14 +33,14 @@ export function BrowseResponse({ response }: BrowseResponseProps) {
 
       // Add all successful responses to the virtual browser
       for (const res of response.successful) {
-        addBrowseResponse(res.url, response);
+        // addBrowseResponse(res.url, response);
       }
 
       // Only set the active URL on initial load
       const firstUrl = response.successful[0]?.url;
       if (firstUrl) {
         const cleanedUrl = cleanUrl(firstUrl);
-        setActiveUrl(cleanedUrl);
+        // setActiveUrl(cleanedUrl);
       }
 
       // Show the artifacts panel
@@ -50,7 +48,7 @@ export function BrowseResponse({ response }: BrowseResponseProps) {
         setOpen(true);
       }
     }
-  }, [response, addBrowseResponse, state, setOpen, setActiveUrl]);
+  }, [response, state, setOpen]);
 
   if (!response.successful && response?.failed?.length > 0) {
     return (
@@ -67,7 +65,7 @@ export function BrowseResponse({ response }: BrowseResponseProps) {
                   className="flex items-center text-primary underline-offset-4 hover:underline"
                 >
                   {failed.url}
-                  <ExternalLink className="ml-1 h-3 w-3" />
+                  <ExternalLink className="ml-1 size-3" />
                 </a>
               </CardTitle>
             </CardHeader>
@@ -82,10 +80,10 @@ export function BrowseResponse({ response }: BrowseResponseProps) {
 
   // Function to handle viewing a specific URL in the browser
   const handleViewInBrowser = (url: string) => {
-    addBrowseResponse(url, response);
+    // addBrowseResponse(url, response);
     // Clean the URL by removing hash fragments before setting as active
     const cleanedUrl = cleanUrl(url);
-    setActiveUrl(cleanedUrl);
+    // setActiveUrl(cleanedUrl);
     if (state !== 'expanded') {
       setOpen(true);
     }
@@ -104,7 +102,7 @@ export function BrowseResponse({ response }: BrowseResponseProps) {
                 className="flex items-center text-primary underline-offset-4 hover:underline"
               >
                 {res.data?.metadata?.title || res.url}
-                <ExternalLink className="ml-1 h-3 w-3" />
+                <ExternalLink className="ml-1 size-3" />
               </a>
             </CardTitle>
           </CardHeader>

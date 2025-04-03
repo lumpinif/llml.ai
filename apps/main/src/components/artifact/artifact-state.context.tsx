@@ -54,15 +54,15 @@ export function ArtifactStatesProvider({
 
   const toggleVisibility = useCallback(() => {
     _setIsVisible((prev) => !prev);
-  }, [setArtifact]);
+  }, []);
 
   const showArtifact = useCallback(() => {
     _setIsVisible(true);
-  }, [setArtifact]);
+  }, []);
 
   const hideArtifact = useCallback(() => {
     _setIsVisible(false);
-  }, [setArtifact]);
+  }, []);
 
   // Sync visibility state with artifact & Save visibility state to cookie when it changes
   useEffect(() => {
@@ -86,7 +86,7 @@ export function ArtifactStatesProvider({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [toggleVisibility]);
 
   const contextValue = useMemo(
     () => ({

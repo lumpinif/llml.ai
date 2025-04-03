@@ -18,13 +18,11 @@ import {
   ArtifactsSidebarTrigger,
   useArtifactsSidebar,
 } from '../virtual-browser/artifacts-sidebar';
-import { useVirtualBrowser } from '../virtual-browser/virtual-browser-context';
 // import { BrowserContent } from './browser-content';
 import { BrowserSidebar } from './browser.art.sidebar';
 
 export function ArtifactBrowser() {
   const pathname = usePathname();
-  const { browseResponses, activeUrl } = useVirtualBrowser();
   const { artifact, setArtifact, metadata, setMetadata } = useArtifactContent();
   const { artifactSidebar } = useArtifactSidebarContent();
   const { toggleVisibility } = useArtifactVisibility();
@@ -50,10 +48,10 @@ export function ArtifactBrowser() {
   }, [artifact.contentId, artifactDefinition, setMetadata]);
 
   // TODO: Consider a better way to show status data
-  const browsePostResponse = browseResponses[activeUrl || ''];
+  // const browsePostResponse = browseResponses[activeUrl || ''];
 
   // TODO: Consider just using activeUrl || ''
-  const url = browsePostResponse?.successful?.[0]?.url || activeUrl || '';
+  const url = '';
 
   return (
     <div className="flex size-full">
@@ -150,7 +148,7 @@ export function ArtifactBrowser() {
         </div>
 
         {/* Status bar */}
-        <div className="flex items-center justify-between border-t px-4 py-1 text-muted-foreground text-xs">
+        {/* <div className="flex items-center justify-between border-t px-4 py-1 text-muted-foreground text-xs">
           <div>
             {browsePostResponse
               ? `Crawled in ${browsePostResponse.requestDuration || 'unknown time'}`
@@ -160,7 +158,7 @@ export function ArtifactBrowser() {
             {browsePostResponse?.successful.length || 0} successful,{' '}
             {browsePostResponse?.failed.length || 0} failed
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );

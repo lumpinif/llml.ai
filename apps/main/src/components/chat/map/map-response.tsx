@@ -1,5 +1,4 @@
 import { useArtifactsSidebar } from '@/components/artifact/virtual-browser/artifacts-sidebar';
-import { useVirtualBrowser } from '@/components/artifact/virtual-browser/virtual-browser-context';
 import type { LinkNode, MapPostResponse } from '@/types/map/types';
 import { cleanUrl } from '@/utils/urls/url-utils';
 import { Badge } from '@llml/ui/components/ui/badge';
@@ -20,7 +19,6 @@ interface MapResponseProps {
 }
 
 export function MapResponse({ response }: MapResponseProps) {
-  const { addMapResponse, setActiveUrl } = useVirtualBrowser();
   const { state, setOpen } = useArtifactsSidebar();
   const responseAddedRef = useRef(false);
 
@@ -34,17 +32,17 @@ export function MapResponse({ response }: MapResponseProps) {
     ) {
       responseAddedRef.current = true;
 
-      addMapResponse(response.data.url, response);
+      // addMapResponse(response.data.url, response);
 
       // Only set the active URL on initial load
       const cleanedUrl = cleanUrl(response.data.url);
-      setActiveUrl(cleanedUrl);
+      // setActiveUrl(cleanedUrl);
 
       if (state !== 'expanded') {
         setOpen(true);
       }
     }
-  }, [response, addMapResponse, setActiveUrl, state, setOpen]);
+  }, [response, state, setOpen]);
 
   if (response.status === 'failed') {
     return (
@@ -73,11 +71,11 @@ export function MapResponse({ response }: MapResponseProps) {
   // Function to handle viewing in the browser
   const handleViewInBrowser = () => {
     if (url) {
-      addMapResponse(url, response);
+      // addMapResponse(url, response);
 
       // Clean the URL by removing hash fragments before setting as active
       const cleanedUrl = cleanUrl(url);
-      setActiveUrl(cleanedUrl);
+      // setActiveUrl(cleanedUrl);
 
       if (state !== 'expanded') {
         setOpen(true);
@@ -89,7 +87,7 @@ export function MapResponse({ response }: MapResponseProps) {
     <Card className="mb-2 border bg-background-subtle">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center text-base">
-          <Map className="mr-2 h-4 w-4" />
+          <Map className="mr-2 size-4" />
           {url ? (
             <a
               href={url}
@@ -98,7 +96,7 @@ export function MapResponse({ response }: MapResponseProps) {
               className="flex items-center text-primary underline-offset-4 hover:underline"
             >
               {metadata?.title || url}
-              <ExternalLink className="ml-1 h-3 w-3" />
+              <ExternalLink className="ml-1 size-3" />
             </a>
           ) : (
             <span>{metadata?.title || 'Site Map'}</span>

@@ -24,7 +24,6 @@ import { SWRConfig } from 'swr';
 import { Artifact } from '../artifact';
 import { ArtifactStatesProvider } from '../artifact/artifact-state.context';
 import { ArtifactsSidebarProvider } from '../artifact/virtual-browser/artifacts-sidebar';
-import { VirtualBrowserProvider } from '../artifact/virtual-browser/virtual-browser-context';
 import { LayoutHeader } from '../header/layout-header';
 import { PreferencesDialogProvider } from '../preferences/preferences-dialog-provider';
 import { AppSidebar } from '../sidebar/app-sidebar';
@@ -110,17 +109,15 @@ export async function Providers({ children }: ProviderProps) {
                     defaultOpen={defaultArtifactsSidebarOpen}
                     defaultWidth={artifactsSidebarWidth}
                   >
-                    <VirtualBrowserProvider>
-                      <AppSidebar
-                        initialChatHistory={userChatHistory}
-                        userProfileWithActiveSub={userProfileWithActiveSub}
-                      />
-                      <SidebarInset className="!overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
-                        <LayoutHeader />
-                        {children}
-                      </SidebarInset>
-                      <Artifact />
-                    </VirtualBrowserProvider>
+                    <AppSidebar
+                      initialChatHistory={userChatHistory}
+                      userProfileWithActiveSub={userProfileWithActiveSub}
+                    />
+                    <SidebarInset className="!overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
+                      <LayoutHeader />
+                      {children}
+                    </SidebarInset>
+                    <Artifact />
                   </ArtifactsSidebarProvider>
                 </ArtifactStatesProvider>
               </PreferencesDialogProvider>

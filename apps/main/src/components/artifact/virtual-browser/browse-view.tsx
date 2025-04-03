@@ -38,7 +38,7 @@ export function BrowseView({ response }: BrowseViewProps) {
               className="flex items-center text-primary underline-offset-4 hover:underline"
             >
               {response.url}
-              <ExternalLink className="ml-1 h-3 w-3" />
+              <ExternalLink className="ml-1 size-3" />
             </a>
           </CardTitle>
         </CardHeader>
@@ -62,7 +62,7 @@ export function BrowseView({ response }: BrowseViewProps) {
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-primary"
           >
-            <ExternalLink className="h-4 w-4" />
+            <ExternalLink className="size-4" />
           </a>
         </div>
         <div className="text-muted-foreground text-xs">
@@ -79,11 +79,11 @@ export function BrowseView({ response }: BrowseViewProps) {
         <div className="px-4">
           <TabsList className="h-10">
             <TabsTrigger value="content" className="flex items-center gap-1">
-              <FileText className="h-4 w-4" />
+              <FileText className="size-4" />
               <span>Content</span>
             </TabsTrigger>
             <TabsTrigger value="metadata" className="flex items-center gap-1">
-              <Info className="h-4 w-4" />
+              <Info className="size-4" />
               <span>Metadata</span>
             </TabsTrigger>
           </TabsList>
@@ -149,7 +149,7 @@ export function BrowseView({ response }: BrowseViewProps) {
                         <img
                           src={response.data.metadata.favicon}
                           alt="Favicon"
-                          className="h-4 w-4"
+                          className="size-4"
                         />
                         <a
                           href={response.data.metadata.favicon}

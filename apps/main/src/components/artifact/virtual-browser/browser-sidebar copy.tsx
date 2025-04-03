@@ -27,7 +27,6 @@ import {
   ArtifactsSidebarRail,
   ArtifactsSidebarTrigger,
 } from './artifacts-sidebar';
-import { useVirtualBrowser } from './virtual-browser-context';
 
 /**
  * Browser sidebar component that displays the URL tree
@@ -35,7 +34,6 @@ import { useVirtualBrowser } from './virtual-browser-context';
 export function BrowserSidebar({
   ...props
 }: React.ComponentProps<typeof ArtifactsSidebar>) {
-  const { urlTree } = useVirtualBrowser();
   const { artifact, metadata } = useArtifactContent();
 
   const links = metadata?.metadata?.internal;
@@ -64,7 +62,7 @@ export function BrowserSidebar({
           </ArtifactsSidebarGroupLabel>
           <ArtifactsSidebarGroupContent className="mb-2 overflow-y-auto p-2 pb-4">
             <ArtifactsSidebarMenu>
-              {Object.values(urlTree.domains).length > 0 ? (
+              {/* {Object.values(urlTree.domains).length > 0 ? (
                 Object.values(urlTree.domains).map((domainNode) => (
                   <URLNodeItem key={domainNode.url} node={domainNode} />
                 ))
@@ -72,7 +70,7 @@ export function BrowserSidebar({
                 <div className="px-2 py-4 text-center text-muted-foreground text-sm">
                   No sidebar content
                 </div>
-              )}
+              )} */}
             </ArtifactsSidebarMenu>
           </ArtifactsSidebarGroupContent>
         </ArtifactsSidebarGroup>
@@ -90,13 +88,11 @@ interface URLNodeItemProps {
  * Renders a URL node in the tree
  */
 function URLNodeItem({ node }: URLNodeItemProps) {
-  const { activeUrl, setActiveUrl, toggleNodeExpansion } = useVirtualBrowser();
-
-  const handleNodeClick = () => {
-    if (activeUrl !== node.url) {
-      setActiveUrl(node.url);
-    }
-  };
+  // const handleNodeClick = () => {
+  //   if (activeUrl !== node.url) {
+  //     setActiveUrl(node.url);
+  //   }
+  // };
 
   const favicon = node.metadata?.favicon;
   const title = node.metadata?.title || node.name;
@@ -109,16 +105,16 @@ function URLNodeItem({ node }: URLNodeItemProps) {
             className="group/collapsible [&[data-state=open]>button>svg:first-child]:rotate-90"
             open={node.isExpanded}
             onOpenChange={(isOpen) => {
-              if (isOpen !== node.isExpanded && activeUrl === node.url) {
-                toggleNodeExpansion(node.url);
-              }
+              // if (isOpen !== node.isExpanded && activeUrl === node.url) {
+              //   toggleNodeExpansion(node.url);
+              // }
             }}
           >
             <CollapsibleTrigger asChild>
               <ArtifactsSidebarMenuButton
                 title={title}
-                onClick={handleNodeClick}
-                isActive={activeUrl === node.url}
+                // onClick={handleNodeClick}
+                // isActive={activeUrl === node.url}
               >
                 <ChevronRight className="transition-transform" />
                 {node.depth === 0 && favicon ? (
@@ -144,8 +140,8 @@ function URLNodeItem({ node }: URLNodeItemProps) {
         ) : (
           <ArtifactsSidebarMenuButton
             title={title}
-            isActive={activeUrl === node.url}
-            onClick={() => setActiveUrl(node.url)}
+            // isActive={activeUrl === node.url}
+            // onClick={() => setActiveUrl(node.url)}
           >
             {favicon ? (
               <img className="size-4" src={favicon} alt="Favicon" />

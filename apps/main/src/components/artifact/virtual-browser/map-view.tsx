@@ -22,8 +22,14 @@ import {
   TabsTrigger,
 } from '@llml/ui/components/ui/tabs';
 import { cn } from '@llml/ui/lib/utils';
-import { ExternalLink, FileText, Info, Link2, Map } from 'lucide-react';
-import { ChevronRight } from 'lucide-react';
+import {
+  ExternalLink,
+  FileText,
+  Info,
+  Link2,
+  Map,
+  ChevronRight,
+} from 'lucide-react';
 import { useState } from 'react';
 
 interface MapViewProps {
@@ -56,7 +62,7 @@ export function MapView({ response }: MapViewProps) {
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b p-4">
         <div className="flex items-center gap-2">
-          <Map className="h-5 w-5 text-primary" />
+          <Map className="size-5 text-primary" />
           <h2 className="font-semibold text-lg">
             {siteMap.metadata?.title || url || 'Site Map'}
           </h2>
@@ -67,7 +73,7 @@ export function MapView({ response }: MapViewProps) {
               rel="noopener noreferrer"
               className="text-muted-foreground hover:text-primary"
             >
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLink className="size-4" />
             </a>
           )}
         </div>
@@ -103,11 +109,11 @@ export function MapView({ response }: MapViewProps) {
         <div className="border-b px-4">
           <TabsList className="h-10">
             <TabsTrigger value="structure" className="flex items-center gap-1">
-              <Link2 className="h-4 w-4" />
+              <Link2 className="size-4" />
               <span>Structure</span>
             </TabsTrigger>
             <TabsTrigger value="metadata" className="flex items-center gap-1">
-              <Info className="h-4 w-4" />
+              <Info className="size-4" />
               <span>Metadata</span>
             </TabsTrigger>
             {siteMap.metaFiles && (
@@ -115,7 +121,7 @@ export function MapView({ response }: MapViewProps) {
                 value="metafiles"
                 className="flex items-center gap-1"
               >
-                <FileText className="h-4 w-4" />
+                <FileText className="size-4" />
                 <span>Meta Files</span>
               </TabsTrigger>
             )}
@@ -139,7 +145,7 @@ export function MapView({ response }: MapViewProps) {
                         className="flex w-full justify-between p-4"
                       >
                         <span className="font-medium">Skipped URLs</span>
-                        <ChevronRight className="h-4 w-4 ui-open:rotate-90 transition-transform" />
+                        <ChevronRight className="size-4 ui-open:rotate-90 transition-transform" />
                       </Button>
                     </CollapsibleTrigger>
                     <CollapsibleContent className="px-4 pb-4">
@@ -222,7 +228,7 @@ export function MapView({ response }: MapViewProps) {
                         <img
                           src={siteMap.metadata.favicon}
                           alt="Favicon"
-                          className="h-4 w-4"
+                          className="size-4"
                         />
                         <a
                           href={siteMap.metadata.favicon}
@@ -302,7 +308,7 @@ function LinkNodeTree({ node, isRoot = false, level = 0 }: LinkNodeTreeProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="mr-1 h-6 w-6 p-0"
+            className="mr-1 size-6 p-0"
             onClick={() => setIsOpen(!isOpen)}
           >
             <ChevronRight
@@ -323,7 +329,7 @@ function LinkNodeTree({ node, isRoot = false, level = 0 }: LinkNodeTreeProps) {
             className="flex items-center text-primary underline-offset-4 hover:underline"
           >
             {displayUrl}
-            <ExternalLink className="ml-1 h-3 w-3" />
+            <ExternalLink className="ml-1 size-3" />
           </a>
         ) : (
           <span className="text-muted-foreground">{displayUrl || 'Root'}</span>

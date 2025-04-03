@@ -1,5 +1,5 @@
 import mergeRefs from '@llml/ui/lib/utils';
-import React, { type ReactElement } from 'react';
+import { forwardRef, type ReactElement } from 'react';
 import useResizeObserver from 'use-resize-observer';
 
 type Props = {
@@ -15,7 +15,7 @@ const style = {
   minWidth: 0,
 };
 
-export const FillFlexParent = React.forwardRef(function FillFlexParent(
+export const FillFlexParent = forwardRef(function FillFlexParent(
   props: Props,
   forwardRef,
 ) {
