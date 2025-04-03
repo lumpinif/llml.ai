@@ -30,20 +30,15 @@ export const browserContentHandler = createContentHandler<'browser'>({
         type: 'error',
         content: `Link request failed: ${response?.statusText} ${errorMessage}`,
       });
-
-      throw new Error(
-        `Link request failed: ${response?.statusText} ${errorMessage}`,
-      );
     }
 
-    const result = (await response.json()) as LinkPostResponse;
+    const result = (await response?.json()) as LinkPostResponse;
 
     if (result.status === 'error') {
       dataStream.writeData({
         type: 'error',
         content: result.error,
       });
-      throw new Error(`Link job failed: ${result.error}`);
     }
 
     //TODO: REMOVE THIS ?? it is returning the result to the artifact client for debugging use right now
@@ -51,10 +46,6 @@ export const browserContentHandler = createContentHandler<'browser'>({
       type: 'browser-delta',
       content: JSON.stringify(result),
     });
-
-    if (!result.tree) {
-      return;
-    }
 
     // Write the browser sidebar
     if (result.tree) {
