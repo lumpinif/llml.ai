@@ -69,41 +69,9 @@ export function DataStreamHandler({ chatId }: { chatId: string }) {
           setMetadata,
           showArtifact,
           streamPart: delta,
+          setArtifactSidebar,
         });
       }
-
-      setArtifactSidebar((draftBrowserSidebar) => {
-        // Ensure draftBrowserSidebar is always an array
-        const currentSidebar = Array.isArray(draftBrowserSidebar)
-          ? draftBrowserSidebar
-          : [];
-
-        if (delta.type === 'browser-sidebar') {
-          // TODO: ADD TYPE CHECK FOR TREE
-          if (delta.content.data) {
-            return [...currentSidebar, delta.content.data];
-            // const newItem = convertLinkNodeToSidebarItem({
-            //   node: delta.content,
-            //   contentId: delta.id,
-            //   rootUrl: delta.url,
-            // });
-            // Check if an item with the same URL already exists
-            // const existingItemIndex = currentSidebar.findIndex(
-            //   (item) => item.url === newItem.url,
-            // );
-            // if (existingItemIndex !== -1) {
-            //   // Replace the existing item
-            //   const updatedSidebar = [...currentSidebar];
-            //   updatedSidebar[existingItemIndex] = newItem;
-            //   return updatedSidebar;
-            // } else {
-            //   // Add as a new item
-            //   return [...currentSidebar, newItem];
-            // }
-          }
-        }
-        return currentSidebar;
-      });
 
       setArtifact((draftArtifact) => {
         if (!draftArtifact) {

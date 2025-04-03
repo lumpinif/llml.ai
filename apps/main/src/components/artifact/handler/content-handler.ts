@@ -1,5 +1,5 @@
 import type { ArtifactKind } from '@/types/artifact/type';
-import type { LinkOptions, Tree } from '@llml-browser/types';
+import type { LinkOptions, LinkPostResponse } from '@llml-browser/types';
 import type { DataStreamWriter, JSONValue } from 'ai';
 import { browserContentHandler } from '../browser/browser.art.server';
 
@@ -34,7 +34,7 @@ export type ContentHandler<T = ArtifactKind> = {
   kind: T;
   onUpdateBrowserSidebar?: (
     args: UpdateBrowserSidebarCallbackProps,
-  ) => Promise<Tree | JSONValue | undefined>;
+  ) => Promise<LinkPostResponse | undefined>;
   onCreateContent?: (
     args: CreateContentCallbackProps,
   ) => Promise<string | JSONValue | undefined>;
@@ -47,7 +47,7 @@ export interface createContentHandlerProps<T extends ArtifactKind>
   extends ContentHandler<T> {
   onUpdateBrowserSidebar?: (
     args: UpdateBrowserSidebarCallbackProps,
-  ) => Promise<Tree | JSONValue | undefined>;
+  ) => Promise<LinkPostResponse | undefined>;
   onCreateContent?: (
     params: CreateContentCallbackProps,
   ) => Promise<string | JSONValue | undefined>;
@@ -62,7 +62,7 @@ export function createContentHandler<T extends ArtifactKind>(
   return {
     kind: config.kind,
     onUpdateBrowserSidebar: async (args: UpdateBrowserSidebarCallbackProps) => {
-      const tree = await config.onUpdateBrowserSidebar?.({
+      const result = await config.onUpdateBrowserSidebar?.({
         id: args.id,
         url: args.url,
         title: args.title,
@@ -71,7 +71,11 @@ export function createContentHandler<T extends ArtifactKind>(
         // session: args.session,
       });
 
-      return tree;
+      if (result?.tree) {
+        //save tree to user db
+      }
+
+      return result;
 
       // if (args.session?.user?.id) {
       //   await saveDocument({

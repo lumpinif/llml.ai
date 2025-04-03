@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { FillFlexParent } from '@/components/artifact/browser/fill-flex-parent';
 import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
 import type { ArtifactSidebarItem } from '@/types/artifact/type';
+import { Badge } from '@llml/ui/components/ui/badge';
 import {
   Tooltip,
   TooltipContent,
@@ -28,27 +29,6 @@ import {
   ArtifactsSidebarRail,
   ArtifactsSidebarTrigger,
 } from '../virtual-browser/artifacts-sidebar';
-
-/* data sample */
-const data: ArtifactSidebarItem[] = [
-  {
-    name: 'hono.dev',
-    url: 'https://hono.dev',
-    contentId: 'dbe7a9b4-f16d-46a6-ae93-5f6f91b952ce',
-    children: [
-      {
-        name: 'hono.dev/docs',
-        url: 'https://hono.dev/docs',
-        contentId: 'dbe7a9b4-f16d-46a6-ae93-5f6f91b952ce',
-      },
-      {
-        name: 'hono.dev/examples',
-        url: 'https://hono.dev/examples',
-        contentId: 'dbe7a9b4-f16d-46a6-ae93-5f6f91b952ce',
-      },
-    ],
-  },
-];
 
 /**
  * Browser sidebar component that displays the URL tree
@@ -88,8 +68,8 @@ export function BrowserSidebar({
               {({ width, height }) => (
                 <ArtifactsSidebarMenu>
                   <Tree
-                    indent={14}
-                    rowHeight={32}
+                    indent={10}
+                    rowHeight={34}
                     width={width}
                     height={height}
                     idAccessor={'url'}
@@ -100,6 +80,7 @@ export function BrowserSidebar({
                     renderDragPreview={() => null}
                     rowClassName="rounded-md"
                     openByDefault={false}
+                    disableDrag
                   >
                     {Node}
                   </Tree>
@@ -152,7 +133,7 @@ function Node({
       ref={dragHandle}
       style={style}
       className={cn(
-        'flex h-full items-center gap-2 text-nowrap rounded-md px-2 py-1 text-sm transition-colors duration-200 ease-out hover:bg-muted/80 hover:text-primary',
+        'flex h-full items-center gap-1 text-nowrap rounded-md text-sm transition-colors duration-200 ease-out hover:bg-muted/70 hover:text-primary',
         node.state.isLeaf && 'text-primary/70',
         node.state.isSelected && 'bg-primary/10 text-primary',
         node.state.isDragging && 'opacity-50',
@@ -165,21 +146,63 @@ function Node({
       )}
       onClick={handleNodeClick}
     >
-      <FolderArrow node={node} className="ml-2 shrink-0" />
-      {node.isLeaf ? (
-        <File className="size-4 shrink-0" />
-      ) : node.isRoot &&
-        node.data.metadata?.favicon &&
-        typeof node.data.metadata.favicon === 'string' ? (
-        <img
-          className="size-4 shrink-0"
-          src={node.data.metadata.favicon}
-          alt={node.data.name}
-        />
-      ) : (
-        <Folder className="size-4 shrink-0" />
-      )}
-      <span>{node.isEditing ? <Input node={node} /> : node.data.url}</span>
+      <FolderArrow node={node} className="shrink-0" />
+
+      <div
+        className={cn(
+          'flex w-full items-center justify-between',
+          node.state.isLeaf && 'ml-3',
+        )}
+      >
+        <div className="flex items-center gap-x-1">
+          {node.isLeaf ? (
+            <File className="size-4 shrink-0" />
+          ) : node.data.metadata?.favicon &&
+            typeof node.data.metadata.favicon === 'string' ? (
+            <img
+              className="size-4 shrink-0"
+              src={node.data.metadata.favicon}
+              alt={node.data.name}
+            />
+          ) : (
+            <Folder className="size-4 shrink-0" />
+          )}
+
+          {node.isEditing ? <Input node={node} /> : node.data.name}
+        </div>
+
+        <div className="flex items-center gap-x-1">
+          {node.data.count && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Badge
+                  variant={'secondary'}
+                  className="px-1.5 text-muted-foreground"
+                >
+                  {node.data.count}
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                <span>{node.data.count} Links found</span>
+              </TooltipContent>
+            </Tooltip>
+          )}
+          {node.data.lastVisited &&
+            node.data.lastVisited === node.data.lastUpdated && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="!bg-green-500 mr-1 size-2 rounded-full border" />
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  <span>
+                    Last visited:{' '}
+                    {new Date(node.data.lastVisited).toLocaleTimeString()}
+                  </span>
+                </TooltipContent>
+              </Tooltip>
+            )}
+        </div>
+      </div>
     </div>
   );
 }

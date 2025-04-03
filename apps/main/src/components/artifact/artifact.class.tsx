@@ -71,7 +71,7 @@ type ArtifactConfig<T extends string, M = any> = {
     streamPart: DataStreamDelta;
     isVisible?: boolean;
     showArtifact?: () => void;
-    setSidebarData?: (
+    setArtifactSidebar?: (
       updaterFn:
         | ArtifactSidebarItem[]
         | ((current: ArtifactSidebarItem[]) => ArtifactSidebarItem[]),
@@ -93,7 +93,7 @@ export class Artifact<T extends string, M = any> {
     streamPart: DataStreamDelta;
     isVisible?: boolean;
     showArtifact?: () => void;
-    setSidebarData?: (
+    setArtifactSidebar?: (
       updaterFn:
         | ArtifactSidebarItem[]
         | ((current: ArtifactSidebarItem[]) => ArtifactSidebarItem[]),

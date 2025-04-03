@@ -51,7 +51,7 @@ export const LLMLLinkTool = ({ dataStream }: LLMLLinkToolProps) =>
         throw new Error(`No document handler found for kind: ${kind}`);
       }
 
-      await documentHandler.onUpdateBrowserSidebar?.({
+      const linkPostResponse = await documentHandler.onUpdateBrowserSidebar?.({
         id,
         url: validUrl,
         dataStream,
@@ -67,7 +67,7 @@ export const LLMLLinkTool = ({ dataStream }: LLMLLinkToolProps) =>
         id,
         url: validUrl,
         kind,
-        content: 'A link map has been fetched and is now visible to the user.',
+        content: `A link map has been fetched and here is the result for ${validUrl} : ${JSON.stringify(linkPostResponse)}`,
       };
     },
   });

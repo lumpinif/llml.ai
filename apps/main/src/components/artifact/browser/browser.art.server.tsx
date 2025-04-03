@@ -46,7 +46,7 @@ export const browserContentHandler = createContentHandler<'browser'>({
       throw new Error(`Link job failed: ${result.error}`);
     }
 
-    //TODO: REMOVE THIS ??
+    //TODO: REMOVE THIS ?? it is returning the result to the artifact client for debugging use right now
     dataStream.writeData({
       type: 'browser-delta',
       content: JSON.stringify(result),
@@ -67,6 +67,6 @@ export const browserContentHandler = createContentHandler<'browser'>({
     }
 
     // return to content handler wrapper to handle the tree saving
-    return result.tree;
+    return result;
   },
 });
