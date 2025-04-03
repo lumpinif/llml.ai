@@ -9,19 +9,21 @@ import {
   CALL_TO_UPDATE_CARD_COOKIE_KEY,
   COOKIE_EXPIRY_HOURS,
 } from '@/config/constans';
-import { initialChatHistory } from '@/config/initial-chat-history';
+import { DEMOCHATHISTORY } from '@/config/initial-chat-history';
 import {
   getAuthOptInCardState,
   getCallToUpdateCardState,
 } from '@/lib/opt-in-card-helpers';
 import { SidebarInset, SidebarProvider } from '@llml/ui/components/ui/sidebar';
-import { TooltipProvider } from '@llml/ui/components/ui/tooltip';
 import { OptInCardsProvider } from '@llml/ui/hooks/opt-in-cards-provider';
 import { ThemeProvider } from 'next-themes';
 import { cookies } from 'next/headers';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
 import { SWRConfig } from 'swr';
+import { Artifact } from '../artifact';
+import { ArtifactStatesProvider } from '../artifact/artifact-state.context';
+import { ArtifactsSidebarProvider } from '../artifact/virtual-browser/artifacts-sidebar';
 import { LayoutHeader } from '../header/layout-header';
 import { PreferencesDialogProvider } from '../preferences/preferences-dialog-provider';
 import { AppSidebar } from '../sidebar/app-sidebar';
@@ -36,24 +38,45 @@ export async function Providers({ children }: ProviderProps) {
   const cookieStore = await cookies();
   const sidebarState = cookieStore.get('sidebar:state')?.value;
   const sidebarWidth = cookieStore.get('sidebar:width')?.value;
+  const artifactsSidebarState = cookieStore.get(
+    'artifacts:sidebar:state',
+  )?.value;
+  const artifactsSidebarWidth = cookieStore.get(
+    'artifacts:sidebar:width',
+  )?.value;
+
+  // Get artifacts state from cookies
+  const artifactsState = cookieStore.get('artifacts:state')?.value;
+  const artifactsWidth = cookieStore.get('artifacts:width')?.value;
 
   // Get opt-in card states from server-side
   const authOptInCardState = await getAuthOptInCardState();
   const callToUpdateCardState = await getCallToUpdateCardState();
 
   let defaultOpen = true;
+  let defaultArtifactsSidebarOpen = true;
   if (sidebarState) {
     defaultOpen = sidebarState === 'true';
+  }
+  if (artifactsSidebarState) {
+    defaultArtifactsSidebarOpen = artifactsSidebarState === 'true';
+  }
+
+  let defaultVisible = false;
+  if (artifactsState) {
+    defaultVisible = artifactsState === 'true';
   }
 
   const userChatHistory = userProfileWithActiveSub
     ? await getChatsByUserId({ user_id: userProfileWithActiveSub.id })
-    : initialChatHistory;
+    : DEMOCHATHISTORY;
 
   return (
     <SWRConfig
       value={{
-        fallback: { '/api/ai/chat/history': userChatHistory },
+        fallback: {
+          '/api/ai/chat/history': userChatHistory,
+        },
       }}
     >
       <NuqsAdapter>
@@ -63,34 +86,43 @@ export async function Providers({ children }: ProviderProps) {
           defaultTheme="dark"
           disableTransitionOnChange
         >
-          <TooltipProvider>
-            <Toaster position="top-center" />
-            <SidebarProvider
-              defaultOpen={defaultOpen}
-              defaultWidth={sidebarWidth}
+          <Toaster position="top-center" />
+          <SidebarProvider
+            defaultOpen={defaultOpen}
+            defaultWidth={sidebarWidth}
+          >
+            <OptInCardsProvider
+              authCardCookieKey={AUTH_OPT_IN_CARD_COOKIE_KEY}
+              authCardState={authOptInCardState}
+              callToUpdateCardCookieKey={CALL_TO_UPDATE_CARD_COOKIE_KEY}
+              callToUpdateCardState={callToUpdateCardState}
+              expiryHours={COOKIE_EXPIRY_HOURS}
             >
-              <OptInCardsProvider
-                authCardCookieKey={AUTH_OPT_IN_CARD_COOKIE_KEY}
-                authCardState={authOptInCardState}
-                callToUpdateCardCookieKey={CALL_TO_UPDATE_CARD_COOKIE_KEY}
-                callToUpdateCardState={callToUpdateCardState}
-                expiryHours={COOKIE_EXPIRY_HOURS}
+              <PreferencesDialogProvider
+                userProfileWithActiveSub={userProfileWithActiveSub}
               >
-                <PreferencesDialogProvider
-                  userProfileWithActiveSub={userProfileWithActiveSub}
+                <ArtifactStatesProvider
+                  defaultVisible={defaultVisible}
+                  defaultWidth={artifactsWidth}
                 >
-                  <AppSidebar
-                    initialChatHistory={userChatHistory}
-                    userProfileWithActiveSub={userProfileWithActiveSub}
-                  />
-                  <SidebarInset className="overflow-hidden sm:peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
-                    <LayoutHeader />
-                    {children}
-                  </SidebarInset>
-                </PreferencesDialogProvider>
-              </OptInCardsProvider>
-            </SidebarProvider>
-          </TooltipProvider>
+                  <ArtifactsSidebarProvider
+                    defaultOpen={defaultArtifactsSidebarOpen}
+                    defaultWidth={artifactsSidebarWidth}
+                  >
+                    <AppSidebar
+                      initialChatHistory={userChatHistory}
+                      userProfileWithActiveSub={userProfileWithActiveSub}
+                    />
+                    <SidebarInset className="!overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
+                      <LayoutHeader />
+                      {children}
+                    </SidebarInset>
+                    <Artifact />
+                  </ArtifactsSidebarProvider>
+                </ArtifactStatesProvider>
+              </PreferencesDialogProvider>
+            </OptInCardsProvider>
+          </SidebarProvider>
         </ThemeProvider>
       </NuqsAdapter>
     </SWRConfig>

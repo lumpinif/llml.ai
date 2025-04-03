@@ -1,7 +1,11 @@
 'use server';
+
+import type { Message as DBMessage } from '@llml/supabase/types';
 import { type Message, generateText } from 'ai';
 
 import { DEFAULT_MODEL_NAME, type Model, customModel } from '@/lib/ai/models';
+import { deleteMessagesByChatIdAfterCreatedAt } from '@llml/supabase/mutations';
+import { getMessageById } from '@llml/supabase/queries';
 
 export async function generateTitleFromUserMessage({
   message,
@@ -23,14 +27,16 @@ export async function generateTitleFromUserMessage({
   return title;
 }
 
-// export async function deleteTrailingMessages({  message_id }: { message_id: string }) {
-//   const message = await getMessageById({ message_id });
-//   if (!message) return;
-//   await deleteMessagesByChatIdAfterTimestamp({
-//     chat_id: message.chat_id,
-//     timestamp: message.created_at,
-//   });
-// }
+export async function deleteTrailingMessages({
+  message_id,
+}: { message_id: DBMessage['id'] }) {
+  const message = await getMessageById({ id: message_id });
+  if (!message) return;
+  await deleteMessagesByChatIdAfterCreatedAt({
+    chat_id: message.chat_id,
+    message_created_at: message.created_at,
+  });
+}
 
 // export async function updateChatVisibility({
 //   chatId,

@@ -1,4 +1,4 @@
-import type { CrawlResult } from '@llml/api-types';
+import type { UseChatHelpers } from '@ai-sdk/react';
 import {
   ChatMessage,
   ChatMessageContent,
@@ -6,26 +6,23 @@ import {
   chatMessageVariants,
 } from '@llml/ui/components/chat/chat-message';
 import { ChatMessageArea } from '@llml/ui/components/chat/chat-message-area';
-import { LoadingTextShimmer } from '@llml/ui/components/chat/loading-text-shimmer';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@llml/ui/components/ui/card';
 import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import equal from 'fast-deep-equal';
 import { memo } from 'react';
 
+import type { BrowsePostResponse } from '@/types/browse/types';
+import type { MapPostResponse } from '@/types/map/types';
+import { Loader } from '@llml/ui/components/chat/loader';
 import type { ComponentPropsWithoutRef } from 'react';
+import { MessageActions } from './message-actions';
 
 interface MessagesAreaProps extends ComponentPropsWithoutRef<'div'> {
   messages: Array<UIMessage>;
   isStreaming?: boolean;
   isSubmitted?: boolean;
+  reload: UseChatHelpers['reload'];
+  setMessages: UseChatHelpers['setMessages'];
 }
 
 export const PureMessagesArea = ({
@@ -34,12 +31,14 @@ export const PureMessagesArea = ({
   isStreaming,
   isSubmitted,
   className,
+  reload,
+  setMessages,
   ...props
 }: MessagesAreaProps) => {
   return (
     <>
       <div
-        className="relative z-50 flex h-full flex-1 flex-col overflow-y-auto"
+        className="relative z-50 flex h-full flex-1 flex-col overflow-y-auto overflow-x-hidden"
         {...props}
       >
         <ChatMessageArea scrollButtonAlignment="right">
@@ -58,72 +57,57 @@ export const PureMessagesArea = ({
                   key={message.id}
                   id={message.id}
                   content={message.content}
+                  messageRole={message.role}
+                  className="flex-col gap-y-2"
                 >
-                  {/* <ChatMessageAvatar isLoading={showLoading} /> */}
                   <ChatMessageContent
-                    isStreaming={showLoading}
                     reasoning={reasoning}
+                    isStreaming={showLoading}
                     content={message.content}
-                    messageRole={message.role}
+                    className="w-full"
                   >
-                    {message.parts.map((part) => {
+                    {message.parts?.map((part) => {
                       if (
                         part.type === 'tool-invocation' &&
                         part.toolInvocation.state === 'result'
                       ) {
                         if (!part.toolInvocation?.result) return null;
-                        if (part.toolInvocation.toolName === 'LLMLCrawlTool') {
-                          const result: CrawlResult =
-                            part.toolInvocation.result?.result ?? null;
-                          if (
-                            !result ||
-                            !result?.url ||
-                            !result?.completedTimestamp
-                          )
-                            return null;
+
+                        // Handle LLMLBrowseTool responses
+                        if (part.toolInvocation.toolName === 'LLMLBrowseTool') {
+                          const result = part.toolInvocation
+                            .result as BrowsePostResponse;
+                          if (!result) return null;
+
                           return (
-                            <Card
+                            <div
                               key={part.toolInvocation.toolCallId}
-                              className="max-w-md border bg-background-subtle"
+                              className="my-2 space-y-2"
                             >
-                              {/* {JSON.stringify(
-                                                          part.toolInvocation.state === 'result'
-                                                            ? part.toolInvocation.result.result.content
-                                                            : part.toolInvocation,
-                                                          null,
-                                                          2,
-                                                        )} */}
-                              <CardHeader>
-                                <CardTitle>
-                                  {' '}
-                                  <a
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-xl underline-offset-4 transition-all duration-200 ease-out hover:underline hover:opacity-80"
-                                    href={result.url}
-                                  >
-                                    {result.url}
-                                  </a>
-                                </CardTitle>
-                              </CardHeader>
-                              <CardContent>
-                                {result?.metadata?.title}
-                                <CardDescription>
-                                  {result?.metadata?.description}
-                                </CardDescription>
-                              </CardContent>
-                              <CardFooter>
-                                <div className="text-muted-foreground">
-                                  crawled at{' '}
-                                  {new Date(
-                                    result.completedTimestamp,
-                                  ).toLocaleString()}
-                                </div>
-                              </CardFooter>
-                            </Card>
+                              {/* <BrowseResponse response={result} /> */}
+                              Browse response result
+                            </div>
+                          );
+                        }
+
+                        // Handle LLMLMapTool responses
+                        if (part.toolInvocation.toolName === 'LLMLMapTool') {
+                          const result = part.toolInvocation
+                            .result as MapPostResponse;
+                          if (!result) return null;
+
+                          return (
+                            <div
+                              key={part.toolInvocation.toolCallId}
+                              className="my-2"
+                            >
+                              {/* <MapResponse response={result} /> */}
+                              Map response result : {JSON.stringify(result)}
+                            </div>
                           );
                         }
                       }
+                      return null;
                     })}
                     {!isStreaming &&
                       !isToolCall &&
@@ -134,6 +118,14 @@ export const PureMessagesArea = ({
                         </div>
                       )}
                   </ChatMessageContent>
+                  <MessageActions
+                    reload={reload}
+                    message={message}
+                    isLoading={showLoading}
+                    content={message.content}
+                    messageRole={message.role}
+                    setMessages={setMessages}
+                  />
                 </ChatMessage>
               );
             }
@@ -143,23 +135,25 @@ export const PureMessagesArea = ({
                 id={message.id}
                 variant="bubble"
                 type="outgoing"
+                messageRole={message.role}
               >
                 <ChatMessageContent
                   className="px-4 py-3"
                   content={message.content}
-                  messageRole={message.role}
                 />
               </ChatMessage>
             );
           })}
           {/* immediate default loading */}
-          {isSubmitted && (
-            <div className={cn(chatMessageVariants())}>
-              <div className={cn(chatMessageContentVariants())} {...props}>
-                <LoadingTextShimmer />
+          {isSubmitted &&
+            ((messages.length === 1 && messages[0]?.role === 'user') ||
+              messages.filter((m) => m.role !== 'user').at(-1)) && (
+              <div className={cn(chatMessageVariants())}>
+                <div className={cn(chatMessageContentVariants())} {...props}>
+                  <Loader size="lg" variant="typing" />
+                </div>
               </div>
-            </div>
-          )}
+            )}
         </ChatMessageArea>
         {children}
       </div>

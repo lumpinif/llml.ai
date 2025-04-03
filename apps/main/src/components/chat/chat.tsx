@@ -19,10 +19,15 @@ import { toast } from 'sonner';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
 import { generateUUID } from '@/lib/ai/id-generator';
+import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
+import { AlertTriangle } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
+import { useState } from 'react';
+import { useArtifactVisibility } from '../artifact/artifact-state.context';
 import { IntroHero } from '../hero/intro-hero';
+import { ChatDebugger } from './debugger/chat-debugger';
 import { MessagesArea } from './messages-area';
 import { ModelSelector } from './model-selector';
 
@@ -31,6 +36,7 @@ type ChatProps = {
   query?: string;
   user_id?: string;
   className?: string;
+  isDemoMode?: boolean;
   isReadonly?: boolean;
   selectedModelId: string;
   initialMessages?: Array<UIMessage>;
@@ -43,6 +49,7 @@ export function Chat({
   user_id,
   query,
   className,
+  isDemoMode,
   isReadonly,
   selectedModelId,
   initialMessages = [],
@@ -55,19 +62,22 @@ export function Chat({
     mutate,
     addNewChatMutate,
   } = useChatHistory(user_id);
+
   const router = useRouter();
   const {
     data,
-    messages,
+    stop,
     input,
     status,
-    setMessages,
-    stop,
+    error,
+    reload,
     append,
     setInput,
+    messages,
+    setMessages,
     handleInputChange,
   } = useChat({
-    // id: 'CHAT_ID',
+    id: chatId,
     api: '/api/ai/chat',
     initialMessages,
     body: {
@@ -79,14 +89,14 @@ export function Chat({
     sendExtraMessageFields: true,
     generateId: generateUUID,
     onError: (error) => {
-      toast.error(error.message || 'An error occurred during the chat');
+      toast.error('An error occurred during the chat');
+      console.log('[Error] Chat message:', error.message);
 
       // set the last message to an error message
       setMessages((messages) => {
         const lastMessage = messages[messages.length - 1];
         if (lastMessage) {
-          lastMessage.content =
-            error.message || 'An error occurred during the chat';
+          lastMessage.content = 'An error occurred during the chat';
         }
         return messages;
       });
@@ -124,6 +134,9 @@ export function Chat({
   });
 
   const pathname = usePathname();
+  const isDemoPages =
+    pathname === '/chat/why-llml' ||
+    pathname === '/chat/full-markdown-showcase';
 
   const isStreaming = status === 'streaming';
   const isSubmitted = status === 'submitted';
@@ -145,21 +158,30 @@ export function Chat({
         selectedVisibilityType,
       });
     }
-    if (isReady)
-      void append(
-        { content: input, role: 'user' },
-        { body: { isCrawlingMode: true } },
-      );
-    if (user_id)
-      window.history.replaceState(
-        {},
-        '',
-        tab === 'chat' ? `/chat/${chatId}` : `/chat/${chatId}?tab=${tab}`,
-      );
-    if (!isError) setInput('');
+
+    // append user message or body if needed
+    if (isReady || isError) void append({ content: input, role: 'user' });
+
+    window.history.replaceState(
+      {},
+      '',
+      tab === 'chat' ? `/chat/${chatId}` : `/chat/${chatId}?tab=${tab}`,
+    );
+
+    // clear input
+    setInput('');
   };
 
   const placeholder = 'What would you like me to do?';
+  const [showAnonymousWarning, setShowAnonymousWarning] = useState(
+    !isDemoPages,
+  );
+
+  // Use the artifacts context for toggling visibilitys
+  const { isVisible, toggleVisibility } = useArtifactVisibility();
+
+  // State for debugger visibility
+  const [showDebugger, setShowDebugger] = useState(false);
 
   if (messages.length === 0) {
     return (
@@ -181,6 +203,22 @@ export function Chat({
             <ChatInputTextArea placeholder={placeholder} />
             <ChatInputToolBar>
               <ModelSelector selectedModelId={selectedModelId} />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={toggleVisibility}
+                className="ml-2"
+              >
+                {isVisible ? 'Hide Artifacts' : 'Show Artifacts'}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowDebugger(!showDebugger)}
+                className="ml-2"
+              >
+                {showDebugger ? 'Hide Debugger' : 'Show Debugger'}
+              </Button>
             </ChatInputToolBar>
           </ChatInput>
         </div>
@@ -190,20 +228,33 @@ export function Chat({
 
   return (
     <MessagesArea
+      reload={reload}
       messages={messages}
-      isStreaming={isStreaming}
-      isSubmitted={isSubmitted}
       className={className}
+      isStreaming={isStreaming}
+      setMessages={setMessages}
+      isSubmitted={isSubmitted}
     >
       <div className="mx-auto w-full max-w-2xl px-2 pb-2 2xl:max-w-4xl">
-        {/* Developing result */}
-        {/* <div className="max-h-40 scroll-m-20 overflow-auto scroll-smooth text-wrap border bg-background-subtle p-1 text-sm">
-          <pre>Chat ID: {JSON.stringify(chatId)}</pre>
-          <pre>data: {JSON.stringify(data, null, 2)}</pre>
-          <pre className="text-wrap p-1">
-            messages: {JSON.stringify(messages, null, 2)}
-          </pre>
-        </div> */}
+        {!user_id && showAnonymousWarning && (
+          <div className="mb-4 flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 text-sm dark:border-amber-800/30 dark:bg-amber-900/20 dark:text-amber-200">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="size-4" />
+              <p>
+                You are in anonymous mode. Chat history will be lost if you
+                leave the page.
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              className=" text-amber-800 hover:text-amber-900 dark:text-amber-200 dark:hover:text-amber-100"
+              onClick={() => setShowAnonymousWarning(false)}
+            >
+              OK
+            </Button>
+          </div>
+        )}
+
         <ChatInput
           onStop={stop}
           value={input}
@@ -217,9 +268,33 @@ export function Chat({
           <ChatInputTextArea />
           <ChatInputToolBar>
             <ModelSelector selectedModelId={selectedModelId} />
+            <Button variant="outline" size="sm" onClick={toggleVisibility}>
+              {isVisible ? 'Hide Artifacts' : 'Show Artifacts'}
+            </Button>
+            {messages.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowDebugger(!showDebugger)}
+              >
+                {showDebugger ? 'Hide Debugger' : 'Show Debugger'}
+              </Button>
+            )}
           </ChatInputToolBar>
         </ChatInput>
       </div>
+
+      {/* Chat Debugger */}
+      {showDebugger && (
+        <ChatDebugger
+          data={data}
+          error={error}
+          chatId={chatId}
+          status={status}
+          messages={messages}
+          onClose={() => setShowDebugger(false)}
+        />
+      )}
     </MessagesArea>
   );
 }

@@ -2,14 +2,11 @@ import { generateTitleFromUserMessage } from '@/actions/ai';
 import { generateUUID } from '@/lib/ai/id-generator';
 import { customModel, isToolCallSupported, models } from '@/lib/ai/models';
 import { systemPrompt } from '@/lib/ai/prompts';
-import { LLMLCrawlTool } from '@/lib/ai/tools/llml-crawl';
+import { LLMLBrowseTool } from '@/lib/ai/tools/llml-browse';
+import { LLMLLinkTool } from '@/lib/ai/tools/llml-link';
 import { weather } from '@/lib/ai/tools/weather';
 
-import {
-  getMostRecentUserMessage,
-  prepareResponseMessagesForDB,
-  sanitizeResponseMessages,
-} from '@/utils/ai';
+import { getMostRecentUserMessage, getTrailingMessageId } from '@/utils/ai';
 import {
   saveMessage,
   saveMessages,
@@ -18,11 +15,16 @@ import {
 import { getChatById, getUserCached } from '@llml/supabase/queries';
 
 import type { VisibilityType } from '@llml/supabase/types';
-import { createDataStreamResponse, smoothStream, streamText } from 'ai';
-import type { JSONValue, Message } from 'ai';
+import {
+  appendResponseMessages,
+  createDataStreamResponse,
+  smoothStream,
+  streamText,
+} from 'ai';
+import type { JSONValue, UIMessage } from 'ai';
 
-// Allow streaming responses up to 60 seconds
-export const maxDuration = 60;
+// Allow streaming responses up to 30 seconds
+export const maxDuration = 30;
 
 export async function POST(req: Request) {
   const {
@@ -31,7 +33,7 @@ export async function POST(req: Request) {
     chatId,
     visibilityType,
   }: {
-    messages: Message[];
+    messages: Array<UIMessage>;
     chatId: string;
     modelId: string;
     visibilityType: VisibilityType;
@@ -42,9 +44,10 @@ export async function POST(req: Request) {
     data: { user },
   } = await getUserCached();
 
-  if (!user || !user.id) {
-    return new Response('You need to login to use llml.ai', { status: 401 });
-  }
+  // We will allow anonymous users to use llml.ai
+  // if (!user || !user.id) {
+  //   return new Response('You need to login to use llml.ai', { status: 401 });
+  // }
 
   // get user's last message
   const userMessage = getMostRecentUserMessage(messages);
@@ -60,7 +63,7 @@ export async function POST(req: Request) {
 
   // get chat or create a new one
   const exsitingChat = await getChatById({ id: chatId });
-  if (!exsitingChat) {
+  if (!exsitingChat && user) {
     const title = await generateTitleFromUserMessage({
       model: model,
       message: userMessage,
@@ -73,24 +76,25 @@ export async function POST(req: Request) {
     });
   }
 
-  await saveMessage({
-    chat_id: chatId,
-    user_id: user.id,
-    id: userMessage.id,
-    role: userMessage.role,
-    content: userMessage.content,
-    parts: userMessage.parts ? (userMessage.parts as JSONValue) : null,
-    usage: null,
-    finish_reason: null,
-  });
+  // if user is authenticated, save user message
+  if (user) {
+    await saveMessage({
+      chat_id: chatId,
+      user_id: user.id,
+      id: userMessage.id,
+      role: userMessage.role,
+      content: userMessage.content,
+      parts: userMessage.parts ? (userMessage.parts as JSONValue) : null,
+      usage: null,
+      finish_reason: null,
+    });
+  }
 
   const supportsToolCalling = isToolCallSupported(model);
 
   // immediately start streaming
   return createDataStreamResponse({
     execute: (dataStream) => {
-      dataStream.writeData('start streaming data');
-
       const result = streamText({
         model: customModel(model.apiIdentifier),
         system: systemPrompt({ selectedChatModel: model.id }),
@@ -98,38 +102,76 @@ export async function POST(req: Request) {
         maxSteps: supportsToolCalling ? 5 : 1,
         toolCallStreaming: true,
         experimental_activeTools: supportsToolCalling
-          ? ['LLMLCrawlTool', 'weather']
+          ? ['LLMLBrowseTool', 'LLMLLinkTool', 'weather']
           : [],
         tools: {
           weather,
-          LLMLCrawlTool: LLMLCrawlTool({ dataStream }),
+          LLMLBrowseTool: LLMLBrowseTool({ dataStream }),
+          LLMLLinkTool: LLMLLinkTool({ dataStream }),
         },
         experimental_generateMessageId: generateUUID,
         experimental_transform: smoothStream({ chunking: 'word' }),
-        onFinish: async ({ finishReason, usage, response, reasoning }) => {
-          const sanitizedResponseMessages = sanitizeResponseMessages({
-            messages: response.messages,
-            reasoning,
-          });
-          const responseMessages = prepareResponseMessagesForDB({
-            usage,
-            finishReason,
-            chatId: chatId,
-            messages: sanitizedResponseMessages,
-          });
+        onFinish: async ({ finishReason, usage, response }) => {
+          try {
+            const assistantId = getTrailingMessageId({
+              messages: response.messages.filter(
+                (message) => message.role === 'assistant',
+              ),
+            });
 
-          await saveMessages({ DBmessages: responseMessages });
+            if (!assistantId) {
+              throw new Error('No assistant message found!');
+            }
 
-          // // message annotation:
-          // dataStream.writeMessageAnnotation({
-          //   id: response.id, // e.g. response id
-          //   other: 'information e.g. id from saved DB record',
-          // });
+            const [, assistantMessage] = appendResponseMessages({
+              messages: [userMessage],
+              responseMessages: response.messages,
+            });
 
-          // call annotation:
-          dataStream.writeData('streaming completed');
+            /* DEPRECATED APPROACH LEFT FOR REFERENCE */
+            /* const sanitizedResponseMessages = sanitizeResponseMessages({
+              messages: response.messages,
+              reasoning,
+            });
+            const responseMessages = prepareResponseMessagesForDB({
+              usage,
+              finishReason,
+              chatId: chatId,
+              user_id: user ? user.id : null,
+              messages: sanitizedResponseMessages,
+            });
+            if (user) {
+              await saveMessages({ DBmessages: responseMessages });
+            } */
+
+            if (user && assistantMessage) {
+              await saveMessages({
+                DBmessages: [
+                  {
+                    usage,
+                    chat_id: chatId,
+                    id: assistantId,
+                    user_id: user.id,
+                    role: 'assistant',
+                    content: assistantMessage?.content,
+                    parts: assistantMessage?.parts as JSONValue,
+                    finish_reason: finishReason,
+                  },
+                ],
+              });
+            }
+          } catch (error) {
+            console.error(
+              '[ERROR AI Chat Route] ~ route.ts:131 ~ error:',
+              error instanceof Error ? error.message : JSON.stringify(error),
+            );
+          }
         },
       });
+
+      // consume the stream to ensure it runs to completion & triggers onFinish
+      // even when the client response is aborted:
+      result.consumeStream();
 
       result.mergeIntoDataStream(dataStream, {
         sendReasoning: true,
@@ -137,8 +179,8 @@ export async function POST(req: Request) {
     },
     onError: (error) => {
       console.error(
-        'ERROR 🚀 ~ route.ts:67 ~ error:',
-        error instanceof Error ? error.message : String(error),
+        '[ERROR AI Route] ~ route.ts:182 ~ error:',
+        error instanceof Error ? error.message : JSON.stringify(error),
       );
 
       // Handle specific error cases

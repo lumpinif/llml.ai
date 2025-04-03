@@ -16,10 +16,10 @@ export function encodedRedirect(
 ) {
   const queryParams = new URLSearchParams();
   queryParams.set(type, encodeURIComponent(message));
-  
+
   if (type === 'error' && error_description) {
     queryParams.set('error_description', encodeURIComponent(error_description));
   }
-  
+
   return redirect(`${path}?${queryParams.toString()}`);
 }

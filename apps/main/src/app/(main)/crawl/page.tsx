@@ -1,4 +1,4 @@
-import { validateAndTransformUrl } from '@/utils/url-validator-transformer';
+import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import { AutosizeTextarea } from '@llml/ui/components/autosize-textarea';
 import { Suspense } from 'react';
 import UrlPreviewClient from './components/url-preview.client';

@@ -24,7 +24,7 @@ export function CodeCopyButton({
         className={cn('h-8 w-8', className)}
       >
         {isCopied ? (
-          <Icons.check className="h-4 w-4" />
+          <Icons.check className="h-4 w-4 text-green-500" />
         ) : (
           <Icons.copy className="h-4 w-4" />
         )}

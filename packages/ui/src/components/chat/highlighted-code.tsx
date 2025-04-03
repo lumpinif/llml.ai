@@ -1,5 +1,6 @@
 'use client';
 
+import { useTheme } from 'next-themes';
 import { type JSX, useLayoutEffect, useState } from 'react';
 import type { BundledLanguage } from 'shiki/bundle/web';
 import { highlight } from './code-highlighter';
@@ -19,10 +20,13 @@ export function HighlightedCode({
   ...props
 }: HighlightedCodeProps) {
   const [nodes, setNodes] = useState(initial);
+  const { theme } = useTheme();
 
   useLayoutEffect(() => {
-    void highlight(code, language, { className, ...props }).then(setNodes);
-  }, [code, language]);
+    void highlight(code, language, { className, ...props }, theme).then(
+      setNodes,
+    );
+  }, [code, language, theme]);
 
   if (!nodes) {
     return (

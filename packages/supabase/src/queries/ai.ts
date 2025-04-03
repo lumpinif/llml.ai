@@ -2,7 +2,11 @@
 
 import { logger } from '@llml/logger';
 import { supabaseServerClient } from '@llml/supabase/server';
-import type { Chat, Profile } from '@llml/supabase/types';
+import type {
+  Chat as DBChat,
+  Message as DBMessage,
+  Profile,
+} from '@llml/supabase/types';
 
 export async function getChatsByUserId({
   user_id,
@@ -30,7 +34,7 @@ export async function getChatsByUserId({
   }
 }
 
-export async function getChatById({ id }: { id: Chat['id'] }) {
+export async function getChatById({ id }: { id: DBChat['id'] }) {
   try {
     const supabase = await supabaseServerClient();
     const { data, error } = await supabase
@@ -47,7 +51,9 @@ export async function getChatById({ id }: { id: Chat['id'] }) {
   }
 }
 
-export async function getChatWithMessagesByChatId({ id }: { id: Chat['id'] }) {
+export async function getChatWithMessagesByChatId({
+  id,
+}: { id: DBChat['id'] }) {
   try {
     // Check if the id is a valid UUID
     const uuidRegex =
@@ -85,6 +91,25 @@ export async function getChatWithMessagesByChatId({ id }: { id: Chat['id'] }) {
     return data;
   } catch (error) {
     logger.error(error);
+    throw error;
+  }
+}
+
+export async function getMessageById({ id }: { id: DBMessage['id'] }) {
+  try {
+    const supabase = await supabaseServerClient();
+    const { data, error } = await supabase
+      .from('message')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) return null;
+
+    return data;
+  } catch (error) {
+    console.error('Failed to get message by id from database');
     throw error;
   }
 }

@@ -1,0 +1,328 @@
+import { ChevronRight, File, Folder } from 'lucide-react';
+import * as React from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
+
+import { FillFlexParent } from '@/components/artifact/browser/fill-flex-parent';
+import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
+import type { ArtifactSidebarItem } from '@/types/artifact/type';
+import { Badge } from '@llml/ui/components/ui/badge';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@llml/ui/components/ui/tooltip';
+import { cn } from '@llml/ui/lib/utils';
+import {
+  type CursorProps,
+  type NodeApi,
+  type NodeRendererProps,
+  Tree,
+  type TreeApi,
+} from 'react-arborist';
+import {
+  ArtifactsSidebar,
+  ArtifactsSidebarContent,
+  ArtifactsSidebarGroup,
+  ArtifactsSidebarGroupContent,
+  ArtifactsSidebarGroupLabel,
+  ArtifactsSidebarMenu,
+  ArtifactsSidebarRail,
+  ArtifactsSidebarTrigger,
+} from '../virtual-browser/artifacts-sidebar';
+
+/**
+ * Browser sidebar component that displays the URL tree
+ */
+export function BrowserSidebar({
+  ...props
+}: React.ComponentProps<typeof ArtifactsSidebar>) {
+  const [tree, setTree] = useState<
+    TreeApi<ArtifactSidebarItem> | null | undefined
+  >(null);
+  const { artifactSidebar } = useArtifactSidebarContent();
+
+  return (
+    <ArtifactsSidebar {...props}>
+      <ArtifactsSidebarContent className="bg-background">
+        <ArtifactsSidebarGroup className="overflow-hidden px-0 pt-0">
+          <ArtifactsSidebarGroupLabel className="sticky top-0 z-50 flex h-12 items-center justify-between rounded-none border-b bg-background/50 pr-0 backdrop-blur-md">
+            <span className="select-none pl-2 font-medium text-xs">
+              Browser
+            </span>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <ArtifactsSidebarTrigger />
+              </TooltipTrigger>
+              <TooltipContent side="left">
+                <span>
+                  Close Browser Sidebar{' '}
+                  <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                    Ctrl + /
+                  </kbd>
+                </span>
+              </TooltipContent>
+            </Tooltip>
+          </ArtifactsSidebarGroupLabel>
+          <ArtifactsSidebarGroupContent className="mb-2 h-[calc(100vh-5rem)] overflow-y-auto overflow-x-hidden pb-4">
+            <FillFlexParent className="overflow-hidden p-2">
+              {({ width, height }) => (
+                <ArtifactsSidebarMenu>
+                  <Tree
+                    indent={10}
+                    rowHeight={34}
+                    width={width}
+                    height={height}
+                    idAccessor={'url'}
+                    renderCursor={Cursor}
+                    data={artifactSidebar}
+                    ref={(t) => setTree(t)}
+                    childrenAccessor={'children'}
+                    renderDragPreview={() => null}
+                    rowClassName="rounded-md"
+                    openByDefault={false}
+                    disableDrag
+                  >
+                    {Node}
+                  </Tree>
+                </ArtifactsSidebarMenu>
+              )}
+            </FillFlexParent>
+          </ArtifactsSidebarGroupContent>
+        </ArtifactsSidebarGroup>
+      </ArtifactsSidebarContent>
+      <ArtifactsSidebarRail />
+    </ArtifactsSidebar>
+  );
+}
+
+// Memoized FolderArrow component to prevent unnecessary re-renders
+const MemoizedFolderArrow = memo(function FolderArrow({
+  node,
+  className,
+}: { node: NodeApi<ArtifactSidebarItem>; className?: string }) {
+  const handleToggle = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      node.toggle();
+    },
+    [node],
+  );
+
+  if (node.isLeaf) {
+    return null;
+  }
+
+  return (
+    <button
+      type="button"
+      className={cn(
+        'flex size-4 cursor-pointer items-center justify-center transition duration-200',
+        node.isOpen ? 'rotate-90' : '',
+        className,
+      )}
+      onClick={handleToggle}
+    >
+      <ChevronRight className="size-4" />
+    </button>
+  );
+});
+
+// Memoized StatusIndicator component to prevent unnecessary re-renders
+const StatusIndicator = memo(function StatusIndicator({
+  lastVisited,
+  lastUpdated,
+  isWithinLastTenMinutes,
+}: {
+  lastVisited: string | null | undefined;
+  lastUpdated: string | null | undefined;
+  isWithinLastTenMinutes: (dateStr: string | null | undefined) => boolean;
+}) {
+  // Priority 1: Show visited indicator if the node was visited recently
+  if (lastVisited && isWithinLastTenMinutes(lastVisited)) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div className="!bg-green-500 mr-1 size-2 rounded-full border" />
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          <span>
+            Last visited: {new Date(lastVisited).toLocaleTimeString()}
+          </span>
+        </TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  // Priority 2: Show updated indicator if the node was updated recently
+  if (lastUpdated && isWithinLastTenMinutes(lastUpdated)) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div className="!bg-yellow-500 mr-1 size-2 rounded-full border" />
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          <span>
+            Last updated: {new Date(lastUpdated).toLocaleTimeString()}
+          </span>
+        </TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  // No indicator if neither condition is met
+  return null;
+});
+
+// Memoized LinkCountBadge component
+const LinkCountBadge = memo(function LinkCountBadge({
+  count,
+}: { count: number | undefined }) {
+  if (!count) return null;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Badge variant={'secondary'} className="px-1.5 text-muted-foreground">
+          {count}
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent side="right">
+        <span>{count} Links found</span>
+      </TooltipContent>
+    </Tooltip>
+  );
+});
+
+// Main Node component, memoized to prevent unnecessary re-renders
+const Node = memo(function Node({
+  node,
+  style,
+  dragHandle,
+  tree,
+}: NodeRendererProps<ArtifactSidebarItem>) {
+  // Function to check if a date is within the last 10 minutes
+  const isWithinLastTenMinutes = useCallback(
+    (dateStr: string | null | undefined): boolean => {
+      if (!dateStr) return false;
+
+      const date = new Date(dateStr);
+      const now = new Date();
+      const tenMinutesAgo = new Date(now.getTime() - 10 * 60 * 1000);
+
+      return date > tenMinutesAgo;
+    },
+    [],
+  );
+
+  // Memoize the node click handler
+  const handleNodeClick = useCallback(() => {
+    if (node.isLeaf) {
+      node.select();
+    } else {
+      node.toggle();
+    }
+  }, [node]);
+
+  // Memoize the class name calculation to avoid recalculating on every render
+  const nodeClassName = useMemo(() => {
+    return cn(
+      'flex h-full items-center gap-1 text-nowrap rounded-md text-sm transition-colors duration-200 ease-out hover:bg-muted/70 hover:text-primary',
+      node.state.isLeaf && 'text-primary/70',
+      node.state.isSelected && 'bg-primary/10 text-primary',
+      node.state.isDragging && 'opacity-50',
+      node.state.willReceiveDrop && 'bg-primary/10',
+    );
+  }, [
+    node.state.isLeaf,
+    node.state.isSelected,
+    node.state.isDragging,
+    node.state.willReceiveDrop,
+  ]);
+
+  // Memoize the inner div class name
+  const innerDivClassName = useMemo(() => {
+    return cn(
+      'flex w-full items-center justify-between',
+      node.state.isLeaf && 'ml-3',
+    );
+  }, [node.state.isLeaf]);
+
+  // Extract node data properties to avoid deep object access in render
+  const { lastVisited, lastUpdated, count, name, metadata } = node.data;
+
+  // Determine if we should show a favicon
+  const showFavicon = useMemo(() => {
+    return metadata?.favicon && typeof metadata?.favicon === 'string';
+  }, [metadata?.favicon]);
+
+  return (
+    // biome-ignore lint/nursery/noStaticElementInteractions: Using div with click handler for tree node interaction
+    <div
+      ref={dragHandle}
+      style={style}
+      className={nodeClassName}
+      onClick={handleNodeClick}
+    >
+      <MemoizedFolderArrow node={node} className="shrink-0" />
+
+      <div className={innerDivClassName}>
+        <div className="flex items-center gap-x-1">
+          {node.isLeaf ? (
+            <File className="size-4 shrink-0" />
+          ) : showFavicon ? (
+            <img
+              className="size-4 shrink-0"
+              src={metadata?.favicon}
+              alt={name}
+            />
+          ) : (
+            <Folder className="size-4 shrink-0" />
+          )}
+
+          {node.isEditing ? <Input node={node} /> : name}
+        </div>
+
+        <div className="flex items-center gap-x-1">
+          <LinkCountBadge count={count} />
+          <StatusIndicator
+            lastVisited={lastVisited}
+            lastUpdated={lastUpdated}
+            isWithinLastTenMinutes={isWithinLastTenMinutes}
+          />
+        </div>
+      </div>
+    </div>
+  );
+});
+
+function Input({ node }: { node: NodeApi<ArtifactSidebarItem> }) {
+  return (
+    <input
+      autoFocus
+      type="text"
+      defaultValue={node.data.name}
+      onFocus={(e) => e.currentTarget.select()}
+      onBlur={() => node.reset()}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') node.reset();
+        if (e.key === 'Enter') node.submit(e.currentTarget.value);
+      }}
+    />
+  );
+}
+
+function Cursor({
+  top,
+  left,
+  className,
+}: CursorProps & { className?: string; width?: number }) {
+  return (
+    <div
+      style={{ top, left: left ? `${left - 50}px` : '' }}
+      className={cn(
+        `absolute h-0 w-full overflow-hidden border-muted-foreground/50 border-t-2 border-dotted`,
+        className,
+      )}
+    />
+  );
+}

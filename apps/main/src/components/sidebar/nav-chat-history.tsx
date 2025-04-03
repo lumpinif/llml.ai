@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 
 import type { Chat, UserFavoriteChat } from '@llml/supabase/types';
 
+import { DEMOCHATHISTORY } from '@/config/initial-chat-history';
 import { useChatHistoryActions } from '@/hooks/use-chat-actions';
 import { groupChatsByDate } from '@/utils/chats';
 import {
@@ -69,9 +70,15 @@ interface ChatItemProps {
 export const isChatFavorited = (chat: ChatHistoryItem) =>
   Boolean(chat.user_favorite_chat?.length);
 
+export const isDefaultChat = (chat: ChatHistoryItem) =>
+  chat.id === 'why-llml' || chat.id === 'full-markdown-showcase';
+
 function useFilteredChatHistory(chatHistory: Array<Chat> | undefined) {
   return useMemo(
-    () => chatHistory?.filter((chat) => !isChatFavorited(chat)) ?? [],
+    () =>
+      chatHistory?.filter(
+        (chat) => !isChatFavorited(chat) && !isDefaultChat(chat),
+      ) ?? [],
     [chatHistory],
   );
 }
@@ -130,30 +137,32 @@ const PureChatItem = ({
             side={isMobile ? 'bottom' : 'right'}
             align={isMobile ? 'end' : 'start'}
           >
-            <DropdownMenuItem
-              onClick={() => onToggleFavorite(chat.id, isChatFavorited(chat))}
-            >
-              {isChatFavorited(chat) ? (
-                <StarOff
-                  className={cn(
-                    'text-muted-foreground',
-                    isChatFavorited(chat) && 'fill-current text-yellow-500',
-                  )}
-                />
-              ) : (
-                <Star
-                  className={cn(
-                    'text-muted-foreground',
-                    isChatFavorited(chat) && 'fill-current text-yellow-500',
-                  )}
-                />
-              )}
-              <span>
-                {isChatFavorited(chat)
-                  ? 'Remove from Favorites'
-                  : 'Add to Favorites'}
-              </span>
-            </DropdownMenuItem>
+            {!isDefaultChat(chat) && (
+              <DropdownMenuItem
+                onClick={() => onToggleFavorite(chat.id, isChatFavorited(chat))}
+              >
+                {isChatFavorited(chat) ? (
+                  <StarOff
+                    className={cn(
+                      'text-muted-foreground',
+                      isChatFavorited(chat) && 'fill-current text-yellow-500',
+                    )}
+                  />
+                ) : (
+                  <Star
+                    className={cn(
+                      'text-muted-foreground',
+                      isChatFavorited(chat) && 'fill-current text-yellow-500',
+                    )}
+                  />
+                )}
+                <span>
+                  {isChatFavorited(chat)
+                    ? 'Remove from Favorites'
+                    : 'Add to Favorites'}
+                </span>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem asChild>
               <Link href={`/chat/${chat.id}`} target="_blank">
                 <ExternalLink className="text-muted-foreground" />
@@ -169,13 +178,17 @@ const PureChatItem = ({
               <Clipboard className="text-muted-foreground" />
               <span>Copy Link</span>
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <AlertDialogTrigger asChild>
-              <DropdownMenuItem className="cursor-pointer text-destructive focus:bg-destructive/15 focus:text-destructive dark:text-red-500">
-                <Trash2 className="text-destructive" />
-                <span>Delete</span>
-              </DropdownMenuItem>
-            </AlertDialogTrigger>
+            {!isDefaultChat(chat) && (
+              <>
+                <DropdownMenuSeparator />
+                <AlertDialogTrigger asChild>
+                  <DropdownMenuItem className="cursor-pointer text-destructive focus:bg-destructive/15 focus:text-destructive dark:text-red-500">
+                    <Trash2 className="text-destructive dark:text-red-500" />
+                    <span>Delete</span>
+                  </DropdownMenuItem>
+                </AlertDialogTrigger>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
         <AlertDialogContent>
@@ -284,7 +297,13 @@ function ChatGroup({
 }
 
 export type ChatGroups = {
-  label: 'Today' | 'Yesterday' | 'Last 7 days' | 'Last 30 days' | 'Older';
+  label:
+    | 'Today'
+    | 'Yesterday'
+    | 'Last 7 days'
+    | 'Last 30 days'
+    | 'Older'
+    | 'Examples';
   chats: Array<Chat>;
   maxItems: number;
 }[];
@@ -307,6 +326,7 @@ function ChatHistoryList({
     { label: 'Last 7 days', chats: groupedChats.lastWeek, maxItems: 3 },
     { label: 'Last 30 days', chats: groupedChats.lastMonth, maxItems: 3 },
     { label: 'Older', chats: groupedChats.older, maxItems: 2 },
+    { label: 'Examples', chats: groupedChats.demo, maxItems: 2 },
   ];
 
   return (
@@ -359,26 +379,6 @@ export function NavChatHistory({
 
   const chatHistoryWithoutFavorites = useFilteredChatHistory(chatHistory);
 
-  if (!user_id) {
-    return null;
-    // return (
-    //   <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-    //     <SidebarGroupLabel>Chat History</SidebarGroupLabel>
-    //     <SidebarGroupContent>
-    //       <div className="text-wrap px-2 text-muted-foreground text-sm">
-    //         <Link
-    //           href={'/login'}
-    //           className=" underline-offset-2 hover:text-foreground hover:underline"
-    //         >
-    //           Login
-    //         </Link>{' '}
-    //         <span>to save and revisit previous chats</span>
-    //       </div>
-    //     </SidebarGroupContent>
-    //   </SidebarGroup>
-    // );
-  }
-
   if (!chatHistory || chatHistory.length === 0) {
     return (
       <SidebarGroup>
@@ -392,8 +392,8 @@ export function NavChatHistory({
     );
   }
 
-  return (
-    <>
+  if (chatHistoryWithoutFavorites.length > 0) {
+    return (
       <SidebarGroup className="group-data-[collapsible=icon]:hidden">
         <SidebarGroupLabel>Recent Chats</SidebarGroupLabel>
         <SidebarMenu>
@@ -408,6 +408,22 @@ export function NavChatHistory({
           />
         </SidebarMenu>
       </SidebarGroup>
-    </>
+    );
+  }
+
+  return (
+    <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+      <SidebarMenu>
+        <ChatHistoryList
+          isMobile={isMobile}
+          onDelete={handleDelete}
+          isValidating={isValidating}
+          setOpenMobile={setOpenMobile}
+          currentParamsId={currentParamsId}
+          onToggleFavorite={handleToggleFavorite}
+          chatHistory={DEMOCHATHISTORY}
+        />
+      </SidebarMenu>
+    </SidebarGroup>
   );
 }

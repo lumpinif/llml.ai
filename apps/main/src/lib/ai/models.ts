@@ -1,12 +1,16 @@
+import { createDeepSeek } from '@ai-sdk/deepseek';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { groq } from '@ai-sdk/groq';
 import { openai } from '@ai-sdk/openai';
 import { extractReasoningMiddleware, wrapLanguageModel } from 'ai';
-
-import { createDeepSeek } from '@ai-sdk/deepseek';
 import { customMiddleware } from './custom-middleware';
 
 const deepseek = createDeepSeek({
   apiKey: process.env.DEEPSEEK_API_KEY ?? '',
+});
+
+const google = createGoogleGenerativeAI({
+  apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY ?? '',
 });
 
 // simplify this later with registry
@@ -17,9 +21,26 @@ export const customModel = (apiIdentifier: string) => {
       middleware: extractReasoningMiddleware({ tagName: 'think' }),
     });
   }
+
   if (apiIdentifier.startsWith('llama3-70b-8192')) {
     return wrapLanguageModel({
       model: groq('llama3-70b-8192'),
+      middleware: customMiddleware,
+    });
+  }
+
+  /* Gemini 2.5 Pro */
+  if (apiIdentifier.startsWith('gemini-2.5-pro-exp-03-25')) {
+    return wrapLanguageModel({
+      model: google('gemini-2.5-pro-exp-03-25'),
+      middleware: customMiddleware,
+    });
+  }
+
+  /* Gemini 2.0 Flash */
+  if (apiIdentifier.startsWith('gemini-2.0-flash-001')) {
+    return wrapLanguageModel({
+      model: google('gemini-2.0-flash-001'),
       middleware: customMiddleware,
     });
   }
@@ -45,6 +66,18 @@ export type Model = {
 // Define your models here.
 export const models: readonly Model[] = [
   {
+    id: 'gemini-2.5-pro-exp-03-25',
+    label: 'Gemini 2.5 Pro',
+    apiIdentifier: 'gemini-2.5-pro-exp-03-25',
+    description: 'For complex, multi-step tasks',
+  },
+  {
+    id: 'gemini-2.0-flash-001',
+    label: 'Gemini 2.0 Flash',
+    apiIdentifier: 'gemini-2.0-flash-001',
+    description: 'Fast, lightweight and powerful model for quick tasks',
+  },
+  {
     id: 'gpt-4o-mini',
     label: 'GPT 4o mini',
     apiIdentifier: 'gpt-4o-mini',
@@ -56,18 +89,18 @@ export const models: readonly Model[] = [
     apiIdentifier: 'gpt-4o',
     description: 'For complex, multi-step tasks',
   },
-  {
-    id: 'deepseek-r1-distill-llama-70b',
-    label: 'DeepSeek-R1-Distill-Llama-70B',
-    apiIdentifier: 'deepseek-r1-distill-llama-70b',
-    description: 'DeepSeek-R1-Distill-Llama-70B',
-  },
-  {
-    id: 'llama3-70b-8192',
-    label: 'Llama3-70b-8192',
-    apiIdentifier: 'llama3-70b-8192',
-    description: 'Llama3-70b-8192',
-  },
+  // {
+  //   id: 'deepseek-r1-distill-llama-70b',
+  //   label: 'DeepSeek-R1-Distill-Llama-70B',
+  //   apiIdentifier: 'deepseek-r1-distill-llama-70b',
+  //   description: 'DeepSeek-R1-Distill-Llama-70B',
+  // },
+  // {
+  //   id: 'llama3-70b-8192',
+  //   label: 'Llama3-70b-8192',
+  //   apiIdentifier: 'llama3-70b-8192',
+  //   description: 'Llama3-70b-8192',
+  // },
   // {
   //   id: 'deepseek-chat',
   //   label: 'DeepSeek-V3',
@@ -82,7 +115,7 @@ export const models: readonly Model[] = [
   // },
 ] as const;
 
-export const DEFAULT_MODEL_NAME: string = 'llama3-70b-8192';
+export const DEFAULT_MODEL_NAME: string = 'gemini-2.0-flash-001';
 
 export function isToolCallSupported(model?: Model) {
   if (!model) return false;
@@ -95,7 +128,6 @@ export function isToolCallSupported(model?: Model) {
     'ollama:llama2',
     'ollama:codellama',
     'ollama:mistral',
-    'google:gemini-pro',
   ];
 
   return !unsupportedModels.includes(model.id);

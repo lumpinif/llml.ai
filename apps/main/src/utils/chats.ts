@@ -7,6 +7,7 @@ export type GroupedChats = {
   lastWeek: Chat[];
   lastMonth: Chat[];
   older: Chat[];
+  demo: Chat[];
 };
 
 export const groupChatsByDate = (chats: Array<Chat>): GroupedChats => {
@@ -17,6 +18,7 @@ export const groupChatsByDate = (chats: Array<Chat>): GroupedChats => {
       lastWeek: [],
       lastMonth: [],
       older: [],
+      demo: [],
     };
   }
 
@@ -37,6 +39,8 @@ export const groupChatsByDate = (chats: Array<Chat>): GroupedChats => {
         groups.lastWeek.push(chat);
       } else if (lastModifiedDate >= oneMonthAgo) {
         groups.lastMonth.push(chat);
+      } else if (chat.created_at === 'demo') {
+        groups.demo.push(chat);
       } else {
         groups.older.push(chat);
       }
@@ -49,6 +53,7 @@ export const groupChatsByDate = (chats: Array<Chat>): GroupedChats => {
       lastWeek: [],
       lastMonth: [],
       older: [],
+      demo: [],
     } as GroupedChats,
   );
 };

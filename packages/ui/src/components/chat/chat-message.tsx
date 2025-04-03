@@ -4,10 +4,9 @@ import type { UIMessage } from 'ai';
 import { type VariantProps, cva } from 'class-variance-authority';
 import { SparklesIcon, UserIcon } from 'lucide-react';
 import React, { type ReactNode, memo } from 'react';
-import { LoadingTextShimmer } from './loading-text-shimmer';
 import { ReasoningMessage } from './reasoning-message';
 
-export const chatMessageVariants = cva('flex gap-4 w-full', {
+export const chatMessageVariants = cva('group/message flex gap-4 w-full', {
   variants: {
     variant: {
       default: '',
@@ -39,13 +38,14 @@ export const chatMessageVariants = cva('flex gap-4 w-full', {
 
 interface MessageContextValue extends VariantProps<typeof chatMessageVariants> {
   id: string;
+  messageRole: UIMessage['role'];
 }
 
 const ChatMessageContext = React.createContext<MessageContextValue | null>(
   null,
 );
 
-const useChatMessage = () => {
+export const useChatMessage = () => {
   const context = React.useContext(ChatMessageContext);
   return context;
 };
@@ -56,6 +56,7 @@ interface ChatMessageProps
     VariantProps<typeof chatMessageVariants> {
   children?: React.ReactNode;
   id: string;
+  messageRole: UIMessage['role'];
 }
 
 const ChatMessage = memo(
@@ -67,6 +68,7 @@ const ChatMessage = memo(
         type = 'incoming',
         id,
         children,
+        messageRole,
         content,
         ...props
       },
@@ -76,14 +78,16 @@ const ChatMessage = memo(
 
       if (emptyContent) {
         return (
-          <ChatMessageContext.Provider value={{ variant, type, id }}>
+          <ChatMessageContext.Provider
+            value={{ variant, type, id, messageRole }}
+          >
             {children}
           </ChatMessageContext.Provider>
         );
       }
 
       return (
-        <ChatMessageContext.Provider value={{ variant, type, id }}>
+        <ChatMessageContext.Provider value={{ variant, type, id, messageRole }}>
           <div
             ref={ref}
             className={cn(chatMessageVariants({ variant, type, className }))}
@@ -191,7 +195,6 @@ interface ChatMessageContentProps extends React.HTMLAttributes<HTMLDivElement> {
   content: string;
   reasoning?: string;
   isStreaming?: boolean;
-  messageRole?: UIMessage['role'];
 }
 
 const ChatMessageContent = memo(
@@ -202,7 +205,6 @@ const ChatMessageContent = memo(
         content,
         reasoning,
         isStreaming,
-        messageRole,
         id: idProp,
         children,
         ...props
@@ -214,35 +216,35 @@ const ChatMessageContent = memo(
       const variant = context?.variant ?? 'default';
       const type = context?.type ?? 'incoming';
       const id = idProp ?? context?.id ?? '';
+      const messageRole = context?.messageRole ?? 'assistant';
       const emptyContent = content?.length === 0;
 
       if (emptyContent) return children;
 
       return (
-        <div
-          ref={ref}
-          className={cn(
-            chatMessageContentVariants({ variant, type, className }),
-          )}
-          {...props}
-        >
-          {isStreaming && content.length === 0 && !reasoning && (
-            <LoadingTextShimmer />
-          )}
-          {reasoning && reasoning.length > 0 && (
-            <ReasoningMessage id={id} reasoning={reasoning} />
-          )}
-          {children}
-          {content.length > 0 && messageRole !== 'user' ? (
-            <MarkdownContent id={id} content={content} />
-          ) : messageRole === 'user' ? (
-            <div id={id} className="text-balance 4xl:text-lg text-base">
-              {content}
-            </div>
-          ) : (
-            <MarkdownContent id={id} content={content} />
-          )}
-        </div>
+        <>
+          <div
+            ref={ref}
+            className={cn(
+              chatMessageContentVariants({ variant, type, className }),
+            )}
+            {...props}
+          >
+            {reasoning && reasoning.length > 0 && (
+              <ReasoningMessage id={id} reasoning={reasoning} />
+            )}
+            {children}
+            {content.length > 0 && messageRole !== 'user' ? (
+              <MarkdownContent id={id} content={content} />
+            ) : messageRole === 'user' ? (
+              <div id={id} className="text-balance 4xl:text-lg text-base">
+                {content}
+              </div>
+            ) : (
+              <MarkdownContent id={id} content={content} />
+            )}
+          </div>
+        </>
       );
     },
   ),

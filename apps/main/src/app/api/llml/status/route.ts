@@ -1,4 +1,3 @@
-import type { BrowserStatus } from '@/types/crawler';
 import { unstable_cache } from 'next/cache';
 import { NextResponse } from 'next/server';
 
@@ -6,7 +5,7 @@ import { NextResponse } from 'next/server';
  * GET /api/llml/status
  * Proxy endpoint to check backend crawler status
  */
-export async function GET(): Promise<NextResponse<BrowserStatus[]>> {
+export async function GET(): Promise<NextResponse> {
   const getCachedStatus = unstable_cache(
     async () => {
       const response = await fetch('https://api.llml.ai/status', {

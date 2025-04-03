@@ -27,9 +27,14 @@ export function useChatHistoryActions({
       toast.promise(deleteChatMutate(chatId), {
         loading: 'Deleting chat...',
         success: () => {
+          // If we're currently viewing the chat that was deleted, redirect to home
           if (chatId === currentParamsId) {
             router.push('/');
           }
+
+          // Force a refresh
+          router.refresh();
+
           return 'Chat deleted successfully';
         },
         error: 'Failed to delete chat',

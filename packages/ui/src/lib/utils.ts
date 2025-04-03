@@ -1,4 +1,5 @@
 import { type ClassValue, clsx } from 'clsx';
+import React from 'react';
 import { twMerge } from 'tailwind-merge';
 
 export function cn(...inputs: ClassValue[]) {
@@ -12,14 +13,30 @@ export function cn(...inputs: ClassValue[]) {
 */
 
 export function mergeButtonRefs<T extends HTMLButtonElement>(
-  refs: Array<React.MutableRefObject<T> | React.LegacyRef<T>>,
+  refs: Array<React.RefObject<T> | React.LegacyRef<T>>,
 ): React.RefCallback<T> {
   return (value) => {
     for (const ref of refs) {
       if (typeof ref === 'function') {
         ref(value);
       } else if (ref != null) {
-        (ref as React.MutableRefObject<T | null>).current = value;
+        (ref as React.RefObject<T | null>).current = value;
+      }
+    }
+  };
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: <explanation>
+type AnyRef = React.RefObject<any> | React.RefCallback<any> | null;
+
+export default function mergeRefs(...refs: AnyRef[]) {
+  // biome-ignore lint/suspicious/noExplicitAny: <explanation>
+  return (instance: any) => {
+    for (const ref of refs) {
+      if (typeof ref === 'function') {
+        ref(instance);
+      } else if (ref != null) {
+        ref.current = instance;
       }
     }
   };

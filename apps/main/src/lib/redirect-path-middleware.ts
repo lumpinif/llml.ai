@@ -1,6 +1,6 @@
 import { PUBLIC_ROUTES } from '@/config/routes';
 import { type LocaleEnum, VALID_LOCALES } from '@/middleware';
-import { validateUrlWithProtocol } from '@/utils/url-validator-transformer';
+import { validateUrlWithProtocol } from '@/utils/urls/url-validator-transformer';
 import { type NextRequest, NextResponse } from 'next/server';
 
 const SUPPORTED_PROTOCOLS = ['https:', 'http:'] as const;

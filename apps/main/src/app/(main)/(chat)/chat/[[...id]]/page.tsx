@@ -1,6 +1,7 @@
 import { Chat } from '@/components/chat/chat';
+import { DataStreamHandler } from '@/components/chat/data-stream-handler';
 import { WHY_LLML_MESSAGES } from '@/config/default-chat-messages';
-import { initialChatHistory } from '@/config/initial-chat-history';
+import { DEMOCHATHISTORY } from '@/config/initial-chat-history';
 import { FULL_MARKDOWN_SHOWCASE } from '@/config/markdown-test';
 
 import { getSelectedModel } from '@/lib/ai/cookies';
@@ -25,7 +26,7 @@ export default async function ChatPage({
   if (!chatId) {
     return redirect('/');
   }
-  const defaultChat = initialChatHistory.find((chat) => chat.id === chatId);
+  const demoChat = DEMOCHATHISTORY.find((chat) => chat.id === chatId);
   const selectedModelId = await getSelectedModel();
 
   const { userProfileWithActiveSub } = await getUserProfileWithActiveSub();
@@ -34,20 +35,24 @@ export default async function ChatPage({
     id: chatId,
   });
 
-  if (defaultChat) {
+  if (demoChat) {
     return (
-      <Chat
-        chatId={chatId}
-        user_id={user_profile?.id}
-        selectedModelId={DEFAULT_MODEL_NAME}
-        userProfileWithActiveSub={userProfileWithActiveSub}
-        initialMessages={
-          defaultChat?.title === 'Why llml.ai?'
-            ? WHY_LLML_MESSAGES
-            : FULL_MARKDOWN_SHOWCASE
-        }
-        isReadonly={user_profile?.id !== chatWithMessages?.user_id}
-      />
+      <>
+        <Chat
+          isDemoMode={true}
+          chatId={chatId}
+          user_id={user_profile?.id}
+          selectedModelId={DEFAULT_MODEL_NAME}
+          userProfileWithActiveSub={userProfileWithActiveSub}
+          initialMessages={
+            demoChat?.title === 'Why llml.ai?'
+              ? WHY_LLML_MESSAGES
+              : FULL_MARKDOWN_SHOWCASE
+          }
+          isReadonly={user_profile?.id !== chatWithMessages?.user_id}
+        />
+        <DataStreamHandler chatId={chatId} />
+      </>
     );
   }
 
@@ -69,6 +74,7 @@ export default async function ChatPage({
           !selectedModelId ? DEFAULT_MODEL_NAME : selectedModelId
         }
       />
+      <DataStreamHandler chatId={chatId} />
     </>
   );
 }

@@ -21,8 +21,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
+import { useInsetResize } from '@llml/ui/hooks/use-inset-resize';
 import { useIsMobile } from '@llml/ui/hooks/use-mobile';
-import { useSidebarResize } from '@llml/ui/hooks/use-sidebar-resize';
 import { cn } from '@llml/ui/lib/utils';
 import { mergeButtonRefs } from '@llml/ui/lib/utils';
 
@@ -359,7 +359,8 @@ const SidebarRail = React.forwardRef<
   const { toggleSidebar, setWidth, state, width, setIsDraggingRail } =
     useSidebar();
 
-  const { dragRef, handleMouseDown } = useSidebarResize({
+  const { dragRef, handleMouseDown } = useInsetResize({
+    direction: 'right',
     enableDrag,
     onResize: setWidth,
     onToggle: toggleSidebar,
@@ -368,6 +369,8 @@ const SidebarRail = React.forwardRef<
     minResizeWidth: MIN_SIDEBAR_WIDTH,
     maxResizeWidth: MAX_SIDEBAR_WIDTH,
     setIsDraggingRail,
+    widthCookieName: 'sidebar:width',
+    widthCookieMaxAge: 60 * 60 * 24 * 7, // 1 week
   });
 
   //* Merge external ref with our dragRef
@@ -386,7 +389,7 @@ const SidebarRail = React.forwardRef<
       // onClick={toggleSidebar}
       //* replace onClick with onMouseDown
       onMouseDown={handleMouseDown}
-      title="Toggle Sidebar"
+      title="Drag to resize"
       className={cn(
         '-translate-x-1/2 group-data-[side=left]:-right-4 absolute inset-y-0 z-20 hidden w-4 transition-all ease-out after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border group-data-[side=right]:left-0 sm:flex',
         '[[data-side=left]_&]:cursor-w-resize [[data-side=right]_&]:cursor-e-resize',
