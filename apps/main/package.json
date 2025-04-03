@@ -19,10 +19,8 @@
   "dependencies": {
     "@ai-sdk/anthropic": "^1.2.5",
     "@ai-sdk/deepseek": "^0.2.5",
-    "@ai-sdk/google": "^1.2.5",
     "@ai-sdk/groq": "^1.2.3",
     "@ai-sdk/openai": "^1.3.6",
-    "@ai-sdk/provider-utils": "^2.2.3",
     "@llml-browser/types": "^0.4.4",
     "@llml/analytics": "workspace:*",
     "@llml/jobs": "workspace:*",

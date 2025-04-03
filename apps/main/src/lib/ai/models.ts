@@ -1,5 +1,5 @@
 import { createDeepSeek } from '@ai-sdk/deepseek';
-import { createGoogleGenerativeAI } from '@ai-sdk/google';
+// import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { groq } from '@ai-sdk/groq';
 import { openai } from '@ai-sdk/openai';
 import { extractReasoningMiddleware, wrapLanguageModel } from 'ai';
@@ -9,9 +9,9 @@ const deepseek = createDeepSeek({
   apiKey: process.env.DEEPSEEK_API_KEY ?? '',
 });
 
-const google = createGoogleGenerativeAI({
-  apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY ?? '',
-});
+// const google = createGoogleGenerativeAI({
+//   apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY ?? '',
+// });
 
 // simplify this later with registry
 export const customModel = (apiIdentifier: string) => {
@@ -30,20 +30,20 @@ export const customModel = (apiIdentifier: string) => {
   }
 
   /* Gemini 2.5 Pro */
-  if (apiIdentifier.startsWith('gemini-2.5-pro-exp-03-25')) {
-    return wrapLanguageModel({
-      model: google('gemini-2.5-pro-exp-03-25'),
-      middleware: customMiddleware,
-    });
-  }
+  // if (apiIdentifier.startsWith('gemini-2.5-pro-exp-03-25')) {
+  //   return wrapLanguageModel({
+  //     model: google('gemini-2.5-pro-exp-03-25'),
+  //     middleware: customMiddleware,
+  //   });
+  // }
 
   /* Gemini 2.0 Flash */
-  if (apiIdentifier.startsWith('gemini-2.0-flash-001')) {
-    return wrapLanguageModel({
-      model: google('gemini-2.0-flash-001'),
-      middleware: customMiddleware,
-    });
-  }
+  // if (apiIdentifier.startsWith('gemini-2.0-flash-001')) {
+  //   return wrapLanguageModel({
+  //     model: google('gemini-2.0-flash-001'),
+  //     middleware: customMiddleware,
+  //   });
+  // }
 
   // Use appropriate provider based on model identifier
   const model = apiIdentifier.startsWith('deepseek-')
@@ -65,18 +65,18 @@ export type Model = {
 
 // Define your models here.
 export const models: readonly Model[] = [
-  {
-    id: 'gemini-2.5-pro-exp-03-25',
-    label: 'Gemini 2.5 Pro',
-    apiIdentifier: 'gemini-2.5-pro-exp-03-25',
-    description: 'For complex, multi-step tasks',
-  },
-  {
-    id: 'gemini-2.0-flash-001',
-    label: 'Gemini 2.0 Flash',
-    apiIdentifier: 'gemini-2.0-flash-001',
-    description: 'Fast, lightweight and powerful model for quick tasks',
-  },
+  // {
+  //   id: 'gemini-2.5-pro-exp-03-25',
+  //   label: 'Gemini 2.5 Pro',
+  //   apiIdentifier: 'gemini-2.5-pro-exp-03-25',
+  //   description: 'For complex, multi-step tasks',
+  // },
+  // {
+  //   id: 'gemini-2.0-flash-001',
+  //   label: 'Gemini 2.0 Flash',
+  //   apiIdentifier: 'gemini-2.0-flash-001',
+  //   description: 'Fast, lightweight and powerful model for quick tasks',
+  // },
   {
     id: 'gpt-4o-mini',
     label: 'GPT 4o mini',
