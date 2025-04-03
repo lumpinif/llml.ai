@@ -26,7 +26,8 @@
         "CI",
         "DEEPSEEK_API_KEY",
         "OPENAI_API_KEY",
-        "GROQ_API_KEY"
+        "GROQ_API_KEY",
+        "GOOGLE_GENERATIVE_AI_API_KEY"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env"],
       "dependsOn": ["^build"],
