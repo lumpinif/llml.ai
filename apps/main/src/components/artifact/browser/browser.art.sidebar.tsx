@@ -1,6 +1,6 @@
-import { ChevronDown, ChevronRight, File, Folder } from 'lucide-react';
+import { ChevronRight, File, Folder } from 'lucide-react';
 import * as React from 'react';
-import { useCallback, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 
 import { FillFlexParent } from '@/components/artifact/browser/fill-flex-parent';
 import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
@@ -95,117 +95,206 @@ export function BrowserSidebar({
   );
 }
 
-function Node({
-  tree,
+// Memoized FolderArrow component to prevent unnecessary re-renders
+const MemoizedFolderArrow = memo(function FolderArrow({
+  node,
+  className,
+}: { node: NodeApi<ArtifactSidebarItem>; className?: string }) {
+  if (node.isLeaf) {
+    return null;
+  }
+
+  // Use callback for the toggle handler to prevent recreating on each render
+  const handleToggle = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      node.toggle();
+    },
+    [node],
+  );
+
+  return (
+    <button
+      type="button"
+      className={cn(
+        'flex size-4 cursor-pointer items-center justify-center transition duration-200',
+        node.isOpen ? 'rotate-90' : '',
+        className,
+      )}
+      onClick={handleToggle}
+    >
+      <ChevronRight className="size-4" />
+    </button>
+  );
+});
+
+// Memoized StatusIndicator component to prevent unnecessary re-renders
+const StatusIndicator = memo(function StatusIndicator({
+  lastVisited,
+  lastUpdated,
+  isWithinLastTenMinutes,
+}: {
+  lastVisited: string | null | undefined;
+  lastUpdated: string | null | undefined;
+  isWithinLastTenMinutes: (dateStr: string | null | undefined) => boolean;
+}) {
+  // Priority 1: Show visited indicator if the node was visited recently
+  if (lastVisited && isWithinLastTenMinutes(lastVisited)) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div className="!bg-green-500 mr-1 size-2 rounded-full border" />
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          <span>
+            Last visited: {new Date(lastVisited).toLocaleTimeString()}
+          </span>
+        </TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  // Priority 2: Show updated indicator if the node was updated recently
+  if (lastUpdated && isWithinLastTenMinutes(lastUpdated)) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div className="!bg-yellow-500 mr-1 size-2 rounded-full border" />
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          <span>
+            Last updated: {new Date(lastUpdated).toLocaleTimeString()}
+          </span>
+        </TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  // No indicator if neither condition is met
+  return null;
+});
+
+// Memoized LinkCountBadge component
+const LinkCountBadge = memo(function LinkCountBadge({
+  count,
+}: { count: number | undefined }) {
+  if (!count) return null;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Badge variant={'secondary'} className="px-1.5 text-muted-foreground">
+          {count}
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent side="right">
+        <span>{count} Links found</span>
+      </TooltipContent>
+    </Tooltip>
+  );
+});
+
+// Main Node component, memoized to prevent unnecessary re-renders
+const Node = memo(function Node({
   node,
   style,
   dragHandle,
-  className,
-}: NodeRendererProps<ArtifactSidebarItem> & { className?: string }) {
-  const [lastClickTime, setLastClickTime] = useState<number>(0);
-  const [lastClickedNodeId, setLastClickedNodeId] = useState<string | null>(
-    null,
+  tree,
+}: NodeRendererProps<ArtifactSidebarItem>) {
+  // Function to check if a date is within the last 10 minutes
+  const isWithinLastTenMinutes = useCallback(
+    (dateStr: string | null | undefined): boolean => {
+      if (!dateStr) return false;
+
+      const date = new Date(dateStr);
+      const now = new Date();
+      const tenMinutesAgo = new Date(now.getTime() - 10 * 60 * 1000);
+
+      return date > tenMinutesAgo;
+    },
+    [],
   );
 
+  // Memoize the node click handler
   const handleNodeClick = useCallback(() => {
-    const currentTime = new Date().getTime();
-    const nodeId = node.id as string;
-
-    if (node.isInternal) {
-      // Require double-click for both opening and closing folders
-      if (lastClickedNodeId === nodeId && currentTime - lastClickTime < 500) {
-        // Double click detected (within 300ms), toggle the folder
-        node.toggle();
-      }
-    } else if (node.isLeaf) {
-      // For leaf nodes, select on single click
+    if (node.isLeaf) {
       node.select();
+    } else {
+      node.toggle();
     }
+  }, [node]);
 
-    // Update last click time and node id
-    setLastClickTime(currentTime);
-    setLastClickedNodeId(nodeId);
-  }, [node, lastClickTime, lastClickedNodeId]);
+  // Memoize the class name calculation to avoid recalculating on every render
+  const nodeClassName = useMemo(() => {
+    return cn(
+      'flex h-full items-center gap-1 text-nowrap rounded-md text-sm transition-colors duration-200 ease-out hover:bg-muted/70 hover:text-primary',
+      node.state.isLeaf && 'text-primary/70',
+      node.state.isSelected && 'bg-primary/10 text-primary',
+      node.state.isDragging && 'opacity-50',
+      node.state.willReceiveDrop && 'bg-primary/10',
+    );
+  }, [
+    node.state.isLeaf,
+    node.state.isSelected,
+    node.state.isDragging,
+    node.state.willReceiveDrop,
+  ]);
+
+  // Memoize the inner div class name
+  const innerDivClassName = useMemo(() => {
+    return cn(
+      'flex w-full items-center justify-between',
+      node.state.isLeaf && 'ml-3',
+    );
+  }, [node.state.isLeaf]);
+
+  // Extract node data properties to avoid deep object access in render
+  const { lastVisited, lastUpdated, count, name, metadata } = node.data;
+
+  // Determine if we should show a favicon
+  const showFavicon = useMemo(() => {
+    return metadata?.favicon && typeof metadata?.favicon === 'string';
+  }, [metadata?.favicon]);
 
   return (
     // biome-ignore lint/nursery/noStaticElementInteractions: Using div with click handler for tree node interaction
     <div
       ref={dragHandle}
       style={style}
-      className={cn(
-        'flex h-full items-center gap-1 text-nowrap rounded-md text-sm transition-colors duration-200 ease-out hover:bg-muted/70 hover:text-primary',
-        node.state.isLeaf && 'text-primary/70',
-        node.state.isSelected && 'bg-primary/10 text-primary',
-        node.state.isDragging && 'opacity-50',
-        node.state.willReceiveDrop &&
-          'border border-primary/50 border-dashed bg-primary/5 shadow-md',
-        tree.dragDestinationParent?.isAncestorOf(node) &&
-          tree.dragDestinationParent?.id !== tree.dragNode?.parent?.id &&
-          `rounded-none bg-muted transition-opacity duration-200 ease-out dark:bg-muted/30`,
-        className,
-      )}
+      className={nodeClassName}
       onClick={handleNodeClick}
     >
-      <FolderArrow node={node} className="shrink-0" />
+      <MemoizedFolderArrow node={node} className="shrink-0" />
 
-      <div
-        className={cn(
-          'flex w-full items-center justify-between',
-          node.state.isLeaf && 'ml-3',
-        )}
-      >
+      <div className={innerDivClassName}>
         <div className="flex items-center gap-x-1">
           {node.isLeaf ? (
             <File className="size-4 shrink-0" />
-          ) : node.data.metadata?.favicon &&
-            typeof node.data.metadata.favicon === 'string' ? (
+          ) : showFavicon ? (
             <img
               className="size-4 shrink-0"
-              src={node.data.metadata.favicon}
-              alt={node.data.name}
+              src={metadata?.favicon}
+              alt={name}
             />
           ) : (
             <Folder className="size-4 shrink-0" />
           )}
 
-          {node.isEditing ? <Input node={node} /> : node.data.name}
+          {node.isEditing ? <Input node={node} /> : name}
         </div>
 
         <div className="flex items-center gap-x-1">
-          {node.data.count && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge
-                  variant={'secondary'}
-                  className="px-1.5 text-muted-foreground"
-                >
-                  {node.data.count}
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                <span>{node.data.count} Links found</span>
-              </TooltipContent>
-            </Tooltip>
-          )}
-          {node.data.lastVisited &&
-            node.data.lastVisited === node.data.lastUpdated && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div className="!bg-green-500 mr-1 size-2 rounded-full border" />
-                </TooltipTrigger>
-                <TooltipContent side="right">
-                  <span>
-                    Last visited:{' '}
-                    {new Date(node.data.lastVisited).toLocaleTimeString()}
-                  </span>
-                </TooltipContent>
-              </Tooltip>
-            )}
+          <LinkCountBadge count={count} />
+          <StatusIndicator
+            lastVisited={lastVisited}
+            lastUpdated={lastUpdated}
+            isWithinLastTenMinutes={isWithinLastTenMinutes}
+          />
         </div>
       </div>
     </div>
   );
-}
+});
 
 function Input({ node }: { node: NodeApi<ArtifactSidebarItem> }) {
   return (
@@ -220,22 +309,6 @@ function Input({ node }: { node: NodeApi<ArtifactSidebarItem> }) {
         if (e.key === 'Enter') node.submit(e.currentTarget.value);
       }}
     />
-  );
-}
-
-function FolderArrow({
-  node,
-  className,
-}: { node: NodeApi<ArtifactSidebarItem>; className?: string }) {
-  if (node.isLeaf) return <span />;
-  return (
-    <span className={cn('flex h-4 w-4 items-center justify-center', className)}>
-      {node.isOpen ? (
-        <ChevronDown className="size-4" />
-      ) : (
-        <ChevronRight className="size-4" />
-      )}
-    </span>
   );
 }
 
