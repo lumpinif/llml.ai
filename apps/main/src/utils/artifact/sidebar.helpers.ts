@@ -1,5 +1,5 @@
 import type { ArtifactSidebarItem } from '@/types/artifact/type';
-import type { LinksTree } from '@llml-browser/types';
+import type { LinkPostSuccessResponse, LinksTree } from '@llml-browser/types';
 
 /**
  * Extracts a name from a URL based on its position in the tree
@@ -53,169 +53,117 @@ export function extractNodeName(url: string, isRoot = false): string {
 }
 
 /**
- * Converts a LinksTree to an ArtifactSidebarItem
- * This is necessary because LinksTree and ArtifactSidebarItem have different structures
- *
- * @param tree - The LinksTree to convert
- * @param isRoot - Whether this is the root node
- * @returns An ArtifactSidebarItem
- */
-export function linksTreeToArtifactItem(
-  tree: LinksTree | null | undefined,
-  isRoot = false,
-): ArtifactSidebarItem {
-  if (!tree) {
-    // Create a default item if tree is null or undefined
-    return {
-      id: 'unknown',
-      name: 'Unknown',
-      lastUpdated: new Date().toISOString(),
-    };
-  }
-
-  // Determine if this node has children
-  const hasChildren = !!(tree.children && tree.children.length > 0);
-
-  // Create the base item with the URL and all available properties from LinksTree
-  const item: ArtifactSidebarItem = {
-    url: tree.url,
-    // Extract a name from the URL
-    name: extractNodeName(tree.url, isRoot),
-    // Copy all available properties from LinksTree
-    lastUpdated: tree.lastUpdated,
-    lastVisited: tree.lastVisited,
-    error: tree.error,
-    metadata: tree.metadata,
-    cleanedHtml: tree.cleanedHtml,
-  };
-
-  // Process children recursively if they exist
-  if (tree.children && tree.children.length > 0) {
-    item.children = tree.children.map((child) =>
-      linksTreeToArtifactItem(child, false),
-    );
-  }
-
-  return item;
-}
-
-/**
- * Merges a new tree into an existing list of trees
- * - Appends content ID to each node in the tree
- * - Adds count to the first node
- * - Adds name to each node based on its position in the tree
- * - Replaces any existing tree with the same root URL
+ * Processes a LinkPostSuccessResponse into an ArtifactSidebarItem and merges it with existing sidebar items
+ * - Adds contentId to each node in the tree
+ * - Preserves the name property from LinksTree
+ * - Adds count to the root node
+ * - Replaces any existing tree with the same root URL or ID
  *
  * @param contentId - The content ID to append to each node
- * @param newTree - The new tree to merge
- * @param existingTrees - The existing list of trees
- * @param count - Optional count to add to the first node
- * @returns The updated list of trees
+ * @param response - The LinkPostSuccessResponse from the API
+ * @param existingItems - The existing list of sidebar items
+ * @returns The updated list of sidebar items
  */
-export function mergeArtifactTree(
+export function processArtifactSidebar(
   contentId: string,
-  newTree: LinksTree | null | undefined,
-  existingTrees: ArtifactSidebarItem[],
-  count?: number,
+  response: LinkPostSuccessResponse,
+  existingItems: ArtifactSidebarItem[],
 ): ArtifactSidebarItem[] {
-  // If the new tree is null or undefined, return the existing trees
-  if (!newTree) {
-    return existingTrees;
+  // If there's no tree data, return the existing items
+  if (!response.tree?.data) {
+    return existingItems;
   }
 
-  // Convert LinksTree to ArtifactSidebarItem
-  const convertedTree = linksTreeToArtifactItem(newTree, true);
+  // Extract the tree data and count
+  const { data: linksTree, count } = response.tree;
 
-  // Deep clone the converted tree to avoid modifying the original
-  const clonedTree = JSON.parse(
-    JSON.stringify(convertedTree),
-  ) as ArtifactSidebarItem;
-
-  // Function to recursively append contentId and name to each node in the tree
+  // Function to recursively process nodes and add contentId
   const processNode = (
-    node: ArtifactSidebarItem,
-    isRoot = false,
-    depth = 0,
-  ): void => {
-    // Add contentId to the current node
-    node.contentId = contentId;
+    node: LinksTree,
+    parentPath: string[] = [],
+  ): ArtifactSidebarItem => {
+    // Determine if this is the root node by comparing URLs
+    const isRoot = node.url === response.rootUrl;
 
-    // Determine if the node has children
-    const hasChildren = !!(node.children && node.children.length > 0);
+    // For non-root nodes, only include properties from the node itself
+    if (!isRoot) {
+      const item: ArtifactSidebarItem = {
+        // Only include properties from the node itself for non-root nodes
+        name: node.name || extractNodeName(node.url, parentPath.length === 0),
+        url: node.url,
+        lastUpdated: node.lastUpdated,
+        lastVisited: node.lastVisited,
+        error: node.error,
+        metadata: node.metadata,
+        cleanedHtml: node.cleanedHtml,
+        contentId, // Add contentId to every node
+      };
 
-    // Only set name if it's not already set
-    if (!node.name) {
-      // Case 1: Node has a URL - extract name from URL
-      if (typeof node.url === 'string') {
-        node.name = extractNodeName(node.url, isRoot);
+      // Process children recursively if they exist
+      if (node.children && node.children.length > 0) {
+        const newPath = [...parentPath, node.name || ''];
+        item.children = node.children.map((child) =>
+          processNode(child, newPath),
+        );
       }
-      // Case 2: Node has an ID but no URL - extract name from ID
-      else if (typeof node.id === 'string') {
-        // Try to extract a meaningful name from the ID
-        // IDs might contain path-like information we can use
-        const idParts = node.id.split('/').filter(Boolean);
-        if (idParts.length > 0) {
-          const lastPart = idParts[idParts.length - 1];
-          node.name = lastPart || node.id;
-        } else {
-          node.name = node.id;
-        }
-      }
-      // Case 3: Neither URL nor ID (should not happen based on type definition)
-      // But we handle it just in case
-      else {
-        node.name = 'Untitled';
-      }
+
+      return item;
     }
+
+    // For the root node, include properties from both the response and the node
+    const {
+      tree: _tree, // omit tree
+      status: _status, // omit status
+      ancestors: _ancestors, // omit ancestors
+      ...baseResponseProps
+    } = response;
+
+    const item: ArtifactSidebarItem = {
+      ...baseResponseProps, // Include all response properties except those omitted above
+      name: node.name || extractNodeName(node.url, parentPath.length === 0),
+      url: node.url,
+      lastUpdated: node.lastUpdated,
+      lastVisited: node.lastVisited,
+      error: node.error,
+      metadata: node.metadata,
+      cleanedHtml: node.cleanedHtml,
+      contentId, // Add contentId to every node
+    };
 
     // Process children recursively if they exist
     if (node.children && node.children.length > 0) {
-      for (const child of node.children) {
-        processNode(child, false, depth + 1);
-      }
+      const newPath = [...parentPath, node.name || ''];
+      item.children = node.children.map((child) => processNode(child, newPath));
     }
+
+    return item;
   };
 
-  // Process all nodes in the tree, marking the root node
-  processNode(clonedTree, true);
+  // Process the root node
+  const rootItem = processNode(linksTree, []);
 
-  // Add count to the first node if provided
+  // Add count to the root node if available
   if (typeof count === 'number') {
-    clonedTree.count = count;
+    rootItem.count = count;
   }
-
-  // Check if there's an existing tree with the same root URL
-  const rootUrl = clonedTree.url;
-
-  // If there's no URL, use the ID for matching or just add the tree
-  if (typeof rootUrl !== 'string') {
-    if (typeof clonedTree.id === 'string') {
-      const existingIndex = existingTrees.findIndex(
-        (tree) => tree.id === clonedTree.id,
-      );
-      if (existingIndex !== -1) {
-        const updatedTrees = [...existingTrees];
-        updatedTrees[existingIndex] = clonedTree;
-        return updatedTrees;
-      }
-    }
-    // No URL and no matching ID, just add the tree
-    return [...existingTrees, clonedTree];
-  }
-
-  // Find by URL
-  const existingIndex = existingTrees.findIndex((tree) => tree.url === rootUrl);
 
   // Create a new array to avoid mutating the original
-  const updatedTrees = [...existingTrees];
+  const updatedItems = [...existingItems];
+
+  // Check if there's an existing item with the same root URL or ID
+  const existingIndex = updatedItems.findIndex(
+    (item) =>
+      (rootItem.url && item.url === rootItem.url) ||
+      (rootItem.id && item.id === rootItem.id),
+  );
 
   if (existingIndex !== -1) {
-    // Replace the existing tree with the same root
-    updatedTrees[existingIndex] = clonedTree;
+    // Replace the existing item
+    updatedItems[existingIndex] = rootItem;
   } else {
-    // Add the new tree to the list
-    updatedTrees.push(clonedTree);
+    // Add the new item
+    updatedItems.push(rootItem);
   }
 
-  return updatedTrees;
+  return updatedItems;
 }

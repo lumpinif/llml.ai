@@ -1,97 +1,113 @@
 import { Artifact } from '@/components/artifact/artifact.class';
-import { mergeArtifactTree } from '@/utils/artifact/sidebar.helpers';
-import type { LinksTree, Tree } from '@llml-browser/types';
-import type { JSONValue } from 'ai';
+import { processArtifactSidebar } from '@/utils/artifact/sidebar.helpers';
+import type {
+  LinkPostSuccessResponse,
+  MetaFiles,
+  PageMetadata,
+} from '@llml-browser/types';
 
-export interface BrowserMetadata {
-  metadata?: string | null | JSONValue;
+export interface BrowserArtifactMetadata {
+  pageMetadata?: PageMetadata;
+  metaFiles?: MetaFiles;
 }
 
-export const browserArtifact = new Artifact<'browser', BrowserMetadata>({
-  kind: 'browser',
-  description:
-    'Useful for code generation; Code execution is only available for python code.',
-  // initialize: async () => {},
-  onStreamPart: ({
-    streamPart,
-    setArtifact,
-    setMetadata,
-    isVisible,
-    showArtifact,
-    setArtifactSidebar,
-  }) => {
-    if (streamPart.type === 'browser-delta') {
-      const content = JSON.parse(streamPart.content) as JSONValue;
+export const browserArtifact = new Artifact<'browser', BrowserArtifactMetadata>(
+  {
+    kind: 'browser',
+    description:
+      'Useful for code generation; Code execution is only available for python code.',
+    // initialize: async () => {},
+    onStreamPart: ({
+      streamPart,
+      setArtifact,
+      setMetadata,
+      isVisible,
+      showArtifact,
+      setArtifactSidebar,
+    }) => {
+      if (streamPart.type === 'browser-delta') {
+        const isStreaming = streamPart.content === 'streaming';
 
-      setArtifact((draftArtifact) => ({
-        ...draftArtifact,
-        content,
-        status: 'streaming',
-      }));
+        if (isStreaming && !isVisible && showArtifact) {
+          showArtifact();
+        }
 
-      if (!isVisible && showArtifact) {
-        showArtifact();
+        setArtifact((draftArtifact) => ({
+          ...draftArtifact,
+          status: isStreaming ? 'streaming' : 'idle',
+        }));
       }
 
-      // setMetadata((browserMetadata) => ({
-      //   ...browserMetadata,
-      //   metadata: JSON.parse(streamPart.content) as JSONValue,
-      // }));
-    }
+      // update browser sidebar
+      if (streamPart.type === 'browser-sidebar') {
+        const linkSuccessPostResponse =
+          streamPart.content as LinkPostSuccessResponse;
 
-    // update browser sidebar
-    if (streamPart.type === 'browser-sidebar') {
-      setArtifactSidebar?.((draftBrowserSidebar) => {
-        // Ensure draftBrowserSidebar is always an array
-        const currentSidebar = Array.isArray(draftBrowserSidebar)
-          ? draftBrowserSidebar
-          : [];
+        const { cleanedHtml, metadata, metaFiles } = linkSuccessPostResponse;
 
-        if (streamPart.type === 'browser-sidebar') {
+        if (cleanedHtml) {
+          setArtifact((draftArtifact) => ({
+            ...draftArtifact,
+            content: cleanedHtml,
+            status: 'idle',
+          }));
+        }
+
+        if (metadata) {
+          setMetadata((draftMetadata) => ({
+            ...draftMetadata,
+            pageMetadata: metadata,
+            metaFiles,
+          }));
+        }
+
+        setArtifactSidebar?.((draftBrowserSidebar) => {
+          // Ensure draftBrowserSidebar is always an array
+          const currentSidebar = Array.isArray(draftBrowserSidebar)
+            ? draftBrowserSidebar
+            : [];
+
           // Process the sidebar data if it exists
-          if (streamPart.content.data) {
-            // Cast the content to Tree type to ensure type safety
-            const tree = streamPart.content as Tree;
-
-            // Extract the content ID and data from the stream part
+          if (linkSuccessPostResponse.tree) {
+            // Extract the content ID from the stream part
             const contentId = streamPart.id;
-            const linksTree = tree.data as LinksTree | null | undefined;
-            const count = tree.count;
 
-            // Use the mergeArtifactTree helper to process the data
+            // Use the processArtifactSidebar helper to process the data
             // This will:
-            // 1. Convert LinksTree to ArtifactSidebarItem
+            // 1. Convert the response to ArtifactSidebarItem format
             // 2. Append contentId to each node in the tree
-            // 3. Add count to the first node
-            // 4. Add name to each node based on its position in the tree
+            // 3. Preserve the name property from LinksTree
+            // 4. Add count to the root node
             // 5. Replace any existing tree with the same root URL or ID
-            return mergeArtifactTree(
+            return processArtifactSidebar(
               contentId,
-              linksTree,
+              linkSuccessPostResponse,
               currentSidebar,
-              count,
             );
           }
-        }
-        return currentSidebar;
-      });
-    }
+          return currentSidebar;
+        });
+      }
+    },
+    content: ({ content, status, metadata }) => {
+      return (
+        <div className="overflow-y-auto">
+          <div className="my-4 border-t font-bold">Status: {status}</div>
+          <div className="my-4 font-bold">Content:</div>
+          <pre className="text-pretty">{JSON.stringify(content, null, 2)}</pre>
+          <div className="my-4 font-bold">Metadata:</div>
+          {metadata?.pageMetadata && (
+            <pre className="text-pretty">
+              {JSON.stringify(metadata.pageMetadata, null, 2)}
+            </pre>
+          )}
+          {metadata?.metaFiles && (
+            <pre className="text-pretty">
+              {JSON.stringify(metadata.metaFiles, null, 2)}
+            </pre>
+          )}
+        </div>
+      );
+    },
   },
-  content: ({ content, status, metadata }) => {
-    return (
-      <div className="overflow-y-auto">
-        <div className="my-4 border-t font-bold">Status: {status}</div>
-        <div className="my-4 font-bold">Content:</div>
-        <pre className="max-w-xl text-pretty">
-          {JSON.stringify(content, null, 2)}
-        </pre>
-        <div className="my-4 font-bold">Metadata:</div>
-        {metadata?.metadata && (
-          <pre className="max-w-xl text-pretty">
-            {JSON.stringify(metadata.metadata, null, 2)}
-          </pre>
-        )}
-      </div>
-    );
-  },
-});
+);

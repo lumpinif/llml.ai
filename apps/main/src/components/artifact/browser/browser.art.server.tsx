@@ -6,6 +6,11 @@ import { createContentHandler } from '../handler/content-handler';
 export const browserContentHandler = createContentHandler<'browser'>({
   kind: 'browser',
   onUpdateBrowserSidebar: async ({ id, dataStream, url, toolOptions }) => {
+    dataStream.writeData({
+      type: 'browser-delta',
+      content: 'streaming',
+    });
+
     const { data: response, error } = await tryCatch(
       fetch('https://api.llml.ai/link', {
         method: 'POST',
@@ -41,19 +46,13 @@ export const browserContentHandler = createContentHandler<'browser'>({
       });
     }
 
-    //TODO: REMOVE THIS ?? it is returning the result to the artifact client for debugging use right now
-    dataStream.writeData({
-      type: 'browser-delta',
-      content: JSON.stringify(result),
-    });
-
-    // Write the browser sidebar
-    if (result.tree) {
+    // Write the full response to browser sidebar
+    if (result.status === 'success' && result.tree) {
       dataStream.writeData({
         id,
         url,
         type: 'browser-sidebar',
-        content: result.tree as unknown as JSONValue,
+        content: result as unknown as JSONValue,
       });
     }
 

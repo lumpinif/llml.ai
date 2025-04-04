@@ -23,7 +23,7 @@ import { BrowserSidebar } from './browser.art.sidebar';
 
 export function ArtifactBrowser() {
   const pathname = usePathname();
-  const { artifact, setArtifact, metadata, setMetadata } = useArtifactContent();
+  const { artifact, metadata, setMetadata } = useArtifactContent();
   const { artifactSidebar } = useArtifactSidebarContent();
   const { toggleVisibility } = useArtifactVisibility();
   const { state } = useArtifactsSidebar();
@@ -136,15 +136,15 @@ export function ArtifactBrowser() {
           {/* <pre className="text-pretty">
             LinkNode: {JSON.stringify(artifact.content, null, 2)}
           </pre> */}
-          <pre className="text-pretty">
+          {/* <pre className="text-pretty">
             Sidebar: {JSON.stringify(artifactSidebar, null, 2)}
-          </pre>
-          {/* <artifactDefinition.content
+          </pre> */}
+          <artifactDefinition.content
             metadata={metadata}
             status={artifact.status}
             setMetadata={setMetadata}
             content={artifact.content}
-          /> */}
+          />
         </div>
 
         {/* Status bar */}

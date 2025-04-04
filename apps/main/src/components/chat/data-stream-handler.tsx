@@ -8,7 +8,7 @@ import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content'
 import { type ArtifactKind, artifactDefinitions } from '@/types/artifact/type';
 // import { convertLinkNodeToSidebarItem } from '@/utils/convert-to-sidebar-tree';
 import { useChat } from '@ai-sdk/react';
-import type { Tree } from '@llml-browser/types';
+import type { LinkPostSuccessResponse } from '@llml-browser/types';
 import { useEffect, useRef } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 
@@ -17,7 +17,7 @@ type BrowserSidebarDelta = {
   type: 'browser-sidebar';
   id: string;
   url: string;
-  content: Tree;
+  content: LinkPostSuccessResponse;
 };
 
 // All other delta types

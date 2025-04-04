@@ -3,6 +3,7 @@ import * as React from 'react';
 import { memo, useCallback, useMemo, useState } from 'react';
 
 import { FillFlexParent } from '@/components/artifact/browser/fill-flex-parent';
+import { useArtifactContent } from '@/hooks/use-artifact-content';
 import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
 import type { ArtifactSidebarItem } from '@/types/artifact/type';
 import { Badge } from '@llml/ui/components/ui/badge';
@@ -193,6 +194,25 @@ const LinkCountBadge = memo(function LinkCountBadge({
   );
 });
 
+const LinkContentIndicator = memo(function LinkContentIndicator({
+  contentType,
+}: { contentType: string | undefined }) {
+  if (!contentType) return null;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Badge variant={'secondary'} className="px-1.5 text-muted-foreground">
+          {contentType}
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent side="right">
+        <span>Content type</span>
+      </TooltipContent>
+    </Tooltip>
+  );
+});
+
 // Main Node component, memoized to prevent unnecessary re-renders
 const Node = memo(function Node({
   node,
@@ -200,6 +220,19 @@ const Node = memo(function Node({
   dragHandle,
   tree,
 }: NodeRendererProps<ArtifactSidebarItem>) {
+  const { setArtifact, setMetadata } = useArtifactContent();
+
+  // Extract node data properties to avoid deep object access in render
+  const {
+    lastVisited,
+    lastUpdated,
+    count,
+    name,
+    metadata,
+    cleanedHtml,
+    metaFiles,
+  } = node.data;
+
   // Function to check if a date is within the last 10 minutes
   const isWithinLastTenMinutes = useCallback(
     (dateStr: string | null | undefined): boolean => {
@@ -216,12 +249,28 @@ const Node = memo(function Node({
 
   // Memoize the node click handler
   const handleNodeClick = useCallback(() => {
+    const { url, contentId, cleanedHtml, metadata, metaFiles } = node.data;
     if (node.isLeaf) {
       node.select();
     } else {
       node.toggle();
     }
-  }, [node]);
+
+    if (url && contentId && cleanedHtml) {
+      setArtifact({
+        contentId,
+        content: cleanedHtml,
+        kind: 'browser',
+        title: url,
+        status: 'idle',
+      });
+
+      setMetadata({
+        pageMetadata: metadata,
+        metaFiles,
+      });
+    }
+  }, [node, setArtifact, setMetadata]);
 
   // Memoize the class name calculation to avoid recalculating on every render
   const nodeClassName = useMemo(() => {
@@ -247,13 +296,16 @@ const Node = memo(function Node({
     );
   }, [node.state.isLeaf]);
 
-  // Extract node data properties to avoid deep object access in render
-  const { lastVisited, lastUpdated, count, name, metadata } = node.data;
+  //
 
   // Determine if we should show a favicon
   const showFavicon = useMemo(() => {
-    return metadata?.favicon && typeof metadata?.favicon === 'string';
-  }, [metadata?.favicon]);
+    return (
+      node.data.rootUrl &&
+      metadata?.favicon &&
+      typeof metadata?.favicon === 'string'
+    );
+  }, [metadata?.favicon, node.data.rootUrl]);
 
   return (
     // biome-ignore lint/nursery/noStaticElementInteractions: Using div with click handler for tree node interaction
@@ -283,6 +335,9 @@ const Node = memo(function Node({
         </div>
 
         <div className="flex items-center gap-x-1">
+          <LinkContentIndicator
+            contentType={cleanedHtml ? 'Cleaned HTML' : undefined}
+          />
           <LinkCountBadge count={count} />
           <StatusIndicator
             lastVisited={lastVisited}
