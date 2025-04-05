@@ -34,7 +34,7 @@ const SIDEBAR_KEYBOARD_SHORTCUT = '/';
 
 //* new constants for sidebar resizing
 const MIN_SIDEBAR_WIDTH = '12rem';
-const MAX_SIDEBAR_WIDTH = '30rem';
+const MAX_SIDEBAR_WIDTH = '50rem';
 
 type SidebarContext = {
   state: 'expanded' | 'collapsed';
