@@ -38,9 +38,11 @@ export type ArtifactSidebarItem = Omit<
 // };
 
 export interface UIArtifact {
+  status: 'streaming' | 'idle';
   title: string;
   contentId: string;
   kind: ArtifactKind;
-  content: string | null | JSONValue;
-  status: 'streaming' | 'idle';
+  content?: string | null | JSONValue;
+  markdown?: string | null;
+  cleanedHtml?: string | null;
 }

@@ -5,6 +5,7 @@ import type {
   MetaFiles,
   PageMetadata,
 } from '@llml-browser/types';
+import TurndownService from 'turndown';
 
 export interface BrowserArtifactMetadata {
   pageMetadata?: PageMetadata;
@@ -43,12 +44,20 @@ export const browserArtifact = new Artifact<'browser', BrowserArtifactMetadata>(
         const linkSuccessPostResponse =
           streamPart.content as LinkPostSuccessResponse;
 
-        const { cleanedHtml, metadata, metaFiles } = linkSuccessPostResponse;
+        const {
+          cleanedHtml: cleanedHtmlFromResponse,
+          metadata: metadataFromResponse,
+          metaFiles,
+          tree,
+        } = linkSuccessPostResponse;
+
+        const cleanedHtml = cleanedHtmlFromResponse || tree?.data?.cleanedHtml;
+        const metadata = metadataFromResponse || tree?.data?.metadata;
 
         if (cleanedHtml) {
           setArtifact((draftArtifact) => ({
             ...draftArtifact,
-            content: cleanedHtml,
+            cleanedHtml,
             status: 'idle',
           }));
         }
@@ -85,18 +94,36 @@ export const browserArtifact = new Artifact<'browser', BrowserArtifactMetadata>(
         });
       }
     },
-    content: ({ content, status, metadata }) => {
+    content: ({ content, status, metadata, cleanedHtml }) => {
+      let markdown: string | null = null;
+      let turndownService: TurndownService | null = null;
+
+      if (cleanedHtml) {
+        turndownService = new TurndownService({
+          headingStyle: 'atx',
+          codeBlockStyle: 'fenced',
+          bulletListMarker: '-',
+          emDelimiter: '_',
+          strongDelimiter: '**',
+          linkStyle: 'inlined',
+          preformattedCode: true,
+          fence: '```',
+        });
+        const turndownPluginGfm = require('turndown-plugin-gfm');
+        turndownService.use(turndownPluginGfm.gfm);
+        markdown = turndownService.turndown(cleanedHtml);
+      }
+
       return (
         <div className="overflow-y-auto">
-          <div className="my-4 border-t font-bold">Status: {status}</div>
-          <div className="my-4 font-bold">Content:</div>
-          <pre className="text-pretty">{JSON.stringify(content, null, 2)}</pre>
-          <div className="my-4 font-bold">Metadata:</div>
+          <pre className="text-pretty">{markdown}</pre>
+
           {metadata?.pageMetadata && (
             <pre className="text-pretty">
               {JSON.stringify(metadata.pageMetadata, null, 2)}
             </pre>
           )}
+
           {metadata?.metaFiles && (
             <pre className="text-pretty">
               {JSON.stringify(metadata.metaFiles, null, 2)}

@@ -389,7 +389,7 @@ const Node = memo(function Node({
     if (url && contentId && cleanedHtml) {
       setArtifact({
         contentId,
-        content: cleanedHtml,
+        cleanedHtml,
         kind: 'browser',
         title: url,
         status: 'idle',

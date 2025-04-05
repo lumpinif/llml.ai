@@ -144,6 +144,9 @@ export function ArtifactBrowser() {
             status={artifact.status}
             setMetadata={setMetadata}
             content={artifact.content}
+            cleanedHtml={artifact.cleanedHtml}
+            markdown={artifact.markdown}
+            title={artifact.title}
           />
         </div>
 

@@ -37,7 +37,9 @@ export type ArtifactToolbarItem = {
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
 interface ArtifactContent<M = any> {
   title?: string;
-  content: string | null | JSONValue;
+  content?: string | null | JSONValue;
+  markdown?: string | null;
+  cleanedHtml?: string | null;
   mode?: 'edit' | 'diff';
   isCurrentVersion?: boolean;
   currentVersionIndex?: number;
