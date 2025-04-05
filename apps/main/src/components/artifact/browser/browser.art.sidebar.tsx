@@ -1,4 +1,14 @@
-import { ChevronRight, File, Folder, FolderOpen } from 'lucide-react';
+import {
+  ChevronRight,
+  CopyMinus,
+  CopyPlus,
+  File,
+  Folder,
+  FolderOpen,
+  Home,
+  Search,
+  X,
+} from 'lucide-react';
 import * as React from 'react';
 import { memo, useCallback, useMemo, useState } from 'react';
 
@@ -7,12 +17,14 @@ import { useArtifactContent } from '@/hooks/use-artifact-content';
 import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
 import type { ArtifactSidebarItem } from '@/types/artifact/type';
 import { Badge } from '@llml/ui/components/ui/badge';
+import { Input } from '@llml/ui/components/ui/input';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
 import { cn } from '@llml/ui/lib/utils';
+import { useQueryState } from 'nuqs';
 import {
   type CursorProps,
   type NodeApi,
@@ -30,7 +42,6 @@ import {
   ArtifactsSidebarRail,
   ArtifactsSidebarTrigger,
 } from '../virtual-browser/artifacts-sidebar';
-
 /**
  * Browser sidebar component that displays the URL tree
  */
@@ -40,32 +51,103 @@ export function BrowserSidebar({
   const [tree, setTree] = useState<
     TreeApi<ArtifactSidebarItem> | null | undefined
   >(null);
+  const [nodeSearch, setNodeSearch] = useQueryState('browser-search', {
+    defaultValue: '',
+    throttleMs: 500, // Throttle URL updates to reduce performance impact
+  });
+  const [selectedNode, setSelectedNode] = useQueryState('browser-selected', {
+    defaultValue: '',
+    throttleMs: 500, // Throttle URL updates to reduce performance impact
+  });
+
+  const [isOpenAll, setIsOpenAll] = useState(false); // openByDefault:false
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
   const { artifactSidebar } = useArtifactSidebarContent();
+
+  const toggleAll = useCallback(() => {
+    if (!tree) return;
+    setIsOpenAll((prev) => !prev);
+    if (isOpenAll) {
+      tree.closeAll();
+    } else {
+      tree.openAll();
+    }
+  }, [tree, isOpenAll]);
 
   return (
     <ArtifactsSidebar {...props}>
       <ArtifactsSidebarContent className="bg-background">
         <ArtifactsSidebarGroup className="overflow-hidden px-0 pt-0">
-          <ArtifactsSidebarGroupLabel className="sticky top-0 z-50 flex h-12 items-center justify-between rounded-none border-b bg-background/50 pr-0 backdrop-blur-md">
+          <ArtifactsSidebarGroupLabel className="z-50 flex h-12 items-center justify-between rounded-none border-b bg-background/50 pr-0 backdrop-blur-md">
             <span className="select-none pl-2 font-medium text-xs">
               Browser
             </span>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <ArtifactsSidebarTrigger />
-              </TooltipTrigger>
-              <TooltipContent side="left">
-                <span>
-                  Close Browser Sidebar{' '}
-                  <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                    Ctrl + /
-                  </kbd>
-                </span>
-              </TooltipContent>
-            </Tooltip>
+            {/* Actions */}
+            <div className="flex items-center gap-x-3 pr-2">
+              <Tooltip delayDuration={200}>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => setIsSearchOpen((prev) => !prev)}
+                    className={cn(
+                      'font-medium text-xs transition-colors duration-200 ease-out hover:text-primary',
+                      isSearchOpen && 'text-primary',
+                    )}
+                  >
+                    <Search className="size-4" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="left">
+                  <span>Search links</span>
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip delayDuration={200}>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={toggleAll}
+                    className="font-medium text-xs transition-colors duration-200 ease-out hover:text-primary"
+                  >
+                    {isOpenAll ? (
+                      <CopyMinus className="size-4" />
+                    ) : (
+                      <CopyPlus className="size-4" />
+                    )}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  <span>{isOpenAll ? 'Collapse all' : 'Expand all'}</span>
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip delayDuration={200}>
+                <TooltipTrigger asChild>
+                  <ArtifactsSidebarTrigger className="size-fit" />
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  <span>
+                    Close Browser Sidebar{' '}
+                    <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                      Ctrl + /
+                    </kbd>
+                  </span>
+                </TooltipContent>
+              </Tooltip>
+            </div>
           </ArtifactsSidebarGroupLabel>
-          <ArtifactsSidebarGroupContent className="mb-2 h-[calc(100vh-5rem)] overflow-y-auto overflow-x-hidden pb-4">
-            <FillFlexParent className="overflow-hidden p-2">
+          {isSearchOpen && (
+            <div className="flex h-10 items-center justify-between border-b pl-1 text-muted-foreground">
+              <MemoizedSearchInput
+                value={nodeSearch}
+                onClear={() => setNodeSearch(null)}
+                onChange={(e) => setNodeSearch(e.target.value || null)}
+              />
+            </div>
+          )}
+          <ArtifactsSidebarGroupContent className="h-[calc(100vh-5rem)] overflow-hidden pt-1">
+            <FillFlexParent className="overflow-hidden px-2">
               {({ width, height }) => (
                 <ArtifactsSidebarMenu>
                   <Tree
@@ -80,8 +162,13 @@ export function BrowserSidebar({
                     childrenAccessor={'children'}
                     renderDragPreview={() => null}
                     rowClassName="rounded-md group/row"
+                    searchTerm={nodeSearch}
                     openByDefault={false}
                     disableDrag
+                    disableMultiSelection
+                    overscanCount={8}
+                    selection={selectedNode}
+                    onActivate={(node) => setSelectedNode(node.data?.url || '')}
                   >
                     {Node}
                   </Tree>
@@ -95,6 +182,49 @@ export function BrowserSidebar({
     </ArtifactsSidebar>
   );
 }
+
+// Memoized search input component to prevent unnecessary re-renders
+const MemoizedSearchInput = memo(function SearchInput({
+  value,
+  onChange,
+  onClear,
+}: {
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onClear: () => void;
+}) {
+  // Create a ref for the input element to focus it
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  // Focus the input when the component mounts
+  React.useEffect(() => {
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, []);
+
+  return (
+    <div className="group/search relative w-full">
+      <Input
+        ref={inputRef}
+        className="rounded-none border-none pr-8 outline-none focus-visible:ring-0"
+        placeholder="Search..."
+        value={value}
+        onChange={onChange}
+      />
+      {value && (
+        <button
+          type="button"
+          onClick={onClear}
+          className="-translate-y-1/2 group-hover/search:-translate-x-2 absolute top-1/2 right-0 translate-x-full text-muted-foreground transition-transform duration-200 ease-out hover:text-foreground"
+          aria-label="Clear search"
+        >
+          <X className="size-4" />
+        </button>
+      )}
+    </div>
+  );
+});
 
 // Memoized FolderArrow component to prevent unnecessary re-renders
 const MemoizedFolderArrow = memo(function FolderArrow({
@@ -316,6 +446,10 @@ const Node = memo(function Node({
     );
   }, [metadata?.favicon, node.data.rootUrl]);
 
+  const isRoot = useMemo(() => {
+    return node.data.rootUrl === node.data.url;
+  }, [node.data.rootUrl, node.data.url]);
+
   return (
     // biome-ignore lint/nursery/noStaticElementInteractions: Using div with click handler for tree node interaction
     <div
@@ -337,6 +471,8 @@ const Node = memo(function Node({
               src={metadata?.favicon}
               alt={name}
             />
+          ) : isRoot ? (
+            <Home className="size-4 shrink-0" />
           ) : node.isOpen ? (
             <FolderOpen className="size-4 shrink-0" />
           ) : (
@@ -344,7 +480,7 @@ const Node = memo(function Node({
           )}
 
           {node.isEditing ? (
-            <Input node={node} />
+            <NodeInput node={node} />
           ) : (
             <div className={nameClassName}>{name}</div>
           )}
@@ -364,7 +500,7 @@ const Node = memo(function Node({
   );
 });
 
-function Input({ node }: { node: NodeApi<ArtifactSidebarItem> }) {
+function NodeInput({ node }: { node: NodeApi<ArtifactSidebarItem> }) {
   return (
     <input
       autoFocus

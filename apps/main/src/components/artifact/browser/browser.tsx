@@ -58,7 +58,7 @@ export function ArtifactBrowser() {
       <BrowserSidebar />
       <div className="relative flex size-full flex-col overflow-hidden bg-background">
         {/* Browser header */}
-        <div className="flex items-center justify-between gap-x-2 border-b p-2">
+        <div className="flex h-12 items-center justify-between gap-x-2 border-b px-2">
           {/* Browser sidebar toggle */}
           <div className="flex items-center gap-x-2">
             {state === 'collapsed' && (
