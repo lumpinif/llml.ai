@@ -47,7 +47,7 @@ export const browserContentHandler = createContentHandler<'browser'>({
     }
 
     // Write the full response to browser sidebar
-    if (result.status === 'success' && result.tree) {
+    if (result.status === 'success') {
       dataStream.writeData({
         id,
         url,

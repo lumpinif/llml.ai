@@ -1,4 +1,4 @@
-import { ChevronRight, File, Folder } from 'lucide-react';
+import { ChevronRight, File, Folder, FolderOpen } from 'lucide-react';
 import * as React from 'react';
 import { memo, useCallback, useMemo, useState } from 'react';
 
@@ -79,7 +79,7 @@ export function BrowserSidebar({
                     ref={(t) => setTree(t)}
                     childrenAccessor={'children'}
                     renderDragPreview={() => null}
-                    rowClassName="rounded-md"
+                    rowClassName="rounded-md group/row"
                     openByDefault={false}
                     disableDrag
                   >
@@ -194,20 +194,20 @@ const LinkCountBadge = memo(function LinkCountBadge({
   );
 });
 
-const LinkContentIndicator = memo(function LinkContentIndicator({
-  contentType,
-}: { contentType: string | undefined }) {
-  if (!contentType) return null;
+const LinkPerformanceIndicator = memo(function LinkPerformanceIndicator({
+  duration,
+}: { duration: string | undefined }) {
+  if (!duration) return null;
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <Badge variant={'secondary'} className="px-1.5 text-muted-foreground">
-          {contentType}
+          {duration}
         </Badge>
       </TooltipTrigger>
-      <TooltipContent side="right">
-        <span>Content type</span>
+      <TooltipContent side="left">
+        <span>Time taken for the process</span>
       </TooltipContent>
     </Tooltip>
   );
@@ -231,6 +231,8 @@ const Node = memo(function Node({
     metadata,
     cleanedHtml,
     metaFiles,
+    duration,
+    description,
   } = node.data;
 
   // Function to check if a date is within the last 10 minutes
@@ -252,8 +254,6 @@ const Node = memo(function Node({
     const { url, contentId, cleanedHtml, metadata, metaFiles } = node.data;
     if (node.isLeaf) {
       node.select();
-    } else {
-      node.toggle();
     }
 
     if (url && contentId && cleanedHtml) {
@@ -271,6 +271,13 @@ const Node = memo(function Node({
       });
     }
   }, [node, setArtifact, setMetadata]);
+
+  // Memoize the double-click handler
+  const handleNodeDoubleClick = useCallback(() => {
+    if (!node.isLeaf) {
+      node.toggle();
+    }
+  }, [node]);
 
   // Memoize the class name calculation to avoid recalculating on every render
   const nodeClassName = useMemo(() => {
@@ -291,12 +298,14 @@ const Node = memo(function Node({
   // Memoize the inner div class name
   const innerDivClassName = useMemo(() => {
     return cn(
-      'flex w-full items-center justify-between',
+      'flex w-full items-center justify-between overflow-hidden',
       node.state.isLeaf && 'ml-3',
     );
   }, [node.state.isLeaf]);
 
-  //
+  const nameClassName = useMemo(() => {
+    return cn('text-nowrap', cleanedHtml && 'text-green-500');
+  }, [cleanedHtml]);
 
   // Determine if we should show a favicon
   const showFavicon = useMemo(() => {
@@ -314,6 +323,7 @@ const Node = memo(function Node({
       style={style}
       className={nodeClassName}
       onClick={handleNodeClick}
+      onDoubleClick={handleNodeDoubleClick}
     >
       <MemoizedFolderArrow node={node} className="shrink-0" />
 
@@ -327,17 +337,21 @@ const Node = memo(function Node({
               src={metadata?.favicon}
               alt={name}
             />
+          ) : node.isOpen ? (
+            <FolderOpen className="size-4 shrink-0" />
           ) : (
             <Folder className="size-4 shrink-0" />
           )}
 
-          {node.isEditing ? <Input node={node} /> : name}
+          {node.isEditing ? (
+            <Input node={node} />
+          ) : (
+            <div className={nameClassName}>{name}</div>
+          )}
         </div>
 
-        <div className="flex items-center gap-x-1">
-          <LinkContentIndicator
-            contentType={cleanedHtml ? 'Cleaned HTML' : undefined}
-          />
+        <div className="flex translate-x-[100%] items-center gap-x-1 transition-transform duration-200 ease-out group-hover/row:translate-x-0">
+          <LinkPerformanceIndicator duration={duration} />
           <LinkCountBadge count={count} />
           <StatusIndicator
             lastVisited={lastVisited}

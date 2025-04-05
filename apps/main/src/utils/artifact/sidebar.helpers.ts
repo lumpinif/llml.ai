@@ -58,6 +58,7 @@ export function extractNodeName(url: string, isRoot = false): string {
  * - Preserves the name property from LinksTree
  * - Adds count to the root node
  * - Replaces any existing tree with the same root URL or ID
+ * - Handles responses without a tree structure by creating a root node
  *
  * @param contentId - The content ID to append to each node
  * @param response - The LinkPostSuccessResponse from the API
@@ -69,9 +70,57 @@ export function processArtifactSidebar(
   response: LinkPostSuccessResponse,
   existingItems: ArtifactSidebarItem[],
 ): ArtifactSidebarItem[] {
-  // If there's no tree data, return the existing items
+  // Create a new array to avoid mutating the original
+  const updatedItems = [...existingItems];
+
+  // Handle responses without a tree structure
   if (!response.tree?.data) {
-    return existingItems;
+    // Extract the URL from the response if available
+    const rootUrl = response.rootUrl;
+
+    if (!rootUrl) {
+      // If there's no URL information, we can't create a meaningful sidebar item
+      return updatedItems;
+    }
+
+    // Create a root item from the response
+    const {
+      tree: _tree, // omit tree
+      status: _status, // omit status
+      ancestors: _ancestors, // omit ancestors
+      timestamp,
+      ...baseResponseProps
+    } = response;
+
+    // Create a root item that conforms to ArtifactSidebarItem type
+    const rootItem: ArtifactSidebarItem = {
+      ...baseResponseProps,
+      // Required by Omit<LinksTree, 'children' | 'url'>
+      lastUpdated: new Date(timestamp).toISOString(),
+      lastVisited: new Date(timestamp).toISOString(),
+      // Required by { id: string; url?: string } | { id?: string; url: string }
+      url: rootUrl,
+      // Additional properties
+      name: extractNodeName(rootUrl, true),
+      contentId,
+    };
+
+    // Check if there's an existing item with the same URL or ID
+    const existingIndex = updatedItems.findIndex(
+      (item) =>
+        (rootItem.url && item.url === rootItem.url) ||
+        (rootItem.id && item.id === rootItem.id),
+    );
+
+    if (existingIndex !== -1) {
+      // Replace the existing item
+      updatedItems[existingIndex] = rootItem;
+    } else {
+      // Add the new item
+      updatedItems.push(rootItem);
+    }
+
+    return updatedItems;
   }
 
   // Extract the tree data and count
@@ -146,9 +195,6 @@ export function processArtifactSidebar(
   if (typeof count === 'number') {
     rootItem.count = count;
   }
-
-  // Create a new array to avoid mutating the original
-  const updatedItems = [...existingItems];
 
   // Check if there's an existing item with the same root URL or ID
   const existingIndex = updatedItems.findIndex(

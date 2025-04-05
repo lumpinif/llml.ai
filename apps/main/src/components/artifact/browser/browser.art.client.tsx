@@ -67,25 +67,21 @@ export const browserArtifact = new Artifact<'browser', BrowserArtifactMetadata>(
             ? draftBrowserSidebar
             : [];
 
-          // Process the sidebar data if it exists
-          if (linkSuccessPostResponse.tree) {
-            // Extract the content ID from the stream part
-            const contentId = streamPart.id;
+          // Extract the content ID from the stream part
+          const contentId = streamPart.id;
 
-            // Use the processArtifactSidebar helper to process the data
-            // This will:
-            // 1. Convert the response to ArtifactSidebarItem format
-            // 2. Append contentId to each node in the tree
-            // 3. Preserve the name property from LinksTree
-            // 4. Add count to the root node
-            // 5. Replace any existing tree with the same root URL or ID
-            return processArtifactSidebar(
-              contentId,
-              linkSuccessPostResponse,
-              currentSidebar,
-            );
-          }
-          return currentSidebar;
+          // Use the processArtifactSidebar helper to process the data
+          // This will:
+          // 1. Convert the response to ArtifactSidebarItem format
+          // 2. Append contentId to each node in the tree
+          // 3. Preserve the name property from LinksTree
+          // 4. Add count to the root node
+          // 5. Replace any existing tree with the same root URL or ID
+          return processArtifactSidebar(
+            contentId,
+            linkSuccessPostResponse,
+            currentSidebar,
+          );
         });
       }
     },
