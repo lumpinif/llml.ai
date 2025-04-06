@@ -59,7 +59,16 @@ export function ArtifactBrowser() {
         });
       }
     }
-  }, [artifact.targetUrl, artifact.contentId, artifactDefinition, setMetadata]);
+  }, [
+    artifact.targetUrl,
+    artifact.contentId,
+    artifactDefinition,
+    setMetadata,
+    setArtifact,
+    artifact.rawHtml,
+    artifact.markdown,
+    artifact.cleanedHtml,
+  ]);
 
   const address = artifact.targetUrl || artifact.title;
 
