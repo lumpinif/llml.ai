@@ -17,7 +17,8 @@
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.43",
     "tailwind-scrollbar": "^3.1.0",
-    "tailwindcss": "^3.4.10"
+    "tailwindcss": "^3.4.10",
+    "@tailwindcss/typography": "^0.5.16"
   },
   "exports": {
     "./components/*": "./src/components/*.tsx",

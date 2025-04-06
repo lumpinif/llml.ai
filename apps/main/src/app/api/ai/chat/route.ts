@@ -102,11 +102,15 @@ export async function POST(req: Request) {
         maxSteps: supportsToolCalling ? 5 : 1,
         toolCallStreaming: true,
         experimental_activeTools: supportsToolCalling
-          ? ['LLMLBrowseTool', 'LLMLLinkTool', 'weather']
+          ? [
+              // 'LLMLBrowseTool',
+              'LLMLLinkTool',
+              'weather',
+            ]
           : [],
         tools: {
           weather,
-          LLMLBrowseTool: LLMLBrowseTool({ dataStream }),
+          // LLMLBrowseTool: LLMLBrowseTool({ dataStream }),
           LLMLLinkTool: LLMLLinkTool({ dataStream }),
         },
         experimental_generateMessageId: generateUUID,

@@ -18,6 +18,7 @@ type BrowserSidebarDelta = {
   id: string;
   url: string;
   content: LinkPostSuccessResponse;
+  markdown?: string;
 };
 
 // All other delta types

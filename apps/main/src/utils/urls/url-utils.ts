@@ -28,3 +28,26 @@ export function cleanUrl(url: string): string {
     return url;
   }
 }
+
+/**
+ * Checks if a URL points to a file with a common file extension
+ * @param url The URL to check
+ * @returns True if the URL points to a file with a common file extension, false otherwise
+ */
+export const isFileUrl = (url: string): boolean => {
+  // Check for common file extensions
+  const fileExtensions = [
+    '.txt',
+    '.pdf',
+    '.doc',
+    '.docx',
+    '.xls',
+    '.xlsx',
+    '.csv',
+    '.json',
+    '.xml',
+    '.md',
+  ];
+  const urlLower = url.toLowerCase();
+  return fileExtensions.some((ext) => urlLower.endsWith(ext));
+};

@@ -17,15 +17,21 @@ const linkToolSchema = linkOptionsSchema.extend({
 export const LLMLLinkTool = ({ dataStream }: LLMLLinkToolProps) =>
   tool({
     description:
-      'Use LLML Link tool to generate a site map from a URL. This tool analyzes websites and creates a structured map of links of a website. Features include:\n\n- Extract internal and external links from a website\n- Generate a hierarchical site map as exhaustive as possible\n- Retrieve metadata about the website (title, description, etc.)\n- Extract robots.txt and sitemap.xml content\n- Provide cleaned HTML content\n\nThe tool returns a comprehensive site map with links categorized as internal, external, and media (images, videos, documents). It also includes metadata about the site and can optionally include the cleaned HTML content. Use this tool to understand the structure of a website, find important pages, or analyze the relationships between different parts of a site. You need to provide the kind as `browser` for this tool. CleanedHtml option should be enabled as `true` as default in the request. If there is an error just kindly inform what the error is, if the url is unreachable or invalid please ask user to check the url again or provide a valid url. No need to return the list of links to user unless it is asked by user.',
+      'When you need to fetch information from a specific URL or extract all the links and pages, use this tool. The tool should be always used to provide artifact data or sidebar data for browser artifact. It returns a comprehensive site map with links categorized as internal, external, and media (images, videos, documents). It also includes metadata about the site and can optionally include the cleaned HTML content. Use this tool to understand the structure of a website, find important pages, or analyze the relationships between different parts of a site. You need to provide the kind as `browser` for this tool. RawHtml and CleanedHtml options should be enabled as `true` as default in the request. If there is an error just kindly inform what the error is, if the url is unreachable or invalid please ask user to check the url again or provide a valid url. No need to return the list of links to user unless it is asked explicitly by user.',
     parameters: linkToolSchema,
     execute: async ({ url, kind, ...options }) => {
       const validationResult = validateAndTransformUrl(url);
-      if (!validationResult.success) {
-        throw new Error(`Invalid URL: ${validationResult.error}`);
-      }
       const validUrl = validationResult.data as string;
       const id = generateUUID();
+
+      if (!validationResult.success) {
+        return {
+          id,
+          url,
+          kind,
+          content: `Invalid URL: ${validationResult.error}`,
+        };
+      }
 
       dataStream.writeData({
         type: 'kind',
@@ -48,7 +54,12 @@ export const LLMLLinkTool = ({ dataStream }: LLMLLinkToolProps) =>
       );
 
       if (!documentHandler) {
-        throw new Error(`No document handler found for kind: ${kind}`);
+        return {
+          id,
+          url,
+          kind,
+          content: `No document handler found for kind: ${kind}`,
+        };
       }
 
       const linkPostResponse = await documentHandler.onUpdateBrowserSidebar?.({

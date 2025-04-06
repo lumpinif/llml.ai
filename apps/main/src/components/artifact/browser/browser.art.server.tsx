@@ -1,3 +1,4 @@
+import { getMarkdown } from '@/actions/browser';
 import { tryCatch } from '@/utils/try-catch';
 import type { LinkPostResponse } from '@llml-browser/types';
 import type { JSONValue } from 'ai';
@@ -48,9 +49,27 @@ export const browserContentHandler = createContentHandler<'browser'>({
 
     // Write the full response to browser sidebar
     if (result.status === 'success') {
+      // convert rawHtml into markdown if there is one
+      if (result?.rawHtml) {
+        const readabilityMarkdown = await getMarkdown({
+          html: result.rawHtml,
+          url: result.targetUrl,
+        });
+
+        dataStream.writeData({
+          id,
+          url: result.targetUrl,
+          type: 'browser-sidebar',
+          content: result as unknown as JSONValue,
+          markdown: readabilityMarkdown,
+        });
+
+        return;
+      }
+
       dataStream.writeData({
         id,
-        url,
+        url: result.targetUrl,
         type: 'browser-sidebar',
         content: result as unknown as JSONValue,
       });

@@ -25,24 +25,23 @@ export type ArtifactSidebarItem = Omit<
     targetUrl?: string;
     count?: number;
     name?: string;
-    contentId?: string;
+    contentId: string;
     icon?: React.ComponentType | string;
     children?: ArtifactSidebarItem[];
     readOnly?: boolean;
+    markdown?: string;
   };
-
-// export type BrowserSidebarData = LinkPostSuccessResponse & {
-//   name?: string;
-//   contentId?: string;
-//   readOnly?: boolean;
-// };
 
 export interface UIArtifact {
   status: 'streaming' | 'idle';
-  title: string;
+  title?: string;
   contentId: string;
   kind: ArtifactKind;
+  targetUrl?: string;
+  rawHtml?: string | null;
   content?: string | null | JSONValue;
   markdown?: string | null;
   cleanedHtml?: string | null;
+  view?: 'preview' | 'markdown' | 'metadata' | 'raw';
+  isIframeAllowed?: boolean;
 }

@@ -63,12 +63,14 @@ export function extractNodeName(url: string, isRoot = false): string {
  * @param contentId - The content ID to append to each node
  * @param response - The LinkPostSuccessResponse from the API
  * @param existingItems - The existing list of sidebar items
+ * @param markdown - Optional markdown content to merge into the corresponding node
  * @returns The updated list of sidebar items
  */
 export function processArtifactSidebar(
   contentId: string,
   response: LinkPostSuccessResponse,
   existingItems: ArtifactSidebarItem[],
+  markdown?: { contentId: string; url: string; content: string },
 ): ArtifactSidebarItem[] {
   // Create a new array to avoid mutating the original
   const updatedItems = [...existingItems];
@@ -103,7 +105,17 @@ export function processArtifactSidebar(
       // Additional properties
       name: extractNodeName(rootUrl, true),
       contentId,
+      markdown: markdown?.content ?? undefined,
     };
+
+    // Check if there's markdown content to add and it matches this node
+    if (
+      markdown &&
+      markdown.contentId === contentId &&
+      markdown.url === rootUrl
+    ) {
+      rootItem.markdown = markdown.content;
+    }
 
     // Check if there's an existing item with the same URL or ID
     const existingIndex = updatedItems.findIndex(
@@ -148,6 +160,15 @@ export function processArtifactSidebar(
         contentId, // Add contentId to every node
       };
 
+      // Check if there's markdown content to add and it matches this node
+      if (
+        markdown &&
+        markdown.contentId === contentId &&
+        markdown.url === node.url
+      ) {
+        item.markdown = markdown.content;
+      }
+
       // Process children recursively if they exist
       if (node.children && node.children.length > 0) {
         const newPath = [...parentPath, node.name || ''];
@@ -178,6 +199,15 @@ export function processArtifactSidebar(
       cleanedHtml: node.cleanedHtml,
       contentId, // Add contentId to every node
     };
+
+    // Check if there's markdown content to add and it matches this node
+    if (
+      markdown &&
+      markdown.contentId === contentId &&
+      markdown.url === node.url
+    ) {
+      item.markdown = markdown.content;
+    }
 
     // Process children recursively if they exist
     if (node.children && node.children.length > 0) {

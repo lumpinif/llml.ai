@@ -10,9 +10,18 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
-import { ExternalLink, PanelLeftOpen, RefreshCwIcon, X } from 'lucide-react';
-import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import { cn } from '@llml/ui/lib/utils';
+import {
+  AppWindowMac,
+  Braces,
+  ExternalLink,
+  MessageSquareQuote,
+  PanelLeftOpen,
+  RefreshCwIcon,
+  TableOfContents,
+  X,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useArtifactVisibility } from '../artifact-state.context';
 import {
   ArtifactsSidebarTrigger,
@@ -22,11 +31,11 @@ import {
 import { BrowserSidebar } from './browser.art.sidebar';
 
 export function ArtifactBrowser() {
-  const pathname = usePathname();
-  const { artifact, metadata, setMetadata } = useArtifactContent();
+  const { artifact, metadata, setMetadata, setArtifact } = useArtifactContent();
   const { artifactSidebar } = useArtifactSidebarContent();
   const { toggleVisibility } = useArtifactVisibility();
   const { state } = useArtifactsSidebar();
+  const [debugMode, setDebugMode] = useState(false);
 
   const artifactDefinition = artifactDefinitions.find(
     (definition) => definition.kind === artifact.kind,
@@ -40,27 +49,40 @@ export function ArtifactBrowser() {
     if (artifact.contentId !== 'init') {
       if (artifactDefinition.initialize) {
         artifactDefinition.initialize({
+          targetUrl: artifact.targetUrl,
           documentId: artifact.contentId,
+          rawHtml: artifact.rawHtml,
+          markdown: artifact.markdown,
+          cleanedHtml: artifact.cleanedHtml,
           setMetadata,
+          setArtifact,
         });
       }
     }
-  }, [artifact.contentId, artifactDefinition, setMetadata]);
+  }, [artifact.targetUrl, artifact.contentId, artifactDefinition, setMetadata]);
 
-  // TODO: Consider a better way to show status data
-  // const browsePostResponse = browseResponses[activeUrl || ''];
+  const address = artifact.targetUrl || artifact.title;
 
-  // TODO: Consider just using activeUrl || ''
-  const url = '';
+  const rawHtml = metadata?.rawHtml || artifact.rawHtml;
+
+  const view = artifact.view;
+
+  const setView = (newView: 'preview' | 'markdown' | 'metadata' | 'raw') => {
+    setArtifact((currentArtifact) => ({
+      ...currentArtifact,
+      view: newView,
+    }));
+  };
 
   return (
     <div className="flex size-full">
       <BrowserSidebar />
+
       <div className="relative flex size-full flex-col overflow-hidden bg-background">
         {/* Browser header */}
-        <div className="flex h-12 items-center justify-between gap-x-2 border-b px-2">
+        <div className="flex h-12 items-center justify-between gap-x-1 border-b px-2">
           {/* Browser sidebar toggle */}
-          <div className="flex items-center gap-x-2">
+          <div className="flex items-center gap-x-1">
             {state === 'collapsed' && (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -76,6 +98,77 @@ export function ArtifactBrowser() {
                 </TooltipContent>
               </Tooltip>
             )}
+
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className={cn(
+                'h-7 rounded-sm',
+                view === 'preview' && 'bg-accent text-primary',
+              )}
+              onClick={() => setView('preview')}
+            >
+              <AppWindowMac className="size-4" /> Live View
+            </Button>
+
+            {artifact.markdown && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className={cn(
+                  'h-7 rounded-sm',
+                  view === 'markdown' && 'bg-accent text-primary',
+                )}
+                onClick={() => setView('markdown')}
+              >
+                <TableOfContents className="size-4" /> Markdown
+              </Button>
+            )}
+
+            {metadata?.pageMetadata && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className={cn(
+                  'h-7 rounded-sm',
+                  view === 'metadata' && 'bg-accent text-primary',
+                )}
+                onClick={() => setView('metadata')}
+              >
+                <Braces className="size-4" /> Metadata
+              </Button>
+            )}
+
+            {rawHtml && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className={cn(
+                  'h-7 rounded-sm',
+                  view === 'raw' && 'bg-accent text-primary',
+                )}
+                onClick={() => setView('raw')}
+              >
+                <MessageSquareQuote className="size-4" /> Raw Response
+              </Button>
+            )}
+
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className={cn(
+                'h-7 rounded-sm',
+                debugMode && 'bg-accent text-primary',
+              )}
+              onClick={() => setDebugMode((prev) => !prev)}
+            >
+              <Braces className="size-4" /> Debug
+            </Button>
           </div>
 
           {/* Browser collapse toggle */}
@@ -102,7 +195,7 @@ export function ArtifactBrowser() {
         </div>
 
         {/* Address bar */}
-        {url && (
+        {address && (
           <div className="flex items-center justify-between gap-x-2 border-b bg-background p-2">
             {/* Refetch button */}
             <Button variant="ghost" size="icon" className="group size-8">
@@ -112,13 +205,13 @@ export function ArtifactBrowser() {
             {/* URL input */}
             <Input
               readOnly
-              value={url}
+              value={address}
               className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 text-muted-foreground text-sm focus-visible:ring-0"
             />
 
             <Button variant="ghost" size="icon" className="size-8" asChild>
               <a
-                href={url}
+                href={address}
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Open in new tab"
@@ -130,24 +223,32 @@ export function ArtifactBrowser() {
         )}
 
         {/* Browser content */}
-        <div className="flex-1 overflow-y-auto p-4">
-          {/* <BrowserContent activeUrl={activeUrl} /> */}
-          <pre>Current pathname: {pathname}</pre>
-          {/* <pre className="text-pretty">
-            LinkNode: {JSON.stringify(artifact.content, null, 2)}
-          </pre> */}
-          {/* <pre className="text-pretty">
-            Sidebar: {JSON.stringify(artifactSidebar, null, 2)}
-          </pre> */}
-          <artifactDefinition.content
-            metadata={metadata}
-            status={artifact.status}
-            setMetadata={setMetadata}
-            content={artifact.content}
-            cleanedHtml={artifact.cleanedHtml}
-            markdown={artifact.markdown}
-            title={artifact.title}
-          />
+        <div className="flex-1 overflow-y-auto">
+          {!debugMode && (
+            <artifactDefinition.content
+              targetUrl={address}
+              metadata={metadata}
+              setMetadata={setMetadata}
+              {...artifact}
+            />
+          )}
+
+          {debugMode && (
+            <div className="container mx-auto flex flex-col flex-wrap text-wrap">
+              <div className="m-6 border-b font-medium text-lg">
+                Artifact Data
+              </div>
+              <pre className="">{JSON.stringify(artifact, null, 2)}</pre>
+              <div className="m-6 border-b font-medium text-lg">
+                Artifact Metadata
+              </div>
+              <pre className="">{JSON.stringify(metadata, null, 2)}</pre>
+              <div className="m-6 border-b font-medium text-lg">
+                Artifact Sidebar Data
+              </div>
+              <pre className="">{JSON.stringify(artifactSidebar, null, 2)}</pre>
+            </div>
+          )}
         </div>
 
         {/* Status bar */}

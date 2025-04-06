@@ -7,8 +7,6 @@ import useSWR from 'swr';
 export const initialArtifactData: UIArtifact = {
   contentId: 'init',
   content: null,
-  cleanedHtml: null,
-  markdown: null,
   kind: 'browser',
   title: '',
   status: 'idle',

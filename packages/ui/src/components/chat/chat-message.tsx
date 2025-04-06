@@ -1,9 +1,9 @@
-import { MarkdownContent } from '@llml/ui/components/chat/markdown-content';
 import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import { type VariantProps, cva } from 'class-variance-authority';
 import { SparklesIcon, UserIcon } from 'lucide-react';
 import React, { type ReactNode, memo } from 'react';
+import { Markdown } from './markdown';
 import { ReasoningMessage } from './reasoning-message';
 
 export const chatMessageVariants = cva('group/message flex gap-4 w-full', {
@@ -221,6 +221,9 @@ const ChatMessageContent = memo(
 
       if (emptyContent) return children;
 
+      const markdownClassNames =
+        'prose dark:prose-invert relative min-w-full whitespace-normal break-words rounded-lg bg-transparent p-0 text-foreground';
+
       return (
         <>
           <div
@@ -235,13 +238,13 @@ const ChatMessageContent = memo(
             )}
             {children}
             {content.length > 0 && messageRole !== 'user' ? (
-              <MarkdownContent id={id} content={content} />
+              <Markdown className={markdownClassNames}>{content}</Markdown>
             ) : messageRole === 'user' ? (
               <div id={id} className="text-balance 4xl:text-lg text-base">
                 {content}
               </div>
             ) : (
-              <MarkdownContent id={id} content={content} />
+              <Markdown className={markdownClassNames}>{content}</Markdown>
             )}
           </div>
         </>

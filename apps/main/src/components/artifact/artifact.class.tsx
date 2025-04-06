@@ -38,10 +38,14 @@ export type ArtifactToolbarItem = {
 interface ArtifactContent<M = any> {
   title?: string;
   content?: string | null | JSONValue;
+  targetUrl?: string;
+  rawHtml?: string | null;
   markdown?: string | null;
   cleanedHtml?: string | null;
   mode?: 'edit' | 'diff';
   isCurrentVersion?: boolean;
+  view?: 'preview' | 'markdown' | 'metadata' | 'raw';
+  isIframeAllowed?: boolean;
   currentVersionIndex?: number;
   status: 'streaming' | 'idle';
   // suggestions: Array<Suggestion>;
@@ -57,6 +61,11 @@ interface ArtifactContent<M = any> {
 interface InitializeParameters<M = any> {
   documentId: string;
   setMetadata: Dispatch<SetStateAction<M>>;
+  setArtifact: Dispatch<SetStateAction<UIArtifact>>;
+  targetUrl?: string;
+  rawHtml?: string | null;
+  markdown?: string | null;
+  cleanedHtml?: string | null;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>

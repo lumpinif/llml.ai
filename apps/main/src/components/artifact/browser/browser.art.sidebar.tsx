@@ -105,6 +105,7 @@ export function BrowserSidebar({
 
               <Tooltip delayDuration={200}>
                 <TooltipTrigger asChild>
+                  {/* TODO: SYNC STATE OF TREE WITH THE TOGGLE ALL */}
                   <button
                     type="button"
                     onClick={toggleAll}
@@ -168,6 +169,7 @@ export function BrowserSidebar({
                     disableMultiSelection
                     overscanCount={8}
                     selection={selectedNode}
+                    onClick={() => setIsSearchOpen(false)}
                     onActivate={(node) => setSelectedNode(node.data?.url || '')}
                   >
                     {Node}
@@ -381,25 +383,37 @@ const Node = memo(function Node({
 
   // Memoize the node click handler
   const handleNodeClick = useCallback(() => {
-    const { url, contentId, cleanedHtml, metadata, metaFiles } = node.data;
-    if (node.isLeaf) {
-      node.select();
-    }
+    if (node.isSelected) return;
+    node.select();
 
-    if (url && contentId && cleanedHtml) {
-      setArtifact({
-        contentId,
-        cleanedHtml,
-        kind: 'browser',
-        title: url,
-        status: 'idle',
-      });
+    const {
+      url,
+      contentId,
+      cleanedHtml,
+      metadata,
+      metaFiles,
+      name,
+      rawHtml,
+      markdown,
+    } = node.data;
 
-      setMetadata({
-        pageMetadata: metadata,
-        metaFiles,
-      });
-    }
+    //TODO: HANDLE VIEW STATE
+    setArtifact((currentArtifact) => ({
+      ...currentArtifact,
+      markdown,
+      cleanedHtml,
+      rawHtml,
+      targetUrl: url,
+      title: name || url,
+      kind: 'browser',
+      status: 'idle',
+      contentId,
+    }));
+
+    setMetadata({
+      pageMetadata: metadata,
+      metaFiles,
+    });
   }, [node, setArtifact, setMetadata]);
 
   // Memoize the double-click handler
