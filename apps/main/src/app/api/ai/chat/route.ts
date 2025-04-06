@@ -2,7 +2,6 @@ import { generateTitleFromUserMessage } from '@/actions/ai';
 import { generateUUID } from '@/lib/ai/id-generator';
 import { customModel, isToolCallSupported, models } from '@/lib/ai/models';
 import { systemPrompt } from '@/lib/ai/prompts';
-import { LLMLBrowseTool } from '@/lib/ai/tools/llml-browse';
 import { LLMLLinkTool } from '@/lib/ai/tools/llml-link';
 import { weather } from '@/lib/ai/tools/weather';
 

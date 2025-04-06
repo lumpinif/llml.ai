@@ -500,7 +500,7 @@ const Node = memo(function Node({
           )}
         </div>
 
-        <div className="flex translate-x-[100%] items-center gap-x-1 transition-transform duration-200 ease-out group-hover/row:translate-x-0">
+        <div className="flex translate-x-full items-center gap-x-1 transition-transform duration-200 ease-out group-hover/row:translate-x-0">
           <LinkPerformanceIndicator duration={duration} />
           <LinkCountBadge count={count} />
           <StatusIndicator
