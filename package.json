@@ -7,7 +7,7 @@
     "@turbo/gen": "^2.4.4",
     "stripe": "^17.7.0",
     "supabase": "^2.15.8",
-    "turbo": "^2.4.4",
+    "turbo": "^2.5.0",
     "typescript": "^5.8.2"
   },
   "packageManager": "bun@1.1.26",
