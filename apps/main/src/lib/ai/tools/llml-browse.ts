@@ -1,19 +1,24 @@
-import {
-  type BrowsePostResponse,
-  browsePostSchema,
-} from '@/types/browse/types';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
-
+import {
+  BrowseOptionsSchema,
+  type BrowsePostResponse,
+} from '@llml-browser/types';
 import { type DataStreamWriter, tool } from 'ai';
+import { z } from 'zod';
 
-type LLMLCrawlToolProps = {
+type LLMLBrowseToolProps = {
   dataStream: DataStreamWriter;
 };
 
-export const LLMLBrowseTool = ({ dataStream }: LLMLCrawlToolProps) =>
+const browsePostSchema = z.object({
+  urls: z.array(z.string()).min(1).max(8),
+  ...BrowseOptionsSchema.shape,
+});
+
+export const LLMLBrowseTool = ({ dataStream }: LLMLBrowseToolProps) =>
   tool({
     description:
-      'Use LLML Browsing tool to extract web content from URLs in AI-friendly formats. This tool leverages the most advanced browser automation tools to intelligently crawl websites and transform their content. Features include:\n\n- Process up to 8 URLs in a single request with parallel processing\n- Returns content in multiple formats (markdown, HTML, metadata, links)\n- Handles validation and reports which URLs failed and why\n- Optimizes browser sessions for performance\n\nSuccessful responses include LLM-friendly markdown content by default, along with metadata like title, description, and favicon. Failed responses include detailed error information. Use this tool to retrieve accurate, formatted web content to answer user questions about websites, documentation, or online resources.',
+      'Use LLML Browsing tool to extract web content from URLs in AI-friendly formats. This tool leverages the most advanced browser automation tools to intelligently crawl websites and transform their content. Features include:\r\n\r\n- Process up to 8 URLs in a single request with parallel processing\r\n- Returns content in multiple formats (markdown, HTML, metadata, links)\r\n- Handles validation and reports which URLs failed and why\r\n- Optimizes browser sessions for performance\r\n\r\nSuccessful responses include LLM-friendly markdown content by default, along with metadata like title, description, and favicon. Failed responses include detailed error information. Use this tool to retrieve accurate, formatted web content to answer user questions about websites, documentation, or online resources.',
     parameters: browsePostSchema,
     execute: async ({ urls, ...options }) => {
       // const useLLML = process.env.LLML_API_KEY;
@@ -79,10 +84,11 @@ export const LLMLBrowseTool = ({ dataStream }: LLMLCrawlToolProps) =>
           throw new Error(`Browse request failed: ${response.statusText}`);
         }
 
+        //TODO: UPDATE BROWSE RESPONSE TYPES
         const result = (await response.json()) as BrowsePostResponse;
-        const successfulResults = result.successful;
-        const failedResults = result.failed;
-        const requestDuration = result.requestDuration;
+        // const successfulResults = result.successful;
+        // const failedResults = result.failed;
+        // const requestDuration = result.requestDuration;
 
         // ?? CHECK IF WE NEED THIS
         // if (!result.successful) {

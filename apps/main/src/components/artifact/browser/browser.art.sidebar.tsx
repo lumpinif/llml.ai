@@ -15,7 +15,7 @@ import { memo, useCallback, useMemo, useState } from 'react';
 import { FillFlexParent } from '@/components/artifact/browser/fill-flex-parent';
 import { useArtifactContent } from '@/hooks/use-artifact-content';
 import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
-import type { PageMetadata } from '@/types/metadata-service/types';
+import type { PageMetadata } from '@llml-browser/types';
 import type { LinksTreeDB } from '@llml/supabase/types';
 // import type { ArtifactSidebarItem } from '@/types/artifact/type';
 import { Badge } from '@llml/ui/components/ui/badge';
@@ -317,11 +317,16 @@ const LinksPerformanceIndicator = memo(
   }) {
     if (!executionTime) return null;
 
-    // Extract the numeric value from the duration string (e.g., "604.00ms" -> 604)
-    // Need to preserve decimal points in the parsing
-    // First, remove any non-numeric characters except the decimal point
+    // Extract the numeric value from the duration string
     const cleanedDuration = executionTime.replace(/[^0-9.]/g, '');
-    const durationMs = Number.parseFloat(cleanedDuration);
+    const durationValue = Number.parseFloat(cleanedDuration);
+
+    // Determine if the time is in seconds or milliseconds
+    // Use regex to check for 's' that's not part of 'ms'
+    const isSeconds = /\d+(\.\d+)?s(?![\w])/.test(executionTime);
+
+    // Convert to milliseconds for consistent comparison
+    const durationMs = isSeconds ? durationValue * 1000 : durationValue;
 
     // Determine color based on performance thresholds
     const getColorClass = () => {
@@ -424,7 +429,6 @@ const Node = memo(function Node({
     if (node.isSelected) return;
     node.select();
 
-    //TODO: HANDLE VIEW STATE
     setArtifact((currentArtifact) => ({
       ...currentArtifact,
       view,
@@ -439,7 +443,17 @@ const Node = memo(function Node({
       extractedLinks,
       skippedUrls,
     });
-  }, [node, setArtifact, setMetadata, metadata, name, url, view]);
+  }, [
+    node,
+    setArtifact,
+    setMetadata,
+    metadata,
+    name,
+    url,
+    view,
+    extractedLinks,
+    skippedUrls,
+  ]);
 
   // Memoize the double-click handler
   const handleNodeDoubleClick = useCallback(() => {

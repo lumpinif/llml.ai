@@ -11,8 +11,6 @@ import type { UIMessage } from 'ai';
 import equal from 'fast-deep-equal';
 import { memo } from 'react';
 
-import type { BrowsePostResponse } from '@/types/browse/types';
-import type { MapPostResponse } from '@/types/map/types';
 import { Loader } from '@llml/ui/components/chat/loader';
 import type { ComponentPropsWithoutRef } from 'react';
 import { MessageActions } from './message-actions';
@@ -73,38 +71,20 @@ export const PureMessagesArea = ({
                       ) {
                         if (!part.toolInvocation?.result) return null;
 
-                        // Handle LLMLBrowseTool responses
-                        if (part.toolInvocation.toolName === 'LLMLBrowseTool') {
-                          const result = part.toolInvocation
-                            .result as BrowsePostResponse;
-                          if (!result) return null;
-
-                          return (
-                            <div
-                              key={part.toolInvocation.toolCallId}
-                              className="my-2 space-y-2"
-                            >
-                              {/* <BrowseResponse response={result} /> */}
-                              Browse response result
-                            </div>
-                          );
-                        }
-
                         // Handle LLMLMapTool responses
-                        if (part.toolInvocation.toolName === 'LLMLMapTool') {
-                          const result = part.toolInvocation
-                            .result as MapPostResponse;
+                        if (part.toolInvocation.toolName === 'LLMLLinksTool') {
+                          const result = part.toolInvocation.result;
                           if (!result) return null;
 
-                          return (
-                            <div
-                              key={part.toolInvocation.toolCallId}
-                              className="my-2"
-                            >
-                              {/* <MapResponse response={result} /> */}
-                              Map response result : {JSON.stringify(result)}
-                            </div>
-                          );
+                          // return (
+                          //   <div
+                          //     key={part.toolInvocation.toolCallId}
+                          //     className="my-2"
+                          //   >
+                          //     {/* <MapResponse response={result} /> */}
+                          //     Links response result : {JSON.stringify(result)}
+                          //   </div>
+                          // );
                         }
                       }
                       return null;
