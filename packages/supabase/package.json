@@ -2,12 +2,14 @@
   "name": "@llml/supabase",
   "version": "0.1.0",
   "dependencies": {
+    "@llml-browser/types": "^0.5.1",
     "@llml/logger": "workspace:*",
     "@llml/utils": "workspace:*",
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.48.1",
     "react": "19.0.0",
     "server-only": "^0.0.1",
+    "supabase": "^2.20.5",
     "supabase-to-zod": "^1.0.7"
   },
   "exports": {

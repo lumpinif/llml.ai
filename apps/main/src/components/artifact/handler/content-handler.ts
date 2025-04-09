@@ -1,24 +1,26 @@
 import type { ArtifactKind } from '@/types/artifact/type';
-import type { LinkOptions, LinkPostResponse } from '@llml-browser/types';
+import type { LinksOptions, LinksPostResponse } from '@llml-browser/types';
+import type { User } from '@llml/supabase/types';
 import type { DataStreamWriter, JSONValue } from 'ai';
 import { browserContentHandler } from '../browser/browser.art.server';
+
+//TODO: UPDATE @llml-browser/types
+//TODO: REIMPLEMENT THE DATA PERSISTANCE WITH NEW TYPES FROM @llml-browser/types
 
 export interface CreateContentCallbackProps {
   id: string;
   url?: string;
   title?: string;
-  toolOptions?: LinkOptions | Record<string, unknown>;
+  toolOptions?: LinksOptions | Record<string, unknown>;
   dataStream: DataStreamWriter;
-  // session: Session;
 }
 
 export interface UpdateContentCallbackProps {
   id: string;
   url?: string;
   title?: string;
-  toolOptions?: LinkOptions | Record<string, unknown>;
+  toolOptions?: LinksOptions | Record<string, unknown>;
   dataStream: DataStreamWriter;
-  // session: Session;
 }
 
 export interface UpdateBrowserSidebarCallbackProps {
@@ -26,15 +28,16 @@ export interface UpdateBrowserSidebarCallbackProps {
   url: string;
   title?: string;
   dataStream: DataStreamWriter;
-  toolOptions?: LinkOptions | Record<string, unknown>;
-  // session: Session;
+  toolOptions?: LinksOptions | Record<string, unknown>;
+  user?: User | null;
+  chatId?: string;
 }
 
 export type ContentHandler<T = ArtifactKind> = {
   kind: T;
   onUpdateBrowserSidebar?: (
     args: UpdateBrowserSidebarCallbackProps,
-  ) => Promise<LinkPostResponse | undefined>;
+  ) => Promise<LinksPostResponse | undefined>;
   onCreateContent?: (
     args: CreateContentCallbackProps,
   ) => Promise<string | JSONValue | undefined>;
@@ -47,7 +50,7 @@ export interface createContentHandlerProps<T extends ArtifactKind>
   extends ContentHandler<T> {
   onUpdateBrowserSidebar?: (
     args: UpdateBrowserSidebarCallbackProps,
-  ) => Promise<LinkPostResponse | undefined>;
+  ) => Promise<LinksPostResponse | undefined>;
   onCreateContent?: (
     params: CreateContentCallbackProps,
   ) => Promise<string | JSONValue | undefined>;
@@ -68,24 +71,13 @@ export function createContentHandler<T extends ArtifactKind>(
         title: args.title,
         dataStream: args.dataStream,
         toolOptions: args.toolOptions,
-        // session: args.session,
+        user: args.user,
+        chatId: args.chatId,
       });
 
-      if (result?.tree) {
-        //save tree to user db
-      }
+      // TODO: CREATE TABLE FOR STORING CONTENT TOO, E.G., markdown, metadata,...
 
       return result;
-
-      // if (args.session?.user?.id) {
-      //   await saveDocument({
-      //     id: args.id,
-      //     title: args.title,
-      //     content: draftContent,
-      //     kind: config.kind,
-      //     userId: args.session.user.id,
-      //   });
-      // }
     },
     // onCreateContent: async (args: CreateContentCallbackProps) => {
     //   const draftContent = await config.onCreateContent?.({
@@ -94,18 +86,7 @@ export function createContentHandler<T extends ArtifactKind>(
     //     title: args.title,
     //     dataStream: args.dataStream,
     //     toolOptions: args.toolOptions,
-    //     // session: args.session,
     //   });
-
-    //   // if (args.session?.user?.id) {
-    //   //   await saveDocument({
-    //   //     id: args.id,
-    //   //     title: args.title,
-    //   //     content: draftContent,
-    //   //     kind: config.kind,
-    //   //     userId: args.session.user.id,
-    //   //   });
-    //   // }
 
     //   return draftContent;
     // },
@@ -116,18 +97,7 @@ export function createContentHandler<T extends ArtifactKind>(
     //     title: args.title,
     //     dataStream: args.dataStream,
     //     toolOptions: args.toolOptions,
-    //     // session: args.session,
     //   });
-
-    //   // if (args.session?.user?.id) {
-    //   //   await saveDocument({
-    //   //     id: args.document.id,
-    //   //     title: args.document.title,
-    //   //     content: draftContent,
-    //   //     kind: config.kind,
-    //   //     userId: args.session.user.id,
-    //   //   });
-    //   // }
 
     //   return draftContent;
     // },

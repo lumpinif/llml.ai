@@ -2,10 +2,10 @@ import {
   ChevronRight,
   CopyMinus,
   CopyPlus,
-  File,
   Folder,
   FolderOpen,
   Home,
+  Link,
   Search,
   X,
 } from 'lucide-react';
@@ -15,7 +15,9 @@ import { memo, useCallback, useMemo, useState } from 'react';
 import { FillFlexParent } from '@/components/artifact/browser/fill-flex-parent';
 import { useArtifactContent } from '@/hooks/use-artifact-content';
 import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
-import type { ArtifactSidebarItem } from '@/types/artifact/type';
+import type { PageMetadata } from '@/types/metadata-service/types';
+import type { LinksTreeDB } from '@llml/supabase/types';
+// import type { ArtifactSidebarItem } from '@/types/artifact/type';
 import { Badge } from '@llml/ui/components/ui/badge';
 import { Input } from '@llml/ui/components/ui/input';
 import {
@@ -48,9 +50,9 @@ import {
 export function BrowserSidebar({
   ...props
 }: React.ComponentProps<typeof ArtifactsSidebar>) {
-  const [tree, setTree] = useState<
-    TreeApi<ArtifactSidebarItem> | null | undefined
-  >(null);
+  const [tree, setTree] = useState<TreeApi<LinksTreeDB> | null | undefined>(
+    null,
+  );
   const [nodeSearch, setNodeSearch] = useQueryState('browser-search', {
     defaultValue: '',
     throttleMs: 500, // Throttle URL updates to reduce performance impact
@@ -232,7 +234,7 @@ const MemoizedSearchInput = memo(function SearchInput({
 const MemoizedFolderArrow = memo(function FolderArrow({
   node,
   className,
-}: { node: NodeApi<ArtifactSidebarItem>; className?: string }) {
+}: { node: NodeApi<LinksTreeDB>; className?: string }) {
   const handleToggle = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -306,11 +308,62 @@ const StatusIndicator = memo(function StatusIndicator({
   return null;
 });
 
-// Memoized LinkCountBadge component
-const LinkCountBadge = memo(function LinkCountBadge({
+// Memoized LinksPerformanceIndicator component
+const LinksPerformanceIndicator = memo(
+  function LinksPerformanceIndicator({
+    executionTime,
+  }: {
+    executionTime: string | null | undefined;
+  }) {
+    if (!executionTime) return null;
+
+    // Extract the numeric value from the duration string (e.g., "604.00ms" -> 604)
+    // Need to preserve decimal points in the parsing
+    // First, remove any non-numeric characters except the decimal point
+    const cleanedDuration = executionTime.replace(/[^0-9.]/g, '');
+    const durationMs = Number.parseFloat(cleanedDuration);
+
+    // Determine color based on performance thresholds
+    const getColorClass = () => {
+      if (durationMs < 2000) return 'text-green-500'; // Fast
+      if (durationMs < 8000) return 'text-yellow-500'; // Medium
+      return 'text-red-500'; // Slow
+    };
+
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Badge
+            variant={'secondary'}
+            className="flex items-center px-1.5 text-muted-foreground"
+          >
+            <span className={cn('text-xs', getColorClass())}>
+              {executionTime}
+            </span>
+          </Badge>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">
+          <p>Execution time: {executionTime}</p>
+        </TooltipContent>
+      </Tooltip>
+    );
+  },
+  // Custom equality function that recalculates when duration changes
+  (prevProps, nextProps) => {
+    // If both are null/undefined, they're equal
+    if (!prevProps.executionTime && !nextProps.executionTime) return true;
+    // If only one is null/undefined, they're not equal
+    if (!prevProps.executionTime || !nextProps.executionTime) return false;
+    // Compare the actual values
+    return prevProps.executionTime === nextProps.executionTime;
+  },
+);
+
+// Memoized LinksCountBadge component
+const LinksCountBadge = memo(function LinksCountBadge({
   count,
-}: { count: number | undefined }) {
-  if (!count) return null;
+}: { count?: number | null }) {
+  if (!count || count < 2) return null;
 
   return (
     <Tooltip>
@@ -319,27 +372,8 @@ const LinkCountBadge = memo(function LinkCountBadge({
           {count}
         </Badge>
       </TooltipTrigger>
-      <TooltipContent side="right">
+      <TooltipContent side="bottom">
         <span>{count} Links found</span>
-      </TooltipContent>
-    </Tooltip>
-  );
-});
-
-const LinkPerformanceIndicator = memo(function LinkPerformanceIndicator({
-  duration,
-}: { duration: string | undefined }) {
-  if (!duration) return null;
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Badge variant={'secondary'} className="px-1.5 text-muted-foreground">
-          {duration}
-        </Badge>
-      </TooltipTrigger>
-      <TooltipContent side="left">
-        <span>Time taken for the process</span>
       </TooltipContent>
     </Tooltip>
   );
@@ -350,22 +384,26 @@ const Node = memo(function Node({
   node,
   style,
   dragHandle,
-  tree,
-}: NodeRendererProps<ArtifactSidebarItem>) {
+}: NodeRendererProps<LinksTreeDB>) {
   const { setArtifact, setMetadata } = useArtifactContent();
 
   // Extract node data properties to avoid deep object access in render
   const {
-    lastVisited,
-    lastUpdated,
-    count,
+    url,
     name,
-    metadata,
-    cleanedHtml,
-    metaFiles,
-    duration,
-    description,
+    view,
+    rootUrl,
+    totalUrls,
+    lastUpdated,
+    lastVisited,
+    executionTime,
+    metadata: metadataJson,
+    // created_at,
+    skippedUrls,
+    extractedLinks,
   } = node.data;
+
+  const metadata = metadataJson as PageMetadata;
 
   // Function to check if a date is within the last 10 minutes
   const isWithinLastTenMinutes = useCallback(
@@ -386,35 +424,22 @@ const Node = memo(function Node({
     if (node.isSelected) return;
     node.select();
 
-    const {
-      url,
-      contentId,
-      cleanedHtml,
-      metadata,
-      metaFiles,
-      name,
-      rawHtml,
-      markdown,
-    } = node.data;
-
     //TODO: HANDLE VIEW STATE
     setArtifact((currentArtifact) => ({
       ...currentArtifact,
-      markdown,
-      cleanedHtml,
-      rawHtml,
+      view,
       targetUrl: url,
-      title: name || url,
       kind: 'browser',
+      title: name || url,
       status: 'idle',
-      contentId,
     }));
 
     setMetadata({
       pageMetadata: metadata,
-      metaFiles,
+      extractedLinks,
+      skippedUrls,
     });
-  }, [node, setArtifact, setMetadata]);
+  }, [node, setArtifact, setMetadata, metadata, name, url, view]);
 
   // Memoize the double-click handler
   const handleNodeDoubleClick = useCallback(() => {
@@ -448,21 +473,17 @@ const Node = memo(function Node({
   }, [node.state.isLeaf]);
 
   const nameClassName = useMemo(() => {
-    return cn('text-nowrap', cleanedHtml && 'text-green-500');
-  }, [cleanedHtml]);
+    return cn('text-nowrap', metadata && 'text-green-500');
+  }, [metadata]);
+
+  const isRoot = useMemo(() => {
+    return rootUrl && rootUrl === url;
+  }, [rootUrl, url]);
 
   // Determine if we should show a favicon
   const showFavicon = useMemo(() => {
-    return (
-      node.data.rootUrl &&
-      metadata?.favicon &&
-      typeof metadata?.favicon === 'string'
-    );
-  }, [metadata?.favicon, node.data.rootUrl]);
-
-  const isRoot = useMemo(() => {
-    return node.data.rootUrl === node.data.url;
-  }, [node.data.rootUrl, node.data.url]);
+    return isRoot && metadata?.favicon && typeof metadata?.favicon === 'string';
+  }, [metadata?.favicon, isRoot]);
 
   return (
     // biome-ignore lint/nursery/noStaticElementInteractions: Using div with click handler for tree node interaction
@@ -477,16 +498,16 @@ const Node = memo(function Node({
 
       <div className={innerDivClassName}>
         <div className="flex items-center gap-x-1">
-          {node.isLeaf ? (
-            <File className="size-4 shrink-0" />
-          ) : showFavicon ? (
+          {showFavicon ? (
             <img
               className="size-4 shrink-0"
               src={metadata?.favicon}
-              alt={name}
+              alt={name || ''}
             />
           ) : isRoot ? (
             <Home className="size-4 shrink-0" />
+          ) : node.isLeaf ? (
+            <Link className="size-4 shrink-0" />
           ) : node.isOpen ? (
             <FolderOpen className="size-4 shrink-0" />
           ) : (
@@ -501,8 +522,8 @@ const Node = memo(function Node({
         </div>
 
         <div className="flex translate-x-full items-center gap-x-1 transition-transform duration-200 ease-out group-hover/row:translate-x-0">
-          <LinkPerformanceIndicator duration={duration} />
-          <LinkCountBadge count={count} />
+          <LinksCountBadge count={totalUrls} />
+          <LinksPerformanceIndicator executionTime={executionTime} />
           <StatusIndicator
             lastVisited={lastVisited}
             lastUpdated={lastUpdated}
@@ -514,12 +535,12 @@ const Node = memo(function Node({
   );
 });
 
-function NodeInput({ node }: { node: NodeApi<ArtifactSidebarItem> }) {
+function NodeInput({ node }: { node: NodeApi<LinksTreeDB> }) {
   return (
     <input
       autoFocus
       type="text"
-      defaultValue={node.data.name}
+      defaultValue={node.data.name || ''}
       onFocus={(e) => e.currentTarget.select()}
       onBlur={() => node.reset()}
       onKeyDown={(e) => {

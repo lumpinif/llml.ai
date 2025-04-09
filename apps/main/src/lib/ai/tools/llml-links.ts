@@ -1,25 +1,31 @@
 import { contentHandlersByArtifactKind } from '@/components/artifact/handler/content-handler';
 import { artifactKinds } from '@/types/artifact/type';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
-import { type LinksTree, linkOptionsSchema } from '@llml-browser/types';
+import { type LinksTree, linksOptionsSchema } from '@llml-browser/types';
+import { getUserCached } from '@llml/supabase/queries';
 import { type DataStreamWriter, tool } from 'ai';
 import { z } from 'zod';
 import { generateUUID } from '../id-generator';
 
-type LLMLLinkToolProps = {
+type LLMLLinksToolProps = {
+  chatId: string;
   dataStream: DataStreamWriter;
 };
 
-const linkToolSchema = linkOptionsSchema.extend({
+const linksToolSchema = linksOptionsSchema.extend({
   kind: z.enum(artifactKinds),
 });
 
-export const LLMLLinkTool = ({ dataStream }: LLMLLinkToolProps) =>
+export const LLMLLinksTool = ({ dataStream, chatId }: LLMLLinksToolProps) =>
   tool({
     description:
-      'When you need to fetch information from a specific URL or extract all the links and pages, use this tool. The tool should be always used to provide artifact data or sidebar data for browser artifact. It returns a comprehensive site map with links categorized as internal, external, and media (images, videos, documents). It also includes metadata about the site and can optionally include the cleaned HTML content. Use this tool to understand the structure of a website, find important pages, or analyze the relationships between different parts of a site. You need to provide the kind as `browser` for this tool. RawHtml and CleanedHtml options should be enabled as `true` as default in the request. If there is an error just kindly inform what the error is, if the url is unreachable or invalid please ask user to check the url again or provide a valid url. No need to return the list of links to user unless it is asked explicitly by user.',
-    parameters: linkToolSchema,
+      'When you need to fetch information from a specific URL or extract all the links and pages, use this tool. The tool should be always used to provide artifact data or sidebar data for browser artifact. It returns a comprehensive site map with links in tree structure as well as categorized extractedLinks as internal, external, and media (images, videos, documents). It also includes metadata about the site and can optionally include the cleaned HTML content. Use this tool to understand the structure of a website, find important pages, or analyze the relationships between different parts of a site. You need to provide the kind as `browser` for this tool. If there is an error just kindly inform what the error is, if the url is unreachable or invalid please ask user to check the url again or provide a valid url. No need to return the list of links to user unless it is asked explicitly by user.',
+    parameters: linksToolSchema,
     execute: async ({ url, kind, ...options }) => {
+      const {
+        data: { user },
+      } = await getUserCached();
+
       const validationResult = validateAndTransformUrl(url);
       const validUrl = validationResult.data as string;
       const id = generateUUID();
@@ -67,11 +73,13 @@ export const LLMLLinkTool = ({ dataStream }: LLMLLinkToolProps) =>
         url: validUrl,
         dataStream,
         toolOptions: options,
+        user,
+        chatId,
       });
 
       dataStream.writeData({
         type: 'finish',
-        content: 'Link tool finished',
+        content: 'Links tool finished',
       });
 
       // Create a trimmed version of the response by excluding HTML content and metaFiles
@@ -83,12 +91,7 @@ export const LLMLLinkTool = ({ dataStream }: LLMLLinkToolProps) =>
             metaFiles: undefined,
             // If there's a tree structure, we need to recursively clean it as well
             tree: linkPostResponse.tree
-              ? {
-                  ...linkPostResponse.tree,
-                  data: linkPostResponse.tree.data
-                    ? cleanTreeData(linkPostResponse.tree.data)
-                    : undefined,
-                }
+              ? cleanTreeData(linkPostResponse.tree)
               : undefined,
           }
         : undefined;

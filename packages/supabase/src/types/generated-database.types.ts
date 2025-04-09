@@ -4,717 +4,835 @@ export type Json =
   | boolean
   | null
   | { [key: string]: Json | undefined }
-  | Json[];
+  | Json[]
 
 export type Database = {
   public: {
     Tables: {
       attachment: {
         Row: {
-          access_path: string;
-          bucket_name: string;
-          chat_id: string;
-          content_type: string;
-          created_at: string;
-          filename: string;
-          id: string;
-          original_name: string;
-          public_url: string | null;
-          size: number;
-          storage_path: string;
-          updated_at: string;
-          user_id: string;
-          version: number;
-          visibility: Database['public']['Enums']['visibility_type'];
-        };
+          access_path: string
+          bucket_name: string
+          chat_id: string
+          content_type: string
+          created_at: string
+          filename: string
+          id: string
+          original_name: string
+          public_url: string | null
+          size: number
+          storage_path: string
+          updated_at: string
+          user_id: string
+          version: number
+          visibility: Database["public"]["Enums"]["visibility_type"]
+        }
         Insert: {
-          access_path: string;
-          bucket_name?: string;
-          chat_id: string;
-          content_type: string;
-          created_at?: string;
-          filename: string;
-          id?: string;
-          original_name: string;
-          public_url?: string | null;
-          size: number;
-          storage_path: string;
-          updated_at?: string;
-          user_id: string;
-          version?: number;
-          visibility?: Database['public']['Enums']['visibility_type'];
-        };
+          access_path: string
+          bucket_name?: string
+          chat_id: string
+          content_type: string
+          created_at?: string
+          filename: string
+          id?: string
+          original_name: string
+          public_url?: string | null
+          size: number
+          storage_path: string
+          updated_at?: string
+          user_id: string
+          version?: number
+          visibility?: Database["public"]["Enums"]["visibility_type"]
+        }
         Update: {
-          access_path?: string;
-          bucket_name?: string;
-          chat_id?: string;
-          content_type?: string;
-          created_at?: string;
-          filename?: string;
-          id?: string;
-          original_name?: string;
-          public_url?: string | null;
-          size?: number;
-          storage_path?: string;
-          updated_at?: string;
-          user_id?: string;
-          version?: number;
-          visibility?: Database['public']['Enums']['visibility_type'];
-        };
+          access_path?: string
+          bucket_name?: string
+          chat_id?: string
+          content_type?: string
+          created_at?: string
+          filename?: string
+          id?: string
+          original_name?: string
+          public_url?: string | null
+          size?: number
+          storage_path?: string
+          updated_at?: string
+          user_id?: string
+          version?: number
+          visibility?: Database["public"]["Enums"]["visibility_type"]
+        }
         Relationships: [
           {
-            foreignKeyName: 'attachment_chat_id_fkey';
-            columns: ['chat_id'];
-            isOneToOne: false;
-            referencedRelation: 'chat';
-            referencedColumns: ['id'];
+            foreignKeyName: "attachment_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chat"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       chat: {
         Row: {
-          created_at: string;
-          description: string | null;
-          id: string;
-          last_message_at: string | null;
-          model: string;
-          temperature: number | null;
-          title: string;
-          updated_at: string;
-          user_id: string;
-          visibility: Database['public']['Enums']['visibility_type'];
-        };
+          created_at: string
+          description: string | null
+          id: string
+          last_message_at: string | null
+          model: string
+          temperature: number | null
+          title: string
+          updated_at: string
+          user_id: string
+          visibility: Database["public"]["Enums"]["visibility_type"]
+        }
         Insert: {
-          created_at?: string;
-          description?: string | null;
-          id?: string;
-          last_message_at?: string | null;
-          model?: string;
-          temperature?: number | null;
-          title: string;
-          updated_at?: string;
-          user_id: string;
-          visibility?: Database['public']['Enums']['visibility_type'];
-        };
+          created_at?: string
+          description?: string | null
+          id?: string
+          last_message_at?: string | null
+          model?: string
+          temperature?: number | null
+          title: string
+          updated_at?: string
+          user_id: string
+          visibility?: Database["public"]["Enums"]["visibility_type"]
+        }
         Update: {
-          created_at?: string;
-          description?: string | null;
-          id?: string;
-          last_message_at?: string | null;
-          model?: string;
-          temperature?: number | null;
-          title?: string;
-          updated_at?: string;
-          user_id?: string;
-          visibility?: Database['public']['Enums']['visibility_type'];
-        };
+          created_at?: string
+          description?: string | null
+          id?: string
+          last_message_at?: string | null
+          model?: string
+          temperature?: number | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+          visibility?: Database["public"]["Enums"]["visibility_type"]
+        }
         Relationships: [
           {
-            foreignKeyName: 'chat_user_id_fkey';
-            columns: ['user_id'];
-            isOneToOne: false;
-            referencedRelation: 'profile';
-            referencedColumns: ['id'];
+            foreignKeyName: "chat_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       customers: {
         Row: {
-          billing_address: Json | null;
-          stripe_customer_id: string | null;
-          user_id: string;
-        };
+          billing_address: Json | null
+          stripe_customer_id: string | null
+          user_id: string
+        }
         Insert: {
-          billing_address?: Json | null;
-          stripe_customer_id?: string | null;
-          user_id: string;
-        };
+          billing_address?: Json | null
+          stripe_customer_id?: string | null
+          user_id: string
+        }
         Update: {
-          billing_address?: Json | null;
-          stripe_customer_id?: string | null;
-          user_id?: string;
-        };
+          billing_address?: Json | null
+          stripe_customer_id?: string | null
+          user_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'customers_user_id_fkey1';
-            columns: ['user_id'];
-            isOneToOne: true;
-            referencedRelation: 'profile';
-            referencedColumns: ['id'];
+            foreignKeyName: "customers_user_id_fkey1"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profile"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       document: {
         Row: {
-          content: string | null;
-          created_at: string;
-          id: string;
-          kind: Database['public']['Enums']['block_kind'];
-          title: string;
-          user_id: string;
-        };
+          content: string | null
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["block_kind"]
+          title: string
+          user_id: string
+        }
         Insert: {
-          content?: string | null;
-          created_at?: string;
-          id?: string;
-          kind?: Database['public']['Enums']['block_kind'];
-          title: string;
-          user_id: string;
-        };
+          content?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["block_kind"]
+          title: string
+          user_id: string
+        }
         Update: {
-          content?: string | null;
-          created_at?: string;
-          id?: string;
-          kind?: Database['public']['Enums']['block_kind'];
-          title?: string;
-          user_id?: string;
-        };
+          content?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["block_kind"]
+          title?: string
+          user_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'document_user_id_fkey';
-            columns: ['user_id'];
-            isOneToOne: false;
-            referencedRelation: 'profile';
-            referencedColumns: ['id'];
+            foreignKeyName: "document_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
+      links_trees: {
+        Row: {
+          children: Json | null
+          created_at: string | null
+          error: string | null
+          executionTime: string | null
+          extractedLinks: Json | null
+          id: string
+          lastUpdated: string
+          lastVisited: string | null
+          metadata: Json | null
+          name: string | null
+          rootUrl: string | null
+          skippedUrls: Json | null
+          totalUrls: number | null
+          url: string
+          user_id: string
+          view: Database["public"]["Enums"]["links_trees_view"]
+        }
+        Insert: {
+          children?: Json | null
+          created_at?: string | null
+          error?: string | null
+          executionTime?: string | null
+          extractedLinks?: Json | null
+          id?: string
+          lastUpdated: string
+          lastVisited?: string | null
+          metadata?: Json | null
+          name?: string | null
+          rootUrl?: string | null
+          skippedUrls?: Json | null
+          totalUrls?: number | null
+          url: string
+          user_id: string
+          view?: Database["public"]["Enums"]["links_trees_view"]
+        }
+        Update: {
+          children?: Json | null
+          created_at?: string | null
+          error?: string | null
+          executionTime?: string | null
+          extractedLinks?: Json | null
+          id?: string
+          lastUpdated?: string
+          lastVisited?: string | null
+          metadata?: Json | null
+          name?: string | null
+          rootUrl?: string | null
+          skippedUrls?: Json | null
+          totalUrls?: number | null
+          url?: string
+          user_id?: string
+          view?: Database["public"]["Enums"]["links_trees_view"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "links_trees_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message: {
         Row: {
-          chat_id: string;
-          content: string;
-          created_at: string;
-          finish_reason: string | null;
-          id: string;
-          parts: Json | null;
-          role: Database['public']['Enums']['message_role'];
-          updated_at: string;
-          usage: Json | null;
-          user_id: string | null;
-        };
+          chat_id: string
+          content: string
+          created_at: string
+          finish_reason: string | null
+          id: string
+          parts: Json | null
+          role: Database["public"]["Enums"]["message_role"]
+          updated_at: string
+          usage: Json | null
+          user_id: string | null
+        }
         Insert: {
-          chat_id: string;
-          content: string;
-          created_at?: string;
-          finish_reason?: string | null;
-          id?: string;
-          parts?: Json | null;
-          role: Database['public']['Enums']['message_role'];
-          updated_at?: string;
-          usage?: Json | null;
-          user_id?: string | null;
-        };
+          chat_id: string
+          content: string
+          created_at?: string
+          finish_reason?: string | null
+          id?: string
+          parts?: Json | null
+          role: Database["public"]["Enums"]["message_role"]
+          updated_at?: string
+          usage?: Json | null
+          user_id?: string | null
+        }
         Update: {
-          chat_id?: string;
-          content?: string;
-          created_at?: string;
-          finish_reason?: string | null;
-          id?: string;
-          parts?: Json | null;
-          role?: Database['public']['Enums']['message_role'];
-          updated_at?: string;
-          usage?: Json | null;
-          user_id?: string | null;
-        };
+          chat_id?: string
+          content?: string
+          created_at?: string
+          finish_reason?: string | null
+          id?: string
+          parts?: Json | null
+          role?: Database["public"]["Enums"]["message_role"]
+          updated_at?: string
+          usage?: Json | null
+          user_id?: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: 'message_chat_id_fkey';
-            columns: ['chat_id'];
-            isOneToOne: false;
-            referencedRelation: 'chat';
-            referencedColumns: ['id'];
+            foreignKeyName: "message_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chat"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'message_user_id_fkey';
-            columns: ['user_id'];
-            isOneToOne: false;
-            referencedRelation: 'profile';
-            referencedColumns: ['id'];
+            foreignKeyName: "message_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       prices: {
         Row: {
-          active: boolean | null;
-          currency: string | null;
-          description: string | null;
-          id: string;
-          interval: Database['public']['Enums']['pricing_plan_interval'] | null;
-          interval_count: number | null;
-          metadata: Json | null;
-          product_id: string | null;
-          trial_period_days: number | null;
-          type: Database['public']['Enums']['pricing_type'] | null;
-          unit_amount: number | null;
-        };
+          active: boolean | null
+          currency: string | null
+          description: string | null
+          id: string
+          interval: Database["public"]["Enums"]["pricing_plan_interval"] | null
+          interval_count: number | null
+          metadata: Json | null
+          product_id: string | null
+          trial_period_days: number | null
+          type: Database["public"]["Enums"]["pricing_type"] | null
+          unit_amount: number | null
+        }
         Insert: {
-          active?: boolean | null;
-          currency?: string | null;
-          description?: string | null;
-          id: string;
-          interval?:
-            | Database['public']['Enums']['pricing_plan_interval']
-            | null;
-          interval_count?: number | null;
-          metadata?: Json | null;
-          product_id?: string | null;
-          trial_period_days?: number | null;
-          type?: Database['public']['Enums']['pricing_type'] | null;
-          unit_amount?: number | null;
-        };
+          active?: boolean | null
+          currency?: string | null
+          description?: string | null
+          id: string
+          interval?: Database["public"]["Enums"]["pricing_plan_interval"] | null
+          interval_count?: number | null
+          metadata?: Json | null
+          product_id?: string | null
+          trial_period_days?: number | null
+          type?: Database["public"]["Enums"]["pricing_type"] | null
+          unit_amount?: number | null
+        }
         Update: {
-          active?: boolean | null;
-          currency?: string | null;
-          description?: string | null;
-          id?: string;
-          interval?:
-            | Database['public']['Enums']['pricing_plan_interval']
-            | null;
-          interval_count?: number | null;
-          metadata?: Json | null;
-          product_id?: string | null;
-          trial_period_days?: number | null;
-          type?: Database['public']['Enums']['pricing_type'] | null;
-          unit_amount?: number | null;
-        };
+          active?: boolean | null
+          currency?: string | null
+          description?: string | null
+          id?: string
+          interval?: Database["public"]["Enums"]["pricing_plan_interval"] | null
+          interval_count?: number | null
+          metadata?: Json | null
+          product_id?: string | null
+          trial_period_days?: number | null
+          type?: Database["public"]["Enums"]["pricing_type"] | null
+          unit_amount?: number | null
+        }
         Relationships: [
           {
-            foreignKeyName: 'prices_product_id_fkey';
-            columns: ['product_id'];
-            isOneToOne: false;
-            referencedRelation: 'products';
-            referencedColumns: ['id'];
+            foreignKeyName: "prices_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       products: {
         Row: {
-          active: boolean | null;
-          description: string | null;
-          id: string;
-          image: string | null;
-          metadata: Json | null;
-          name: string | null;
-        };
+          active: boolean | null
+          description: string | null
+          id: string
+          image: string | null
+          metadata: Json | null
+          name: string | null
+        }
         Insert: {
-          active?: boolean | null;
-          description?: string | null;
-          id: string;
-          image?: string | null;
-          metadata?: Json | null;
-          name?: string | null;
-        };
+          active?: boolean | null
+          description?: string | null
+          id: string
+          image?: string | null
+          metadata?: Json | null
+          name?: string | null
+        }
         Update: {
-          active?: boolean | null;
-          description?: string | null;
-          id?: string;
-          image?: string | null;
-          metadata?: Json | null;
-          name?: string | null;
-        };
-        Relationships: [];
-      };
+          active?: boolean | null
+          description?: string | null
+          id?: string
+          image?: string | null
+          metadata?: Json | null
+          name?: string | null
+        }
+        Relationships: []
+      }
       profile: {
         Row: {
-          avatar_url: string | null;
-          created_at: string;
-          email: string;
-          full_name: string | null;
-          id: string;
-          updated_at: string;
-          username: string | null;
-          website: string | null;
-        };
+          avatar_url: string | null
+          created_at: string
+          email: string
+          full_name: string | null
+          id: string
+          updated_at: string
+          username: string | null
+          website: string | null
+        }
         Insert: {
-          avatar_url?: string | null;
-          created_at?: string;
-          email: string;
-          full_name?: string | null;
-          id: string;
-          updated_at?: string;
-          username?: string | null;
-          website?: string | null;
-        };
+          avatar_url?: string | null
+          created_at?: string
+          email: string
+          full_name?: string | null
+          id: string
+          updated_at?: string
+          username?: string | null
+          website?: string | null
+        }
         Update: {
-          avatar_url?: string | null;
-          created_at?: string;
-          email?: string;
-          full_name?: string | null;
-          id?: string;
-          updated_at?: string;
-          username?: string | null;
-          website?: string | null;
-        };
-        Relationships: [];
-      };
+          avatar_url?: string | null
+          created_at?: string
+          email?: string
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+          username?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
-          cancel_at: string | null;
-          cancel_at_period_end: boolean | null;
-          canceled_at: string | null;
-          created: string;
-          current_period_end: string;
-          current_period_start: string;
-          ended_at: string | null;
-          id: string;
-          metadata: Json | null;
-          payment_method: Json | null;
-          price_id: string | null;
-          quantity: number | null;
-          status: Database['public']['Enums']['subscription_status'] | null;
-          trial_end: string | null;
-          trial_start: string | null;
-          user_id: string;
-        };
+          cancel_at: string | null
+          cancel_at_period_end: boolean | null
+          canceled_at: string | null
+          created: string
+          current_period_end: string
+          current_period_start: string
+          ended_at: string | null
+          id: string
+          metadata: Json | null
+          payment_method: Json | null
+          price_id: string | null
+          quantity: number | null
+          status: Database["public"]["Enums"]["subscription_status"] | null
+          trial_end: string | null
+          trial_start: string | null
+          user_id: string
+        }
         Insert: {
-          cancel_at?: string | null;
-          cancel_at_period_end?: boolean | null;
-          canceled_at?: string | null;
-          created?: string;
-          current_period_end?: string;
-          current_period_start?: string;
-          ended_at?: string | null;
-          id: string;
-          metadata?: Json | null;
-          payment_method?: Json | null;
-          price_id?: string | null;
-          quantity?: number | null;
-          status?: Database['public']['Enums']['subscription_status'] | null;
-          trial_end?: string | null;
-          trial_start?: string | null;
-          user_id: string;
-        };
+          cancel_at?: string | null
+          cancel_at_period_end?: boolean | null
+          canceled_at?: string | null
+          created?: string
+          current_period_end?: string
+          current_period_start?: string
+          ended_at?: string | null
+          id: string
+          metadata?: Json | null
+          payment_method?: Json | null
+          price_id?: string | null
+          quantity?: number | null
+          status?: Database["public"]["Enums"]["subscription_status"] | null
+          trial_end?: string | null
+          trial_start?: string | null
+          user_id: string
+        }
         Update: {
-          cancel_at?: string | null;
-          cancel_at_period_end?: boolean | null;
-          canceled_at?: string | null;
-          created?: string;
-          current_period_end?: string;
-          current_period_start?: string;
-          ended_at?: string | null;
-          id?: string;
-          metadata?: Json | null;
-          payment_method?: Json | null;
-          price_id?: string | null;
-          quantity?: number | null;
-          status?: Database['public']['Enums']['subscription_status'] | null;
-          trial_end?: string | null;
-          trial_start?: string | null;
-          user_id?: string;
-        };
+          cancel_at?: string | null
+          cancel_at_period_end?: boolean | null
+          canceled_at?: string | null
+          created?: string
+          current_period_end?: string
+          current_period_start?: string
+          ended_at?: string | null
+          id?: string
+          metadata?: Json | null
+          payment_method?: Json | null
+          price_id?: string | null
+          quantity?: number | null
+          status?: Database["public"]["Enums"]["subscription_status"] | null
+          trial_end?: string | null
+          trial_start?: string | null
+          user_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'subscriptions_price_id_fkey';
-            columns: ['price_id'];
-            isOneToOne: false;
-            referencedRelation: 'prices';
-            referencedColumns: ['id'];
+            foreignKeyName: "subscriptions_price_id_fkey"
+            columns: ["price_id"]
+            isOneToOne: false
+            referencedRelation: "prices"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'subscriptions_user_id_fkey1';
-            columns: ['user_id'];
-            isOneToOne: false;
-            referencedRelation: 'profile';
-            referencedColumns: ['id'];
+            foreignKeyName: "subscriptions_user_id_fkey1"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       suggestion: {
         Row: {
-          created_at: string;
-          description: string | null;
-          document_created_at: string;
-          document_id: string;
-          id: string;
-          is_resolved: boolean;
-          original_text: string;
-          suggested_text: string;
-          user_id: string;
-        };
+          created_at: string
+          description: string | null
+          document_created_at: string
+          document_id: string
+          id: string
+          is_resolved: boolean
+          original_text: string
+          suggested_text: string
+          user_id: string
+        }
         Insert: {
-          created_at?: string;
-          description?: string | null;
-          document_created_at: string;
-          document_id: string;
-          id?: string;
-          is_resolved?: boolean;
-          original_text: string;
-          suggested_text: string;
-          user_id: string;
-        };
+          created_at?: string
+          description?: string | null
+          document_created_at: string
+          document_id: string
+          id?: string
+          is_resolved?: boolean
+          original_text: string
+          suggested_text: string
+          user_id: string
+        }
         Update: {
-          created_at?: string;
-          description?: string | null;
-          document_created_at?: string;
-          document_id?: string;
-          id?: string;
-          is_resolved?: boolean;
-          original_text?: string;
-          suggested_text?: string;
-          user_id?: string;
-        };
+          created_at?: string
+          description?: string | null
+          document_created_at?: string
+          document_id?: string
+          id?: string
+          is_resolved?: boolean
+          original_text?: string
+          suggested_text?: string
+          user_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'suggestion_document_id_document_created_at_fkey';
-            columns: ['document_id', 'document_created_at'];
-            isOneToOne: false;
-            referencedRelation: 'document';
-            referencedColumns: ['id', 'created_at'];
+            foreignKeyName: "suggestion_document_id_document_created_at_fkey"
+            columns: ["document_id", "document_created_at"]
+            isOneToOne: false
+            referencedRelation: "document"
+            referencedColumns: ["id", "created_at"]
           },
           {
-            foreignKeyName: 'suggestion_user_id_fkey';
-            columns: ['user_id'];
-            isOneToOne: false;
-            referencedRelation: 'profile';
-            referencedColumns: ['id'];
+            foreignKeyName: "suggestion_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       user_favorite_chat: {
         Row: {
-          chat_id: string;
-          created_at: string;
-          updated_at: string | null;
-          user_id: string;
-        };
+          chat_id: string
+          created_at: string
+          updated_at: string | null
+          user_id: string
+        }
         Insert: {
-          chat_id: string;
-          created_at?: string;
-          updated_at?: string | null;
-          user_id: string;
-        };
+          chat_id: string
+          created_at?: string
+          updated_at?: string | null
+          user_id: string
+        }
         Update: {
-          chat_id?: string;
-          created_at?: string;
-          updated_at?: string | null;
-          user_id?: string;
-        };
+          chat_id?: string
+          created_at?: string
+          updated_at?: string | null
+          user_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'user_favorite_chat_chat_id_fkey';
-            columns: ['chat_id'];
-            isOneToOne: false;
-            referencedRelation: 'chat';
-            referencedColumns: ['id'];
+            foreignKeyName: "user_favorite_chat_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chat"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'user_favorite_chat_user_id_fkey';
-            columns: ['user_id'];
-            isOneToOne: false;
-            referencedRelation: 'profile';
-            referencedColumns: ['id'];
+            foreignKeyName: "user_favorite_chat_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
+      user_links_trees: {
+        Row: {
+          chat_id: string | null
+          id: string
+          url: string
+          user_id: string
+        }
+        Insert: {
+          chat_id?: string | null
+          id?: string
+          url: string
+          user_id?: string
+        }
+        Update: {
+          chat_id?: string | null
+          id?: string
+          url?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_links_trees_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chat"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_links_trees_url_fkey"
+            columns: ["url"]
+            isOneToOne: false
+            referencedRelation: "links_trees"
+            referencedColumns: ["url"]
+          },
+          {
+            foreignKeyName: "user_links_trees_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vote: {
         Row: {
-          chat_id: string;
-          is_upvoted: boolean;
-          message_id: string;
-        };
+          chat_id: string
+          is_upvoted: boolean
+          message_id: string
+        }
         Insert: {
-          chat_id: string;
-          is_upvoted: boolean;
-          message_id: string;
-        };
+          chat_id: string
+          is_upvoted: boolean
+          message_id: string
+        }
         Update: {
-          chat_id?: string;
-          is_upvoted?: boolean;
-          message_id?: string;
-        };
+          chat_id?: string
+          is_upvoted?: boolean
+          message_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'vote_chat_id_fkey';
-            columns: ['chat_id'];
-            isOneToOne: false;
-            referencedRelation: 'chat';
-            referencedColumns: ['id'];
+            foreignKeyName: "vote_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chat"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'vote_message_id_fkey';
-            columns: ['message_id'];
-            isOneToOne: false;
-            referencedRelation: 'message';
-            referencedColumns: ['id'];
+            foreignKeyName: "vote_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "message"
+            referencedColumns: ["id"]
           },
-        ];
-      };
-    };
+        ]
+      }
+    }
     Views: {
-      [_ in never]: never;
-    };
+      [_ in never]: never
+    }
     Functions: {
       create_api_key: {
-        Args: {
-          id_of_user: string;
-          key_description: string;
-        };
-        Returns: undefined;
-      };
+        Args: { id_of_user: string; key_description: string }
+        Returns: undefined
+      }
       get_api_key: {
-        Args: {
-          id_of_user: string;
-          secret_id: string;
-        };
-        Returns: string;
-      };
+        Args: { id_of_user: string; secret_id: string }
+        Returns: string
+      }
       get_next_attachment_version: {
-        Args: {
-          p_bucket_name: string;
-          p_storage_path: string;
-        };
-        Returns: number;
-      };
+        Args: { p_bucket_name: string; p_storage_path: string }
+        Returns: number
+      }
       get_user_by_api_key: {
-        Args: {
-          user_api_key: string;
-        };
+        Args: { user_api_key: string }
         Returns: {
-          avatar_url: string | null;
-          created_at: string;
-          email: string;
-          full_name: string | null;
-          id: string;
-          updated_at: string;
-          username: string | null;
-          website: string | null;
-        }[];
-      };
+          avatar_url: string | null
+          created_at: string
+          email: string
+          full_name: string | null
+          id: string
+          updated_at: string
+          username: string | null
+          website: string | null
+        }[]
+      }
       is_recent_message: {
-        Args: {
-          msg_time: string;
-        };
-        Returns: boolean;
-      };
+        Args: { msg_time: string }
+        Returns: boolean
+      }
       load_api_keys: {
-        Args: {
-          id_of_user: string;
-        };
-        Returns: string[];
-      };
+        Args: { id_of_user: string }
+        Returns: string[]
+      }
       revoke_api_key: {
-        Args: {
-          id_of_user: string;
-          secret_id: string;
-        };
-        Returns: undefined;
-      };
-    };
+        Args: { id_of_user: string; secret_id: string }
+        Returns: undefined
+      }
+    }
     Enums: {
-      block_kind: 'text' | 'image' | 'code';
-      message_role: 'system' | 'user' | 'assistant' | 'data' | 'tool';
-      pricing_plan_interval: 'day' | 'week' | 'month' | 'year';
-      pricing_type: 'one_time' | 'recurring';
+      block_kind: "text" | "image" | "code"
+      links_trees_view: "preview" | "markdown" | "metadata" | "raw"
+      message_role: "system" | "user" | "assistant" | "data" | "tool"
+      pricing_plan_interval: "day" | "week" | "month" | "year"
+      pricing_type: "one_time" | "recurring"
       subscription_status:
-        | 'trialing'
-        | 'active'
-        | 'canceled'
-        | 'incomplete'
-        | 'incomplete_expired'
-        | 'past_due'
-        | 'unpaid'
-        | 'paused';
-      visibility_type: 'private' | 'public' | 'team' | 'shared' | 'unlisted';
-    };
+        | "trialing"
+        | "active"
+        | "canceled"
+        | "incomplete"
+        | "incomplete_expired"
+        | "past_due"
+        | "unpaid"
+        | "paused"
+      visibility_type: "private" | "public" | "team" | "shared" | "unlisted"
+    }
     CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
-};
+      [_ in never]: never
+    }
+  }
+}
 
-type PublicSchema = Database[Extract<keyof Database, 'public'>];
+type DefaultSchema = Database[Extract<keyof Database, "public">]
 
 export type Tables<
-  PublicTableNameOrOptions extends
-    | keyof (PublicSchema['Tables'] & PublicSchema['Views'])
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof Database },
-  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
-    ? keyof (Database[PublicTableNameOrOptions['schema']]['Tables'] &
-        Database[PublicTableNameOrOptions['schema']]['Views'])
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof Database
+  }
+    ? keyof (Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        Database[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never = never,
-> = PublicTableNameOrOptions extends { schema: keyof Database }
-  ? (Database[PublicTableNameOrOptions['schema']]['Tables'] &
-      Database[PublicTableNameOrOptions['schema']]['Views'])[TableName] extends {
-      Row: infer R;
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
+  ? (Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      Database[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
     }
     ? R
     : never
-  : PublicTableNameOrOptions extends keyof (PublicSchema['Tables'] &
-        PublicSchema['Views'])
-    ? (PublicSchema['Tables'] &
-        PublicSchema['Views'])[PublicTableNameOrOptions] extends {
-        Row: infer R;
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
       }
       ? R
       : never
-    : never;
+    : never
 
 export type TablesInsert<
-  PublicTableNameOrOptions extends
-    | keyof PublicSchema['Tables']
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
     | { schema: keyof Database },
-  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
-    ? keyof Database[PublicTableNameOrOptions['schema']]['Tables']
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof Database
+  }
+    ? keyof Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
-> = PublicTableNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicTableNameOrOptions['schema']]['Tables'][TableName] extends {
-      Insert: infer I;
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
+  ? Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
     }
     ? I
     : never
-  : PublicTableNameOrOptions extends keyof PublicSchema['Tables']
-    ? PublicSchema['Tables'][PublicTableNameOrOptions] extends {
-        Insert: infer I;
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
       }
       ? I
       : never
-    : never;
+    : never
 
 export type TablesUpdate<
-  PublicTableNameOrOptions extends
-    | keyof PublicSchema['Tables']
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
     | { schema: keyof Database },
-  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
-    ? keyof Database[PublicTableNameOrOptions['schema']]['Tables']
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof Database
+  }
+    ? keyof Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
-> = PublicTableNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicTableNameOrOptions['schema']]['Tables'][TableName] extends {
-      Update: infer U;
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
+  ? Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
     }
     ? U
     : never
-  : PublicTableNameOrOptions extends keyof PublicSchema['Tables']
-    ? PublicSchema['Tables'][PublicTableNameOrOptions] extends {
-        Update: infer U;
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
       }
       ? U
       : never
-    : never;
+    : never
 
 export type Enums<
-  PublicEnumNameOrOptions extends
-    | keyof PublicSchema['Enums']
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
     | { schema: keyof Database },
-  EnumName extends PublicEnumNameOrOptions extends { schema: keyof Database }
-    ? keyof Database[PublicEnumNameOrOptions['schema']]['Enums']
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof Database
+  }
+    ? keyof Database[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never = never,
-> = PublicEnumNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicEnumNameOrOptions['schema']]['Enums'][EnumName]
-  : PublicEnumNameOrOptions extends keyof PublicSchema['Enums']
-    ? PublicSchema['Enums'][PublicEnumNameOrOptions]
-    : never;
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof Database }
+  ? Database[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof PublicSchema['CompositeTypes']
+    | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof Database },
   CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof Database;
+    schema: keyof Database
   }
-    ? keyof Database[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    ? keyof Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never = never,
 > = PublicCompositeTypeNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof PublicSchema['CompositeTypes']
-    ? PublicSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
-    : never;
+  ? Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      block_kind: ["text", "image", "code"],
+      links_trees_view: ["preview", "markdown", "metadata", "raw"],
+      message_role: ["system", "user", "assistant", "data", "tool"],
+      pricing_plan_interval: ["day", "week", "month", "year"],
+      pricing_type: ["one_time", "recurring"],
+      subscription_status: [
+        "trialing",
+        "active",
+        "canceled",
+        "incomplete",
+        "incomplete_expired",
+        "past_due",
+        "unpaid",
+        "paused",
+      ],
+      visibility_type: ["private", "public", "team", "shared", "unlisted"],
+    },
+  },
+} as const

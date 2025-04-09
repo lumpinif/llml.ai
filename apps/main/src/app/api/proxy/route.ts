@@ -64,13 +64,13 @@ export async function GET(request: NextRequest) {
       try {
         responseData.html = await response.text();
       } catch (htmlError) {
-        console.error('Error extracting HTML content:', htmlError);
+        // console.error('Error extracting HTML content:', htmlError);
       }
     }
 
     return NextResponse.json(responseData);
   } catch (error) {
-    console.error('Error checking iframe permissions:', error);
+    // console.error('Error checking iframe permissions:', error);
     return NextResponse.json(
       {
         error: 'Failed to check iframe permissions',

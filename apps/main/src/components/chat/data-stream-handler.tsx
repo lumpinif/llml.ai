@@ -6,9 +6,9 @@ import {
 } from '@/hooks/use-artifact-content';
 import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
 import { type ArtifactKind, artifactDefinitions } from '@/types/artifact/type';
-// import { convertLinkNodeToSidebarItem } from '@/utils/convert-to-sidebar-tree';
 import { useChat } from '@ai-sdk/react';
-import type { LinkPostSuccessResponse } from '@llml-browser/types';
+import type { LinksPostSuccessResponse } from '@llml-browser/types';
+import type { LinksTreeDB } from '@llml/supabase/types';
 import { useEffect, useRef } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 
@@ -17,7 +17,8 @@ type BrowserSidebarDelta = {
   type: 'browser-sidebar';
   id: string;
   url: string;
-  content: LinkPostSuccessResponse;
+  links_trees: LinksTreeDB;
+  response: LinksPostSuccessResponse;
   markdown?: string;
 };
 

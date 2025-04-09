@@ -1,4 +1,7 @@
-import { type LinkPostResponse, linkOptionsSchema } from '@llml-browser/types';
+import {
+  type LinksPostResponse,
+  linksOptionsSchema,
+} from '@llml-browser/types';
 // import { getUserCached } from '@llml/supabase/queries';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -20,10 +23,10 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     // Validate the request body using the schema
-    const validatedData = linkOptionsSchema.parse(body);
+    const validatedData = linksOptionsSchema.parse(body);
 
     // Forward the request to the Cloudflare backend
-    const response = await fetch('https://api.llml.ai/link', {
+    const response = await fetch('https://api.llml.ai/links', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -32,10 +35,10 @@ export async function POST(request: Request) {
     });
 
     if (!response.ok) {
-      throw new Error(`Link request failed: ${response.statusText}`);
+      throw new Error(`Links POST request failed: ${response.statusText}`);
     }
 
-    const data: LinkPostResponse = await response.json();
+    const data: LinksPostResponse = await response.json();
     return NextResponse.json(data);
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -51,9 +54,9 @@ export async function POST(request: Request) {
       );
     }
 
-    console.error('Link error:', error);
+    console.error('Links POST error:', error);
     return NextResponse.json(
-      { error: 'Failed to process Link request' },
+      { error: 'Failed to process Links POST request' },
       { status: 500 },
     );
   }

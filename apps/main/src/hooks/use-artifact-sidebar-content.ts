@@ -1,14 +1,16 @@
 'use client';
 
-import type { ArtifactSidebarItem } from '@/types/artifact/type';
+import type { LinksTreeDB } from '@llml/supabase/types';
 import { useCallback, useMemo } from 'react';
 import useSWR from 'swr';
 
-export const initialArtifactSidebarData: ArtifactSidebarItem[] = [];
+export interface ArtifactSidebarItem extends LinksTreeDB {}
+
+export const initialArtifactSidebarData: LinksTreeDB[] = [];
 
 export function useArtifactSidebarContent() {
   const { data: localSidebarData, mutate: setLocalSidebarData } = useSWR<
-    ArtifactSidebarItem[]
+    LinksTreeDB[]
   >('artifact-sidebar-content', null, {
     fallbackData: initialArtifactSidebarData,
   });
@@ -20,9 +22,7 @@ export function useArtifactSidebarContent() {
 
   const setArtifactSidebar = useCallback(
     (
-      updaterFn:
-        | ArtifactSidebarItem[]
-        | ((current: ArtifactSidebarItem[]) => ArtifactSidebarItem[]),
+      updaterFn: LinksTreeDB[] | ((current: LinksTreeDB[]) => LinksTreeDB[]),
     ) => {
       setLocalSidebarData((current) => {
         const sidebarToUpdate = current || initialArtifactSidebarData;

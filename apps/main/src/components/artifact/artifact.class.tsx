@@ -1,4 +1,4 @@
-import type { ArtifactSidebarItem, UIArtifact } from '@/types/artifact/type';
+import type { UIArtifact } from '@/types/artifact/type';
 import type { UseChatHelpers } from '@ai-sdk/react';
 import type { JSONValue } from 'ai';
 import type { ComponentType, Dispatch, ReactNode, SetStateAction } from 'react';
@@ -69,7 +69,7 @@ interface InitializeParameters<M = any> {
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
-type ArtifactConfig<T extends string, M = any> = {
+type ArtifactConfig<T extends string, M = any, S = any> = {
   kind: T;
   description: string;
   content: ComponentType<ArtifactContent<M>>;
@@ -82,16 +82,12 @@ type ArtifactConfig<T extends string, M = any> = {
     streamPart: DataStreamDelta;
     isVisible?: boolean;
     showArtifact?: () => void;
-    setArtifactSidebar?: (
-      updaterFn:
-        | ArtifactSidebarItem[]
-        | ((current: ArtifactSidebarItem[]) => ArtifactSidebarItem[]),
-    ) => void;
+    setArtifactSidebar?: (updaterFn: S[] | ((current: S[]) => S[])) => void;
   }) => void;
 };
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
-export class Artifact<T extends string, M = any> {
+export class Artifact<T extends string, M = any, S = any> {
   readonly kind: T;
   readonly description: string;
   readonly content: ComponentType<ArtifactContent<M>>;
@@ -104,14 +100,10 @@ export class Artifact<T extends string, M = any> {
     streamPart: DataStreamDelta;
     isVisible?: boolean;
     showArtifact?: () => void;
-    setArtifactSidebar?: (
-      updaterFn:
-        | ArtifactSidebarItem[]
-        | ((current: ArtifactSidebarItem[]) => ArtifactSidebarItem[]),
-    ) => void;
+    setArtifactSidebar?: (updaterFn: S[] | ((current: S[]) => S[])) => void;
   }) => void;
 
-  constructor(config: ArtifactConfig<T, M>) {
+  constructor(config: ArtifactConfig<T, M, S>) {
     this.kind = config.kind;
     this.description = config.description;
     this.content = config.content;

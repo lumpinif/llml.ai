@@ -1,5 +1,11 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import type { Database, Enums, Tables } from './generated-database.types';
+import type {
+  Database,
+  Enums,
+  Tables,
+  TablesInsert,
+  TablesUpdate,
+} from './generated-database.types';
 
 export type TypedSupabaseClient = SupabaseClient<Database>;
 
@@ -15,6 +21,10 @@ export type Vote = Tables<'vote'>;
 export type Document = Tables<'document'>;
 export type Attachment = Tables<'attachment'>;
 export type UserFavoriteChat = Tables<'user_favorite_chat'>;
+
+export type LinksTreeDB = Tables<'links_trees'>;
+export type LinksTreeDBInsert = TablesInsert<'links_trees'>;
+export type LinksTreeDBUpdate = TablesUpdate<'links_trees'>;
 
 export type Price = Tables<'prices'>;
 export type Product = Tables<'products'>;
