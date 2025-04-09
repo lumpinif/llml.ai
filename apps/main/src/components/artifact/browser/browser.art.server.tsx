@@ -87,7 +87,7 @@ export const browserContentHandler = createContentHandler<'browser'>({
 
         // save user links tree to user_links_trees table with chatId
         if (data?.url && chatId) {
-          const { error } = await supabase.from('user_links_trees').insert({
+          const { error } = await supabase.from('user_links_trees').upsert({
             user_id: user.id,
             url: data.url,
             chat_id: chatId,
