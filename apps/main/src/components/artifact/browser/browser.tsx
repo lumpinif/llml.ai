@@ -21,16 +21,19 @@ import {
   TableOfContents,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useArtifactVisibility } from '../artifact-state.context';
 import {
   ArtifactsSidebarTrigger,
   useArtifactsSidebar,
 } from '../virtual-browser/artifacts-sidebar';
 // import { BrowserContent } from './browser-content';
-import { BrowserSidebar } from './browser.art.sidebar';
 
-export function ArtifactBrowser() {
+interface ArtifactBrowserProps {
+  children?: React.ReactNode;
+}
+
+export function ArtifactBrowser({ children }: ArtifactBrowserProps) {
   const { artifact, metadata, setMetadata, setArtifact } = useArtifactContent();
   const { artifactSidebar } = useArtifactSidebarContent();
   const { toggleVisibility } = useArtifactVisibility();
@@ -45,30 +48,30 @@ export function ArtifactBrowser() {
     throw new Error('Artifact definition not found!');
   }
 
-  useEffect(() => {
-    if (artifact.contentId !== 'init') {
-      if (artifactDefinition.initialize) {
-        artifactDefinition.initialize({
-          targetUrl: artifact.targetUrl,
-          documentId: artifact.contentId,
-          rawHtml: artifact.rawHtml,
-          markdown: artifact.markdown,
-          cleanedHtml: artifact.cleanedHtml,
-          setMetadata,
-          setArtifact,
-        });
-      }
-    }
-  }, [
-    artifact.targetUrl,
-    artifact.contentId,
-    artifactDefinition,
-    setMetadata,
-    setArtifact,
-    artifact.rawHtml,
-    artifact.markdown,
-    artifact.cleanedHtml,
-  ]);
+  // useEffect(() => {
+  //   if (artifact.contentId !== 'init') {
+  //     if (artifactDefinition.initialize) {
+  //       artifactDefinition.initialize({
+  //         targetUrl: artifact.targetUrl,
+  //         documentId: artifact.contentId,
+  //         rawHtml: artifact.rawHtml,
+  //         markdown: artifact.markdown,
+  //         cleanedHtml: artifact.cleanedHtml,
+  //         setMetadata,
+  //         setArtifact,
+  //       });
+  //     }
+  //   }
+  // }, [
+  //   artifact.targetUrl,
+  //   artifact.contentId,
+  //   artifactDefinition,
+  //   setMetadata,
+  //   setArtifact,
+  //   artifact.rawHtml,
+  //   artifact.markdown,
+  //   artifact.cleanedHtml,
+  // ]);
 
   const address = artifact.targetUrl || artifact.title;
 
@@ -85,8 +88,7 @@ export function ArtifactBrowser() {
 
   return (
     <div className="flex size-full">
-      <BrowserSidebar />
-
+      {children}
       <div className="relative flex size-full flex-col overflow-hidden bg-background">
         {/* Browser header */}
         <div className="flex h-12 items-center justify-between gap-x-1 border-b px-2">

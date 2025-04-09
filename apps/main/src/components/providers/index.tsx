@@ -1,5 +1,6 @@
 import {
   getChatsByUserId,
+  getUserLinksTrees,
   getUserProfileWithActiveSub,
 } from '@llml/supabase/queries';
 import { Toaster } from 'sonner';
@@ -24,6 +25,7 @@ import { SWRConfig } from 'swr';
 import { Artifact } from '../artifact';
 import { ArtifactStatesProvider } from '../artifact/artifact-state.context';
 import { ArtifactBrowser } from '../artifact/browser/browser';
+import { BrowserSidebar } from '../artifact/browser/browser.art.sidebar';
 import { ArtifactsSidebarProvider } from '../artifact/virtual-browser/artifacts-sidebar';
 import { LayoutHeader } from '../header/layout-header';
 import { PreferencesDialogProvider } from '../preferences/preferences-dialog-provider';
@@ -72,6 +74,11 @@ export async function Providers({ children }: ProviderProps) {
     ? await getChatsByUserId({ user_id: userProfileWithActiveSub.id })
     : DEMOCHATHISTORY;
 
+  const { linksTrees: initialUserLinksTrees, chatIdUrlsMap } =
+    userProfileWithActiveSub
+      ? await getUserLinksTrees({ user_id: userProfileWithActiveSub.id })
+      : { linksTrees: [], chatIdUrlsMap: new Map() };
+
   return (
     <SWRConfig
       value={{
@@ -119,7 +126,12 @@ export async function Providers({ children }: ProviderProps) {
                       {children}
                     </SidebarInset>
                     <Artifact>
-                      <ArtifactBrowser />
+                      <ArtifactBrowser>
+                        <BrowserSidebar
+                          chatIdUrlMap={chatIdUrlsMap}
+                          initialUserLinksTrees={initialUserLinksTrees}
+                        />
+                      </ArtifactBrowser>
                     </Artifact>
                   </ArtifactsSidebarProvider>
                 </ArtifactStatesProvider>

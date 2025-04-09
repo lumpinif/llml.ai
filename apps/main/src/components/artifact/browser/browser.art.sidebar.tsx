@@ -1,3 +1,4 @@
+'use client';
 import {
   ChevronRight,
   CopyMinus,
@@ -26,6 +27,7 @@ import {
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
 import { cn } from '@llml/ui/lib/utils';
+import { usePathname } from 'next/navigation';
 import { useQueryState } from 'nuqs';
 import {
   type CursorProps,
@@ -44,12 +46,62 @@ import {
   ArtifactsSidebarRail,
   ArtifactsSidebarTrigger,
 } from '../virtual-browser/artifacts-sidebar';
+
+// Get LinksTrees for the current chat ID by finding matching URLs
+function getInitialLinksTrees(
+  currentChatId: string | undefined,
+  chatIdUrlMap?: Map<string, string[]>,
+  initialUserLinksTrees?: LinksTreeDB[],
+) {
+  if (!initialUserLinksTrees?.length || !chatIdUrlMap?.size) {
+    return undefined;
+  }
+
+  if (!currentChatId) {
+    return undefined;
+  }
+
+  // Get the URLs for the current chat ID
+  const currentUrls = chatIdUrlMap.get(currentChatId);
+
+  if (!currentUrls?.length) {
+    return undefined;
+  }
+
+  // Find all LinksTrees that match any of the URLs for the current chat ID
+  const matchingLinksTrees = initialUserLinksTrees.filter((tree) => {
+    // Check if this tree's URL is in the list of URLs for the current chat
+    return currentUrls.includes(tree.url);
+  });
+
+  return matchingLinksTrees.length > 0 ? matchingLinksTrees : undefined;
+}
+
+interface BrowserSidebarProps
+  extends React.ComponentProps<typeof ArtifactsSidebar> {
+  initialUserLinksTrees?: LinksTreeDB[];
+  chatIdUrlMap?: Map<string, string[]>;
+}
+
 /**
  * Browser sidebar component that displays the URL tree
  */
 export function BrowserSidebar({
+  initialUserLinksTrees,
+  chatIdUrlMap,
   ...props
-}: React.ComponentProps<typeof ArtifactsSidebar>) {
+}: BrowserSidebarProps) {
+  const currentPath = usePathname();
+  // Extract chat ID from path like /chat/[id]
+  const chatIdMatch = currentPath.match(/\/chat\/([^\/]+)/);
+  const currentChatId = chatIdMatch ? chatIdMatch[1] : undefined;
+
+  const initialLinksTrees = getInitialLinksTrees(
+    currentChatId,
+    chatIdUrlMap,
+    initialUserLinksTrees,
+  );
+
   const [tree, setTree] = useState<TreeApi<LinksTreeDB> | null | undefined>(
     null,
   );
@@ -160,7 +212,7 @@ export function BrowserSidebar({
                     height={height}
                     idAccessor={'url'}
                     renderCursor={Cursor}
-                    data={artifactSidebar}
+                    data={initialLinksTrees}
                     ref={(t) => setTree(t)}
                     childrenAccessor={'children'}
                     renderDragPreview={() => null}
