@@ -26,6 +26,8 @@ export type LinksTreeDB = Tables<'links_trees'>;
 export type LinksTreeDBInsert = TablesInsert<'links_trees'>;
 export type LinksTreeDBUpdate = TablesUpdate<'links_trees'>;
 
+export type UserLinksTreeDB = Tables<'user_links_trees'>;
+
 export type Price = Tables<'prices'>;
 export type Product = Tables<'products'>;
 export type Subscription = Tables<'subscriptions'>;

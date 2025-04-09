@@ -187,6 +187,7 @@ export type Database = {
           executionTime: string | null
           extractedLinks: Json | null
           id: string
+          last_updated_by: string | null
           lastUpdated: string
           lastVisited: string | null
           metadata: Json | null
@@ -195,7 +196,7 @@ export type Database = {
           skippedUrls: Json | null
           totalUrls: number | null
           url: string
-          user_id: string
+          user_id: string | null
           view: Database["public"]["Enums"]["links_trees_view"]
         }
         Insert: {
@@ -205,6 +206,7 @@ export type Database = {
           executionTime?: string | null
           extractedLinks?: Json | null
           id?: string
+          last_updated_by?: string | null
           lastUpdated: string
           lastVisited?: string | null
           metadata?: Json | null
@@ -213,7 +215,7 @@ export type Database = {
           skippedUrls?: Json | null
           totalUrls?: number | null
           url: string
-          user_id: string
+          user_id?: string | null
           view?: Database["public"]["Enums"]["links_trees_view"]
         }
         Update: {
@@ -223,6 +225,7 @@ export type Database = {
           executionTime?: string | null
           extractedLinks?: Json | null
           id?: string
+          last_updated_by?: string | null
           lastUpdated?: string
           lastVisited?: string | null
           metadata?: Json | null
@@ -231,10 +234,17 @@ export type Database = {
           skippedUrls?: Json | null
           totalUrls?: number | null
           url?: string
-          user_id?: string
+          user_id?: string | null
           view?: Database["public"]["Enums"]["links_trees_view"]
         }
         Relationships: [
+          {
+            foreignKeyName: "links_trees_last_updated_by_fkey"
+            columns: ["last_updated_by"]
+            isOneToOne: false
+            referencedRelation: "profile"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "links_trees_user_id_fkey"
             columns: ["user_id"]
@@ -572,6 +582,7 @@ export type Database = {
           chat_id: string
           created_at: string | null
           id: string
+          updated_at: string | null
           url: string
           user_id: string
         }
@@ -579,6 +590,7 @@ export type Database = {
           chat_id: string
           created_at?: string | null
           id?: string
+          updated_at?: string | null
           url: string
           user_id?: string
         }
@@ -586,6 +598,7 @@ export type Database = {
           chat_id?: string
           created_at?: string | null
           id?: string
+          updated_at?: string | null
           url?: string
           user_id?: string
         }
