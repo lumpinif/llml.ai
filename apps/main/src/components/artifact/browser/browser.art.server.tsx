@@ -58,35 +58,6 @@ export const browserContentHandler = createContentHandler<'browser'>({
     }
 
     //TODO: CONSIDER USING EDGE FUNCTION TO INCREMENTALLY GET MARKDOWN CONTENT OR USE CLOUDFLARE QUEUES
-    // Write the full response to browser sidebar
-    // if (result.status === 'success') {
-    //   // convert rawHtml into markdown if there is one
-    //   if (result?.rawHtml) {
-    //     const readabilityMarkdown = await getMarkdown({
-    //       html: result.rawHtml,
-    //       url: result.targetUrl,
-    //     });
-
-    //     dataStream.writeData({
-    //       id,
-    //       url: result.targetUrl,
-    //       type: 'browser-sidebar',
-    //       response: result as unknown as JSONValue,
-    //       markdown: readabilityMarkdown,
-    //     });
-
-    //     return result;
-    //   }
-
-    //   dataStream.writeData({
-    //     id,
-    //     url: result.targetUrl,
-    //     type: 'browser-sidebar',
-    //     response: result as unknown as JSONValue,
-    //   });
-    // }
-
-    //TODO: MOVE THE DATA PERSISTANCE LOGIC HERE
 
     if (result?.status === 'success' && user) {
       const supabase = await supabaseServerClient();

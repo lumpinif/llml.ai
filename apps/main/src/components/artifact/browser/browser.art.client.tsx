@@ -14,8 +14,7 @@ export interface BrowserArtifactMetadata {
   readabilityMarkdown?: string;
 }
 
-//TODO: ADD DATA PERSISTENCE FOR ARTIFACT
-//TODO: ADD A NEW ROUTE FOR GETTING CLEANEDHtml from api
+//TODO: CONSIDER ADDING A NEW ROUTE FOR GETTING CLEANEDHtml from api
 
 export const browserArtifact = new Artifact<
   'browser',
@@ -26,7 +25,6 @@ export const browserArtifact = new Artifact<
   description:
     'Useful for code generation; Code execution is only available for python code.',
   initialize: async ({
-    documentId,
     setMetadata,
     targetUrl,
     /* check if there is rawHtml */
@@ -106,50 +104,6 @@ export const browserArtifact = new Artifact<
     // update browser sidebar
     if (streamPart.type === 'browser-sidebar') {
       //TODO: CONSIDER CONTINUE TO MERGE THE MARKDOWN OR CLEANEDHTML INTO SIDEBAR DATA FOR OPTIMISTICALLY UPDATES
-      // const linkSuccessPostResponse =
-      //   streamPart.response as LinkPostSuccessResponse;
-
-      // const {
-      //   cleanedHtml: cleanedHtmlFromResponse,
-      //   metadata: metadataFromResponse,
-      //   metaFiles,
-      //   tree,
-      // } = linkSuccessPostResponse;
-
-      // // Extract content from the stream part
-      // const contentId = streamPart.id;
-      // const markdownContent = streamPart?.markdown;
-
-      // const targetUrl = linkSuccessPostResponse.targetUrl;
-      // const rawHtml = linkSuccessPostResponse.rawHtml;
-      // const cleanedHtml = cleanedHtmlFromResponse || tree?.data?.cleanedHtml;
-      // const metadata = metadataFromResponse || tree?.data?.metadata;
-
-      // const markdown = markdownContent
-      //   ? {
-      //       contentId,
-      //       url: targetUrl,
-      //       content: markdownContent,
-      //     }
-      //   : undefined;
-
-      // setArtifact((draftArtifact) => ({
-      //   ...draftArtifact,
-      //   targetUrl,
-      //   rawHtml,
-      //   cleanedHtml,
-      //   status: 'idle',
-      //   markdown: markdownContent,
-      //   view: markdownContent ? 'markdown' : 'preview',
-      // }));
-
-      // if (metadata) {
-      //   setMetadata((draftMetadata) => ({
-      //     ...draftMetadata,
-      //     pageMetadata: metadata,
-      //     metaFiles,
-      //   }));
-      // }
 
       const linksTreeForDB = streamPart.links_trees;
 
@@ -179,13 +133,13 @@ export const browserArtifact = new Artifact<
     }
   },
   content: ({
-    status,
-    metadata,
-    cleanedHtml,
-    targetUrl,
-    markdown,
-    rawHtml,
     view,
+    status,
+    rawHtml,
+    metadata,
+    markdown,
+    targetUrl,
+    cleanedHtml,
   }) => {
     if (status === 'streaming') {
       return (
