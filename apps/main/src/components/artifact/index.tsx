@@ -11,7 +11,6 @@ import {
   ARTIFACT_WIDTH_COOKIE_NAME,
   useArtifactStates,
 } from './artifact-state.context';
-import { ArtifactBrowser } from './browser/browser';
 
 // Create a motion component from SidebarInset
 const MotionSidebarInset = motion.create(SidebarInset);
@@ -20,7 +19,11 @@ const MotionSidebarInset = motion.create(SidebarInset);
 const MIN_ARTIFACT_WIDTH = '40rem';
 const MAX_ARTIFACT_WIDTH = '200rem';
 
-export function Artifact() {
+interface ArtifactProps {
+  children?: React.ReactNode;
+}
+
+export function Artifact({ children }: ArtifactProps) {
   const { isVisible, width, setWidth, isDraggingRail, setIsDraggingRail } =
     useArtifactStates();
   const prefersReducedMotion = useReducedMotion();
@@ -113,7 +116,7 @@ export function Artifact() {
               isDraggingRail && 'transition-none',
             )}
           >
-            <ArtifactBrowser />
+            {children}
           </MotionSidebarInset>
         </>
       )}

@@ -23,6 +23,7 @@ import type { ReactNode } from 'react';
 import { SWRConfig } from 'swr';
 import { Artifact } from '../artifact';
 import { ArtifactStatesProvider } from '../artifact/artifact-state.context';
+import { ArtifactBrowser } from '../artifact/browser/browser';
 import { ArtifactsSidebarProvider } from '../artifact/virtual-browser/artifacts-sidebar';
 import { LayoutHeader } from '../header/layout-header';
 import { PreferencesDialogProvider } from '../preferences/preferences-dialog-provider';
@@ -117,7 +118,9 @@ export async function Providers({ children }: ProviderProps) {
                       <LayoutHeader />
                       {children}
                     </SidebarInset>
-                    <Artifact />
+                    <Artifact>
+                      <ArtifactBrowser />
+                    </Artifact>
                   </ArtifactsSidebarProvider>
                 </ArtifactStatesProvider>
               </PreferencesDialogProvider>
