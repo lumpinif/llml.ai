@@ -569,19 +569,22 @@ export type Database = {
       }
       user_links_trees: {
         Row: {
-          chat_id: string | null
+          chat_id: string
+          created_at: string | null
           id: string
           url: string
           user_id: string
         }
         Insert: {
-          chat_id?: string | null
+          chat_id: string
+          created_at?: string | null
           id?: string
           url: string
           user_id?: string
         }
         Update: {
-          chat_id?: string | null
+          chat_id?: string
+          created_at?: string | null
           id?: string
           url?: string
           user_id?: string
