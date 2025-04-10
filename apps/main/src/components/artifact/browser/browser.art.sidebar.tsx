@@ -46,7 +46,6 @@ import {
   ArtifactsSidebarRail,
   ArtifactsSidebarTrigger,
   MIN_ART_SIDEBAR_WIDTH,
-  useArtifactsSidebar,
 } from '../virtual-browser/artifacts-sidebar';
 
 interface BrowserSidebarProps
