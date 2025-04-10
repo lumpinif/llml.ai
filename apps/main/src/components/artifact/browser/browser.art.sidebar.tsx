@@ -105,13 +105,8 @@ export function BrowserSidebar({
       ? chatIdMatch[1]
       : undefined;
 
-  // Get initial user links trees for this chatid
   const filteredInitialLinksTrees = useMemo(() => {
-    if (
-      !initialUserLinksTrees?.length ||
-      !chatIdUrlMap?.size ||
-      !currentChatId
-    ) {
+    if (!initialUserLinksTrees?.length || !chatIdUrlMap || !currentChatId) {
       return [];
     }
 
@@ -119,7 +114,7 @@ export function BrowserSidebar({
     const currentUrls = chatIdUrlMap.get(currentChatId);
 
     if (!currentUrls?.length) {
-      return [];
+      return initialUserLinksTrees; // Return all trees if no URLs are mapped to this chat
     }
 
     // Find all LinksTrees that match any of the URLs for the current chat ID

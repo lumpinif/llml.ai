@@ -140,6 +140,7 @@ export async function Providers({ children }: ProviderProps) {
                     </SidebarInset>
                     <Artifact>
                       <ArtifactBrowser
+                        chatIdUrlMap={chatIdUrlsMap}
                         user_id={userProfileWithActiveSub?.id}
                         initialUserLinksTrees={initialUserLinksTrees}
                       >

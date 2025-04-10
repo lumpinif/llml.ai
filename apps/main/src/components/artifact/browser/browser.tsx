@@ -23,7 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useArtifactVisibility } from '../artifact-state.context';
 import {
   ArtifactsSidebarTrigger,
@@ -34,10 +34,16 @@ import {
 interface ArtifactBrowserProps {
   children?: React.ReactNode;
   user_id?: string;
+  chatIdUrlMap?: Map<string, string[]>;
   initialUserLinksTrees?: LinksTreesDB[];
 }
 
-export function ArtifactBrowser({ children, user_id }: ArtifactBrowserProps) {
+export function ArtifactBrowser({
+  children,
+  user_id,
+  chatIdUrlMap,
+  initialUserLinksTrees,
+}: ArtifactBrowserProps) {
   const currentPath = usePathname();
   // Extract chat ID from path like /chat/[id]
   const chatIdMatch = currentPath.match(/\/chat\/([^\/]+)/);
@@ -45,9 +51,28 @@ export function ArtifactBrowser({ children, user_id }: ArtifactBrowserProps) {
 
   const { artifact, metadata, setMetadata, setArtifact } = useArtifactContent();
 
+  const filteredInitialLinksTrees = useMemo(() => {
+    if (!initialUserLinksTrees?.length || !chatIdUrlMap || !currentChatId) {
+      return [];
+    }
+
+    // Get the URLs for the current chat ID
+    const currentUrls = chatIdUrlMap.get(currentChatId);
+
+    if (!currentUrls?.length) {
+      return initialUserLinksTrees; // Return all trees if no URLs are mapped to this chat
+    }
+
+    // Find all LinksTrees that match any of the URLs for the current chat ID
+    return initialUserLinksTrees.filter((tree) =>
+      currentUrls.includes(tree.url),
+    );
+  }, [initialUserLinksTrees, chatIdUrlMap, currentChatId]);
+
   const { data: linksTrees } = useLinksTrees({
     user_id,
     chat_id: currentChatId,
+    initialData: filteredInitialLinksTrees,
   });
 
   const { toggleVisibility } = useArtifactVisibility();
@@ -269,6 +294,42 @@ export function ArtifactBrowser({ children, user_id }: ArtifactBrowserProps) {
                 Artifact Metadata
               </div>
               <pre className="">{JSON.stringify(metadata, null, 2)}</pre>
+              <div className="m-6 border-b font-medium text-lg">
+                Initial Links Trees
+              </div>
+              <pre className="">linksTrees length: {linksTrees?.length}</pre>
+              <pre className="">
+                filteredInitialLinksTrees length:{' '}
+                {filteredInitialLinksTrees.length}
+              </pre>
+
+              <div className="m-6 border-b font-medium text-lg">
+                Chat ID URL Map
+              </div>
+              <pre className="text-wrap text-sm">
+                {chatIdUrlMap ? (
+                  <div>
+                    {Array.from(chatIdUrlMap).map(([chatId, urls]) => (
+                      <div key={chatId} className="mb-2">
+                        <strong>Chat ID:</strong> {chatId}
+                        <br />
+                        <strong>URLs:</strong>{' '}
+                        {urls.map((url, i) => (
+                          <span key={i} className="ml-4 block">
+                            {url}
+                            {currentChatId === chatId &&
+                              linksTrees?.some((tree) => tree.url === url) &&
+                              ' ✓'}
+                          </span>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  'No chat ID URL map available'
+                )}
+              </pre>
+
               <div className="m-6 border-b font-medium text-lg">
                 Artifact Sidebar Data
               </div>

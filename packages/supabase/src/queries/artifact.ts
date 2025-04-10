@@ -21,7 +21,8 @@ export async function getUserLinksTrees({
     const user_links_trees_query = supabase
       .from('user_links_trees')
       .select('url, chat_id')
-      .eq('user_id', user_id);
+      .eq('user_id', user_id)
+      .order('created_at', { ascending: false });
 
     if (chat_id) {
       // First get URLs associated with this chat
@@ -42,7 +43,12 @@ export async function getUserLinksTrees({
     if (userLinksTreesUrls?.length) {
       allUserLinksTreesUrls = userLinksTreesUrls.map(
         (item: { url: string; chat_id: string }) => {
-          chatIdUrlsMap.set(item.chat_id, [item.url]);
+          if (chatIdUrlsMap.has(item.chat_id)) {
+            const existingUrls = chatIdUrlsMap.get(item.chat_id) || [];
+            chatIdUrlsMap.set(item.chat_id, [...existingUrls, item.url]);
+          } else {
+            chatIdUrlsMap.set(item.chat_id, [item.url]);
+          }
           return item.url;
         },
       );
