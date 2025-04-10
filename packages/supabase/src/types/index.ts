@@ -22,9 +22,9 @@ export type Document = Tables<'document'>;
 export type Attachment = Tables<'attachment'>;
 export type UserFavoriteChat = Tables<'user_favorite_chat'>;
 
-export type LinksTreeDB = Tables<'links_trees'>;
-export type LinksTreeDBInsert = TablesInsert<'links_trees'>;
-export type LinksTreeDBUpdate = TablesUpdate<'links_trees'>;
+export type LinksTreesDB = Tables<'links_trees'>;
+export type LinksTreesDBInsert = TablesInsert<'links_trees'>;
+export type LinksTreesDBUpdate = TablesUpdate<'links_trees'>;
 
 export type UserLinksTreeDB = Tables<'user_links_trees'>;
 

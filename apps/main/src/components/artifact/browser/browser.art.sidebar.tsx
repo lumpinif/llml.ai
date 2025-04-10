@@ -15,9 +15,10 @@ import { memo, useCallback, useMemo, useState } from 'react';
 
 import { FillFlexParent } from '@/components/artifact/browser/fill-flex-parent';
 import { useArtifactContent } from '@/hooks/use-artifact-content';
-import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
+
+import { useLinksTrees } from '@/hooks/use-links-trees';
 import type { PageMetadata } from '@llml-browser/types';
-import type { LinksTreeDB } from '@llml/supabase/types';
+import type { LinksTreesDB } from '@llml/supabase/types';
 // import type { ArtifactSidebarItem } from '@/types/artifact/type';
 import { Badge } from '@llml/ui/components/ui/badge';
 import { Input } from '@llml/ui/components/ui/input';
@@ -51,7 +52,7 @@ import {
 function getInitialLinksTrees(
   currentChatId: string | undefined,
   chatIdUrlMap?: Map<string, string[]>,
-  initialUserLinksTrees?: LinksTreeDB[],
+  initialUserLinksTrees?: LinksTreesDB[],
 ) {
   if (!initialUserLinksTrees?.length || !chatIdUrlMap?.size) {
     return undefined;
@@ -79,7 +80,9 @@ function getInitialLinksTrees(
 
 interface BrowserSidebarProps
   extends React.ComponentProps<typeof ArtifactsSidebar> {
-  initialUserLinksTrees?: LinksTreeDB[];
+  user_id?: string;
+  currentChatId?: string;
+  initialUserLinksTrees?: LinksTreesDB[];
   chatIdUrlMap?: Map<string, string[]>;
 }
 
@@ -87,22 +90,45 @@ interface BrowserSidebarProps
  * Browser sidebar component that displays the URL tree
  */
 export function BrowserSidebar({
-  initialUserLinksTrees,
+  user_id,
   chatIdUrlMap,
+  initialUserLinksTrees,
+  currentChatId: currentChatIdProps,
   ...props
 }: BrowserSidebarProps) {
   const currentPath = usePathname();
   // Extract chat ID from path like /chat/[id]
   const chatIdMatch = currentPath.match(/\/chat\/([^\/]+)/);
-  const currentChatId = chatIdMatch ? chatIdMatch[1] : undefined;
+  const currentChatId = currentChatIdProps
+    ? currentChatIdProps
+    : chatIdMatch
+      ? chatIdMatch[1]
+      : undefined;
 
-  const initialLinksTrees = getInitialLinksTrees(
-    currentChatId,
-    chatIdUrlMap,
-    initialUserLinksTrees,
-  );
+  // Get initial user links trees for this chatid
+  const filteredInitialLinksTrees = useMemo(() => {
+    if (
+      !initialUserLinksTrees?.length ||
+      !chatIdUrlMap?.size ||
+      !currentChatId
+    ) {
+      return [];
+    }
 
-  const [tree, setTree] = useState<TreeApi<LinksTreeDB> | null | undefined>(
+    // Get the URLs for the current chat ID
+    const currentUrls = chatIdUrlMap.get(currentChatId);
+
+    if (!currentUrls?.length) {
+      return [];
+    }
+
+    // Find all LinksTrees that match any of the URLs for the current chat ID
+    return initialUserLinksTrees.filter((tree) =>
+      currentUrls.includes(tree.url),
+    );
+  }, [initialUserLinksTrees, chatIdUrlMap, currentChatId]);
+
+  const [tree, setTree] = useState<TreeApi<LinksTreesDB> | null | undefined>(
     null,
   );
   const [nodeSearch, setNodeSearch] = useQueryState('browser-search', {
@@ -117,7 +143,11 @@ export function BrowserSidebar({
   const [isOpenAll, setIsOpenAll] = useState(false); // openByDefault:false
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-  const { artifactSidebar } = useArtifactSidebarContent();
+  const { data: sidebarData } = useLinksTrees({
+    chat_id: currentChatId,
+    user_id,
+    initialData: filteredInitialLinksTrees,
+  });
 
   const toggleAll = useCallback(() => {
     if (!tree) return;
@@ -205,6 +235,7 @@ export function BrowserSidebar({
             <FillFlexParent className="overflow-hidden px-2">
               {({ width, height }) => (
                 <ArtifactsSidebarMenu>
+                  {/* TODO: INVESTIGATE WHY THE TREE COMPONENT IS RERENDERING AFTER REFRESHING */}
                   <Tree
                     indent={10}
                     rowHeight={34}
@@ -212,7 +243,7 @@ export function BrowserSidebar({
                     height={height}
                     idAccessor={'url'}
                     renderCursor={Cursor}
-                    data={initialLinksTrees}
+                    data={sidebarData}
                     ref={(t) => setTree(t)}
                     childrenAccessor={'children'}
                     renderDragPreview={() => null}
@@ -286,7 +317,7 @@ const MemoizedSearchInput = memo(function SearchInput({
 const MemoizedFolderArrow = memo(function FolderArrow({
   node,
   className,
-}: { node: NodeApi<LinksTreeDB>; className?: string }) {
+}: { node: NodeApi<LinksTreesDB>; className?: string }) {
   const handleToggle = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -441,7 +472,7 @@ const Node = memo(function Node({
   node,
   style,
   dragHandle,
-}: NodeRendererProps<LinksTreeDB>) {
+}: NodeRendererProps<LinksTreesDB>) {
   const { setArtifact, setMetadata } = useArtifactContent();
 
   // Extract node data properties to avoid deep object access in render
@@ -601,7 +632,7 @@ const Node = memo(function Node({
   );
 });
 
-function NodeInput({ node }: { node: NodeApi<LinksTreeDB> }) {
+function NodeInput({ node }: { node: NodeApi<LinksTreesDB> }) {
   return (
     <input
       autoFocus

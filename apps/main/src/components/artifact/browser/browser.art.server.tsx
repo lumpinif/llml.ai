@@ -10,11 +10,11 @@ export const browserContentHandler = createContentHandler<'browser'>({
   kind: 'browser',
   onUpdateBrowserSidebar: async ({
     id,
-    dataStream,
     url,
-    toolOptions,
-    user,
     chatId,
+    user_id,
+    dataStream,
+    toolOptions,
   }) => {
     dataStream.writeData({
       type: 'browser-delta',
@@ -59,14 +59,14 @@ export const browserContentHandler = createContentHandler<'browser'>({
 
     //TODO: CONSIDER USING EDGE FUNCTION TO INCREMENTALLY GET MARKDOWN CONTENT OR USE CLOUDFLARE QUEUES
 
-    if (result?.status === 'success' && user) {
+    if (result?.status === 'success' && user_id) {
       const supabase = await supabaseServerClient();
       const linksTree = result.tree;
 
       const linksTreeForDB = prepareLinksTreeForDB({
         tree: linksTree,
         view: 'preview',
-        user_id: user.id,
+        user_id: user_id,
       });
 
       // save linksTree to the db
@@ -85,7 +85,7 @@ export const browserContentHandler = createContentHandler<'browser'>({
             .update({
               ...linksTreeForDB,
               user_id: existingTree.user_id, // Keep original creator
-              last_updated_by: user.id, // Set current user as updater
+              last_updated_by: user_id, // Set current user as updater
             })
             .eq('id', existingTree.id)
             .select('url')
@@ -101,8 +101,8 @@ export const browserContentHandler = createContentHandler<'browser'>({
 
           // save user links tree to user_links_trees table with chatId
           if (data?.url && chatId) {
-            const { error } = await supabase.from('user_links_trees').upsert({
-              user_id: user.id,
+            const { error } = await supabase.from('user_links_trees').insert({
+              user_id: user_id,
               url: data.url,
               chat_id: chatId,
             });
@@ -121,8 +121,8 @@ export const browserContentHandler = createContentHandler<'browser'>({
             .from('links_trees')
             .insert({
               ...linksTreeForDB,
-              user_id: user.id, // Set creator
-              last_updated_by: user.id, // Set updater
+              user_id: user_id, // Set creator
+              last_updated_by: user_id, // Set updater
             })
             .select('url')
             .single();
@@ -137,8 +137,8 @@ export const browserContentHandler = createContentHandler<'browser'>({
 
           // save user links tree to user_links_trees table with chatId
           if (data?.url && chatId) {
-            const { error } = await supabase.from('user_links_trees').upsert({
-              user_id: user.id,
+            const { error } = await supabase.from('user_links_trees').insert({
+              user_id: user_id,
               url: data.url,
               chat_id: chatId,
             });
@@ -156,6 +156,8 @@ export const browserContentHandler = createContentHandler<'browser'>({
         // stream the saved links tree to browser sidebar
         dataStream.writeData({
           id,
+          chat_id: chatId,
+          user_id: user_id,
           url: result.targetUrl,
           type: 'browser-sidebar',
           links_trees: linksTreeForDB as unknown as JSONValue,

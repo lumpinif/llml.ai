@@ -75,16 +75,29 @@ export async function Providers({ children }: ProviderProps) {
     : DEMOCHATHISTORY;
 
   const { linksTrees: initialUserLinksTrees, chatIdUrlsMap } =
-    userProfileWithActiveSub
-      ? await getUserLinksTrees({ user_id: userProfileWithActiveSub.id })
-      : { linksTrees: [], chatIdUrlsMap: new Map() };
+    await getUserLinksTrees({
+      user_id: userProfileWithActiveSub?.id,
+    });
+
+  // Prepare SWR fallback data including artifact sidebar content
+  const swrFallbackData: Record<string, unknown> = {
+    '/api/ai/chat/history': userChatHistory,
+  };
+
+  // Add user-specific data if user is authenticated
+  // if (userProfileWithActiveSub) {
+  //   swrFallbackData[
+  //     unstable_serialize([
+  //       '/api/llml/links/history',
+  //       userProfileWithActiveSub.id,
+  //     ])
+  //   ] = initialUserLinksTrees;
+  // }
 
   return (
     <SWRConfig
       value={{
-        fallback: {
-          '/api/ai/chat/history': userChatHistory,
-        },
+        fallback: swrFallbackData,
       }}
     >
       <NuqsAdapter>
@@ -126,9 +139,13 @@ export async function Providers({ children }: ProviderProps) {
                       {children}
                     </SidebarInset>
                     <Artifact>
-                      <ArtifactBrowser>
+                      <ArtifactBrowser
+                        user_id={userProfileWithActiveSub?.id}
+                        initialUserLinksTrees={initialUserLinksTrees}
+                      >
                         <BrowserSidebar
                           chatIdUrlMap={chatIdUrlsMap}
+                          user_id={userProfileWithActiveSub?.id}
                           initialUserLinksTrees={initialUserLinksTrees}
                         />
                       </ArtifactBrowser>

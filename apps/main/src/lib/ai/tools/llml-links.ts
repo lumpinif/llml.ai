@@ -73,7 +73,7 @@ export const LLMLLinksTool = ({ dataStream, chatId }: LLMLLinksToolProps) =>
         url: validUrl,
         dataStream,
         toolOptions: options,
-        user,
+        user_id: user?.id,
         chatId,
       });
 

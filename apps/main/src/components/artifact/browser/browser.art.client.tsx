@@ -2,7 +2,7 @@ import { getMarkdown } from '@/actions/browser';
 import { Artifact } from '@/components/artifact/artifact.class';
 import { isFileUrl } from '@/utils/urls/url-utils';
 import type { MetaFiles, PageMetadata } from '@llml-browser/types';
-import type { LinksTreeDB } from '@llml/supabase/types';
+import type { LinksTreesDB } from '@llml/supabase/types';
 import { Markdown } from '@llml/ui/components/chat/markdown';
 import { Loader2 } from 'lucide-react';
 
@@ -19,7 +19,7 @@ export interface BrowserArtifactMetadata {
 export const browserArtifact = new Artifact<
   'browser',
   BrowserArtifactMetadata,
-  LinksTreeDB
+  LinksTreesDB
 >({
   kind: 'browser',
   description:
@@ -86,7 +86,7 @@ export const browserArtifact = new Artifact<
     setMetadata,
     isVisible,
     showArtifact,
-    setArtifactSidebar,
+    updateSidebarWithLinksTree,
   }) => {
     if (streamPart.type === 'browser-delta') {
       const isStreaming = streamPart.content === 'streaming';
@@ -101,34 +101,21 @@ export const browserArtifact = new Artifact<
       }));
     }
 
+    //TODO: CONSIDER CONTINUE TO MERGE THE MARKDOWN OR CLEANEDHTML INTO SIDEBAR DATA FOR OPTIMISTICALLY UPDATES
+
     // update browser sidebar
     if (streamPart.type === 'browser-sidebar') {
-      //TODO: CONSIDER CONTINUE TO MERGE THE MARKDOWN OR CLEANEDHTML INTO SIDEBAR DATA FOR OPTIMISTICALLY UPDATES
+      // const user_id = streamPart.user_id;
+      // const chat_id = streamPart.chat_id;
+      const newLinksTrees = streamPart.links_trees;
 
-      const linksTreeForDB = streamPart.links_trees;
-
-      if (linksTreeForDB) {
-        setArtifactSidebar?.((draftBrowserSidebar) => {
-          // Ensure draftBrowserSidebar is always an array
-          const currentSidebar = Array.isArray(draftBrowserSidebar)
-            ? draftBrowserSidebar
-            : [];
-
-          // Check if we already have a tree with the same URL
-          const existingTreeIndex = currentSidebar.findIndex(
-            (item) => item.url === linksTreeForDB.url,
-          );
-
-          if (existingTreeIndex !== -1) {
-            // Update existing tree
-            const updatedSidebar = [...currentSidebar];
-            updatedSidebar[existingTreeIndex] = linksTreeForDB;
-            return updatedSidebar;
-          } else {
-            // Add new tree to the array
-            return [...currentSidebar, linksTreeForDB];
-          }
-        });
+      if (newLinksTrees) {
+        // Use the direct updateSidebarWithLinksTree function if available
+        if (updateSidebarWithLinksTree) {
+          updateSidebarWithLinksTree({
+            linksTree: newLinksTrees,
+          });
+        }
       }
     }
   },

@@ -4,11 +4,12 @@ import {
   initialArtifactData,
   useArtifactContent,
 } from '@/hooks/use-artifact-content';
-import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
+
+import { useLinksTrees } from '@/hooks/use-links-trees';
 import { type ArtifactKind, artifactDefinitions } from '@/types/artifact/type';
 import { useChat } from '@ai-sdk/react';
 import type { LinksPostSuccessResponse } from '@llml-browser/types';
-import type { LinksTreeDB } from '@llml/supabase/types';
+import type { LinksTreesDB } from '@llml/supabase/types';
 import { useEffect, useRef } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 
@@ -17,7 +18,9 @@ type BrowserSidebarDelta = {
   type: 'browser-sidebar';
   id: string;
   url: string;
-  links_trees: LinksTreeDB;
+  user_id: string;
+  chat_id: string;
+  links_trees: LinksTreesDB;
   response: LinksPostSuccessResponse;
   markdown?: string;
 };
@@ -43,12 +46,22 @@ type OtherDataStreamDelta = {
 // Combined discriminated union type
 export type DataStreamDelta = BrowserSidebarDelta | OtherDataStreamDelta;
 
-export function DataStreamHandler({ chatId }: { chatId: string }) {
+export function DataStreamHandler({
+  chatId,
+  user_id,
+  initialLinksTrees,
+}: { chatId: string; user_id?: string; initialLinksTrees?: LinksTreesDB[] }) {
   const { data: dataStream } = useChat({
     id: chatId,
     api: '/api/ai/chat',
   });
-  const { setArtifactSidebar } = useArtifactSidebarContent();
+
+  const { updateSidebarWithLinksTree } = useLinksTrees({
+    chat_id: chatId,
+    user_id,
+    initialData: initialLinksTrees,
+  });
+
   const { isVisible, showArtifact } = useArtifactVisibility();
   const { artifact, setArtifact, setMetadata } = useArtifactContent();
   const lastProcessedIndex = useRef(-1);
@@ -71,7 +84,7 @@ export function DataStreamHandler({ chatId }: { chatId: string }) {
           setMetadata,
           showArtifact,
           streamPart: delta,
-          setArtifactSidebar,
+          updateSidebarWithLinksTree,
         });
       }
 
@@ -124,10 +137,10 @@ export function DataStreamHandler({ chatId }: { chatId: string }) {
     dataStream,
     isVisible,
     setArtifact,
-    setArtifactSidebar,
     setMetadata,
     showArtifact,
     artifact.kind,
+    updateSidebarWithLinksTree,
   ]);
 
   return null;

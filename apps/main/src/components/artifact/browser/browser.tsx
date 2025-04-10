@@ -1,8 +1,9 @@
 'use client';
 
 import { useArtifactContent } from '@/hooks/use-artifact-content';
-import { useArtifactSidebarContent } from '@/hooks/use-artifact-sidebar-content';
+import { useLinksTrees } from '@/hooks/use-links-trees';
 import { artifactDefinitions } from '@/types/artifact/type';
+import type { LinksTreesDB } from '@llml/supabase/types';
 import { Button } from '@llml/ui/components/ui/button';
 import { Input } from '@llml/ui/components/ui/input';
 import {
@@ -21,6 +22,7 @@ import {
   TableOfContents,
   X,
 } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { useArtifactVisibility } from '../artifact-state.context';
 import {
@@ -31,11 +33,23 @@ import {
 
 interface ArtifactBrowserProps {
   children?: React.ReactNode;
+  user_id?: string;
+  initialUserLinksTrees?: LinksTreesDB[];
 }
 
-export function ArtifactBrowser({ children }: ArtifactBrowserProps) {
+export function ArtifactBrowser({ children, user_id }: ArtifactBrowserProps) {
+  const currentPath = usePathname();
+  // Extract chat ID from path like /chat/[id]
+  const chatIdMatch = currentPath.match(/\/chat\/([^\/]+)/);
+  const currentChatId = chatIdMatch ? chatIdMatch[1] : undefined;
+
   const { artifact, metadata, setMetadata, setArtifact } = useArtifactContent();
-  const { artifactSidebar } = useArtifactSidebarContent();
+
+  const { data: linksTrees } = useLinksTrees({
+    user_id,
+    chat_id: currentChatId,
+  });
+
   const { toggleVisibility } = useArtifactVisibility();
   const { state } = useArtifactsSidebar();
   const [debugMode, setDebugMode] = useState(false);
@@ -244,7 +258,8 @@ export function ArtifactBrowser({ children }: ArtifactBrowserProps) {
             />
           )}
 
-          {debugMode && (
+          {
+            // debugMode &&
             <div className="container mx-auto flex flex-col flex-wrap text-wrap">
               <div className="m-6 border-b font-medium text-lg">
                 Artifact Data
@@ -257,9 +272,9 @@ export function ArtifactBrowser({ children }: ArtifactBrowserProps) {
               <div className="m-6 border-b font-medium text-lg">
                 Artifact Sidebar Data
               </div>
-              <pre className="">{JSON.stringify(artifactSidebar, null, 2)}</pre>
+              <pre className="">{JSON.stringify(linksTrees, null, 2)}</pre>
             </div>
-          )}
+          }
         </div>
 
         {/* Status bar */}

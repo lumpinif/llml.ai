@@ -20,7 +20,10 @@ export default async function MainPage() {
         userProfileWithActiveSub={userProfileWithActiveSub}
         selectedModelId={selectedModelId}
       />
-      <DataStreamHandler chatId={chatId} />
+      <DataStreamHandler
+        chatId={chatId}
+        user_id={userProfileWithActiveSub?.id}
+      />
     </>
   );
 }

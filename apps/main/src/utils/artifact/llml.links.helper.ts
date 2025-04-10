@@ -8,7 +8,7 @@ import type {
   PageMetadata,
   SkippedLinks,
 } from '@llml-browser/types';
-import type { Json, LinksTreeDBInsert, User } from '@llml/supabase/types';
+import type { Json, LinksTreesDBInsert, User } from '@llml/supabase/types';
 
 /**
  * Extracts a name from a URL based on its position in the tree
@@ -77,11 +77,11 @@ export function prepareLinksTreeForDB({
   tree: LinksPostSuccessResponse['tree'];
   view: UIArtifact['view'];
   user_id: User['id'];
-}): LinksTreeDBInsert | undefined {
+}): LinksTreesDBInsert | undefined {
   if (!tree) return undefined;
 
   // Process tree recursively to add view property to each node
-  function processNode(node: LinksTreeAPI): LinksTreeDBInsert {
+  function processNode(node: LinksTreeAPI): LinksTreesDBInsert {
     // Convert API types to Supabase Json types with proper typing
     const children: LinksTreeAPI[] | null = node.children || null;
     const extractedLinks: ExtractedLinks | null = node.extractedLinks || null;
@@ -120,7 +120,7 @@ export function prepareLinksTreeForDB({
     const metadataJson: Json = metadata as unknown as Json;
 
     // Create a new LinksTreeDB object with all properties from the node
-    const processedNode: LinksTreeDBInsert = {
+    const processedNode: LinksTreesDBInsert = {
       // Required properties
       url: node.url,
       user_id,

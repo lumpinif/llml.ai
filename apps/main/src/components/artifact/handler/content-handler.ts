@@ -1,6 +1,5 @@
 import type { ArtifactKind } from '@/types/artifact/type';
 import type { LinksOptions, LinksPostResponse } from '@llml-browser/types';
-import type { User } from '@llml/supabase/types';
 import type { DataStreamWriter, JSONValue } from 'ai';
 import { browserContentHandler } from '../browser/browser.art.server';
 
@@ -29,8 +28,8 @@ export interface UpdateBrowserSidebarCallbackProps {
   title?: string;
   dataStream: DataStreamWriter;
   toolOptions?: LinksOptions | Record<string, unknown>;
-  user?: User | null;
-  chatId?: string;
+  user_id?: string;
+  chatId: string;
 }
 
 export type ContentHandler<T = ArtifactKind> = {
@@ -71,7 +70,7 @@ export function createContentHandler<T extends ArtifactKind>(
         title: args.title,
         dataStream: args.dataStream,
         toolOptions: args.toolOptions,
-        user: args.user,
+        user_id: args.user_id,
         chatId: args.chatId,
       });
 

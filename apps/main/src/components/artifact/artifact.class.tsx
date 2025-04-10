@@ -82,7 +82,7 @@ type ArtifactConfig<T extends string, M = any, S = any> = {
     streamPart: DataStreamDelta;
     isVisible?: boolean;
     showArtifact?: () => void;
-    setArtifactSidebar?: (updaterFn: S[] | ((current: S[]) => S[])) => void;
+    updateSidebarWithLinksTree?: ({ linksTree }: { linksTree: S }) => void;
   }) => void;
 };
 
@@ -100,7 +100,7 @@ export class Artifact<T extends string, M = any, S = any> {
     streamPart: DataStreamDelta;
     isVisible?: boolean;
     showArtifact?: () => void;
-    setArtifactSidebar?: (updaterFn: S[] | ((current: S[]) => S[])) => void;
+    updateSidebarWithLinksTree?: ({ linksTree }: { linksTree: S }) => void;
   }) => void;
 
   constructor(config: ArtifactConfig<T, M, S>) {

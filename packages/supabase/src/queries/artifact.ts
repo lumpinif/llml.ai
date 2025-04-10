@@ -1,56 +1,66 @@
 import { supabaseServerClient } from '@llml/supabase/server';
-import type { LinksTreeDB, Profile } from '@llml/supabase/types';
+import type { LinksTreesDB, Profile } from '@llml/supabase/types';
 
 export async function getUserLinksTrees({
   user_id,
+  chat_id,
 }: {
-  user_id: Profile['id'];
+  user_id?: Profile['id'];
+  chat_id?: string;
 }) {
+  const initialData: LinksTreesDB[] = [];
   const chatIdUrlsMap = new Map<string, string[]>();
+
+  if (!user_id) return { linksTrees: initialData, chatIdUrlsMap };
 
   try {
     const supabase = await supabaseServerClient();
+    let allUserLinksTreesUrls: string[] = [];
 
-    // First, get all user_links_trees entries for this user (for chat mapping)
-    const { data: userLinksTrees, error: userLinksTreesError } = await supabase
+    let links_trees_query = supabase.from('links_trees').select('*');
+    const user_links_trees_query = supabase
       .from('user_links_trees')
-      .select('*, links_trees(*)')
-      .eq('user_id', user_id)
-      .order('created_at', { ascending: true });
+      .select('url, chat_id')
+      .eq('user_id', user_id);
 
-    if (userLinksTreesError) throw userLinksTreesError;
-
-    // Map chat_ids to URLs
-    for (const link of userLinksTrees) {
-      if (!chatIdUrlsMap.has(link.chat_id)) {
-        chatIdUrlsMap.set(link.chat_id, []);
-      }
-      chatIdUrlsMap.get(link.chat_id)?.push(link.url);
+    if (chat_id) {
+      // First get URLs associated with this chat
+      user_links_trees_query.eq('chat_id', chat_id);
     }
 
-    // Get all links_trees where user is either creator or last updater in a single query
-    const { data: allLinksTrees, error: allLinksTreesError } = await supabase
-      .from('links_trees')
-      .select('*')
-      .or(`user_id.eq.${user_id},last_updated_by.eq.${user_id}`);
+    const { data: userLinksTreesUrls, error: userLinksTreesUrlsError } =
+      await user_links_trees_query;
 
-    if (allLinksTreesError) throw allLinksTreesError;
-
-    // Use a Map to ensure we only have one tree per URL
-    // This is more efficient than using a Set for tracking and a separate array
-    const uniqueTreesMap = new Map<string, LinksTreeDB>();
-
-    // Add all trees where user is creator or last updater
-    for (const tree of allLinksTrees) {
-      uniqueTreesMap.set(tree.url, tree);
+    if (userLinksTreesUrlsError) {
+      console.error(
+        'Error fetching user links trees:',
+        userLinksTreesUrlsError,
+      );
+      return { linksTrees: initialData, chatIdUrlsMap };
     }
 
-    // Convert Map values to array for the return value
-    const linksTrees = Array.from(uniqueTreesMap.values());
+    if (userLinksTreesUrls?.length) {
+      allUserLinksTreesUrls = userLinksTreesUrls.map(
+        (item: { url: string; chat_id: string }) => {
+          chatIdUrlsMap.set(item.chat_id, [item.url]);
+          return item.url;
+        },
+      );
+    }
 
-    return { linksTrees, chatIdUrlsMap };
+    links_trees_query = links_trees_query.in('url', allUserLinksTreesUrls);
+
+    const { data: userLinksTrees, error: userLinksTreesError } =
+      await links_trees_query;
+
+    if (userLinksTreesError) {
+      console.error('Error fetching sidebar data:', userLinksTreesError);
+      return { linksTrees: initialData, chatIdUrlsMap };
+    }
+
+    return { linksTrees: userLinksTrees || initialData, chatIdUrlsMap };
   } catch (error) {
-    console.error('Failed to get links_trees by user from database', error);
-    return { linksTrees: [], chatIdUrlsMap: new Map() };
+    console.error('Error in fetchSidebarData:', error);
+    return { linksTrees: initialData, chatIdUrlsMap };
   }
 }

@@ -9,6 +9,7 @@ import { DEFAULT_MODEL_NAME } from '@/lib/ai/models';
 import { convertToUIMessages } from '@/utils/ai';
 import {
   getChatWithMessagesByChatId,
+  getUserLinksTrees,
   getUserProfileWithActiveSub,
 } from '@llml/supabase/queries';
 import { redirect } from 'next/navigation';
@@ -35,6 +36,11 @@ export default async function ChatPage({
     id: chatId,
   });
 
+  const { linksTrees: initialUserLinksTrees } = await getUserLinksTrees({
+    user_id: userProfileWithActiveSub?.id,
+    chat_id: chatId,
+  });
+
   if (demoChat) {
     return (
       <>
@@ -51,7 +57,11 @@ export default async function ChatPage({
           }
           isReadonly={user_profile?.id !== chatWithMessages?.user_id}
         />
-        <DataStreamHandler chatId={chatId} />
+        <DataStreamHandler
+          chatId={chatId}
+          user_id={user_profile?.id}
+          initialLinksTrees={initialUserLinksTrees}
+        />
       </>
     );
   }
@@ -70,7 +80,11 @@ export default async function ChatPage({
           !selectedModelId ? DEFAULT_MODEL_NAME : selectedModelId
         }
       />
-      <DataStreamHandler chatId={chatId} />
+      <DataStreamHandler
+        chatId={chatId}
+        user_id={user_profile?.id}
+        initialLinksTrees={initialUserLinksTrees}
+      />
     </>
   );
 }
