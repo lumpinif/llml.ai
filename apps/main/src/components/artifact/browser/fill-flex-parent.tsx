@@ -1,18 +1,25 @@
 import mergeRefs from '@llml/ui/lib/utils';
-import { forwardRef, type ReactElement } from 'react';
+import { type ReactElement, forwardRef } from 'react';
 import useResizeObserver from 'use-resize-observer';
 
 type Props = {
   className?: string;
-  children: (dimens: { width: number; height: number }) => ReactElement;
+  defaultWidth?: number;
+  defaultHeight?: number;
+  children: (dimens: {
+    width: number;
+    height: number;
+    minHeight: string;
+    minWidth: string;
+  }) => ReactElement;
 };
 
 const style = {
   flex: 1,
   width: '100%',
   height: '100%',
-  minHeight: 0,
-  minWidth: 0,
+  minHeight: '0px',
+  minWidth: '0px',
 };
 
 export const FillFlexParent = forwardRef(function FillFlexParent(
@@ -20,13 +27,26 @@ export const FillFlexParent = forwardRef(function FillFlexParent(
   forwardRef,
 ) {
   const { ref, width, height } = useResizeObserver();
+
+  // Use default dimensions if provided and actual dimensions are not available yet
+  const effectiveWidth = width ?? props.defaultWidth;
+  const effectiveHeight = height ?? props.defaultHeight;
+
   return (
     <div
+      suppressHydrationWarning
       style={style}
       ref={mergeRefs(ref, forwardRef)}
       className={props.className}
     >
-      {width && height ? props.children({ width, height }) : null}
+      {effectiveWidth && effectiveHeight
+        ? props.children({
+            width: effectiveWidth,
+            height: effectiveHeight,
+            minHeight: '0px',
+            minWidth: '0px',
+          })
+        : null}
     </div>
   );
 });

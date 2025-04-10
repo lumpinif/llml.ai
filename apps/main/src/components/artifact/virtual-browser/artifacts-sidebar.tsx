@@ -33,8 +33,8 @@ const SIDEBAR_WIDTH_ICON = '3rem';
 const SIDEBAR_KEYBOARD_SHORTCUT = '/';
 
 //* new constants for sidebar resizing
-const MIN_SIDEBAR_WIDTH = '12rem';
-const MAX_SIDEBAR_WIDTH = '50rem';
+export const MIN_ART_SIDEBAR_WIDTH = '12rem';
+export const MAX_ART_SIDEBAR_WIDTH = '50rem';
 
 type SidebarContext = {
   state: 'expanded' | 'collapsed';
@@ -379,8 +379,8 @@ const ArtifactsSidebarRail = React.forwardRef<
       onToggle: toggleSidebar,
       currentWidth: width,
       isCollapsed: state === 'collapsed',
-      minResizeWidth: MIN_SIDEBAR_WIDTH,
-      maxResizeWidth: MAX_SIDEBAR_WIDTH,
+      minResizeWidth: MIN_ART_SIDEBAR_WIDTH,
+      maxResizeWidth: MAX_ART_SIDEBAR_WIDTH,
       setIsDraggingRail,
       widthCookieName: 'artifacts:sidebar:width',
       widthCookieMaxAge: 60 * 60 * 24 * 7, // 1 week

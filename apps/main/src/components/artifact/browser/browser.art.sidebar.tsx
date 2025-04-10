@@ -19,7 +19,6 @@ import { useArtifactContent } from '@/hooks/use-artifact-content';
 import { useLinksTrees } from '@/hooks/use-links-trees';
 import type { PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
-// import type { ArtifactSidebarItem } from '@/types/artifact/type';
 import { Badge } from '@llml/ui/components/ui/badge';
 import { Input } from '@llml/ui/components/ui/input';
 import {
@@ -46,37 +45,9 @@ import {
   ArtifactsSidebarMenu,
   ArtifactsSidebarRail,
   ArtifactsSidebarTrigger,
+  MIN_ART_SIDEBAR_WIDTH,
+  useArtifactsSidebar,
 } from '../virtual-browser/artifacts-sidebar';
-
-// Get LinksTrees for the current chat ID by finding matching URLs
-function getInitialLinksTrees(
-  currentChatId: string | undefined,
-  chatIdUrlMap?: Map<string, string[]>,
-  initialUserLinksTrees?: LinksTreesDB[],
-) {
-  if (!initialUserLinksTrees?.length || !chatIdUrlMap?.size) {
-    return undefined;
-  }
-
-  if (!currentChatId) {
-    return undefined;
-  }
-
-  // Get the URLs for the current chat ID
-  const currentUrls = chatIdUrlMap.get(currentChatId);
-
-  if (!currentUrls?.length) {
-    return undefined;
-  }
-
-  // Find all LinksTrees that match any of the URLs for the current chat ID
-  const matchingLinksTrees = initialUserLinksTrees.filter((tree) => {
-    // Check if this tree's URL is in the list of URLs for the current chat
-    return currentUrls.includes(tree.url);
-  });
-
-  return matchingLinksTrees.length > 0 ? matchingLinksTrees : undefined;
-}
 
 interface BrowserSidebarProps
   extends React.ComponentProps<typeof ArtifactsSidebar> {
@@ -84,6 +55,7 @@ interface BrowserSidebarProps
   currentChatId?: string;
   initialUserLinksTrees?: LinksTreesDB[];
   chatIdUrlMap?: Map<string, string[]>;
+  defaultWidth?: string;
 }
 
 /**
@@ -94,6 +66,7 @@ export function BrowserSidebar({
   chatIdUrlMap,
   initialUserLinksTrees,
   currentChatId: currentChatIdProps,
+  defaultWidth = MIN_ART_SIDEBAR_WIDTH,
   ...props
 }: BrowserSidebarProps) {
   const currentPath = usePathname();
@@ -122,6 +95,21 @@ export function BrowserSidebar({
       currentUrls.includes(tree.url),
     );
   }, [initialUserLinksTrees, chatIdUrlMap, currentChatId]);
+
+  // Convert rem to pixels (1rem = 16px by default)
+  const widthInPixels = useMemo(() => {
+    // Extract numeric value from string (e.g., "31.9rem" -> 31.9)
+    const remValue = Number.parseFloat(defaultWidth.replace('rem', ''));
+
+    // Convert rem to pixels (1rem = 16px by default)
+    return Math.round(remValue * 16);
+  }, [defaultWidth]);
+
+  // Calculate height based on viewport height - used as default only
+  const heightInPixels = useMemo(() => {
+    // Subtract 5rem (80px) for the header area as per the container's h-[calc(100vh-5rem)]
+    return typeof window !== 'undefined' ? window.innerHeight - 80 : 1000;
+  }, []); // No dependencies needed as this is just a default value
 
   const [tree, setTree] = useState<TreeApi<LinksTreesDB> | null | undefined>(
     null,
@@ -226,34 +214,25 @@ export function BrowserSidebar({
               />
             </div>
           )}
-          <ArtifactsSidebarGroupContent className="h-[calc(100vh-5rem)] overflow-hidden pt-1">
-            <FillFlexParent className="overflow-hidden px-2">
+          <ArtifactsSidebarGroupContent className="overflow-hidden pt-1">
+            {/* Using FillFlexParent with default dimensions to prevent rendering issues */}
+            <FillFlexParent
+              className="h-[calc(100vh-5rem)] overflow-hidden px-2"
+              defaultWidth={widthInPixels}
+              defaultHeight={heightInPixels}
+            >
               {({ width, height }) => (
                 <ArtifactsSidebarMenu>
-                  {/* TODO: INVESTIGATE WHY THE TREE COMPONENT IS RERENDERING AFTER REFRESHING */}
-                  <Tree
-                    indent={10}
-                    rowHeight={34}
+                  <MemoizedTree
                     width={width}
                     height={height}
-                    idAccessor={'url'}
-                    renderCursor={Cursor}
-                    data={sidebarData}
-                    ref={(t) => setTree(t)}
-                    childrenAccessor={'children'}
-                    renderDragPreview={() => null}
-                    rowClassName="rounded-md group/row"
+                    data={sidebarData || []}
+                    setTree={setTree}
                     searchTerm={nodeSearch}
-                    openByDefault={false}
-                    disableDrag
-                    disableMultiSelection
-                    overscanCount={8}
                     selection={selectedNode}
                     onClick={() => setIsSearchOpen(false)}
                     onActivate={(node) => setSelectedNode(node.data?.url || '')}
-                  >
-                    {Node}
-                  </Tree>
+                  />
                 </ArtifactsSidebarMenu>
               )}
             </FillFlexParent>
@@ -461,6 +440,70 @@ const LinksCountBadge = memo(function LinksCountBadge({
     </Tooltip>
   );
 });
+
+// Memoized Tree component to prevent unnecessary re-renders
+const MemoizedTree = memo(
+  function MemoizedTree({
+    width,
+    height,
+    data,
+    searchTerm,
+    selection,
+    onActivate,
+    onClick,
+    setTree,
+  }: {
+    width: number;
+    height: number;
+    data: LinksTreesDB[];
+    searchTerm: string;
+    selection: string;
+    onActivate: (node: NodeApi<LinksTreesDB>) => void;
+    onClick: () => void;
+    setTree: React.Dispatch<
+      React.SetStateAction<TreeApi<LinksTreesDB> | null | undefined>
+    >;
+  }) {
+    return (
+      <Tree
+        indent={10}
+        rowHeight={34}
+        width={width}
+        height={height}
+        idAccessor={'url'}
+        renderCursor={Cursor}
+        data={data}
+        ref={(t) => setTree(t)}
+        childrenAccessor={'children'}
+        renderDragPreview={() => null}
+        rowClassName="rounded-md group/row"
+        searchTerm={searchTerm}
+        openByDefault={false}
+        disableDrag
+        disableMultiSelection
+        overscanCount={8}
+        selection={selection}
+        onClick={onClick}
+        onActivate={onActivate}
+      >
+        {Node}
+      </Tree>
+    );
+  },
+  (prevProps, nextProps) => {
+    // Custom comparison function to determine if the component should re-render
+    return (
+      prevProps.width === nextProps.width &&
+      prevProps.height === nextProps.height &&
+      prevProps.data === nextProps.data &&
+      prevProps.searchTerm === nextProps.searchTerm &&
+      prevProps.selection === nextProps.selection &&
+      prevProps.onActivate === nextProps.onActivate &&
+      prevProps.onClick === nextProps.onClick &&
+      prevProps.setTree === nextProps.setTree
+    );
+  },
+);
 
 // Main Node component, memoized to prevent unnecessary re-renders
 const Node = memo(function Node({

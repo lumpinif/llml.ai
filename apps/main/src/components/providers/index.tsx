@@ -146,6 +146,7 @@ export async function Providers({ children }: ProviderProps) {
                       >
                         <BrowserSidebar
                           chatIdUrlMap={chatIdUrlsMap}
+                          defaultWidth={artifactsWidth}
                           user_id={userProfileWithActiveSub?.id}
                           initialUserLinksTrees={initialUserLinksTrees}
                         />
