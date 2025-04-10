@@ -1,6 +1,7 @@
 import { linksTreesFetcher } from '@/utils/links-trees-fetcher';
 import { supabaseBrowserClient } from '@llml/supabase/client';
 import type { LinksTreesDB } from '@llml/supabase/types';
+import { useCallback } from 'react';
 import useSWR from 'swr';
 
 interface UseLinksTreesOptions {
@@ -119,39 +120,42 @@ export function useLinksTrees(options: UseLinksTreesOptions) {
    * This function only updates the local SWR cache for immediate UI updates.
    * The actual server-side persistence happens in browser.art.server.tsx.
    */
-  const updateSidebarWithLinksTree = async ({
-    linksTree,
-  }: {
-    linksTree: LinksTreesDB;
-  }) => {
-    // Define the update function that will be used for all operations
-    const updateFn = (currentTrees: LinksTreesDB[] = []) => {
-      const currentData = Array.isArray(currentTrees) ? currentTrees : [];
+  const updateSidebarWithLinksTree = useCallback(
+    ({
+      linksTree,
+    }: {
+      linksTree: LinksTreesDB;
+    }) => {
+      // Define the update function that will be used for all operations
+      const updateFn = (currentTrees: LinksTreesDB[] = []) => {
+        const currentData = Array.isArray(currentTrees) ? currentTrees : [];
 
-      // Check if we already have a tree with the same URL
-      const existingTreeIndex = currentData.findIndex(
-        (item) => item.url === linksTree.url,
-      );
+        // Check if we already have a tree with the same URL
+        const existingTreeIndex = currentData.findIndex(
+          (item) => item.url === linksTree.url,
+        );
 
-      if (existingTreeIndex !== -1) {
-        // Update existing tree
-        const updatedTrees = [...currentData];
-        updatedTrees[existingTreeIndex] = linksTree;
-        return updatedTrees;
-      } else {
-        // Add new tree to the array
-        return [...currentData, linksTree];
-      }
-    };
+        if (existingTreeIndex !== -1) {
+          // Update existing tree
+          const updatedTrees = [...currentData];
+          updatedTrees[existingTreeIndex] = linksTree;
+          return updatedTrees;
+        } else {
+          // Add new tree to the array
+          return [...currentData, linksTree];
+        }
+      };
 
-    // Update the local SWR cache with optimistic UI updates
-    return mutate(updateFn, {
-      optimisticData: updateFn,
-      populateCache: updateFn,
-      rollbackOnError: true,
-      revalidate: false, // No need to revalidate as server updates are handled separately
-    });
-  };
+      // Update the local SWR cache with optimistic UI updates
+      return mutate(updateFn, {
+        optimisticData: updateFn,
+        populateCache: updateFn,
+        rollbackOnError: true,
+        revalidate: false, // No need to revalidate as server updates are handled separately
+      });
+    },
+    [mutate],
+  );
 
   return {
     data,
