@@ -794,7 +794,7 @@ const Node = memo(function Node({
           ) : node.isOpen ? (
             <FolderOpen className="size-4 shrink-0" />
           ) : (
-            <Folder className="size-4 shrink-0" />
+            <Folder className="size-4 shrink-0 text-muted-foreground" />
           )}
 
           {node.isEditing ? (
