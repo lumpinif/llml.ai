@@ -458,7 +458,7 @@ const MemoizedTree = memo(
   }) {
     return (
       <Tree
-        indent={10}
+        indent={12}
         rowHeight={34}
         width={width}
         height={height}
@@ -591,18 +591,6 @@ const Node = memo(function Node({
     node.state.willReceiveDrop,
   ]);
 
-  // Memoize the inner div class name
-  const innerDivClassName = useMemo(() => {
-    return cn(
-      'flex w-full items-center justify-between overflow-hidden',
-      node.state.isLeaf && 'ml-3',
-    );
-  }, [node.state.isLeaf]);
-
-  const nameClassName = useMemo(() => {
-    return cn('text-nowrap', metadata && 'text-green-500');
-  }, [metadata]);
-
   const isRoot = useMemo(() => {
     return rootUrl && rootUrl === url;
   }, [rootUrl, url]);
@@ -611,6 +599,18 @@ const Node = memo(function Node({
   const showFavicon = useMemo(() => {
     return isRoot && metadata?.favicon && typeof metadata?.favicon === 'string';
   }, [metadata?.favicon, isRoot]);
+
+  // Memoize the inner div class name
+  const innerDivClassName = useMemo(() => {
+    return cn(
+      'flex w-full items-center justify-between overflow-hidden',
+      node.state.isLeaf && 'ml-5',
+    );
+  }, [node.state.isLeaf]);
+
+  const nameClassName = useMemo(() => {
+    return cn('text-nowrap', metadata && 'text-green-500');
+  }, [metadata]);
 
   return (
     // biome-ignore lint/nursery/noStaticElementInteractions: Using div with click handler for tree node interaction
