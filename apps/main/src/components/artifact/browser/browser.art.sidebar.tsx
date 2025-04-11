@@ -104,12 +104,6 @@ export function BrowserSidebar({
     return Math.round(remValue * 16);
   }, [defaultWidth]);
 
-  // Calculate height based on viewport height - used as default only
-  const heightInPixels = useMemo(() => {
-    // Subtract 5rem (80px) for the header area as per the container's h-[calc(100vh-5rem)]
-    return typeof window !== 'undefined' ? window.innerHeight - 80 : 1000;
-  }, []); // No dependencies needed as this is just a default value
-
   const [tree, setTree] = useState<TreeApi<LinksTreesDB> | null | undefined>(
     null,
   );
@@ -213,12 +207,11 @@ export function BrowserSidebar({
               />
             </div>
           )}
-          <ArtifactsSidebarGroupContent className="overflow-hidden pt-1">
+          <ArtifactsSidebarGroupContent className="h-[calc(100vh-5rem)] overflow-hidden border pt-1">
             {/* Using FillFlexParent with default dimensions to prevent rendering issues */}
             <FillFlexParent
-              className="h-[calc(100vh-5rem)] overflow-hidden px-2"
               defaultWidth={widthInPixels}
-              defaultHeight={heightInPixels}
+              className="size-full overflow-hidden px-2"
             >
               {({ width, height }) => (
                 <ArtifactsSidebarMenu>
