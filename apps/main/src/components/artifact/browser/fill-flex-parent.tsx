@@ -26,7 +26,11 @@ export const FillFlexParent = forwardRef(function FillFlexParent(
   props: Props,
   forwardRef,
 ) {
-  const { ref, width, height } = useResizeObserver();
+  const {
+    ref,
+    width = props.defaultWidth,
+    height = props.defaultHeight,
+  } = useResizeObserver();
 
   // Use default dimensions if provided and actual dimensions are not available yet
   const effectiveWidth = width ?? props.defaultWidth;

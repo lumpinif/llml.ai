@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import * as React from 'react';
-import { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { FillFlexParent } from '@/components/artifact/browser/fill-flex-parent';
 import { useArtifactContent } from '@/hooks/use-artifact-content';
@@ -116,7 +116,13 @@ export function BrowserSidebar({
     throttleMs: 500, // Throttle URL updates to reduce performance impact
   });
 
-  const [isOpenAll, setIsOpenAll] = useState(false); // openByDefault:false
+  // Track the open state of tree nodes
+  const [treeExpandState, setTreeExpandState] = useState<
+    'expanded' | 'collapsed'
+  >('collapsed');
+  const [initialOpenState, setInitialOpenState] = useState<
+    Record<string, boolean>
+  >({});
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const { data: sidebarData } = useLinksTrees({
@@ -125,15 +131,58 @@ export function BrowserSidebar({
     initialData: filteredInitialLinksTrees,
   });
 
-  const toggleAll = useCallback(() => {
+  // Effect to check if any nodes are open and update the expand state accordingly
+  useEffect(() => {
     if (!tree) return;
-    setIsOpenAll((prev) => !prev);
-    if (isOpenAll) {
+
+    // Check if any nodes are open by iterating through visible nodes
+    const hasOpenNodes = tree.visibleNodes.some(
+      (node) => !node.isLeaf && node.isOpen,
+    );
+
+    setTreeExpandState(hasOpenNodes ? 'expanded' : 'collapsed');
+  }, [tree]);
+
+  // Handle node toggle events
+  const handleNodeToggle = useCallback(() => {
+    if (!tree) return;
+
+    // Check if any nodes are open after the toggle
+    const hasOpenNodes = tree.visibleNodes.some(
+      (node) => !node.isLeaf && node.isOpen,
+    );
+
+    setTreeExpandState(hasOpenNodes ? 'expanded' : 'collapsed');
+  }, [tree]);
+
+  // Toggle all nodes open or closed
+  const toggleAllNodes = useCallback(() => {
+    if (!tree) return;
+
+    if (treeExpandState === 'expanded') {
+      // Update state first for immediate UI response
+      setTreeExpandState('collapsed');
+      // Update initialOpenState for next render
+      setInitialOpenState({});
+      // Then close all nodes
       tree.closeAll();
     } else {
+      // Update state first for immediate UI response
+      setTreeExpandState('expanded');
+
+      // Create an initialOpenState with all non-leaf nodes set to open
+      const newOpenState: Record<string, boolean> = {};
+      for (const node of tree.visibleNodes) {
+        if (!node.isLeaf) {
+          newOpenState[node.id] = true;
+        }
+      }
+      setInitialOpenState(newOpenState);
+
+      // Then open all nodes
       tree.openAll();
     }
-  }, [tree, isOpenAll]);
+  }, [tree, treeExpandState]);
 
   return (
     <ArtifactsSidebar {...props}>
@@ -165,13 +214,15 @@ export function BrowserSidebar({
 
               <Tooltip delayDuration={200}>
                 <TooltipTrigger asChild>
-                  {/* TODO: SYNC STATE OF TREE WITH THE TOGGLE ALL */}
                   <button
                     type="button"
-                    onClick={toggleAll}
-                    className="font-medium text-xs transition-colors duration-200 ease-out hover:text-primary"
+                    onClick={toggleAllNodes}
+                    className={cn(
+                      'font-medium text-xs transition-colors duration-200 ease-out hover:text-primary',
+                      treeExpandState === 'expanded' && 'text-primary',
+                    )}
                   >
-                    {isOpenAll ? (
+                    {treeExpandState === 'expanded' ? (
                       <CopyMinus className="size-4" />
                     ) : (
                       <CopyPlus className="size-4" />
@@ -179,7 +230,11 @@ export function BrowserSidebar({
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom">
-                  <span>{isOpenAll ? 'Collapse all' : 'Expand all'}</span>
+                  <span>
+                    {treeExpandState === 'expanded'
+                      ? 'Collapse all'
+                      : 'Expand all'}
+                  </span>
                 </TooltipContent>
               </Tooltip>
 
@@ -222,7 +277,9 @@ export function BrowserSidebar({
                     setTree={setTree}
                     searchTerm={nodeSearch}
                     selection={selectedNode}
+                    initialOpenState={initialOpenState}
                     onClick={() => setIsSearchOpen(false)}
+                    onToggle={handleNodeToggle}
                     onActivate={(node) => setSelectedNode(node.data?.url || '')}
                   />
                 </ArtifactsSidebarMenu>
@@ -441,8 +498,10 @@ const MemoizedTree = memo(
     data,
     searchTerm,
     selection,
+    initialOpenState,
     onActivate,
     onClick,
+    onToggle,
     setTree,
   }: {
     width: number;
@@ -450,8 +509,10 @@ const MemoizedTree = memo(
     data: LinksTreesDB[];
     searchTerm: string;
     selection: string;
+    initialOpenState: Record<string, boolean>;
     onActivate: (node: NodeApi<LinksTreesDB>) => void;
     onClick: () => void;
+    onToggle: () => void;
     setTree: React.Dispatch<
       React.SetStateAction<TreeApi<LinksTreesDB> | null | undefined>
     >;
@@ -470,12 +531,14 @@ const MemoizedTree = memo(
         renderDragPreview={() => null}
         rowClassName="rounded-md group/row"
         searchTerm={searchTerm}
+        initialOpenState={initialOpenState}
         openByDefault={false}
         disableDrag
         disableMultiSelection
         overscanCount={8}
         selection={selection}
         onClick={onClick}
+        onToggle={onToggle}
         onActivate={onActivate}
       >
         {Node}
@@ -484,6 +547,23 @@ const MemoizedTree = memo(
   },
   (prevProps, nextProps) => {
     // Custom comparison function to determine if the component should re-render
+
+    // Deep comparison for initialOpenState
+    const prevOpenStateKeys = Object.keys(prevProps.initialOpenState);
+    const nextOpenStateKeys = Object.keys(nextProps.initialOpenState);
+
+    // If the number of keys is different, they're not equal
+    const openStateKeysEqual =
+      prevOpenStateKeys.length === nextOpenStateKeys.length;
+
+    // If keys count matches, check if all values match
+    const openStateValuesEqual =
+      openStateKeysEqual &&
+      prevOpenStateKeys.every(
+        (key) =>
+          prevProps.initialOpenState[key] === nextProps.initialOpenState[key],
+      );
+
     return (
       prevProps.width === nextProps.width &&
       prevProps.height === nextProps.height &&
@@ -492,7 +572,9 @@ const MemoizedTree = memo(
       prevProps.selection === nextProps.selection &&
       prevProps.onActivate === nextProps.onActivate &&
       prevProps.onClick === nextProps.onClick &&
-      prevProps.setTree === nextProps.setTree
+      prevProps.onToggle === nextProps.onToggle &&
+      prevProps.setTree === nextProps.setTree &&
+      openStateValuesEqual
     );
   },
 );
