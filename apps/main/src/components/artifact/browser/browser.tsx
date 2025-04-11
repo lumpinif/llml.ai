@@ -246,7 +246,7 @@ export function ArtifactBrowser({
 
         {/* Address bar */}
         {address && (
-          <div className="flex items-center justify-between gap-x-2 border-b bg-background p-2">
+          <div className="flex h-12 items-center justify-between gap-x-2 border-b bg-background px-2">
             {/* Refetch button */}
             <Button variant="ghost" size="icon" className="group size-8">
               <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />

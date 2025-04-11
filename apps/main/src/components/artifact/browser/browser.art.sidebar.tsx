@@ -10,6 +10,12 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import {
+  parseAsBoolean,
+  parseAsString,
+  useQueryState,
+  useQueryStates,
+} from 'nuqs';
 import * as React from 'react';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -28,7 +34,6 @@ import {
 } from '@llml/ui/components/ui/tooltip';
 import { cn } from '@llml/ui/lib/utils';
 import { usePathname } from 'next/navigation';
-import { useQueryState } from 'nuqs';
 import {
   type CursorProps,
   type NodeApi,
@@ -107,23 +112,84 @@ export function BrowserSidebar({
   const [tree, setTree] = useState<TreeApi<LinksTreesDB> | null | undefined>(
     null,
   );
-  const [nodeSearch, setNodeSearch] = useQueryState('browser-search', {
+
+  // Use useQueryStates to manage both search content and visibility in one hook
+  const [searchState, setSearchState] = useQueryStates(
+    {
+      content: parseAsString.withDefault(''),
+      isOpen: parseAsBoolean.withDefault(false),
+    },
+    {
+      urlKeys: {
+        content: 'bs-search',
+        isOpen: 'bs-search-open',
+      },
+    },
+  );
+
+  // Derived values from the search state
+  const nodeSearch = searchState.content;
+  const isSearchOpen = searchState.isOpen;
+
+  // Function to toggle search visibility
+  const toggleSearch = useCallback(() => {
+    setSearchState({
+      isOpen: !isSearchOpen,
+    });
+  }, [isSearchOpen, setSearchState]);
+
+  // Function to update search content
+  const updateSearchContent = useCallback(
+    (content: string) => {
+      setSearchState({
+        content,
+        isOpen: true, // Always open when content is being updated
+      });
+    },
+    [setSearchState],
+  );
+
+  // Function to clear search
+  const clearSearch = useCallback(() => {
+    setSearchState({
+      content: '',
+      isOpen: false,
+    });
+  }, [setSearchState]);
+
+  const [selectedNode, setSelectedNode] = useQueryState('bs-selected', {
     defaultValue: '',
-    throttleMs: 500, // Throttle URL updates to reduce performance impact
-  });
-  const [selectedNode, setSelectedNode] = useQueryState('browser-selected', {
-    defaultValue: '',
-    throttleMs: 500, // Throttle URL updates to reduce performance impact
   });
 
-  // Track the open state of tree nodes
+  // Track which nodes are open using NUQS to persist in URL
+  const [serializedOpenState, setSerializedOpenState] = useQueryState(
+    'bs-open-nodes',
+    {
+      defaultValue: '{}',
+    },
+  );
+
+  // Parse the serialized open state from URL
+  const initialOpenState = useMemo<Record<string, boolean>>(() => {
+    try {
+      return JSON.parse(serializedOpenState);
+    } catch (e) {
+      return {};
+    }
+  }, [serializedOpenState]);
+
+  // Function to update the open state in the URL
+  const setInitialOpenState = useCallback(
+    (newState: Record<string, boolean>) => {
+      setSerializedOpenState(JSON.stringify(newState));
+    },
+    [setSerializedOpenState],
+  );
+
+  // Track the expand state locally without adding it to the URL
   const [treeExpandState, setTreeExpandState] = useState<
     'expanded' | 'collapsed'
-  >('collapsed');
-  const [initialOpenState, setInitialOpenState] = useState<
-    Record<string, boolean>
-  >({});
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  >(Object.keys(initialOpenState).length > 0 ? 'expanded' : 'collapsed');
 
   const { data: sidebarData } = useLinksTrees({
     chat_id: currentChatId,
@@ -152,8 +218,18 @@ export function BrowserSidebar({
       (node) => !node.isLeaf && node.isOpen,
     );
 
+    // Update local state
     setTreeExpandState(hasOpenNodes ? 'expanded' : 'collapsed');
-  }, [tree]);
+
+    // Update URL state with the current open nodes
+    const newOpenState: Record<string, boolean> = {};
+    for (const node of tree.visibleNodes) {
+      if (!node.isLeaf && node.isOpen) {
+        newOpenState[node.id] = true;
+      }
+    }
+    setInitialOpenState(newOpenState);
+  }, [tree, setInitialOpenState]);
 
   // Toggle all nodes open or closed
   const toggleAllNodes = useCallback(() => {
@@ -182,7 +258,7 @@ export function BrowserSidebar({
       // Then open all nodes
       tree.openAll();
     }
-  }, [tree, treeExpandState]);
+  }, [tree, treeExpandState, setInitialOpenState]);
 
   return (
     <ArtifactsSidebar {...props}>
@@ -198,7 +274,7 @@ export function BrowserSidebar({
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    onClick={() => setIsSearchOpen((prev) => !prev)}
+                    onClick={toggleSearch}
                     className={cn(
                       'font-medium text-xs transition-colors duration-200 ease-out hover:text-primary',
                       isSearchOpen && 'text-primary',
@@ -254,35 +330,33 @@ export function BrowserSidebar({
             </div>
           </ArtifactsSidebarGroupLabel>
           {isSearchOpen && (
-            <div className="flex h-10 items-center justify-between border-b pl-1 text-muted-foreground">
+            <div className="flex h-12 items-center justify-between border-b pl-1 text-muted-foreground">
               <MemoizedSearchInput
                 value={nodeSearch}
-                onClear={() => setNodeSearch(null)}
-                onChange={(e) => setNodeSearch(e.target.value || null)}
+                onClear={clearSearch}
+                onChange={(e) => updateSearchContent(e.target.value)}
               />
             </div>
           )}
           <ArtifactsSidebarGroupContent className="h-[calc(100vh-5rem)] overflow-hidden pt-1">
             {/* Using FillFlexParent with default dimensions to prevent rendering issues */}
             <FillFlexParent
+              defaultHeight={1225}
               defaultWidth={widthInPixels}
               className="size-full overflow-hidden px-2"
             >
               {({ width, height }) => (
-                <ArtifactsSidebarMenu>
-                  <MemoizedTree
-                    width={width}
-                    height={height}
-                    data={sidebarData || []}
-                    setTree={setTree}
-                    searchTerm={nodeSearch}
-                    selection={selectedNode}
-                    initialOpenState={initialOpenState}
-                    onClick={() => setIsSearchOpen(false)}
-                    onToggle={handleNodeToggle}
-                    onActivate={(node) => setSelectedNode(node.data?.url || '')}
-                  />
-                </ArtifactsSidebarMenu>
+                <MemoizedTree
+                  width={width}
+                  height={height}
+                  data={sidebarData || []}
+                  setTree={setTree}
+                  searchTerm={nodeSearch}
+                  selection={selectedNode}
+                  initialOpenState={initialOpenState}
+                  onToggle={handleNodeToggle}
+                  onActivate={(node) => setSelectedNode(node.data?.url || '')}
+                />
               )}
             </FillFlexParent>
           </ArtifactsSidebarGroupContent>
@@ -511,7 +585,7 @@ const MemoizedTree = memo(
     selection: string;
     initialOpenState: Record<string, boolean>;
     onActivate: (node: NodeApi<LinksTreesDB>) => void;
-    onClick: () => void;
+    onClick?: () => void;
     onToggle: () => void;
     setTree: React.Dispatch<
       React.SetStateAction<TreeApi<LinksTreesDB> | null | undefined>

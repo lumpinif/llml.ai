@@ -34,7 +34,7 @@ export const FillFlexParent = forwardRef(function FillFlexParent(
 
   // Use default dimensions if provided and actual dimensions are not available yet
   const effectiveWidth = width ?? props.defaultWidth;
-  const effectiveHeight = height ?? props.defaultHeight ?? 1000;
+  const effectiveHeight = height ?? props.defaultHeight;
 
   return (
     <div
