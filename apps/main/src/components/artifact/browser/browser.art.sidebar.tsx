@@ -47,7 +47,6 @@ import {
   ArtifactsSidebarGroup,
   ArtifactsSidebarGroupContent,
   ArtifactsSidebarGroupLabel,
-  ArtifactsSidebarMenu,
   ArtifactsSidebarRail,
   ArtifactsSidebarTrigger,
   MIN_ART_SIDEBAR_WIDTH,
