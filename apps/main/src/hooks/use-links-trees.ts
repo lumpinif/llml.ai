@@ -1,5 +1,6 @@
 import { linksTreesFetcher } from '@/utils/links-trees-fetcher';
 import { supabaseBrowserClient } from '@llml/supabase/client';
+import { deleteUserLinksTree } from '@llml/supabase/mutations';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { useCallback } from 'react';
 import useSWR from 'swr';
@@ -157,6 +158,54 @@ export function useLinksTrees(options: UseLinksTreesOptions) {
     [mutate],
   );
 
+  /**
+   * Remove a links tree from the user_links_trees table
+   * This function removes the record from Supabase and updates the UI optimistically
+   */
+  const removeUserLinksTrees = useCallback(
+    async ({
+      url,
+      shouldRevalidate = false,
+    }: {
+      url: string;
+      shouldRevalidate?: boolean;
+    }) => {
+      if (!user_id || !url) {
+        console.error('Cannot remove links tree: missing user_id or url');
+        return false;
+      }
+
+      return mutate(
+        async (currentTrees: LinksTreesDB[] = []) => {
+          try {
+            // Use the server-side mutation function
+            await deleteUserLinksTree({
+              user_id,
+              url,
+              chat_id,
+            });
+
+            // Return filtered data
+            return currentTrees.filter((item) => item.url !== url);
+          } catch (error) {
+            console.error('Error in removeUserLinksTrees:', error);
+            throw error;
+          }
+        },
+        {
+          optimisticData: (currentTrees: LinksTreesDB[] = []) =>
+            currentTrees.filter((item) => item.url !== url),
+          rollbackOnError: (error: unknown) => {
+            // Don't rollback on navigation aborts
+            return error instanceof Error && error.name !== 'AbortError';
+          },
+          revalidate: shouldRevalidate,
+        },
+      );
+    },
+    [user_id, chat_id, mutate],
+  );
+
   return {
     data,
     error,
@@ -164,5 +213,6 @@ export function useLinksTrees(options: UseLinksTreesOptions) {
     isLoading,
     isValidating,
     updateSidebarWithLinksTree,
+    removeUserLinksTrees,
   };
 }
