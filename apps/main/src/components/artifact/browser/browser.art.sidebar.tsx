@@ -207,7 +207,7 @@ export function BrowserSidebar({
               />
             </div>
           )}
-          <ArtifactsSidebarGroupContent className="h-[calc(100vh-5rem)] overflow-hidden border pt-1">
+          <ArtifactsSidebarGroupContent className="h-[calc(100vh-5rem)] overflow-hidden pt-1">
             {/* Using FillFlexParent with default dimensions to prevent rendering issues */}
             <FillFlexParent
               defaultWidth={widthInPixels}
