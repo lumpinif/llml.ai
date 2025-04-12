@@ -8,6 +8,7 @@ import {
   Home,
   Link,
   Search,
+  Trash2,
   X,
 } from 'lucide-react';
 import {
@@ -25,6 +26,17 @@ import { useArtifactContent } from '@/hooks/use-artifact-content';
 import { useLinksTrees } from '@/hooks/use-links-trees';
 import type { PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@llml/ui/components/ui/alert-dialog';
 import { Badge } from '@llml/ui/components/ui/badge';
 import { Input } from '@llml/ui/components/ui/input';
 import {
@@ -349,12 +361,15 @@ export function BrowserSidebar({
                   width={width}
                   height={height}
                   data={sidebarData || []}
-                  setTree={setTree}
                   searchTerm={nodeSearch}
                   selection={selectedNode}
                   initialOpenState={initialOpenState}
-                  onToggle={handleNodeToggle}
                   onActivate={(node) => setSelectedNode(node.data?.url || '')}
+                  onClick={() => setSearchState({ isOpen: false })}
+                  onToggle={handleNodeToggle}
+                  setTree={setTree}
+                  user_id={user_id || ''}
+                  currentChatId={currentChatId}
                 />
               )}
             </FillFlexParent>
@@ -563,6 +578,78 @@ const LinksCountBadge = memo(function LinksCountBadge({
   );
 });
 
+// Memoized DeleteButton component
+const DeleteButton = memo(function DeleteButton({
+  url,
+  user_id,
+  currentChatId,
+  isRoot,
+}: {
+  url: string;
+  user_id: string;
+  currentChatId?: string;
+  isRoot?: boolean;
+}) {
+  const { removeUserLinksTrees } = useLinksTrees({
+    chat_id: currentChatId,
+    user_id,
+  });
+
+  // Add state to track if the dialog is open
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const handleDelete = useCallback(
+    (e?: React.MouseEvent) => {
+      e?.stopPropagation();
+      if (url) {
+        removeUserLinksTrees({ url });
+      }
+      setIsDialogOpen(false);
+    },
+    [url, removeUserLinksTrees],
+  );
+
+  if (!url || !isRoot) return null;
+
+  return (
+    <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <AlertDialogTrigger>
+        <Tooltip>
+          <TooltipTrigger>
+            <button
+              type="button"
+              className="flex h-6 w-6 items-center justify-center rounded-sm hover:bg-destructive/10 hover:text-destructive"
+              aria-label="Delete links tree"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsDialogOpen(true);
+              }}
+            >
+              <Trash2 className="size-3.5" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <span>Delete links tree</span>
+          </TooltipContent>
+        </Tooltip>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This action cannot be undone. This will permanently delete this
+            links tree and remove all associated data from our servers.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel className="ring-0">Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+});
+
 // Memoized Tree component to prevent unnecessary re-renders
 const MemoizedTree = memo(
   function MemoizedTree({
@@ -576,6 +663,8 @@ const MemoizedTree = memo(
     onClick,
     onToggle,
     setTree,
+    user_id,
+    currentChatId,
   }: {
     width: number;
     height: number;
@@ -584,12 +673,22 @@ const MemoizedTree = memo(
     selection: string;
     initialOpenState: Record<string, boolean>;
     onActivate: (node: NodeApi<LinksTreesDB>) => void;
-    onClick?: () => void;
+    onClick: () => void;
     onToggle: () => void;
     setTree: React.Dispatch<
       React.SetStateAction<TreeApi<LinksTreesDB> | null | undefined>
     >;
+    user_id: string;
+    currentChatId?: string;
   }) {
+    // Create a NodeRenderer that injects the user_id and currentChatId props
+    const NodeRenderer = useCallback(
+      (nodeProps: NodeRendererProps<LinksTreesDB>) => (
+        <Node {...nodeProps} user_id={user_id} currentChatId={currentChatId} />
+      ),
+      [user_id, currentChatId],
+    );
+
     return (
       <Tree
         indent={12}
@@ -614,7 +713,7 @@ const MemoizedTree = memo(
         onToggle={onToggle}
         onActivate={onActivate}
       >
-        {Node}
+        {NodeRenderer}
       </Tree>
     );
   },
@@ -657,8 +756,15 @@ const Node = memo(function Node({
   node,
   style,
   dragHandle,
-}: NodeRendererProps<LinksTreesDB>) {
+  user_id,
+  currentChatId,
+}: NodeRendererProps<LinksTreesDB> & {
+  user_id: string;
+  currentChatId?: string;
+}) {
   const { setArtifact, setMetadata } = useArtifactContent();
+  // Add state to track if the row is being hovered
+  const [isHovered, setIsHovered] = useState(false);
 
   // Extract node data properties to avoid deep object access in render
   const {
@@ -747,7 +853,7 @@ const Node = memo(function Node({
   ]);
 
   const isRoot = useMemo(() => {
-    return rootUrl && rootUrl === url;
+    return Boolean(rootUrl) && rootUrl === url;
   }, [rootUrl, url]);
 
   // Determine if we should show a favicon
@@ -767,14 +873,24 @@ const Node = memo(function Node({
     return cn('text-nowrap', metadata && 'text-green-500');
   }, [metadata]);
 
+  // Memoize the action buttons container class name
+  const actionButtonsClassName = useMemo(() => {
+    return cn(
+      'flex items-center gap-x-1 transition-transform duration-200 ease-out',
+      isHovered ? 'translate-x-0' : 'translate-x-full',
+    );
+  }, [isHovered]);
+
   return (
     // biome-ignore lint/nursery/noStaticElementInteractions: Using div with click handler for tree node interaction
     <div
-      ref={dragHandle}
       style={style}
+      ref={dragHandle}
       className={nodeClassName}
       onClick={handleNodeClick}
       onDoubleClick={handleNodeDoubleClick}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
       <MemoizedFolderArrow node={node} className="shrink-0" />
 
@@ -803,13 +919,19 @@ const Node = memo(function Node({
           )}
         </div>
 
-        <div className="flex translate-x-full items-center gap-x-1 transition-transform duration-200 ease-out group-hover/row:translate-x-0">
+        <div className={actionButtonsClassName}>
           <LinksCountBadge count={totalUrls} />
           <LinksPerformanceIndicator executionTime={executionTime} />
           <StatusIndicator
             lastVisited={lastVisited}
             lastUpdated={lastUpdated}
             isWithinLastTenMinutes={isWithinLastTenMinutes}
+          />
+          <DeleteButton
+            url={url}
+            isRoot={isRoot}
+            user_id={user_id}
+            currentChatId={currentChatId}
           />
         </div>
       </div>
