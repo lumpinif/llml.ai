@@ -24,14 +24,7 @@ export const browserArtifact = new Artifact<
   kind: 'browser',
   description:
     'Useful for code generation; Code execution is only available for python code.',
-  initialize: async ({
-    setMetadata,
-    targetUrl,
-    /* check if there is rawHtml */
-    rawHtml,
-    setArtifact,
-    markdown: artifactMarkdown,
-  }) => {
+  initialize: async ({ setMetadata, targetUrl, rawHtml, setArtifact }) => {
     if (!targetUrl) return;
 
     try {
@@ -63,13 +56,13 @@ export const browserArtifact = new Artifact<
       // TODO: ADD ERROR HANDLING AND OPTIMIZATION FOR CACHE
 
       const markdown = await getMarkdown({
-        html: rawHtml || data.html,
+        html: data.html,
         url: targetUrl,
       });
 
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
-        markdown: artifactMarkdown || markdown,
+        markdown: markdown,
       }));
     } catch (error) {
       // console.error('Error checking iframe permissions:', error);

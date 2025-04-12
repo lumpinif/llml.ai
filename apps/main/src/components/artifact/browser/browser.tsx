@@ -18,12 +18,12 @@ import {
   ExternalLink,
   MessageSquareQuote,
   PanelLeftOpen,
-  RefreshCwIcon,
+  // RefreshCwIcon,
   TableOfContents,
   X,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useArtifactVisibility } from '../artifact-state.context';
 import {
   ArtifactsSidebarTrigger,
@@ -87,30 +87,24 @@ export function ArtifactBrowser({
     throw new Error('Artifact definition not found!');
   }
 
-  // useEffect(() => {
-  //   if (artifact.contentId !== 'init') {
-  //     if (artifactDefinition.initialize) {
-  //       artifactDefinition.initialize({
-  //         targetUrl: artifact.targetUrl,
-  //         documentId: artifact.contentId,
-  //         rawHtml: artifact.rawHtml,
-  //         markdown: artifact.markdown,
-  //         cleanedHtml: artifact.cleanedHtml,
-  //         setMetadata,
-  //         setArtifact,
-  //       });
-  //     }
-  //   }
-  // }, [
-  //   artifact.targetUrl,
-  //   artifact.contentId,
-  //   artifactDefinition,
-  //   setMetadata,
-  //   setArtifact,
-  //   artifact.rawHtml,
-  //   artifact.markdown,
-  //   artifact.cleanedHtml,
-  // ]);
+  useEffect(() => {
+    if (artifactDefinition.initialize) {
+      artifactDefinition.initialize({
+        targetUrl: artifact.targetUrl,
+        documentId: artifact.contentId,
+        cleanedHtml: artifact.cleanedHtml,
+        setMetadata,
+        setArtifact,
+      });
+    }
+  }, [
+    setMetadata,
+    setArtifact,
+    artifact.targetUrl,
+    artifact.contentId,
+    artifactDefinition,
+    artifact.cleanedHtml,
+  ]);
 
   const address = artifact.targetUrl || artifact.title;
 
@@ -248,9 +242,9 @@ export function ArtifactBrowser({
         {address && (
           <div className="flex h-12 items-center justify-between gap-x-2 border-b bg-background px-2">
             {/* Refetch button */}
-            <Button variant="ghost" size="icon" className="group size-8">
+            {/* <Button variant="ghost" size="icon" className="group size-8">
               <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
-            </Button>
+            </Button> */}
 
             {/* URL input */}
             <Input
@@ -283,8 +277,7 @@ export function ArtifactBrowser({
             />
           )}
 
-          {
-            // debugMode &&
+          {debugMode && (
             <div className="container mx-auto flex flex-col flex-wrap text-wrap">
               <div className="m-6 border-b font-medium text-lg">
                 Artifact Data
@@ -335,7 +328,7 @@ export function ArtifactBrowser({
               </div>
               <pre className="">{JSON.stringify(linksTrees, null, 2)}</pre>
             </div>
-          }
+          )}
         </div>
 
         {/* Status bar */}
