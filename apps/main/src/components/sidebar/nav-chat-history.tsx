@@ -282,7 +282,7 @@ function ChatGroup({
           onToggleFavorite={onToggleFavorite}
         />
       ))}
-      {chats.slice(maxItems).length > 0 && (
+      {/* {chats.slice(maxItems).length > 0 && (
         <SidebarMenuItem>
           <SidebarMenuButton className="text-sidebar-foreground/70" asChild>
             <Link href={`/library?tab=${label}`} target="_blank">
@@ -291,7 +291,7 @@ function ChatGroup({
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
-      )}
+      )} */}
     </>
   );
 }
@@ -320,13 +320,15 @@ function ChatHistoryList({
   const groupedChats = groupChatsByDate(chatHistory);
 
   // TODO: add typescript types for chatGroups
+  // TODO: add logic for hidden groups
+
   const chatGroups: ChatGroups = [
-    { label: 'Today', chats: groupedChats.today, maxItems: 10 },
-    { label: 'Yesterday', chats: groupedChats.yesterday, maxItems: 5 },
-    { label: 'Last 7 days', chats: groupedChats.lastWeek, maxItems: 3 },
-    { label: 'Last 30 days', chats: groupedChats.lastMonth, maxItems: 3 },
-    { label: 'Older', chats: groupedChats.older, maxItems: 2 },
-    { label: 'Examples', chats: groupedChats.demo, maxItems: 2 },
+    { label: 'Today', chats: groupedChats.today, maxItems: 100 },
+    { label: 'Yesterday', chats: groupedChats.yesterday, maxItems: 100 },
+    { label: 'Last 7 days', chats: groupedChats.lastWeek, maxItems: 100 },
+    { label: 'Last 30 days', chats: groupedChats.lastMonth, maxItems: 100 },
+    { label: 'Older', chats: groupedChats.older, maxItems: 100 },
+    { label: 'Examples', chats: groupedChats.demo, maxItems: 100 },
   ];
 
   return (
