@@ -613,20 +613,20 @@ const DeleteButton = memo(function DeleteButton({
 
   return (
     <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-      <AlertDialogTrigger>
+      <AlertDialogTrigger
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsDialogOpen(true);
+        }}
+      >
         <Tooltip>
-          <TooltipTrigger>
-            <button
-              type="button"
-              className="flex h-6 w-6 items-center justify-center rounded-sm hover:bg-destructive/10 hover:text-destructive"
+          <TooltipTrigger asChild>
+            <div
               aria-label="Delete links tree"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsDialogOpen(true);
-              }}
+              className="flex h-6 w-6 items-center justify-center rounded-sm hover:bg-destructive/10 hover:text-destructive"
             >
               <Trash2 className="size-3.5" />
-            </button>
+            </div>
           </TooltipTrigger>
           <TooltipContent side="bottom">
             <span>Delete links tree</span>
