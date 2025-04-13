@@ -173,7 +173,7 @@ export const browserArtifact = new Artifact<
     const isIframeAllowed = metadata?.isIframeAllowed || false;
 
     return (
-      <div className="size-full overflow-y-auto">
+      <div className="relative size-full overflow-y-auto">
         {view === 'preview' &&
           targetUrl &&
           (isIframeAllowed ? (
@@ -197,7 +197,7 @@ export const browserArtifact = new Artifact<
           ))}
 
         {view === 'markdown' && markdown && (
-          <div className="flex items-center justify-center py-20">
+          <div className="relative flex flex-col items-center justify-center py-20">
             <Markdown className="dark:prose-invert prose relative min-w-0 max-w-7xl whitespace-normal break-words bg-transparent p-0 text-foreground">
               {markdown}
             </Markdown>

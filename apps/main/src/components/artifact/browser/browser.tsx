@@ -4,6 +4,7 @@ import { useArtifactContent } from '@/hooks/use-artifact-content';
 import { useLinksTrees } from '@/hooks/use-links-trees';
 import { artifactDefinitions } from '@/types/artifact/type';
 import type { LinksTreesDB } from '@llml/supabase/types';
+import { ButtonCopy } from '@llml/ui/components/chat/button-copy';
 import { Button } from '@llml/ui/components/ui/button';
 import { Input } from '@llml/ui/components/ui/input';
 import {
@@ -271,65 +272,103 @@ export function ArtifactBrowser({
             </Button>
           </div>
 
-          {/* Browser collapse toggle */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleVisibility}
-                className="group size-8 text-muted-foreground hover:text-foreground"
-              >
-                <X className="size-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent align="end">
-              <span>
-                Close Browser{' '}
-                <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                  Ctrl + B
-                </kbd>
-              </span>
-            </TooltipContent>
-          </Tooltip>
+          {/* Copy button and Browser collapse toggle */}
+          <div className="flex items-center gap-x-1">
+            {artifact?.targetUrl && (
+              <ButtonCopy
+                text={(() => {
+                  switch (artifact.view) {
+                    case 'preview':
+                      return artifact.targetUrl || '';
+                    case 'markdown':
+                      return artifact.markdown || '';
+                    case 'metadata':
+                      return JSON.stringify(metadata, null, 2) || '';
+                    case 'raw':
+                      return artifact.rawHtml || '';
+                    default:
+                      return '';
+                  }
+                })()}
+                buttonText={(() => {
+                  switch (artifact.view) {
+                    case 'preview':
+                      return 'Copy Url';
+                    case 'markdown':
+                      return 'Copy Markdown';
+                    case 'metadata':
+                      return 'Copy JSON';
+                    case 'raw':
+                      return `Copy ${artifact.targetUrl}`;
+                    default:
+                      return 'Copy';
+                  }
+                })()}
+              />
+            )}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleVisibility}
+                  className="group size-8 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent align="end">
+                <span>
+                  Close Browser{' '}
+                  <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                    Ctrl + B
+                  </kbd>
+                </span>
+              </TooltipContent>
+            </Tooltip>
+          </div>
         </div>
 
         {/* Address bar */}
         <div className="flex h-12 items-center justify-between gap-x-2 border-b bg-background px-2">
           {/* Refetch button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="group size-8"
-            onClick={handleRefresh}
-          >
-            <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
-          </Button>
+          {artifact.targetUrl && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="group size-8"
+              onClick={handleRefresh}
+            >
+              <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
+            </Button>
+          )}
 
           {/* Warning button */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="group size-8 hover:text-amber-500"
-              >
-                <AlertTriangle className="size-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" align="start" className="max-w-80">
-              <p className="text-sm">
-                For security reasons, we cannot track navigation within the
-                iframe. Please use our browser navigation sidebar to access and
-                view markdown content.
-              </p>
-              <p className="mt-2 text-sm">
-                Note: Some websites may block iframe embedding due to security
-                headers. In these cases, we'll display a cleaned version of the
-                content instead.
-              </p>
-            </TooltipContent>
-          </Tooltip>
+          {artifact.targetUrl && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="group size-8 hover:text-amber-500"
+                >
+                  <AlertTriangle className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" align="start" className="max-w-80">
+                <p className="text-sm">
+                  For security reasons, we cannot track navigation within the
+                  iframe. Please use our browser navigation sidebar to access
+                  and view markdown content.
+                </p>
+                <p className="mt-2 text-sm">
+                  Note: Some websites may block iframe embedding due to security
+                  headers. In these cases, we'll display a cleaned version of
+                  the content instead.
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          )}
 
           {/* URL input */}
           <Input
@@ -340,31 +379,35 @@ export function ArtifactBrowser({
             className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 text-sm focus-visible:ring-0"
           />
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8"
-            onClick={() => {
-              setArtifact((currentArtifact) => ({
-                ...currentArtifact,
-                targetUrl: inputUrl,
-              }));
-            }}
-            title="Go to URL"
-          >
-            <ArrowRight className="size-4" />
-          </Button>
-
-          <Button variant="ghost" size="icon" className="size-8" asChild>
-            <a
-              href={address}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Open in new tab"
+          {(artifact.targetUrl || inputUrl) && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              onClick={() => {
+                setArtifact((currentArtifact) => ({
+                  ...currentArtifact,
+                  targetUrl: inputUrl,
+                }));
+              }}
+              title="Go to URL"
             >
-              <ExternalLink className="size-4" />
-            </a>
-          </Button>
+              <ArrowRight className="size-4" />
+            </Button>
+          )}
+
+          {artifact.targetUrl && (
+            <Button variant="ghost" size="icon" className="size-8" asChild>
+              <a
+                href={address}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open in new tab"
+              >
+                <ExternalLink className="size-4" />
+              </a>
+            </Button>
+          )}
         </div>
 
         {/* Browser content */}

@@ -763,6 +763,7 @@ const Node = memo(function Node({
   useEffect(() => {
     // Only run this effect if selectedNode matches the current node's URL
     // and the node is not already selected
+
     if (selectedNode && selectedNode === url && !node.isSelected) {
       setArtifact((currentArtifact) => ({
         ...currentArtifact,
