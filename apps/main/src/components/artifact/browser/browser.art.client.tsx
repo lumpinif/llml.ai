@@ -68,6 +68,7 @@ export const browserArtifact = new Artifact<
           view: 'raw',
           markdown: undefined,
           rawHtml: rawHtml || data.html,
+          status: 'idle',
         }));
 
         return;
@@ -216,7 +217,9 @@ export const browserArtifact = new Artifact<
         )} */}
 
         {view === 'raw' && rawHtml && (
-          <pre className="text-pretty">{rawHtml}</pre>
+          <div className="mx-auto flex max-w-7xl items-center justify-center whitespace-normal py-10">
+            <pre className="text-pretty">{rawHtml}</pre>
+          </div>
         )}
       </div>
     );
