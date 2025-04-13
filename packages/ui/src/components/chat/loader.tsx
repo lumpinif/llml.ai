@@ -19,6 +19,7 @@ export interface LoaderProps {
   size?: 'sm' | 'md' | 'lg';
   text?: string;
   className?: string;
+  itemCN?: string;
 }
 
 export function CircularLoader({
@@ -231,9 +232,11 @@ export function TypingLoader({
 export function WaveLoader({
   className,
   size = 'md',
+  itemCN,
 }: {
   className?: string;
   size?: 'sm' | 'md' | 'lg';
+  itemCN?: string;
 }) {
   const barWidths = {
     sm: 'w-0.5',
@@ -267,6 +270,7 @@ export function WaveLoader({
           className={cn(
             'animate-[wave_1s_ease-in-out_infinite] rounded-full bg-primary',
             barWidths[size],
+            itemCN,
           )}
           style={{
             animationDelay: `${i * 100}ms`,
@@ -462,6 +466,7 @@ function Loader({
   size = 'md',
   text,
   className,
+  itemCN,
 }: LoaderProps) {
   switch (variant) {
     case 'circular':
@@ -477,7 +482,7 @@ function Loader({
     case 'typing':
       return <TypingLoader size={size} className={className} />;
     case 'wave':
-      return <WaveLoader size={size} className={className} />;
+      return <WaveLoader size={size} className={className} itemCN={itemCN} />;
     case 'bars':
       return <BarsLoader size={size} className={className} />;
     case 'terminal':

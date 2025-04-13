@@ -3,8 +3,8 @@ import { Artifact } from '@/components/artifact/artifact.class';
 import { isFileUrl } from '@/utils/urls/url-utils';
 import type { MetaFiles, PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
+import { Loader } from '@llml/ui/components/chat/loader';
 import { Markdown } from '@llml/ui/components/chat/markdown';
-import { Loader2 } from 'lucide-react';
 
 export interface BrowserArtifactMetadata {
   pageMetadata?: PageMetadata;
@@ -42,6 +42,11 @@ export const browserArtifact = new Artifact<
 
     try {
       const shouldIncludeRawHtml = !rawHtml ? 'true' : 'false';
+
+      setArtifact((draftArtifact) => ({
+        ...draftArtifact,
+        status: 'streaming',
+      }));
 
       // Use our CORS proxy API endpoint instead of direct fetch
       const proxyRes = await fetch(
@@ -150,8 +155,15 @@ export const browserArtifact = new Artifact<
   }) => {
     if (status === 'streaming') {
       return (
-        <div className="flex h-[90svh] w-full items-center justify-center">
-          <Loader2 className="size-4 animate-spin rounded-full bg-foreground" />
+        <div
+          key={'wave'}
+          className=" flex size-full flex-col items-center justify-center gap-2 p-4"
+        >
+          <Loader
+            size={'lg'}
+            variant={'wave'}
+            itemCN="dark:bg-muted-foreground"
+          />
         </div>
       );
     }
@@ -160,19 +172,19 @@ export const browserArtifact = new Artifact<
     const isIframeAllowed = metadata?.isIframeAllowed || false;
 
     return (
-      <div className="overflow-y-auto">
+      <div className="size-full overflow-y-auto">
         {view === 'preview' &&
           targetUrl &&
           (isIframeAllowed ? (
             <iframe
-              className="h-[90svh] w-full"
+              className="size-full"
               title="Browser"
               src={targetUrl}
               loading="lazy"
             />
           ) : cleanedHtml ? (
             <iframe
-              className="h-[90svh] w-full"
+              className="size-full"
               title="Browser"
               srcDoc={cleanedHtml}
               loading="lazy"
