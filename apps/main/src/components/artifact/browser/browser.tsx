@@ -14,6 +14,7 @@ import {
 import { cn } from '@llml/ui/lib/utils';
 import {
   AppWindowMac,
+  ArrowRight,
   Braces,
   ExternalLink,
   MessageSquareQuote,
@@ -78,6 +79,7 @@ export function ArtifactBrowser({
   const { toggleVisibility } = useArtifactVisibility();
   const { state } = useArtifactsSidebar();
   const [debugMode, setDebugMode] = useState(false);
+  const [inputUrl, setInputUrl] = useState<string>('');
 
   const artifactDefinition = artifactDefinitions.find(
     (definition) => definition.kind === artifact.kind,
@@ -107,6 +109,25 @@ export function ArtifactBrowser({
   ]);
 
   const address = artifact.targetUrl || artifact.title;
+
+  useEffect(() => {
+    // Update input URL when address changes
+    if (address) {
+      setInputUrl(address);
+    }
+  }, [address]);
+
+  const handleUrlSubmit = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+
+      // Update the artifact with the new URL
+      setArtifact((currentArtifact) => ({
+        ...currentArtifact,
+        targetUrl: inputUrl,
+      }));
+    }
+  };
 
   const rawHtml = metadata?.rawHtml || artifact.rawHtml;
 
@@ -248,10 +269,27 @@ export function ArtifactBrowser({
 
             {/* URL input */}
             <Input
-              readOnly
-              value={address}
-              className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 text-muted-foreground text-sm focus-visible:ring-0"
+              value={inputUrl}
+              placeholder="Enter URL..."
+              onChange={(e) => setInputUrl(e.target.value)}
+              onKeyDown={handleUrlSubmit}
+              className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 text-sm focus-visible:ring-0"
             />
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              onClick={() => {
+                setArtifact((currentArtifact) => ({
+                  ...currentArtifact,
+                  targetUrl: inputUrl,
+                }));
+              }}
+              title="Go to URL"
+            >
+              <ArrowRight className="size-4" />
+            </Button>
 
             <Button variant="ghost" size="icon" className="size-8" asChild>
               <a
