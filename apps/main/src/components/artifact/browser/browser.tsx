@@ -104,10 +104,7 @@ export function ArtifactBrowser({
   }
 
   const setView = (newView: 'preview' | 'markdown' | 'metadata' | 'raw') => {
-    // Always update URL state (except for 'raw')
-    if (newView !== 'raw') {
-      setUrlView(newView);
-    }
+    setUrlView(newView);
 
     // Always update artifact state
     setArtifact((currentArtifact) => ({

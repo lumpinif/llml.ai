@@ -41,11 +41,14 @@ export const browserArtifact = new Artifact<
     }
 
     try {
+      // check if the targetUrl is valid
+      const isNormalUrl = !isFileUrl(targetUrl);
       const shouldIncludeRawHtml = !rawHtml ? 'true' : 'false';
 
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
         status: 'streaming',
+        view: view && view !== 'raw' ? view : !isNormalUrl ? 'raw' : 'preview',
       }));
 
       // Use our CORS proxy API endpoint instead of direct fetch
@@ -58,9 +61,6 @@ export const browserArtifact = new Artifact<
         ...draftMetadata,
         isIframeAllowed: data.isIframeAllowed,
       }));
-
-      // check if the targetUrl is valid
-      const isNormalUrl = !isFileUrl(targetUrl);
 
       if (!isNormalUrl) {
         setArtifact((draftArtifact) => ({
@@ -84,7 +84,7 @@ export const browserArtifact = new Artifact<
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
         markdown: markdown,
-        view: view || 'preview',
+        view: view && view !== 'raw' ? view : 'preview',
         rawHtml: undefined,
         status: 'idle',
       }));
