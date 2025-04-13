@@ -24,10 +24,17 @@ export const browserArtifact = new Artifact<
   kind: 'browser',
   description:
     'Useful for code generation; Code execution is only available for python code.',
-  initialize: async ({ setMetadata, targetUrl, rawHtml, setArtifact }) => {
+  initialize: async ({
+    setMetadata,
+    targetUrl,
+    rawHtml,
+    setArtifact,
+    view,
+  }) => {
     if (!targetUrl) {
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
+        view: undefined,
         status: 'idle',
       }));
       return;
@@ -53,6 +60,8 @@ export const browserArtifact = new Artifact<
       if (!isNormalUrl) {
         setArtifact((draftArtifact) => ({
           ...draftArtifact,
+          view: 'raw',
+          markdown: undefined,
           rawHtml: rawHtml || data.html,
         }));
 
@@ -69,6 +78,8 @@ export const browserArtifact = new Artifact<
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
         markdown: markdown,
+        view: view || 'preview',
+        rawHtml: undefined,
         status: 'idle',
       }));
     } catch (error) {
@@ -81,7 +92,11 @@ export const browserArtifact = new Artifact<
 
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
+        markdown: undefined,
+        rawHtml: undefined,
+        cleanedHtml: undefined,
         status: 'idle',
+        view: undefined,
       }));
     }
   },
@@ -176,7 +191,7 @@ export const browserArtifact = new Artifact<
           </div>
         )}
 
-        {view === 'metadata' && metadata?.pageMetadata && (
+        {/* {view === 'metadata' && metadata?.pageMetadata && (
           <pre className="text-pretty">
             {JSON.stringify(metadata.pageMetadata, null, 2)}
           </pre>
@@ -186,7 +201,7 @@ export const browserArtifact = new Artifact<
           <pre className="text-pretty">
             {JSON.stringify(metadata.metaFiles, null, 2)}
           </pre>
-        )}
+        )} */}
 
         {view === 'raw' && rawHtml && (
           <pre className="text-pretty">{rawHtml}</pre>

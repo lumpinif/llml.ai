@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import { parseAsString, useQueryState } from 'nuqs';
 import { useEffect, useMemo, useState } from 'react';
 import { useArtifactVisibility } from '../artifact-state.context';
 import {
@@ -81,6 +82,17 @@ export function ArtifactBrowser({
   const { toggleVisibility } = useArtifactVisibility();
   const [inputUrl, setInputUrl] = useState<string>('');
 
+  // Use useQueryState to manage view in URL
+  const [urlView, setUrlView] = useQueryState(
+    'view',
+    parseAsString.withDefault('preview'),
+  );
+  // Use artifact.view when it's 'raw', otherwise use the URL state
+  const view =
+    artifact.view === 'raw'
+      ? 'raw'
+      : (urlView as 'preview' | 'markdown' | 'metadata' | 'raw');
+
   const [debugMode, setDebugMode] = useState(false);
 
   const artifactDefinition = artifactDefinitions.find(
@@ -91,6 +103,19 @@ export function ArtifactBrowser({
     throw new Error('Artifact definition not found!');
   }
 
+  const setView = (newView: 'preview' | 'markdown' | 'metadata' | 'raw') => {
+    // Always update URL state (except for 'raw')
+    if (newView !== 'raw') {
+      setUrlView(newView);
+    }
+
+    // Always update artifact state
+    setArtifact((currentArtifact) => ({
+      ...currentArtifact,
+      view: newView,
+    }));
+  };
+
   useEffect(() => {
     if (artifactDefinition.initialize) {
       artifactDefinition.initialize({
@@ -99,6 +124,7 @@ export function ArtifactBrowser({
         cleanedHtml: artifact.cleanedHtml,
         setMetadata,
         setArtifact,
+        view,
       });
     }
   }, [
@@ -108,6 +134,7 @@ export function ArtifactBrowser({
     artifact.contentId,
     artifactDefinition,
     artifact.cleanedHtml,
+    view,
   ]);
 
   const address = artifact.targetUrl || artifact.title;
@@ -123,7 +150,7 @@ export function ArtifactBrowser({
     if (e.key === 'Enter') {
       e.preventDefault();
 
-      // Update the artifact with the new URL
+      // Update the artifact with the new URL and reset view to preview
       setArtifact((currentArtifact) => ({
         ...currentArtifact,
         targetUrl: inputUrl,
@@ -150,15 +177,6 @@ export function ArtifactBrowser({
   };
 
   const rawHtml = metadata?.rawHtml || artifact.rawHtml;
-
-  const view = artifact.view;
-
-  const setView = (newView: 'preview' | 'markdown' | 'metadata' | 'raw') => {
-    setArtifact((currentArtifact) => ({
-      ...currentArtifact,
-      view: newView,
-    }));
-  };
 
   return (
     <div className="flex size-full">
@@ -212,7 +230,7 @@ export function ArtifactBrowser({
               </Button>
             )}
 
-            {metadata?.pageMetadata && (
+            {/* {metadata?.pageMetadata && (
               <Button
                 type="button"
                 size="sm"
@@ -225,7 +243,7 @@ export function ArtifactBrowser({
               >
                 <Braces className="size-4" /> Metadata
               </Button>
-            )}
+            )} */}
 
             {rawHtml && (
               <Button

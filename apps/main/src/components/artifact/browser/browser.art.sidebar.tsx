@@ -11,18 +11,17 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import {
-  parseAsBoolean,
-  parseAsString,
-  useQueryState,
-  useQueryStates,
-} from 'nuqs';
 import * as React from 'react';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { FillFlexParent } from '@/components/artifact/browser/fill-flex-parent';
 import { useArtifactContent } from '@/hooks/use-artifact-content';
 
+import {
+  useBrowserOpenNodes,
+  useBrowserSearch,
+  useBrowserSelectedNode,
+} from '@/hooks/use-browser-sidebar';
 import { useLinksTrees } from '@/hooks/use-links-trees';
 import type { PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
@@ -124,19 +123,10 @@ export function BrowserSidebar({
     null,
   );
 
-  // Use useQueryStates to manage both search content and visibility in one hook
-  const [searchState, setSearchState] = useQueryStates(
-    {
-      content: parseAsString.withDefault(''),
-      isOpen: parseAsBoolean.withDefault(false),
-    },
-    {
-      urlKeys: {
-        content: 'bs-search',
-        isOpen: 'bs-search-open',
-      },
-    },
-  );
+  const { setArtifact } = useArtifactContent();
+  const [searchState, setSearchState] = useBrowserSearch();
+  const [selectedNode, setSelectedNode] = useBrowserSelectedNode();
+  const [initialOpenNodes, setInitialOpenNodes] = useBrowserOpenNodes();
 
   // Derived values from the search state
   const nodeSearch = searchState.content;
@@ -168,39 +158,10 @@ export function BrowserSidebar({
     });
   }, [setSearchState]);
 
-  const [selectedNode, setSelectedNode] = useQueryState('bs-selected', {
-    defaultValue: '',
-  });
-
-  // Track which nodes are open using NUQS to persist in URL
-  const [serializedOpenState, setSerializedOpenState] = useQueryState(
-    'bs-open-nodes',
-    {
-      defaultValue: '{}',
-    },
-  );
-
-  // Parse the serialized open state from URL
-  const initialOpenState = useMemo<Record<string, boolean>>(() => {
-    try {
-      return JSON.parse(serializedOpenState);
-    } catch (e) {
-      return {};
-    }
-  }, [serializedOpenState]);
-
-  // Function to update the open state in the URL
-  const setInitialOpenState = useCallback(
-    (newState: Record<string, boolean>) => {
-      setSerializedOpenState(JSON.stringify(newState));
-    },
-    [setSerializedOpenState],
-  );
-
   // Track the expand state locally without adding it to the URL
   const [treeExpandState, setTreeExpandState] = useState<
     'expanded' | 'collapsed'
-  >(Object.keys(initialOpenState).length > 0 ? 'expanded' : 'collapsed');
+  >(Object.keys(initialOpenNodes).length > 0 ? 'expanded' : 'collapsed');
 
   const { data: sidebarData } = useLinksTrees({
     chat_id: currentChatId,
@@ -239,8 +200,8 @@ export function BrowserSidebar({
         newOpenState[node.id] = true;
       }
     }
-    setInitialOpenState(newOpenState);
-  }, [tree, setInitialOpenState]);
+    setInitialOpenNodes(newOpenState);
+  }, [tree, setInitialOpenNodes]);
 
   // Toggle all nodes open or closed
   const toggleAllNodes = useCallback(() => {
@@ -250,7 +211,7 @@ export function BrowserSidebar({
       // Update state first for immediate UI response
       setTreeExpandState('collapsed');
       // Update initialOpenState for next render
-      setInitialOpenState({});
+      setInitialOpenNodes({});
       // Then close all nodes
       tree.closeAll();
     } else {
@@ -264,12 +225,12 @@ export function BrowserSidebar({
           newOpenState[node.id] = true;
         }
       }
-      setInitialOpenState(newOpenState);
+      setInitialOpenNodes(newOpenState);
 
       // Then open all nodes
       tree.openAll();
     }
-  }, [tree, treeExpandState, setInitialOpenState]);
+  }, [tree, treeExpandState, setInitialOpenNodes]);
 
   return (
     <ArtifactsSidebar {...props}>
@@ -363,7 +324,7 @@ export function BrowserSidebar({
                   data={sidebarData || []}
                   searchTerm={nodeSearch}
                   selection={selectedNode}
-                  initialOpenState={initialOpenState}
+                  initialOpenState={initialOpenNodes}
                   onActivate={(node) => setSelectedNode(node.data?.url || '')}
                   onClick={() => setSearchState({ isOpen: false })}
                   onToggle={handleNodeToggle}
@@ -762,6 +723,7 @@ const Node = memo(function Node({
   user_id: string;
   currentChatId?: string;
 }) {
+  const [selectedNode] = useBrowserSelectedNode();
   const { setArtifact, setMetadata } = useArtifactContent();
   // Add state to track if the row is being hovered
   const [isHovered, setIsHovered] = useState(false);
@@ -770,7 +732,7 @@ const Node = memo(function Node({
   const {
     url,
     name,
-    view,
+    // view,
     rootUrl,
     totalUrls,
     lastUpdated,
@@ -798,6 +760,27 @@ const Node = memo(function Node({
     [],
   );
 
+  useEffect(() => {
+    // Only run this effect if selectedNode matches the current node's URL
+    // and the node is not already selected
+    if (selectedNode && selectedNode === url && !node.isSelected) {
+      setArtifact((currentArtifact) => ({
+        ...currentArtifact,
+        // view,
+        status: 'idle',
+        kind: 'browser',
+        targetUrl: url,
+        title: name || url,
+      }));
+
+      setMetadata({
+        pageMetadata: metadata,
+        extractedLinks,
+        skippedUrls,
+      });
+    }
+  }, [selectedNode, url, setArtifact, setMetadata]);
+
   // Memoize the node click handler
   const handleNodeClick = useCallback(() => {
     if (node.isSelected) return;
@@ -805,11 +788,11 @@ const Node = memo(function Node({
 
     setArtifact((currentArtifact) => ({
       ...currentArtifact,
-      view,
-      targetUrl: url,
-      kind: 'browser',
-      title: name || url,
+      // view,
       status: 'idle',
+      kind: 'browser',
+      targetUrl: url,
+      title: name || url,
     }));
 
     setMetadata({
@@ -824,7 +807,7 @@ const Node = memo(function Node({
     metadata,
     name,
     url,
-    view,
+    // view,
     extractedLinks,
     skippedUrls,
   ]);

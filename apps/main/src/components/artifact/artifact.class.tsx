@@ -66,6 +66,7 @@ interface InitializeParameters<M = any> {
   rawHtml?: string | null;
   markdown?: string | null;
   cleanedHtml?: string | null;
+  view?: 'preview' | 'markdown' | 'metadata' | 'raw';
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
