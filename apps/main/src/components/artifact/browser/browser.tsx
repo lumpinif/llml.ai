@@ -13,6 +13,7 @@ import {
 } from '@llml/ui/components/ui/tooltip';
 import { cn } from '@llml/ui/lib/utils';
 import {
+  AlertTriangle,
   AppWindowMac,
   ArrowRight,
   Braces,
@@ -289,6 +290,31 @@ export function ArtifactBrowser({
           >
             <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
           </Button>
+
+          {/* Warning button */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="group size-8 hover:text-amber-500"
+              >
+                <AlertTriangle className="size-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" align="start" className="max-w-80">
+              <p className="text-sm">
+                For security reasons, we cannot track navigation within the
+                iframe. Please use our browser navigation sidebar to access and
+                view markdown content.
+              </p>
+              <p className="mt-2 text-sm">
+                Note: Some websites may block iframe embedding due to security
+                headers. In these cases, we'll display a cleaned version of the
+                content instead.
+              </p>
+            </TooltipContent>
+          </Tooltip>
 
           {/* URL input */}
           <Input
