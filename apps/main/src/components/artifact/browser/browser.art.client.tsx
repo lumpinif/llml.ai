@@ -25,7 +25,13 @@ export const browserArtifact = new Artifact<
   description:
     'Useful for code generation; Code execution is only available for python code.',
   initialize: async ({ setMetadata, targetUrl, rawHtml, setArtifact }) => {
-    if (!targetUrl) return;
+    if (!targetUrl) {
+      setArtifact((draftArtifact) => ({
+        ...draftArtifact,
+        status: 'idle',
+      }));
+      return;
+    }
 
     try {
       const shouldIncludeRawHtml = !rawHtml ? 'true' : 'false';
@@ -63,6 +69,7 @@ export const browserArtifact = new Artifact<
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
         markdown: markdown,
+        status: 'idle',
       }));
     } catch (error) {
       // console.error('Error checking iframe permissions:', error);
@@ -70,6 +77,11 @@ export const browserArtifact = new Artifact<
       setMetadata((draftMetadata) => ({
         ...draftMetadata,
         isIframeAllowed: false,
+      }));
+
+      setArtifact((draftArtifact) => ({
+        ...draftArtifact,
+        status: 'idle',
       }));
     }
   },

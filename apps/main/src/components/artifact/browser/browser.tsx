@@ -19,7 +19,7 @@ import {
   ExternalLink,
   MessageSquareQuote,
   PanelLeftOpen,
-  // RefreshCwIcon,
+  RefreshCwIcon,
   TableOfContents,
   X,
 } from 'lucide-react';
@@ -76,10 +76,11 @@ export function ArtifactBrowser({
     initialData: filteredInitialLinksTrees,
   });
 
-  const { toggleVisibility } = useArtifactVisibility();
   const { state } = useArtifactsSidebar();
-  const [debugMode, setDebugMode] = useState(false);
+  const { toggleVisibility } = useArtifactVisibility();
   const [inputUrl, setInputUrl] = useState<string>('');
+
+  const [debugMode, setDebugMode] = useState(false);
 
   const artifactDefinition = artifactDefinitions.find(
     (definition) => definition.kind === artifact.kind,
@@ -126,6 +127,24 @@ export function ArtifactBrowser({
         ...currentArtifact,
         targetUrl: inputUrl,
       }));
+    }
+  };
+
+  const handleRefresh = () => {
+    //TODO: ADD RATE LIMITING FOR REFRESHING
+    setArtifact((currentArtifact) => ({
+      ...currentArtifact,
+      status: 'streaming',
+    }));
+
+    if (artifactDefinition.initialize) {
+      artifactDefinition.initialize({
+        targetUrl: artifact.targetUrl,
+        documentId: artifact.contentId,
+        cleanedHtml: artifact.cleanedHtml,
+        setMetadata,
+        setArtifact,
+      });
     }
   };
 
@@ -260,49 +279,52 @@ export function ArtifactBrowser({
         </div>
 
         {/* Address bar */}
-        {address && (
-          <div className="flex h-12 items-center justify-between gap-x-2 border-b bg-background px-2">
-            {/* Refetch button */}
-            {/* <Button variant="ghost" size="icon" className="group size-8">
-              <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
-            </Button> */}
+        <div className="flex h-12 items-center justify-between gap-x-2 border-b bg-background px-2">
+          {/* Refetch button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="group size-8"
+            onClick={handleRefresh}
+          >
+            <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
+          </Button>
 
-            {/* URL input */}
-            <Input
-              value={inputUrl}
-              placeholder="Enter URL..."
-              onChange={(e) => setInputUrl(e.target.value)}
-              onKeyDown={handleUrlSubmit}
-              className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 text-sm focus-visible:ring-0"
-            />
+          {/* URL input */}
+          <Input
+            value={inputUrl}
+            placeholder="Enter URL..."
+            onKeyDown={handleUrlSubmit}
+            onChange={(e) => setInputUrl(e.target.value)}
+            className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 text-sm focus-visible:ring-0"
+          />
 
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8"
-              onClick={() => {
-                setArtifact((currentArtifact) => ({
-                  ...currentArtifact,
-                  targetUrl: inputUrl,
-                }));
-              }}
-              title="Go to URL"
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8"
+            onClick={() => {
+              setArtifact((currentArtifact) => ({
+                ...currentArtifact,
+                targetUrl: inputUrl,
+              }));
+            }}
+            title="Go to URL"
+          >
+            <ArrowRight className="size-4" />
+          </Button>
+
+          <Button variant="ghost" size="icon" className="size-8" asChild>
+            <a
+              href={address}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open in new tab"
             >
-              <ArrowRight className="size-4" />
-            </Button>
-
-            <Button variant="ghost" size="icon" className="size-8" asChild>
-              <a
-                href={address}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Open in new tab"
-              >
-                <ExternalLink className="size-4" />
-              </a>
-            </Button>
-          </div>
-        )}
+              <ExternalLink className="size-4" />
+            </a>
+          </Button>
+        </div>
 
         {/* Browser content */}
         <div className="flex-1 overflow-y-auto">
