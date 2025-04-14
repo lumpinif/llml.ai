@@ -5,7 +5,6 @@ import {
   useQueryState,
   useQueryStates,
 } from 'nuqs';
-import { useCallback, useMemo } from 'react';
 
 export function useBrowserSearch() {
   return useQueryStates(

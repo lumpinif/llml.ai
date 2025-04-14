@@ -584,7 +584,7 @@ const DeleteButton = memo(function DeleteButton({
           <TooltipTrigger asChild>
             <div
               aria-label="Delete links tree"
-              className="flex h-6 w-6 items-center justify-center rounded-sm hover:bg-destructive/10 hover:text-destructive"
+              className="flex size-6 items-center justify-center rounded-sm hover:bg-destructive/10 hover:text-destructive"
             >
               <Trash2 className="size-3.5" />
             </div>
