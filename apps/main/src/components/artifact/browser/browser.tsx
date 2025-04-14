@@ -452,8 +452,8 @@ export function ArtifactBrowser({
                         <strong>Chat ID:</strong> {chatId}
                         <br />
                         <strong>URLs:</strong>{' '}
-                        {urls.map((url, i) => (
-                          <span key={i} className="ml-4 block">
+                        {urls.map((url) => (
+                          <span key={url} className="ml-4 block">
                             {url}
                             {currentChatId === chatId &&
                               linksTrees?.some((tree) => tree.url === url) &&
