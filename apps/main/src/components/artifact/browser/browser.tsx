@@ -170,6 +170,7 @@ export function ArtifactBrowser({
         cleanedHtml: artifact.cleanedHtml,
         setMetadata,
         setArtifact,
+        view,
       });
     }
   };
