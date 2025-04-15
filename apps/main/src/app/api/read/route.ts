@@ -13,35 +13,35 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.llml.ai';
  * @returns The response from the read endpoint
  */
 async function fetchReadData(options: ReadOptions): Promise<ReadResponse> {
-  try {
-    const response = await fetch(`${API_BASE_URL}/read`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(options),
-    });
+  // try {
+  const response = await fetch(`${API_BASE_URL}/read`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(options),
+  });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      return {
-        success: false,
-        targetUrl: options.url,
-        error:
-          errorText ||
-          `Failed to fetch: ${response.status} ${response.statusText}`,
-      };
-    }
+  // if (!response.ok) {
+  //   const errorText = await response.text();
+  //   return {
+  //     success: false,
+  //     targetUrl: options.url,
+  //     error:
+  //       errorText ||
+  //       `Failed to fetch: ${response.status} ${response.statusText}`,
+  //   };
+  // }
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    return {
-      success: false,
-      targetUrl: options.url,
-      error: error instanceof Error ? error.message : 'Unknown error occurred',
-    };
-  }
+  const data = await response.json();
+  return data;
+  // } catch (error) {
+  //   return {
+  //     success: false,
+  //     targetUrl: options.url,
+  //     error: error instanceof Error ? error.message : 'Unknown error occurred',
+  //   };
+  // }
 }
 
 /**

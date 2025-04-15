@@ -1,5 +1,6 @@
 'use client';
 
+import { withTimeout } from '@/utils/with-timeout';
 import type { ReadOptions, ReadResponse } from '@llml-browser/types';
 import { useMemo } from 'react';
 import useSWR from 'swr';
@@ -41,16 +42,23 @@ function constructReadUrl(options: ReadOptions): string {
  * @returns The response data
  */
 async function readFetcher(url: string): Promise<ReadResponse> {
-  const response = await fetch(url);
+  return withTimeout(
+    (async () => {
+      const response = await fetch(url);
 
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(
-      errorText || `Failed to fetch: ${response.status} ${response.statusText}`,
-    );
-  }
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(
+          errorText ||
+            `Failed to fetch: ${response.status} ${response.statusText}`,
+        );
+      }
 
-  return response.json();
+      return response.json();
+    })(),
+    15000, // 15 seconds timeout, adjust as needed
+    'Read request timed out',
+  );
 }
 
 interface UseReadUrlOptions {
@@ -63,25 +71,6 @@ interface UseReadUrlOptions {
    * @default true
    */
   enabled?: boolean;
-}
-
-interface UseReadUrlReturn {
-  /**
-   * The data returned from the read endpoint
-   */
-  data: ReadResponse | undefined;
-  /**
-   * Whether the request is currently loading
-   */
-  isLoading: boolean;
-  /**
-   * Any error that occurred during the request
-   */
-  error: Error | undefined;
-  /**
-   * Function to manually trigger a refetch
-   */
-  mutate: () => Promise<ReadResponse | undefined>;
 }
 
 /**

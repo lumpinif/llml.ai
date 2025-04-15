@@ -352,7 +352,7 @@ export function ArtifactBrowser({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="group size-8 shrink-0 hover:text-amber-500"
+                  className="group size-8 shrink-0 rounded-full hover:text-amber-500"
                 >
                   <AlertTriangle className="size-4" />
                 </Button>
@@ -372,14 +372,16 @@ export function ArtifactBrowser({
             </Tooltip>
           )}
 
-          <Separator orientation="vertical" className="h-1/2" />
+          {artifact.targetUrl && (
+            <Separator orientation="vertical" className="h-1/2" />
+          )}
 
           {/* Refetch button */}
           {artifact.targetUrl && (
             <Button
               variant="ghost"
               size="icon"
-              className="group size-8 shrink-0"
+              className="group size-8 shrink-0 rounded-full"
               onClick={handleRefresh}
             >
               <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
@@ -421,6 +423,26 @@ export function ArtifactBrowser({
             </div>
           </div>
 
+          {(artifact.targetUrl || inputUrl) &&
+            inputUrl !== artifact.targetUrl && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 shrink-0 rounded-full"
+                onClick={() => {
+                  setArtifact((currentArtifact) => ({
+                    ...currentArtifact,
+                    targetUrl: inputUrl,
+                  }));
+                }}
+                title="Go to URL"
+              >
+                <ArrowRight className="size-4" />
+              </Button>
+            )}
+
+          <Separator orientation="vertical" className="h-1/2" />
+
           {/* Copy button and Browser collapse toggle */}
           {artifact?.targetUrl && (
             <ButtonCopy
@@ -459,28 +481,11 @@ export function ArtifactBrowser({
 
           <Separator orientation="vertical" className="h-1/2" />
 
-          {(artifact.targetUrl || inputUrl) && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8 shrink-0"
-              onClick={() => {
-                setArtifact((currentArtifact) => ({
-                  ...currentArtifact,
-                  targetUrl: inputUrl,
-                }));
-              }}
-              title="Go to URL"
-            >
-              <ArrowRight className="size-4" />
-            </Button>
-          )}
-
           {artifact.targetUrl && (
             <Button
               variant="ghost"
               size="icon"
-              className="size-8 shrink-0"
+              className="size-8 shrink-0 rounded-full"
               asChild
             >
               <a

@@ -1,11 +1,14 @@
 import { turnIntoMarkdown } from '@/actions/browser';
 import { Artifact } from '@/components/artifact/artifact.class';
 import { isFileUrl } from '@/utils/urls/url-utils';
+import { withTimeout } from '@/utils/with-timeout';
 import type { MetaFiles, PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { Loader } from '@llml/ui/components/chat/loader';
 import { Markdown } from '@llml/ui/components/chat/markdown';
-import { AlertCircle } from 'lucide-react';
+import { Button, buttonVariants } from '@llml/ui/components/ui/button';
+import { cn } from '@llml/ui/lib/utils';
+import { AlertCircle, ExternalLink } from 'lucide-react';
 
 export interface BrowserArtifactMetadata {
   pageMetadata?: PageMetadata;
@@ -50,135 +53,145 @@ export const browserArtifact = new Artifact<
     }
 
     try {
-      // check if the targetUrl is valid
-      const fileUrl = isFileUrl(targetUrl);
+      await withTimeout(
+        (async () => {
+          // check if the targetUrl is valid
+          const fileUrl = isFileUrl(targetUrl);
 
-      const startRequestTime = performance.now();
+          const startRequestTime = performance.now();
 
-      setArtifact((draftArtifact) => ({
-        ...draftArtifact,
-        view: view && view !== 'raw' ? view : fileUrl ? 'raw' : 'preview',
-      }));
+          setArtifact((draftArtifact) => ({
+            ...draftArtifact,
+            view: view && view !== 'raw' ? view : fileUrl ? 'raw' : 'preview',
+          }));
 
-      if (isLoading) {
-        setArtifact((draftArtifact) => ({
-          ...draftArtifact,
-          status: 'streaming',
-        }));
-      }
-
-      const durationFromReadResponse =
-        typeof readResponse === 'object' &&
-        readResponse.success &&
-        readResponse?.metrics?.duration
-          ? readResponse?.metrics?.duration
-          : 0;
-
-      const duration =
-        durationFromReadResponse + (performance.now() - startRequestTime);
-
-      if (readError) {
-        const error = `Failed to fetch: ${readError.message}`;
-
-        setArtifact((draftArtifact) => ({
-          ...draftArtifact,
-          status: 'idle',
-          error: error,
-          cleanedHtml: undefined,
-          markdown: undefined,
-          rawHtml: undefined,
-        }));
-
-        return;
-      }
-
-      if (typeof readResponse === 'string') {
-        setArtifact((draftArtifact) => ({
-          ...draftArtifact,
-          markdown: readResponse,
-          status: 'idle',
-          error: undefined,
-        }));
-        return;
-      }
-
-      if (typeof readResponse === 'object' && readResponse?.success) {
-        let markdown: string | undefined;
-        let markdownServiceDuration: number | undefined;
-
-        if (view === 'markdown' && readResponse?.cleanedHtml) {
-          const markdownServiceStart = performance.now();
-          if (readResponse?.markdown) {
-            markdown = readResponse?.markdown;
-          } else {
-            markdown = await turnIntoMarkdown({
-              article: readResponse?.cleanedHtml,
-            });
+          if (isLoading) {
+            setArtifact((draftArtifact) => ({
+              ...draftArtifact,
+              status: 'streaming',
+            }));
           }
-          markdownServiceDuration = performance.now() - markdownServiceStart;
-        }
 
-        setUrlView(view && view !== 'raw' ? view : 'preview');
+          const durationFromReadResponse =
+            typeof readResponse === 'object' &&
+            readResponse.success &&
+            readResponse?.metrics?.duration
+              ? readResponse?.metrics?.duration
+              : 0;
 
-        setArtifact((draftArtifact) => ({
-          ...draftArtifact,
-          title: readResponse.title,
-          description: readResponse.description,
-          view: view && view !== 'raw' ? view : 'preview',
-          cleanedHtml: readResponse?.cleanedHtml,
-          markdown: view === 'markdown' ? markdown : undefined,
-          rawHtml: readResponse?.rawHtml,
-          error: undefined,
-        }));
+          const duration =
+            durationFromReadResponse + (performance.now() - startRequestTime);
 
-        setMetadata((draftMetadata) => ({
-          ...draftMetadata,
-          pageMetadata: readResponse?.metadata,
-          isIframeAllowed: readResponse?.metadata?.isIframeAllowed || false,
-          metrics: {
-            duration: duration,
-            markdownService: markdownServiceDuration,
-          },
-        }));
+          if (
+            readError ||
+            (typeof readResponse === 'object' && !readResponse.success)
+          ) {
+            const error = `Failed to fetch: ${readError?.message}`;
 
-        if (fileUrl) {
-          setUrlView('raw');
+            setArtifact((draftArtifact) => ({
+              ...draftArtifact,
+              status: 'idle',
+              error: error,
+              cleanedHtml: undefined,
+              markdown: undefined,
+              rawHtml: undefined,
+            }));
 
-          setArtifact((draftArtifact) => ({
-            ...draftArtifact,
-            view: 'raw',
-            markdown: undefined,
-            cleanedHtml: undefined,
-            rawHtml: rawHtml || readResponse?.rawHtml,
-            status: 'idle',
-          }));
+            return;
+          }
 
-          return;
-        } else if (!readResponse?.metadata?.isIframeAllowed) {
-          setArtifact((draftArtifact) => ({
-            ...draftArtifact,
-            rawHtml: undefined,
-            error: undefined,
-            status: 'idle',
-          }));
+          if (typeof readResponse === 'string') {
+            setArtifact((draftArtifact) => ({
+              ...draftArtifact,
+              markdown: readResponse,
+              status: 'idle',
+              error: undefined,
+            }));
+            return;
+          }
 
-          setMetadata((draftMetadata) => ({
-            ...draftMetadata,
-            toast: `${targetUrl} does not allow iframe`,
-          }));
+          if (typeof readResponse === 'object' && readResponse?.success) {
+            let markdown: string | undefined;
+            let markdownServiceDuration: number | undefined;
 
-          setUrlView('markdown');
+            if (view === 'markdown' && readResponse?.cleanedHtml) {
+              const markdownServiceStart = performance.now();
+              if (readResponse?.markdown) {
+                markdown = readResponse?.markdown;
+              } else {
+                markdown = await turnIntoMarkdown({
+                  article: readResponse?.cleanedHtml,
+                });
+              }
+              markdownServiceDuration =
+                performance.now() - markdownServiceStart;
+            }
 
-          return;
-        }
+            setUrlView(view && view !== 'raw' ? view : 'preview');
 
-        setArtifact((draftArtifact) => ({
-          ...draftArtifact,
-          status: 'idle',
-          rawHtml: undefined,
-          error: undefined,
-        }));
-      }
+            setArtifact((draftArtifact) => ({
+              ...draftArtifact,
+              title: readResponse.title,
+              description: readResponse.description,
+              view: view && view !== 'raw' ? view : 'preview',
+              cleanedHtml: readResponse?.cleanedHtml,
+              markdown: view === 'markdown' ? markdown : undefined,
+              rawHtml: readResponse?.rawHtml,
+              error: undefined,
+            }));
+
+            setMetadata((draftMetadata) => ({
+              ...draftMetadata,
+              pageMetadata: readResponse?.metadata,
+              isIframeAllowed: readResponse?.metadata?.isIframeAllowed || false,
+              metrics: {
+                duration: duration,
+                markdownService: markdownServiceDuration,
+              },
+            }));
+
+            if (fileUrl) {
+              setUrlView('raw');
+
+              setArtifact((draftArtifact) => ({
+                ...draftArtifact,
+                view: 'raw',
+                markdown: undefined,
+                cleanedHtml: undefined,
+                rawHtml: rawHtml || readResponse?.rawHtml,
+                status: 'idle',
+              }));
+
+              return;
+            } else if (!readResponse?.metadata?.isIframeAllowed) {
+              setArtifact((draftArtifact) => ({
+                ...draftArtifact,
+                rawHtml: undefined,
+                error: undefined,
+                status: 'idle',
+              }));
+
+              setMetadata((draftMetadata) => ({
+                ...draftMetadata,
+                toast: `${targetUrl} does not allow iframe`,
+              }));
+
+              setUrlView('markdown');
+
+              return;
+            }
+
+            setArtifact((draftArtifact) => ({
+              ...draftArtifact,
+              status: 'idle',
+              rawHtml: undefined,
+              error: undefined,
+            }));
+          }
+        })(),
+        15000, // 15 seconds, adjust as needed
+        'Initialization timed out',
+      );
     } catch (error) {
       // console.error('Error checking iframe permissions:', error);
       // Default to using srcDoc instead of src if we can't check permissions
@@ -263,11 +276,26 @@ export const browserArtifact = new Artifact<
 
     if (error) {
       return (
-        <div className="flex size-full flex-col items-center justify-center gap-2 p-4">
-          <AlertCircle className="size-6" />
-          <p className="text-muted-foreground">
-            This page is not available right now. Please try again later
-          </p>
+        <div className="flex size-full flex-col items-center justify-center gap-y-8 p-4">
+          <div className="flex flex-col items-center gap-2">
+            <AlertCircle className="size-6" />
+            <span className="text-pretty text-center text-muted-foreground">
+              This page is not available right now. Please check the URL and try
+              again later.
+            </span>
+          </div>
+          <a
+            href={targetUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              'flex items-center gap-2',
+              buttonVariants({ variant: 'link' }),
+            )}
+          >
+            <span>Go to Source</span>
+            <ExternalLink className="size-4" />
+          </a>
         </div>
       );
     }
