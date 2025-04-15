@@ -9,6 +9,7 @@ import type { LinksTreesDB } from '@llml/supabase/types';
 import { ButtonCopy } from '@llml/ui/components/chat/button-copy';
 import { Button } from '@llml/ui/components/ui/button';
 import { Input } from '@llml/ui/components/ui/input';
+import { Separator } from '@llml/ui/components/ui/separator';
 import {
   Tooltip,
   TooltipContent,
@@ -31,6 +32,7 @@ import {
 import { usePathname } from 'next/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { useArtifactVisibility } from '../artifact-state.context';
 import {
   ArtifactsSidebarTrigger,
@@ -87,6 +89,7 @@ export function ArtifactBrowser({
     data: readResponse,
     error: readError,
     mutate,
+    isValidating,
   } = useReadUrl({
     options: {
       url: artifact.targetUrl || '',
@@ -145,6 +148,7 @@ export function ArtifactBrowser({
         readResponse,
         readError,
         isLoading,
+        setUrlView,
       });
     }
   }, [
@@ -158,6 +162,7 @@ export function ArtifactBrowser({
     readResponse,
     readError,
     isLoading,
+    setUrlView,
   ]);
 
   const address = artifact.targetUrl || artifact.title;
@@ -217,18 +222,28 @@ export function ArtifactBrowser({
               </Tooltip>
             )}
 
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className={cn(
-                'h-7 rounded-sm',
-                view === 'preview' && 'bg-accent text-primary',
-              )}
-              onClick={() => setView('preview')}
-            >
-              <AppWindowMac className="size-4" /> Live View
-            </Button>
+            {!isFileUrl(artifact.targetUrl || '') && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className={cn(
+                  'h-7 rounded-sm',
+                  view === 'preview' && 'bg-accent text-primary',
+                  !metadata?.isIframeAllowed && 'cursor-not-allowed',
+                  metadata?.toast && 'text-muted-foreground',
+                )}
+                onClick={() => {
+                  setView('preview');
+                  if (metadata?.toast) {
+                    toast.warning(metadata.toast);
+                  }
+                }}
+                disabled={isLoading || isValidating}
+              >
+                <AppWindowMac className="size-4" /> Live View
+              </Button>
+            )}
 
             {/* Always show Markdown button only if the URL is not a file URL */}
             {!isFileUrl(artifact.targetUrl || '') && (
@@ -241,6 +256,7 @@ export function ArtifactBrowser({
                   view === 'markdown' && 'bg-accent text-primary',
                 )}
                 onClick={() => setView('markdown')}
+                disabled={isLoading || isValidating}
               >
                 <TableOfContents className="size-4" /> Markdown
               </Button>
@@ -261,7 +277,7 @@ export function ArtifactBrowser({
               </Button>
             )} */}
 
-            {rawHtml && (
+            {isFileUrl(artifact.targetUrl || '') && rawHtml && (
               <Button
                 type="button"
                 size="sm"
@@ -271,6 +287,7 @@ export function ArtifactBrowser({
                   view === 'raw' && 'bg-accent text-primary',
                 )}
                 onClick={() => setView('raw')}
+                disabled={isLoading || isValidating}
               >
                 <MessageSquareQuote className="size-4" /> Raw Response
               </Button>
@@ -289,41 +306,8 @@ export function ArtifactBrowser({
               <Braces className="size-4" /> Debug
             </Button>
           </div>
-
-          {/* Copy button and Browser collapse toggle */}
-          <div className="flex items-center gap-x-1">
-            {artifact?.targetUrl && (
-              <ButtonCopy
-                text={(() => {
-                  switch (artifact.view) {
-                    case 'preview':
-                      return artifact.targetUrl || '';
-                    case 'markdown':
-                      return artifact.markdown || '';
-                    case 'metadata':
-                      return JSON.stringify(metadata, null, 2) || '';
-                    case 'raw':
-                      return artifact.rawHtml || '';
-                    default:
-                      return '';
-                  }
-                })()}
-                buttonText={(() => {
-                  switch (artifact.view) {
-                    case 'preview':
-                      return 'Copy Url';
-                    case 'markdown':
-                      return 'Copy Markdown';
-                    case 'metadata':
-                      return 'Copy JSON';
-                    case 'raw':
-                      return `Copy ${artifact.targetUrl}`;
-                    default:
-                      return 'Copy';
-                  }
-                })()}
-              />
-            )}
+          {/* Close button */}
+          <div>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -349,18 +333,6 @@ export function ArtifactBrowser({
 
         {/* Address bar */}
         <div className="flex h-12 items-center justify-between gap-x-2 border-b bg-background px-2">
-          {/* Refetch button */}
-          {artifact.targetUrl && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="group size-8"
-              onClick={handleRefresh}
-            >
-              <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
-            </Button>
-          )}
-
           {/* Warning button */}
           {artifact.targetUrl && (
             <Tooltip>
@@ -368,7 +340,7 @@ export function ArtifactBrowser({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="group size-8 hover:text-amber-500"
+                  className="group size-8 flex-shrink-0 hover:text-amber-500"
                 >
                   <AlertTriangle className="size-4" />
                 </Button>
@@ -388,6 +360,20 @@ export function ArtifactBrowser({
             </Tooltip>
           )}
 
+          <Separator orientation="vertical" className="h-1/2" />
+
+          {/* Refetch button */}
+          {artifact.targetUrl && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="group size-8 flex-shrink-0"
+              onClick={handleRefresh}
+            >
+              <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
+            </Button>
+          )}
+
           {/* URL input */}
           <div className="group relative w-full">
             <Input
@@ -395,7 +381,7 @@ export function ArtifactBrowser({
               placeholder="Enter URL..."
               onKeyDown={handleUrlSubmit}
               onChange={(e) => setInputUrl(e.target.value)}
-              className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 pr-16 text-sm focus-visible:ring-0 lg:pr-24"
+              className="flex h-8 flex-1 items-center rounded-full bg-muted px-3 pr-16 text-sm focus-visible:ring-0 lg:pr-24"
             />
 
             <div
@@ -419,11 +405,49 @@ export function ArtifactBrowser({
             </div>
           </div>
 
+          {/* Copy button and Browser collapse toggle */}
+          {artifact?.targetUrl && (
+            <ButtonCopy
+              withCheck
+              className="!text-primary h-8 flex-shrink-0 rounded-full border transition-all duration-200 ease-out hover:shadow-sm dark:border-[1.5px] dark:shadow-none dark:hover:text-primary"
+              text={(() => {
+                switch (artifact.view) {
+                  case 'preview':
+                    return artifact.targetUrl || '';
+                  case 'markdown':
+                    return artifact.markdown || '';
+                  case 'metadata':
+                    return JSON.stringify(metadata, null, 2) || '';
+                  case 'raw':
+                    return artifact.rawHtml || '';
+                  default:
+                    return '';
+                }
+              })()}
+              buttonText={(() => {
+                switch (artifact.view) {
+                  case 'preview':
+                    return 'Copy Url';
+                  case 'markdown':
+                    return 'Copy Markdown';
+                  case 'metadata':
+                    return 'Copy JSON';
+                  case 'raw':
+                    return `Copy ${artifact.targetUrl}`;
+                  default:
+                    return 'Copy';
+                }
+              })()}
+            />
+          )}
+
+          <Separator orientation="vertical" className="h-1/2" />
+
           {(artifact.targetUrl || inputUrl) && (
             <Button
               variant="ghost"
               size="icon"
-              className="size-8"
+              className="size-8 flex-shrink-0"
               onClick={() => {
                 setArtifact((currentArtifact) => ({
                   ...currentArtifact,
@@ -437,7 +461,12 @@ export function ArtifactBrowser({
           )}
 
           {artifact.targetUrl && (
-            <Button variant="ghost" size="icon" className="size-8" asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 flex-shrink-0"
+              asChild
+            >
               <a
                 href={address}
                 target="_blank"

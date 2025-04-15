@@ -2,6 +2,7 @@ import type { UIArtifact } from '@/types/artifact/type';
 import type { UseChatHelpers } from '@ai-sdk/react';
 import type { ReadResponse } from '@llml-browser/types';
 import type { JSONValue } from 'ai';
+import type { Options } from 'nuqs';
 import type { ComponentType, Dispatch, ReactNode, SetStateAction } from 'react';
 import type { DataStreamDelta } from '../chat/data-stream-handler';
 
@@ -71,6 +72,10 @@ interface InitializeParameters<M = any> {
   readResponse?: ReadResponse;
   readError?: Error;
   isLoading?: boolean;
+  setUrlView: (
+    value: string | ((old: string) => string | null) | null,
+    options?: Options,
+  ) => Promise<URLSearchParams>;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>

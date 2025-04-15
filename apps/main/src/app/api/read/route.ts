@@ -3,7 +3,9 @@ import { readOptionsSchema } from '@llml-browser/types';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.llml.ai';
+// DEV: http://127.0.0.1:8787
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8787';
 
 /**
  * Fetches data from the read endpoint

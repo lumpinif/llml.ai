@@ -16,6 +16,7 @@ export interface BrowserArtifactMetadata {
     duration: number;
     markdownService?: number;
   };
+  toast?: string;
 }
 
 //TODO: CONSIDER ADDING A NEW ROUTE FOR GETTING CLEANEDHtml from api
@@ -37,6 +38,7 @@ export const browserArtifact = new Artifact<
     readResponse,
     readError,
     isLoading,
+    setUrlView,
   }) => {
     if (!targetUrl) {
       setArtifact((draftArtifact) => ({
@@ -116,6 +118,8 @@ export const browserArtifact = new Artifact<
           markdownServiceDuration = performance.now() - markdownServiceStart;
         }
 
+        setUrlView(view && view !== 'raw' ? view : 'preview');
+
         setArtifact((draftArtifact) => ({
           ...draftArtifact,
           title: readResponse.title,
@@ -138,6 +142,8 @@ export const browserArtifact = new Artifact<
         }));
 
         if (fileUrl) {
+          setUrlView('raw');
+
           setArtifact((draftArtifact) => ({
             ...draftArtifact,
             view: 'raw',
@@ -146,6 +152,22 @@ export const browserArtifact = new Artifact<
             rawHtml: rawHtml || readResponse?.rawHtml,
             status: 'idle',
           }));
+
+          return;
+        } else if (!readResponse?.metadata?.isIframeAllowed) {
+          setArtifact((draftArtifact) => ({
+            ...draftArtifact,
+            rawHtml: undefined,
+            error: undefined,
+            status: 'idle',
+          }));
+
+          setMetadata((draftMetadata) => ({
+            ...draftMetadata,
+            toast: `${targetUrl} does not allow iframe`,
+          }));
+
+          setUrlView('markdown');
 
           return;
         }

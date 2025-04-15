@@ -2,18 +2,25 @@
 
 import { TextMorph } from '@llml/ui/components/ui/text-morph';
 import { cn } from '@llml/ui/lib/utils';
+import { Check, Copy } from 'lucide-react';
 import { memo, useState } from 'react';
 
 type ButtonCopyProps = {
   text: string;
   className?: string;
   buttonText?: string;
+  children?: React.ReactNode;
+  withCheck?: boolean;
+  textMorphClassName?: string;
 };
 
 function ButtonCopyComponent({
   text,
   className,
   buttonText = 'Copy',
+  children,
+  withCheck = false,
+  textMorphClassName,
 }: ButtonCopyProps) {
   const [hasCopyLabel, setHasCopyLabel] = useState(false);
 
@@ -26,24 +33,46 @@ function ButtonCopyComponent({
     }, 1000);
   };
 
+  const checkClassName = cn(
+    'transition-colors duration-200 ease-out',
+    hasCopyLabel
+      ? '!text-green-500'
+      : 'text-muted-foreground dark:text-muted-foreground hover:text-primary',
+  );
+
   return (
     <button
       onClick={onCopy}
       type="button"
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-muted-foreground text-xs hover:bg-muted',
+        'inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-muted-foreground text-xs transition-colors duration-200 ease-out hover:bg-muted',
         className,
       )}
     >
-      <TextMorph as="span">{hasCopyLabel ? 'Copied' : buttonText}</TextMorph>
+      {children}
+      {withCheck &&
+        (hasCopyLabel ? (
+          <Check className={cn('size-4', checkClassName)} />
+        ) : (
+          <Copy className={cn('size-4', checkClassName)} />
+        ))}
+      <TextMorph
+        className={cn(withCheck && checkClassName, textMorphClassName)}
+        as="span"
+      >
+        {hasCopyLabel ? 'Copied' : buttonText}
+      </TextMorph>
     </button>
   );
 }
 
 export const ButtonCopy = memo(
   ButtonCopyComponent,
-  (prevProps, nextProps) => 
+  (prevProps, nextProps) =>
     prevProps.text === nextProps.text &&
     prevProps.className === nextProps.className &&
-    prevProps.buttonText === nextProps.buttonText
+    prevProps.buttonText === nextProps.buttonText &&
+    prevProps.children === nextProps.children &&
+    prevProps.withCheck === nextProps.withCheck &&
+    prevProps.textMorphClassName === nextProps.textMorphClassName,
 );
