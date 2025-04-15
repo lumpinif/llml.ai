@@ -15,7 +15,7 @@ function CodeBlock({ children, className, ...props }: CodeBlockProps) {
     <div
       className={cn(
         'not-prose flex w-full flex-col overflow-clip border',
-        'rounded-xl border-border bg-card text-card-foreground',
+        'my-2 rounded-xl border-border bg-card text-card-foreground',
         className,
       )}
       {...props}
@@ -46,7 +46,7 @@ function CodeBlockCode({
     async function highlight() {
       const html = await codeToHtml(code, {
         lang: language,
-        theme: appTheme === 'dark' ? 'github-dark' : 'github-light',
+        theme: appTheme === 'dark' ? 'dark-plus' : 'github-light',
       });
       setHighlightedHtml(html);
     }
@@ -54,7 +54,7 @@ function CodeBlockCode({
   }, [code, language, theme, appTheme]);
 
   const classNames = cn(
-    'w-full overflow-x-auto text-[13px] [&>pre]:px-4 [&>pre]:py-4',
+    'w-full overflow-x-auto text-[14px] [&>pre]:px-4 [&>pre]:py-4',
     className,
   );
 
