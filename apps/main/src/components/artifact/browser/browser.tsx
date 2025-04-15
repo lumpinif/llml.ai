@@ -340,7 +340,7 @@ export function ArtifactBrowser({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="group size-8 flex-shrink-0 hover:text-amber-500"
+                  className="group size-8 shrink-0 hover:text-amber-500"
                 >
                   <AlertTriangle className="size-4" />
                 </Button>
@@ -367,7 +367,7 @@ export function ArtifactBrowser({
             <Button
               variant="ghost"
               size="icon"
-              className="group size-8 flex-shrink-0"
+              className="group size-8 shrink-0"
               onClick={handleRefresh}
             >
               <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
@@ -409,7 +409,7 @@ export function ArtifactBrowser({
           {artifact?.targetUrl && (
             <ButtonCopy
               withCheck
-              className="!text-primary h-8 flex-shrink-0 rounded-full border transition-all duration-200 ease-out hover:shadow-sm dark:border-[1.5px] dark:shadow-none dark:hover:text-primary"
+              className="!text-primary h-8 shrink-0 rounded-full border transition-all duration-200 ease-out hover:shadow-sm dark:border-[1.5px] dark:shadow-none dark:hover:text-primary"
               text={(() => {
                 switch (artifact.view) {
                   case 'preview':
@@ -447,7 +447,7 @@ export function ArtifactBrowser({
             <Button
               variant="ghost"
               size="icon"
-              className="size-8 flex-shrink-0"
+              className="size-8 shrink-0"
               onClick={() => {
                 setArtifact((currentArtifact) => ({
                   ...currentArtifact,
@@ -464,7 +464,7 @@ export function ArtifactBrowser({
             <Button
               variant="ghost"
               size="icon"
-              className="size-8 flex-shrink-0"
+              className="size-8 shrink-0"
               asChild
             >
               <a
