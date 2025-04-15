@@ -6,7 +6,7 @@ import type { MetaFiles, PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { Loader } from '@llml/ui/components/chat/loader';
 import { Markdown } from '@llml/ui/components/chat/markdown';
-import { Button, buttonVariants } from '@llml/ui/components/ui/button';
+import { buttonVariants } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
 import { AlertCircle, ExternalLink } from 'lucide-react';
 
