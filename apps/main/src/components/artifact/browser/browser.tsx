@@ -4,6 +4,7 @@ import { useArtifactContent } from '@/hooks/use-artifact-content';
 import { useLinksTrees } from '@/hooks/use-links-trees';
 import { useReadUrl } from '@/hooks/use-read-url';
 import { artifactDefinitions } from '@/types/artifact/type';
+import { isFileUrl } from '@/utils/urls/url-utils';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { ButtonCopy } from '@llml/ui/components/chat/button-copy';
 import { Button } from '@llml/ui/components/ui/button';
@@ -181,27 +182,13 @@ export function ArtifactBrowser({
   };
 
   const handleRefresh = () => {
-    //TODO: ADD RATE LIMITING FOR REFRESHING
     setArtifact((currentArtifact) => ({
       ...currentArtifact,
       status: 'streaming',
     }));
 
+    //TODO: ADD RATE LIMITING FOR REFRESHING
     mutate();
-
-    if (artifactDefinition.initialize) {
-      artifactDefinition.initialize({
-        targetUrl: artifact.targetUrl,
-        documentId: artifact.contentId,
-        cleanedHtml: artifact.cleanedHtml,
-        setMetadata,
-        setArtifact,
-        view,
-        isLoading,
-        readResponse,
-        readError,
-      });
-    }
   };
 
   const rawHtml = metadata?.rawHtml || artifact.rawHtml;
@@ -243,19 +230,21 @@ export function ArtifactBrowser({
               <AppWindowMac className="size-4" /> Live View
             </Button>
 
-            {/* Always show Markdown button */}
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className={cn(
-                'h-7 rounded-sm',
-                view === 'markdown' && 'bg-accent text-primary',
-              )}
-              onClick={() => setView('markdown')}
-            >
-              <TableOfContents className="size-4" /> Markdown
-            </Button>
+            {/* Always show Markdown button only if the URL is not a file URL */}
+            {!isFileUrl(artifact.targetUrl || '') && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className={cn(
+                  'h-7 rounded-sm',
+                  view === 'markdown' && 'bg-accent text-primary',
+                )}
+                onClick={() => setView('markdown')}
+              >
+                <TableOfContents className="size-4" /> Markdown
+              </Button>
+            )}
 
             {/* {metadata?.pageMetadata && (
               <Button

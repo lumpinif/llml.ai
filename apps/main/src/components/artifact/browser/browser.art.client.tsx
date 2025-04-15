@@ -1,7 +1,7 @@
 import { turnIntoMarkdown } from '@/actions/browser';
 import { Artifact } from '@/components/artifact/artifact.class';
 import { isFileUrl } from '@/utils/urls/url-utils';
-import type { MetaFiles, PageMetadata, ReadOptions } from '@llml-browser/types';
+import type { MetaFiles, PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { Loader } from '@llml/ui/components/chat/loader';
 import { Markdown } from '@llml/ui/components/chat/markdown';
@@ -65,7 +65,15 @@ export const browserArtifact = new Artifact<
         }));
       }
 
-      const duration = performance.now() - startRequestTime;
+      const durationFromReadResponse =
+        typeof readResponse === 'object' &&
+        readResponse.success &&
+        readResponse?.metrics?.duration
+          ? readResponse?.metrics?.duration
+          : 0;
+
+      const duration =
+        durationFromReadResponse + (performance.now() - startRequestTime);
 
       if (readError) {
         const error = `Failed to fetch: ${readError.message}`;
@@ -98,10 +106,13 @@ export const browserArtifact = new Artifact<
 
         if (view === 'markdown' && readResponse?.cleanedHtml) {
           const markdownServiceStart = performance.now();
-          // Turndown is slower than nhm, but nhm has code block breaking
-          markdown = await turnIntoMarkdown({
-            article: readResponse?.cleanedHtml,
-          });
+          if (readResponse?.markdown) {
+            markdown = readResponse?.markdown;
+          } else {
+            markdown = await turnIntoMarkdown({
+              article: readResponse?.cleanedHtml,
+            });
+          }
           markdownServiceDuration = performance.now() - markdownServiceStart;
         }
 
@@ -290,7 +301,7 @@ export const browserArtifact = new Artifact<
         )} */}
 
         {view === 'raw' && rawHtml && (
-          <div className="mx-auto flex max-w-7xl items-center justify-center whitespace-normal py-10">
+          <div className="mx-auto flex max-w-5xl items-center justify-center whitespace-normal px-4 py-10">
             <pre className="text-pretty">{rawHtml}</pre>
           </div>
         )}

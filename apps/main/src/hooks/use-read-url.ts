@@ -89,30 +89,27 @@ interface UseReadUrlReturn {
  * @param options Options for the read operation
  * @returns The response data, loading state, and error
  */
-export function useReadUrl({
-  options,
-  enabled = true,
-}: UseReadUrlOptions): UseReadUrlReturn {
+export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
   // Memoize the URL to prevent unnecessary refetches
   const url = useMemo(
     () => (enabled && options.url !== '' ? constructReadUrl(options) : null),
     [options, enabled],
   );
 
-  const { data, error, isLoading, mutate } = useSWR<ReadResponse, Error>(
-    url,
-    readFetcher,
-    {
-      revalidateOnFocus: false,
-      revalidateIfStale: false,
-      dedupingInterval: 60000, // 1 minute
-    },
-  );
+  const { data, error, isLoading, mutate, ...rest } = useSWR<
+    ReadResponse,
+    Error
+  >(url, readFetcher, {
+    revalidateOnFocus: false,
+    revalidateIfStale: true,
+    dedupingInterval: 60000, // 1 minute
+  });
 
   return {
     data,
     isLoading,
     error,
-    mutate: () => mutate(),
+    mutate,
+    ...rest,
   };
 }
