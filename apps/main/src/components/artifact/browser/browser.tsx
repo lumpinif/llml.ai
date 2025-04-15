@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useArtifactVisibility } from '../artifact-state.context';
 import {
@@ -59,6 +59,9 @@ export function ArtifactBrowser({
   const currentChatId = chatIdMatch ? chatIdMatch[1] : undefined;
 
   const { artifact, metadata, setMetadata, setArtifact } = useArtifactContent();
+
+  const address = artifact.targetUrl || artifact.title;
+  const rawHtml = metadata?.rawHtml || artifact.rawHtml;
 
   const filteredInitialLinksTrees = useMemo(() => {
     if (!initialUserLinksTrees?.length || !chatIdUrlMap || !currentChatId) {
@@ -103,7 +106,6 @@ export function ArtifactBrowser({
 
   const { state } = useArtifactsSidebar();
   const { toggleVisibility } = useArtifactVisibility();
-  const [inputUrl, setInputUrl] = useState<string>('');
 
   // Use useQueryState to manage view in URL
   const [urlView, setUrlView] = useQueryState(
@@ -115,6 +117,10 @@ export function ArtifactBrowser({
     artifact.view === 'raw'
       ? 'raw'
       : (urlView as 'preview' | 'markdown' | 'metadata' | 'raw');
+
+  const [inputUrl, setInputUrl] = useState<string>('');
+  const [metricsUpdated, setMetricsUpdated] = useState<boolean>(false);
+  const prevDurationRef = useRef<number | undefined>(undefined);
 
   const [debugMode, setDebugMode] = useState(false);
 
@@ -165,7 +171,15 @@ export function ArtifactBrowser({
     setUrlView,
   ]);
 
-  const address = artifact.targetUrl || artifact.title;
+  useEffect(() => {
+    const duration = metadata?.metrics?.duration;
+    if (typeof duration === 'number' && duration !== prevDurationRef.current) {
+      setMetricsUpdated(true);
+      const timeout = setTimeout(() => setMetricsUpdated(false), 5000);
+      return () => clearTimeout(timeout);
+    }
+    prevDurationRef.current = duration;
+  }, [metadata?.metrics?.duration]);
 
   useEffect(() => {
     // Update input URL when address changes
@@ -195,8 +209,6 @@ export function ArtifactBrowser({
     //TODO: ADD RATE LIMITING FOR REFRESHING
     mutate();
   };
-
-  const rawHtml = metadata?.rawHtml || artifact.rawHtml;
 
   return (
     <div className="flex size-full">
@@ -384,6 +396,7 @@ export function ArtifactBrowser({
               className="flex h-8 flex-1 items-center rounded-full bg-muted px-3 pr-16 text-sm focus-visible:ring-0 lg:pr-24"
             />
 
+            {/* Metrics Indicator */}
             <div
               className={cn(
                 '-translate-y-1/2 absolute top-1/2 right-2 flex justify-end gap-2 opacity-0 transition-opacity duration-200 ease-out',
@@ -399,7 +412,10 @@ export function ArtifactBrowser({
                   suffix=" ms"
                   plugins={[continuous]}
                   value={metadata?.metrics?.duration || 0}
-                  className="transition-colors duration-200 ease-out group-hover:text-primary"
+                  className={cn(
+                    'transition-colors duration-500 ease-out group-hover:text-primary',
+                    metricsUpdated && 'text-green-500',
+                  )}
                 />
               </span>
             </div>
