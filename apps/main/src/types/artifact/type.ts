@@ -24,4 +24,5 @@ export interface UIArtifact {
   cleanedHtml?: string | null;
   view?: 'preview' | 'markdown' | 'metadata' | 'raw';
   isIframeAllowed?: boolean;
+  error?: string;
 }

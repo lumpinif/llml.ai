@@ -45,7 +45,6 @@ interface ArtifactContent<M = any> {
   mode?: 'edit' | 'diff';
   isCurrentVersion?: boolean;
   view?: 'preview' | 'markdown' | 'metadata' | 'raw';
-  isIframeAllowed?: boolean;
   currentVersionIndex?: number;
   status: 'streaming' | 'idle';
   // suggestions: Array<Suggestion>;
@@ -55,6 +54,7 @@ interface ArtifactContent<M = any> {
   isLoading?: boolean;
   metadata: M;
   setMetadata: Dispatch<SetStateAction<M>>;
+  error?: string;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>

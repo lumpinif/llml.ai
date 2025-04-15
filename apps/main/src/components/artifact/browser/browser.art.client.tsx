@@ -1,17 +1,21 @@
-import { getMarkdown } from '@/actions/browser';
+import { turnIntoMarkdown } from '@/actions/browser';
 import { Artifact } from '@/components/artifact/artifact.class';
 import { isFileUrl } from '@/utils/urls/url-utils';
-import type { MetaFiles, PageMetadata } from '@llml-browser/types';
+import type { MetaFiles, PageMetadata, ReadOptions } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { Loader } from '@llml/ui/components/chat/loader';
 import { Markdown } from '@llml/ui/components/chat/markdown';
+import { AlertCircle } from 'lucide-react';
 
 export interface BrowserArtifactMetadata {
   pageMetadata?: PageMetadata;
   metaFiles?: MetaFiles;
-  isIframeAllowed?: boolean;
   rawHtml?: string;
-  readabilityMarkdown?: string;
+  isIframeAllowed?: boolean;
+  metrics?: {
+    duration: number;
+    markdownService?: number;
+  };
 }
 
 //TODO: CONSIDER ADDING A NEW ROUTE FOR GETTING CLEANEDHtml from api
@@ -42,52 +46,123 @@ export const browserArtifact = new Artifact<
 
     try {
       // check if the targetUrl is valid
-      const isNormalUrl = !isFileUrl(targetUrl);
-      const shouldIncludeRawHtml = !rawHtml ? 'true' : 'false';
+      const fileUrl = isFileUrl(targetUrl);
+
+      const startRequestTime = performance.now();
+
+      setArtifact((draftArtifact) => ({
+        ...draftArtifact,
+        view: view && view !== 'raw' ? view : fileUrl ? 'raw' : 'preview',
+      }));
 
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
         status: 'streaming',
-        view: view && view !== 'raw' ? view : !isNormalUrl ? 'raw' : 'preview',
       }));
 
-      // Use our CORS proxy API endpoint instead of direct fetch
-      const proxyRes = await fetch(
-        `/api/proxy?url=${encodeURIComponent(targetUrl)}&includeHtml=${shouldIncludeRawHtml}`,
-      );
-      const data = await proxyRes.json();
+      const options: ReadOptions = {
+        url: targetUrl,
+        metadata: true,
+        markdown: true,
+        cleanedHtml: true,
+        rawHtml: true,
+      };
 
-      setMetadata((draftMetadata) => ({
-        ...draftMetadata,
-        isIframeAllowed: data.isIframeAllowed,
-      }));
+      // Construct the URL for the GET request
+      const response = await fetch(`https://api.llml.ai/read`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(options),
+      });
 
-      if (!isNormalUrl) {
+      const duration = performance.now() - startRequestTime;
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        const error =
+          errorText ||
+          `Failed to fetch: ${response.status} ${response.statusText}`;
+
         setArtifact((draftArtifact) => ({
           ...draftArtifact,
-          view: 'raw',
-          markdown: undefined,
-          rawHtml: rawHtml || data.html,
           status: 'idle',
+          error: error,
+          cleanedHtml: undefined,
+          markdown: undefined,
+          rawHtml: undefined,
         }));
 
         return;
       }
 
-      // TODO: ADD ERROR HANDLING AND OPTIMIZATION FOR CACHE
+      const data = await response.json();
 
-      const markdown = await getMarkdown({
-        html: data.html,
-        url: targetUrl,
-      });
+      if (typeof data === 'string') {
+        setArtifact((draftArtifact) => ({
+          ...draftArtifact,
+          markdown: data,
+          status: 'idle',
+          error: undefined,
+        }));
+        return;
+      }
 
-      setArtifact((draftArtifact) => ({
-        ...draftArtifact,
-        markdown: markdown,
-        view: view && view !== 'raw' ? view : 'preview',
-        rawHtml: undefined,
-        status: 'idle',
-      }));
+      if (typeof data === 'object' && data?.success) {
+        let markdown: string | undefined;
+        let markdownServiceDuration: number | undefined;
+
+        if (view === 'markdown') {
+          const markdownServiceStart = performance.now();
+          // Turndown is slower than nhm, but nhm has code block breaking
+          markdown = await turnIntoMarkdown({
+            article: data?.cleanedHtml,
+          });
+          markdownServiceDuration = performance.now() - markdownServiceStart;
+        }
+
+        setArtifact((draftArtifact) => ({
+          ...draftArtifact,
+          title: data.title,
+          description: data.description,
+          view: view && view !== 'raw' ? view : 'preview',
+          cleanedHtml: data?.cleanedHtml,
+          markdown: view === 'markdown' ? markdown : undefined,
+          rawHtml: data?.rawHtml,
+          error: undefined,
+        }));
+
+        setMetadata((draftMetadata) => ({
+          ...draftMetadata,
+          pageMetadata: data?.metadata,
+          isIframeAllowed: data?.metadata?.isIframeAllowed || false,
+          metrics: {
+            duration: duration,
+            markdownService: markdownServiceDuration,
+          },
+        }));
+
+        if (fileUrl) {
+          setArtifact((draftArtifact) => ({
+            ...draftArtifact,
+            view: 'raw',
+            markdown: undefined,
+            cleanedHtml: undefined,
+            rawHtml: rawHtml || data?.rawHtml,
+            status: 'idle',
+          }));
+
+          return;
+        }
+
+        setArtifact((draftArtifact) => ({
+          ...draftArtifact,
+          status: 'idle',
+          rawHtml: undefined,
+          error: undefined,
+        }));
+      }
     } catch (error) {
       // console.error('Error checking iframe permissions:', error);
       // Default to using srcDoc instead of src if we can't check permissions
@@ -95,24 +170,24 @@ export const browserArtifact = new Artifact<
         ...draftMetadata,
         isIframeAllowed: false,
       }));
-
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
         markdown: undefined,
         rawHtml: undefined,
         cleanedHtml: undefined,
-        status: 'idle',
         view: undefined,
+        status: 'idle',
+        error: error instanceof Error ? error.message : String(error),
       }));
     }
   },
   onStreamPart: ({
     streamPart,
     setArtifact,
-    setMetadata,
     isVisible,
     showArtifact,
     updateSidebarWithLinksTree,
+    // setMetadata,
   }) => {
     if (streamPart.type === 'browser-delta') {
       const isStreaming = streamPart.content === 'streaming';
@@ -153,6 +228,7 @@ export const browserArtifact = new Artifact<
     markdown,
     targetUrl,
     cleanedHtml,
+    error,
   }) => {
     if (status === 'streaming') {
       return (
@@ -169,8 +245,21 @@ export const browserArtifact = new Artifact<
       );
     }
 
-    // TODO: CONSIDER MOVE THIS INTO ARTIFACT AND SET IT EARLY
-    const isIframeAllowed = metadata?.isIframeAllowed || false;
+    if (error) {
+      return (
+        <div className="flex size-full flex-col items-center justify-center gap-2 p-4">
+          <AlertCircle className="size-6" />
+          <p className="text-muted-foreground">
+            This page is not available right now. Please try again later
+          </p>
+        </div>
+      );
+    }
+
+    const isIframeAllowed =
+      metadata?.isIframeAllowed ||
+      metadata?.pageMetadata?.isIframeAllowed ||
+      false;
 
     return (
       <div className="relative size-full overflow-y-auto">
@@ -192,13 +281,13 @@ export const browserArtifact = new Artifact<
             />
           ) : (
             <div className="flex items-center justify-center py-20">
-              Content is loading or not available right now
+              Content is not available right now
             </div>
           ))}
 
         {view === 'markdown' && markdown && (
-          <div className="relative flex flex-col items-center justify-center py-20">
-            <Markdown className="dark:prose-invert prose relative min-w-0 max-w-7xl whitespace-normal break-words bg-transparent p-0 text-foreground">
+          <div className="relative flex flex-col items-center justify-center px-4 py-20">
+            <Markdown className="dark:prose-invert prose relative min-w-0 max-w-6xl whitespace-normal break-words bg-transparent p-0 text-foreground">
               {markdown}
             </Markdown>
           </div>
@@ -209,8 +298,9 @@ export const browserArtifact = new Artifact<
             {JSON.stringify(metadata.pageMetadata, null, 2)}
           </pre>
         )}
+        */}
 
-        {view === 'metadata' && metadata?.metaFiles && (
+        {/* {view === 'metadata' && metadata?.metaFiles && (
           <pre className="text-pretty">
             {JSON.stringify(metadata.metaFiles, null, 2)}
           </pre>

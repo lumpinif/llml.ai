@@ -764,7 +764,7 @@ const Node = memo(function Node({
     // Only run this effect if selectedNode matches the current node's URL
     // and the node is not already selected
 
-    if (selectedNode && selectedNode === url && !node.isSelected) {
+    if (selectedNode && selectedNode === url) {
       setArtifact((currentArtifact) => ({
         ...currentArtifact,
         // view,
@@ -778,9 +778,20 @@ const Node = memo(function Node({
         pageMetadata: metadata,
         extractedLinks,
         skippedUrls,
+        isIframeAllowed: metadata?.isIframeAllowed || false,
       });
     }
-  }, [selectedNode, url, setArtifact, setMetadata]);
+  }, [
+    selectedNode,
+    url,
+    setArtifact,
+    setMetadata,
+    extractedLinks,
+    metadata,
+    name,
+    node.isSelected,
+    skippedUrls,
+  ]);
 
   // Memoize the node click handler
   const handleNodeClick = useCallback(() => {
@@ -800,6 +811,7 @@ const Node = memo(function Node({
       pageMetadata: metadata,
       extractedLinks,
       skippedUrls,
+      isIframeAllowed: metadata?.isIframeAllowed || false,
     });
   }, [
     node,

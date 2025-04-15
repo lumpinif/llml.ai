@@ -13,6 +13,7 @@ import {
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
 import { cn } from '@llml/ui/lib/utils';
+import NumberFlow, { continuous } from '@number-flow/react';
 import {
   AlertTriangle,
   AppWindowMac,
@@ -214,20 +215,19 @@ export function ArtifactBrowser({
               <AppWindowMac className="size-4" /> Live View
             </Button>
 
-            {artifact.markdown && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className={cn(
-                  'h-7 rounded-sm',
-                  view === 'markdown' && 'bg-accent text-primary',
-                )}
-                onClick={() => setView('markdown')}
-              >
-                <TableOfContents className="size-4" /> Markdown
-              </Button>
-            )}
+            {/* Always show Markdown button */}
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className={cn(
+                'h-7 rounded-sm',
+                view === 'markdown' && 'bg-accent text-primary',
+              )}
+              onClick={() => setView('markdown')}
+            >
+              <TableOfContents className="size-4" /> Markdown
+            </Button>
 
             {/* {metadata?.pageMetadata && (
               <Button
@@ -372,13 +372,35 @@ export function ArtifactBrowser({
           )}
 
           {/* URL input */}
-          <Input
-            value={inputUrl}
-            placeholder="Enter URL..."
-            onKeyDown={handleUrlSubmit}
-            onChange={(e) => setInputUrl(e.target.value)}
-            className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 text-sm focus-visible:ring-0"
-          />
+          <div className="group relative w-full">
+            <Input
+              value={inputUrl}
+              placeholder="Enter URL..."
+              onKeyDown={handleUrlSubmit}
+              onChange={(e) => setInputUrl(e.target.value)}
+              className="flex h-8 flex-1 items-center rounded-md bg-muted px-3 pr-16 text-sm focus-visible:ring-0 lg:pr-24"
+            />
+
+            <div
+              className={cn(
+                '-translate-y-1/2 absolute top-1/2 right-2 flex justify-end gap-2 opacity-0 transition-opacity duration-200 ease-out',
+                metadata?.metrics && 'opacity-100',
+              )}
+            >
+              <span className="flex min-w-20 items-center gap-x-2 overflow-hidden text-muted-foreground text-xs">
+                <span className="cursor-default select-none text-nowrap opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100">
+                  Request time:
+                </span>
+                <NumberFlow
+                  willChange
+                  suffix=" ms"
+                  plugins={[continuous]}
+                  value={metadata?.metrics?.duration || 0}
+                  className="transition-colors duration-200 ease-out group-hover:text-primary"
+                />
+              </span>
+            </div>
+          </div>
 
           {(artifact.targetUrl || inputUrl) && (
             <Button

@@ -1,19 +1,8 @@
 'use server';
-import { Readability } from '@mozilla/readability';
-import { JSDOM } from 'jsdom';
+import { NodeHtmlMarkdown } from 'node-html-markdown';
 import TurndownService from 'turndown';
 
-export async function getMarkdown({
-  html,
-  url,
-}: { html: string; url: string }) {
-  const doc = new JSDOM(html, {
-    url: url,
-  });
-
-  const reader = new Readability(doc.window.document);
-  const parsedArticle = reader.parse();
-
+export async function turnIntoMarkdown({ article }: { article: string }) {
   const turndownService = new TurndownService({
     headingStyle: 'atx',
     codeBlockStyle: 'fenced',
@@ -27,9 +16,29 @@ export async function getMarkdown({
   const turndownPluginGfm = require('turndown-plugin-gfm');
   turndownService.use(turndownPluginGfm.gfm);
 
-  const readabilityMarkdown = turndownService.turndown(
-    parsedArticle?.content || '',
-  );
+  const markdown = turndownService.turndown(article || '');
 
-  return readabilityMarkdown;
+  return markdown;
+}
+
+export async function nhmMarkdown({
+  article,
+}: { article: string }): Promise<string> {
+  try {
+    // Convert HTML to Markdown with custom translators
+    // !! code block newlines issue
+    const nhm = new NodeHtmlMarkdown({
+      bulletMarker: '-',
+      codeBlockStyle: 'fenced',
+      emDelimiter: '_',
+      strongDelimiter: '**',
+      codeFence: '```',
+      useInlineLinks: true,
+    });
+
+    return nhm.translate(article);
+  } catch (error) {
+    console.warn('Error converting HTML to Markdown:', error);
+    return `Failed to convert HTML to Markdown: ${error}`;
+  }
 }
