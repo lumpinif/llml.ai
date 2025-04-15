@@ -1,5 +1,6 @@
 import type { UIArtifact } from '@/types/artifact/type';
 import type { UseChatHelpers } from '@ai-sdk/react';
+import type { ReadResponse } from '@llml-browser/types';
 import type { JSONValue } from 'ai';
 import type { ComponentType, Dispatch, ReactNode, SetStateAction } from 'react';
 import type { DataStreamDelta } from '../chat/data-stream-handler';
@@ -67,6 +68,9 @@ interface InitializeParameters<M = any> {
   markdown?: string | null;
   cleanedHtml?: string | null;
   view?: 'preview' | 'markdown' | 'metadata' | 'raw';
+  readResponse?: ReadResponse;
+  readError?: Error;
+  isLoading?: boolean;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>

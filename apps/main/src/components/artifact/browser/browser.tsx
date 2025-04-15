@@ -2,6 +2,7 @@
 
 import { useArtifactContent } from '@/hooks/use-artifact-content';
 import { useLinksTrees } from '@/hooks/use-links-trees';
+import { useReadUrl } from '@/hooks/use-read-url';
 import { artifactDefinitions } from '@/types/artifact/type';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { ButtonCopy } from '@llml/ui/components/chat/button-copy';
@@ -80,6 +81,22 @@ export function ArtifactBrowser({
     initialData: filteredInitialLinksTrees,
   });
 
+  const {
+    isLoading,
+    data: readResponse,
+    error: readError,
+    mutate,
+  } = useReadUrl({
+    options: {
+      url: artifact.targetUrl || '',
+      metadata: true,
+      markdown: true,
+      cleanedHtml: true,
+      robots: false,
+    },
+    enabled: !!artifact.targetUrl,
+  });
+
   const { state } = useArtifactsSidebar();
   const { toggleVisibility } = useArtifactVisibility();
   const [inputUrl, setInputUrl] = useState<string>('');
@@ -124,6 +141,9 @@ export function ArtifactBrowser({
         setMetadata,
         setArtifact,
         view,
+        readResponse,
+        readError,
+        isLoading,
       });
     }
   }, [
@@ -134,6 +154,9 @@ export function ArtifactBrowser({
     artifactDefinition,
     artifact.cleanedHtml,
     view,
+    readResponse,
+    readError,
+    isLoading,
   ]);
 
   const address = artifact.targetUrl || artifact.title;
@@ -164,6 +187,8 @@ export function ArtifactBrowser({
       status: 'streaming',
     }));
 
+    mutate();
+
     if (artifactDefinition.initialize) {
       artifactDefinition.initialize({
         targetUrl: artifact.targetUrl,
@@ -172,6 +197,9 @@ export function ArtifactBrowser({
         setMetadata,
         setArtifact,
         view,
+        isLoading,
+        readResponse,
+        readError,
       });
     }
   };

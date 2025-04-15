@@ -95,7 +95,7 @@ export function useReadUrl({
 }: UseReadUrlOptions): UseReadUrlReturn {
   // Memoize the URL to prevent unnecessary refetches
   const url = useMemo(
-    () => (enabled ? constructReadUrl(options) : null),
+    () => (enabled && options.url !== '' ? constructReadUrl(options) : null),
     [options, enabled],
   );
 

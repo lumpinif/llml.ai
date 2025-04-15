@@ -34,6 +34,9 @@ export const browserArtifact = new Artifact<
     rawHtml,
     setArtifact,
     view,
+    readResponse,
+    readError,
+    isLoading,
   }) => {
     if (!targetUrl) {
       setArtifact((draftArtifact) => ({
@@ -55,35 +58,17 @@ export const browserArtifact = new Artifact<
         view: view && view !== 'raw' ? view : fileUrl ? 'raw' : 'preview',
       }));
 
-      setArtifact((draftArtifact) => ({
-        ...draftArtifact,
-        status: 'streaming',
-      }));
-
-      const options: ReadOptions = {
-        url: targetUrl,
-        metadata: true,
-        markdown: true,
-        cleanedHtml: true,
-        rawHtml: true,
-      };
-
-      // Construct the URL for the GET request
-      const response = await fetch(`https://api.llml.ai/read`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(options),
-      });
+      if (isLoading) {
+        setArtifact((draftArtifact) => ({
+          ...draftArtifact,
+          status: 'streaming',
+        }));
+      }
 
       const duration = performance.now() - startRequestTime;
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        const error =
-          errorText ||
-          `Failed to fetch: ${response.status} ${response.statusText}`;
+      if (readError) {
+        const error = `Failed to fetch: ${readError.message}`;
 
         setArtifact((draftArtifact) => ({
           ...draftArtifact,
@@ -97,46 +82,44 @@ export const browserArtifact = new Artifact<
         return;
       }
 
-      const data = await response.json();
-
-      if (typeof data === 'string') {
+      if (typeof readResponse === 'string') {
         setArtifact((draftArtifact) => ({
           ...draftArtifact,
-          markdown: data,
+          markdown: readResponse,
           status: 'idle',
           error: undefined,
         }));
         return;
       }
 
-      if (typeof data === 'object' && data?.success) {
+      if (typeof readResponse === 'object' && readResponse?.success) {
         let markdown: string | undefined;
         let markdownServiceDuration: number | undefined;
 
-        if (view === 'markdown') {
+        if (view === 'markdown' && readResponse?.cleanedHtml) {
           const markdownServiceStart = performance.now();
           // Turndown is slower than nhm, but nhm has code block breaking
           markdown = await turnIntoMarkdown({
-            article: data?.cleanedHtml,
+            article: readResponse?.cleanedHtml,
           });
           markdownServiceDuration = performance.now() - markdownServiceStart;
         }
 
         setArtifact((draftArtifact) => ({
           ...draftArtifact,
-          title: data.title,
-          description: data.description,
+          title: readResponse.title,
+          description: readResponse.description,
           view: view && view !== 'raw' ? view : 'preview',
-          cleanedHtml: data?.cleanedHtml,
+          cleanedHtml: readResponse?.cleanedHtml,
           markdown: view === 'markdown' ? markdown : undefined,
-          rawHtml: data?.rawHtml,
+          rawHtml: readResponse?.rawHtml,
           error: undefined,
         }));
 
         setMetadata((draftMetadata) => ({
           ...draftMetadata,
-          pageMetadata: data?.metadata,
-          isIframeAllowed: data?.metadata?.isIframeAllowed || false,
+          pageMetadata: readResponse?.metadata,
+          isIframeAllowed: readResponse?.metadata?.isIframeAllowed || false,
           metrics: {
             duration: duration,
             markdownService: markdownServiceDuration,
@@ -149,7 +132,7 @@ export const browserArtifact = new Artifact<
             view: 'raw',
             markdown: undefined,
             cleanedHtml: undefined,
-            rawHtml: rawHtml || data?.rawHtml,
+            rawHtml: rawHtml || readResponse?.rawHtml,
             status: 'idle',
           }));
 
@@ -287,7 +270,7 @@ export const browserArtifact = new Artifact<
 
         {view === 'markdown' && markdown && (
           <div className="relative flex flex-col items-center justify-center px-4 py-20">
-            <Markdown className="dark:prose-invert prose relative min-w-0 max-w-6xl whitespace-normal break-words bg-transparent p-0 text-foreground">
+            <Markdown className="dark:prose-invert prose relative min-w-0 max-w-5xl whitespace-normal break-words bg-transparent p-0 text-foreground">
               {markdown}
             </Markdown>
           </div>
