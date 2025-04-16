@@ -6,6 +6,7 @@ import { useLinksTrees } from '@/hooks/use-links-trees';
 import { useReadUrl } from '@/hooks/use-read-url';
 import { artifactDefinitions } from '@/types/artifact/type';
 import { isFileUrl } from '@/utils/urls/url-utils';
+import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { ButtonCopy } from '@llml/ui/components/chat/button-copy';
 import { Button } from '@llml/ui/components/ui/button';
@@ -198,9 +199,14 @@ export function ArtifactBrowser({
     if (e.key === 'Enter') {
       e.preventDefault();
 
-      if (selectedNode) {
-        setSelectedNode(inputUrl);
+      const result = validateAndTransformUrl(inputUrl);
+
+      if (!result.success) {
+        toast.error(result.error);
+        return;
       }
+
+      setSelectedNode(result.data || '');
 
       if (inputUrl !== artifact.targetUrl) {
         // Update the artifact with the new URL and reset view to preview
