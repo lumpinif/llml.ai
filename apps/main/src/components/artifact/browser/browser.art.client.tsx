@@ -42,6 +42,7 @@ export const browserArtifact = new Artifact<
     readError,
     isLoading,
     setUrlView,
+    setSelectedNode,
   }) => {
     if (!targetUrl) {
       setArtifact((draftArtifact) => ({
@@ -49,6 +50,8 @@ export const browserArtifact = new Artifact<
         view: undefined,
         status: 'idle',
       }));
+
+      setSelectedNode(null);
       return;
     }
 
@@ -97,6 +100,8 @@ export const browserArtifact = new Artifact<
               rawHtml: undefined,
             }));
 
+            setSelectedNode(null);
+
             return;
           }
 
@@ -114,9 +119,11 @@ export const browserArtifact = new Artifact<
             let markdown: string | undefined;
             let markdownServiceDuration: number | undefined;
 
+            const useReaderMarkdown = true;
+
             if (view === 'markdown' && readResponse?.cleanedHtml) {
               const markdownServiceStart = performance.now();
-              if (readResponse?.markdown) {
+              if (readResponse?.markdown && useReaderMarkdown) {
                 markdown = readResponse?.markdown;
               } else {
                 markdown = await turnIntoMarkdown({
@@ -193,12 +200,15 @@ export const browserArtifact = new Artifact<
         'Initialization timed out',
       );
     } catch (error) {
+      setSelectedNode(null);
+
       // console.error('Error checking iframe permissions:', error);
       // Default to using srcDoc instead of src if we can't check permissions
       setMetadata((draftMetadata) => ({
         ...draftMetadata,
         isIframeAllowed: false,
       }));
+
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
         markdown: undefined,

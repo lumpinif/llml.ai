@@ -1,6 +1,7 @@
 'use client';
 
 import { useArtifactContent } from '@/hooks/use-artifact-content';
+import { useBrowserSelectedNode } from '@/hooks/use-browser-sidebar';
 import { useLinksTrees } from '@/hooks/use-links-trees';
 import { useReadUrl } from '@/hooks/use-read-url';
 import { artifactDefinitions } from '@/types/artifact/type';
@@ -118,6 +119,8 @@ export function ArtifactBrowser({
       ? 'raw'
       : (urlView as 'preview' | 'markdown' | 'metadata' | 'raw');
 
+  const [selectedNode, setSelectedNode] = useBrowserSelectedNode();
+
   const [inputUrl, setInputUrl] = useState<string>('');
   const [metricsUpdated, setMetricsUpdated] = useState<boolean>(false);
   const prevDurationRef = useRef<number | undefined>(undefined);
@@ -155,6 +158,7 @@ export function ArtifactBrowser({
         readError,
         isLoading,
         setUrlView,
+        setSelectedNode,
       });
     }
   }, [
@@ -169,6 +173,7 @@ export function ArtifactBrowser({
     readError,
     isLoading,
     setUrlView,
+    setSelectedNode,
   ]);
 
   useEffect(() => {
@@ -192,11 +197,17 @@ export function ArtifactBrowser({
     if (e.key === 'Enter') {
       e.preventDefault();
 
-      // Update the artifact with the new URL and reset view to preview
-      setArtifact((currentArtifact) => ({
-        ...currentArtifact,
-        targetUrl: inputUrl,
-      }));
+      if (selectedNode) {
+        setSelectedNode(inputUrl);
+      }
+
+      if (inputUrl !== artifact.targetUrl) {
+        // Update the artifact with the new URL and reset view to preview
+        setArtifact((currentArtifact) => ({
+          ...currentArtifact,
+          targetUrl: inputUrl,
+        }));
+      }
     }
   };
 

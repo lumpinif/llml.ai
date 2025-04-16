@@ -76,6 +76,10 @@ interface InitializeParameters<M = any> {
     value: string | ((old: string) => string | null) | null,
     options?: Options,
   ) => Promise<URLSearchParams>;
+  setSelectedNode: (
+    value: string | ((old: string) => string | null) | null,
+    options?: Options,
+  ) => Promise<URLSearchParams>;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
