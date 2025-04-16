@@ -137,6 +137,7 @@ export function ArtifactBrowser({
     throw new Error('Artifact definition not found!');
   }
 
+  // TODO: FIX THE DOUBLE VIEW SOURCE PROBLEM
   const setView = (newView: 'preview' | 'markdown' | 'metadata' | 'raw') => {
     setUrlView(newView);
 

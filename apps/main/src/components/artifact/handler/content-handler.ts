@@ -29,7 +29,7 @@ export interface UpdateBrowserSidebarCallbackProps {
   dataStream: DataStreamWriter;
   toolOptions?: LinksOptions | Record<string, unknown>;
   user_id?: string;
-  chatId: string;
+  chat_id: string;
 }
 
 export type ContentHandler<T = ArtifactKind> = {
@@ -71,7 +71,7 @@ export function createContentHandler<T extends ArtifactKind>(
         dataStream: args.dataStream,
         toolOptions: args.toolOptions,
         user_id: args.user_id,
-        chatId: args.chatId,
+        chat_id: args.chat_id,
       });
 
       // TODO: CREATE TABLE FOR STORING CONTENT TOO, E.G., markdown, metadata,...

@@ -2,7 +2,7 @@ import { turnIntoMarkdown } from '@/actions/browser';
 import { Artifact } from '@/components/artifact/artifact.class';
 import { isFileUrl } from '@/utils/urls/url-utils';
 import { withTimeout } from '@/utils/with-timeout';
-import type { MetaFiles, PageMetadata } from '@llml-browser/types';
+import type { LinksTree, MetaFiles, PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { Loader } from '@llml/ui/components/chat/loader';
 import { Markdown } from '@llml/ui/components/chat/markdown';
@@ -21,8 +21,6 @@ export interface BrowserArtifactMetadata {
   };
   toast?: string;
 }
-
-//TODO: CONSIDER ADDING A NEW ROUTE FOR GETTING CLEANEDHtml from api
 
 export const browserArtifact = new Artifact<
   'browser',
@@ -225,7 +223,7 @@ export const browserArtifact = new Artifact<
     isVisible,
     showArtifact,
     updateSidebarWithLinksTree,
-    // setMetadata,
+    setMetadata,
   }) => {
     if (streamPart.type === 'browser-delta') {
       const isStreaming = streamPart.content === 'streaming';
@@ -240,15 +238,32 @@ export const browserArtifact = new Artifact<
       }));
     }
 
-    //TODO: CONSIDER CONTINUE TO MERGE THE MARKDOWN OR CLEANEDHTML INTO SIDEBAR DATA FOR OPTIMISTICALLY UPDATES
-
     // update browser sidebar
     if (streamPart.type === 'browser-sidebar') {
-      // const user_id = streamPart.user_id;
-      // const chat_id = streamPart.chat_id;
+      const targetUrl = streamPart.url;
       const newLinksTrees = streamPart.links_trees;
+      const children = newLinksTrees.children as unknown as LinksTree[];
+
+      // find the tree node of the url
+      const urlNode = children.find((node) => node.url === targetUrl);
+      const metadata = urlNode?.metadata as PageMetadata;
+      const isIframeAllowed = metadata?.isIframeAllowed;
 
       if (newLinksTrees) {
+        setArtifact((draftArtifact) => ({
+          ...draftArtifact,
+          status: 'idle',
+          targetUrl,
+          error: undefined,
+          view: isIframeAllowed ? 'preview' : 'markdown',
+        }));
+
+        setMetadata((draftMetadata) => ({
+          ...draftMetadata,
+          toast: undefined,
+          isIframeAllowed,
+        }));
+
         // Use the direct updateSidebarWithLinksTree function if available
         if (updateSidebarWithLinksTree) {
           updateSidebarWithLinksTree({

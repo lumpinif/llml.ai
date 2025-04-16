@@ -2,6 +2,7 @@
 import { prepareLinksTreeForDB } from '@/utils/artifact/llml.links.helper';
 import { tryCatch } from '@/utils/try-catch';
 import type { LinksPostResponse } from '@llml-browser/types';
+import { saveLinksTree } from '@llml/supabase/mutations';
 import { supabaseServerClient } from '@llml/supabase/server';
 import type { JSONValue } from 'ai';
 import { createContentHandler } from '../handler/content-handler';
@@ -11,7 +12,7 @@ export const browserContentHandler = createContentHandler<'browser'>({
   onUpdateBrowserSidebar: async ({
     id,
     url,
-    chatId,
+    chat_id,
     user_id,
     dataStream,
     toolOptions,
@@ -71,92 +72,17 @@ export const browserContentHandler = createContentHandler<'browser'>({
 
       // save linksTree to the db
       if (linksTreeForDB) {
-        // First check if this tree already exists
-        const { data: existingTree } = await supabase
-          .from('links_trees')
-          .select('id, user_id')
-          .eq('url', linksTreeForDB.url)
-          .maybeSingle();
-
-        if (existingTree) {
-          // Update existing tree - keep original user_id but update last_updated_by
-          const { data, error } = await supabase
-            .from('links_trees')
-            .update({
-              ...linksTreeForDB,
-              user_id: existingTree.user_id, // Keep original creator
-              last_updated_by: user_id, // Set current user as updater
-            })
-            .eq('id', existingTree.id)
-            .select('url')
-            .single();
-
-          if (error) {
-            console.error('Error updating links tree in database:', error);
-            dataStream.writeData({
-              type: 'error',
-              content: `Error updating links tree in database: ${error.message}`,
-            });
-          }
-
-          // save user links tree to user_links_trees table with chatId
-          if (data?.url && chatId) {
-            const { error } = await supabase.from('user_links_trees').insert({
-              user_id: user_id,
-              url: data.url,
-              chat_id: chatId,
-            });
-
-            if (error) {
-              console.error('Error saving user links tree to database:', error);
-              dataStream.writeData({
-                type: 'error',
-                content: `Error saving user links tree to database: ${error.message}`,
-              });
-            }
-          }
-        } else {
-          // Insert new tree - set both user_id and last_updated_by to current user
-          const { data, error } = await supabase
-            .from('links_trees')
-            .insert({
-              ...linksTreeForDB,
-              user_id: user_id, // Set creator
-              last_updated_by: user_id, // Set updater
-            })
-            .select('url')
-            .single();
-
-          if (error) {
-            console.error('Error saving links tree to database:', error);
-            dataStream.writeData({
-              type: 'error',
-              content: `Error saving links tree to database: ${error.message}`,
-            });
-          }
-
-          // save user links tree to user_links_trees table with chatId
-          if (data?.url && chatId) {
-            const { error } = await supabase.from('user_links_trees').insert({
-              user_id: user_id,
-              url: data.url,
-              chat_id: chatId,
-            });
-
-            if (error) {
-              console.error('Error saving user links tree to database:', error);
-              dataStream.writeData({
-                type: 'error',
-                content: `Error saving user links tree to database: ${error.message}`,
-              });
-            }
-          }
-        }
+        await saveLinksTree({
+          chat_id,
+          user_id,
+          linksTreeForDB,
+          dataStream,
+        });
 
         // stream the saved links tree to browser sidebar
         dataStream.writeData({
           id,
-          chat_id: chatId,
+          chat_id: chat_id,
           user_id: user_id,
           url: result.targetUrl,
           type: 'browser-sidebar',
