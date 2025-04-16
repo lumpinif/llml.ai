@@ -8,7 +8,7 @@ import { Loader } from '@llml/ui/components/chat/loader';
 import { Markdown } from '@llml/ui/components/chat/markdown';
 import { buttonVariants } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
-import { AlertCircle, ExternalLink } from 'lucide-react';
+import { AlertCircle, ExternalLink, TableOfContents } from 'lucide-react';
 
 export interface BrowserArtifactMetadata {
   pageMetadata?: PageMetadata;
@@ -174,7 +174,7 @@ export const browserArtifact = new Artifact<
               setArtifact((draftArtifact) => ({
                 ...draftArtifact,
                 rawHtml: undefined,
-                error: undefined,
+                error: `${targetUrl} does not allow iframe`,
                 status: 'idle',
               }));
 
@@ -183,8 +183,7 @@ export const browserArtifact = new Artifact<
                 toast: `${targetUrl} does not allow iframe`,
               }));
 
-              setUrlView('markdown');
-
+              // setUrlView('markdown');
               return;
             }
 
@@ -268,6 +267,7 @@ export const browserArtifact = new Artifact<
     targetUrl,
     cleanedHtml,
     error,
+    setUrlView,
   }) => {
     if (status === 'streaming') {
       return (
@@ -284,28 +284,44 @@ export const browserArtifact = new Artifact<
       );
     }
 
-    if (error) {
+    if (error && view === 'preview') {
       return (
         <div className="flex size-full flex-col items-center justify-center gap-y-8 p-4">
           <div className="flex flex-col items-center gap-2">
             <AlertCircle className="size-6" />
             <span className="text-pretty text-center text-muted-foreground">
-              This page is not available right now. Please check the URL and try
-              again later.
+              We have issues loading this page for preview. Please check the URL
+              and try again later.
             </span>
+            {error && <span>{error}</span>}
           </div>
-          <a
-            href={targetUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(
-              'flex items-center gap-2',
-              buttonVariants({ variant: 'link' }),
-            )}
-          >
-            <span>Go to Source</span>
-            <ExternalLink className="size-4" />
-          </a>
+
+          <div className="flex items-center gap-x-2">
+            <a
+              href={targetUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                'flex items-center gap-2',
+                buttonVariants({ variant: 'link' }),
+              )}
+            >
+              <span>Go to Source</span>
+              <ExternalLink className="size-4" />
+            </a>
+            or
+            <button
+              type="button"
+              className={cn(
+                'flex items-center gap-2',
+                buttonVariants({ variant: 'link' }),
+              )}
+              onClick={() => setUrlView('markdown')}
+            >
+              <TableOfContents className="size-4" />
+              Check Markdown
+            </button>
+          </div>
         </div>
       );
     }

@@ -268,8 +268,8 @@ export function ArtifactBrowser({
                 className={cn(
                   'h-7 rounded-sm',
                   view === 'preview' && 'bg-accent text-primary',
-                  !metadata?.isIframeAllowed && 'cursor-not-allowed',
-                  metadata?.toast && 'text-muted-foreground',
+                  (!metadata?.isIframeAllowed || metadata?.toast) &&
+                    'text-muted-foreground',
                 )}
                 onClick={() => {
                   setView('preview');
@@ -555,6 +555,7 @@ export function ArtifactBrowser({
               targetUrl={address}
               metadata={metadata}
               setMetadata={setMetadata}
+              setUrlView={setUrlView}
               {...artifact}
             />
           )}

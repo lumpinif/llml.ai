@@ -57,6 +57,10 @@ interface ArtifactContent<M = any> {
   metadata: M;
   setMetadata: Dispatch<SetStateAction<M>>;
   error?: string;
+  setUrlView: (
+    value: string | ((old: string) => string | null) | null,
+    options?: Options,
+  ) => Promise<URLSearchParams>;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
