@@ -87,7 +87,9 @@ export const browserArtifact = new Artifact<
             readError ||
             (typeof readResponse === 'object' && !readResponse.success)
           ) {
-            const error = `Failed to fetch: ${readError?.message}`;
+            const error = `Failed to fetch: ${targetUrl}`;
+
+            setUrlView('preview');
 
             setArtifact((draftArtifact) => ({
               ...draftArtifact,
@@ -96,9 +98,15 @@ export const browserArtifact = new Artifact<
               cleanedHtml: undefined,
               markdown: undefined,
               rawHtml: undefined,
+              view: 'preview',
             }));
 
             setSelectedNode(null);
+
+            setMetadata((draftMetadata) => ({
+              ...draftMetadata,
+              toast: 'Failed to fetch the URL',
+            }));
 
             return;
           }
@@ -121,6 +129,7 @@ export const browserArtifact = new Artifact<
 
             if (view === 'markdown' && readResponse?.cleanedHtml) {
               const markdownServiceStart = performance.now();
+
               if (readResponse?.markdown && useReaderMarkdown) {
                 markdown = readResponse?.markdown;
               } else {
@@ -128,8 +137,27 @@ export const browserArtifact = new Artifact<
                   article: readResponse?.cleanedHtml,
                 });
               }
+
               markdownServiceDuration =
                 performance.now() - markdownServiceStart;
+            }
+
+            if (view === 'markdown' && !markdown) {
+              setUrlView('preview');
+
+              setArtifact((draftArtifact) => ({
+                ...draftArtifact,
+                rawHtml: undefined,
+                markdown: undefined,
+                view: 'preview',
+                error: `${targetUrl} does not have markdown`,
+                status: 'idle',
+              }));
+
+              setMetadata((draftMetadata) => ({
+                ...draftMetadata,
+                toast: `${targetUrl} does not have markdown`,
+              }));
             }
 
             setUrlView(view && view !== 'raw' ? view : 'preview');
@@ -181,7 +209,6 @@ export const browserArtifact = new Artifact<
                 toast: `${targetUrl} does not allow iframe`,
               }));
 
-              // setUrlView('markdown');
               return;
             }
 
@@ -324,7 +351,7 @@ export const browserArtifact = new Artifact<
               <span>Go to Source</span>
               <ExternalLink className="size-4" />
             </a>
-            or
+            <span>or</span>
             <button
               type="button"
               className={cn(

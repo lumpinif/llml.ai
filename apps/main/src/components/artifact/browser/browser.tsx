@@ -557,6 +557,7 @@ export function ArtifactBrowser({
               metadata={metadata}
               setMetadata={setMetadata}
               setUrlView={setUrlView}
+              markdown={artifact.markdown}
               {...artifact}
             />
           )}
