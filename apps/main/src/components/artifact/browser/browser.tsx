@@ -21,6 +21,7 @@ import NumberFlow, { continuous } from '@number-flow/react';
 import {
   AlertTriangle,
   AppWindowMac,
+  ArrowLeft,
   ArrowRight,
   Braces,
   ExternalLink,
@@ -30,7 +31,7 @@ import {
   TableOfContents,
   X,
 } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -54,6 +55,7 @@ export function ArtifactBrowser({
   chatIdUrlMap,
   initialUserLinksTrees,
 }: ArtifactBrowserProps) {
+  const router = useRouter();
   const currentPath = usePathname();
   // Extract chat ID from path like /chat/[id]
   const chatIdMatch = currentPath.match(/\/chat\/([^\/]+)/);
@@ -107,7 +109,6 @@ export function ArtifactBrowser({
 
   const { state } = useArtifactsSidebar();
   const { toggleVisibility } = useArtifactVisibility();
-
   // Use useQueryState to manage view in URL
   const [urlView, setUrlView] = useQueryState(
     'view',
@@ -219,6 +220,14 @@ export function ArtifactBrowser({
 
     //TODO: ADD RATE LIMITING FOR REFRESHING
     mutate();
+  };
+
+  const handleBack = () => {
+    router.back();
+  };
+
+  const handleForward = () => {
+    router.forward();
   };
 
   return (
@@ -387,12 +396,34 @@ export function ArtifactBrowser({
             <Separator orientation="vertical" className="h-1/2" />
           )}
 
+          {/* Back button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="group size-8 shrink-0 rounded-full text-muted-foreground transition-all duration-200 ease-out hover:text-primary"
+            onClick={handleBack}
+            disabled={!selectedNode}
+          >
+            <ArrowLeft className="size-4" />
+          </Button>
+
+          {/* Forward button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="group size-8 shrink-0 rounded-full text-muted-foreground transition-all duration-200 ease-out hover:text-primary"
+            onClick={handleForward}
+            disabled={!selectedNode}
+          >
+            <ArrowRight className="size-4" />
+          </Button>
+
           {/* Refetch button */}
           {artifact.targetUrl && (
             <Button
               variant="ghost"
               size="icon"
-              className="group size-8 shrink-0 rounded-full"
+              className="group size-8 shrink-0 rounded-full text-muted-foreground transition-all duration-200 ease-out hover:text-primary"
               onClick={handleRefresh}
             >
               <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
