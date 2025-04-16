@@ -123,7 +123,6 @@ export function BrowserSidebar({
     null,
   );
 
-  const { setArtifact } = useArtifactContent();
   const [searchState, setSearchState] = useBrowserSearch();
   const [selectedNode, setSelectedNode] = useBrowserSelectedNode();
   const [initialOpenNodes, setInitialOpenNodes] = useBrowserOpenNodes();
