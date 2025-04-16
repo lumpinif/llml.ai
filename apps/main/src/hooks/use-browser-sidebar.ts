@@ -24,6 +24,7 @@ export function useBrowserSearch() {
 export function useBrowserSelectedNode() {
   return useQueryState('bs-selected', {
     defaultValue: '',
+    history: 'push',
   });
 }
 
@@ -68,11 +69,17 @@ export const parseAsBrowserView = createParser({
 
 // Hook for browser view state
 export function useBrowserView() {
-  return useQueryState('bv', parseAsBrowserView.withDefault('preview'));
+  return useQueryState(
+    'bv',
+    parseAsBrowserView.withDefault('preview').withOptions({
+      history: 'push',
+    }),
+  );
 }
 
 const parseAsOpenNodes = createParser<Record<string, boolean>>({
   parse(queryValue) {
+    if (!queryValue) return {};
     try {
       return JSON.parse(queryValue);
     } catch (e) {
@@ -82,8 +89,25 @@ const parseAsOpenNodes = createParser<Record<string, boolean>>({
   serialize(value) {
     return JSON.stringify(value);
   },
+  eq: (a, b) => {
+    // Both falsy (shouldn't happen, but safe)
+    if (!a && !b) return true;
+    // One is falsy, the other isn't
+    if (!a || !b) return false;
+    // Both objects: compare keys and values
+    const aKeys = Object.keys(a);
+    const bKeys = Object.keys(b);
+    if (aKeys.length !== bKeys.length) return false;
+    return aKeys.every((key) => a[key] === b[key]);
+  },
 });
 
 export function useBrowserOpenNodes() {
-  return useQueryState('bs-open-nodes', parseAsOpenNodes.withDefault({}));
+  return useQueryState(
+    'bs-open-nodes',
+    parseAsOpenNodes.withDefault({}).withOptions({
+      history: 'push',
+      clearOnDefault: true,
+    }),
+  );
 }

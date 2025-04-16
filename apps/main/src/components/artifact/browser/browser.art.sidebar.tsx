@@ -210,7 +210,7 @@ export function BrowserSidebar({
       // Update state first for immediate UI response
       setTreeExpandState('collapsed');
       // Update initialOpenState for next render
-      setInitialOpenNodes({});
+      setInitialOpenNodes(null);
       // Then close all nodes
       tree.closeAll();
     } else {
