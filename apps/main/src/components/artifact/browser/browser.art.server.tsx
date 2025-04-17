@@ -3,7 +3,6 @@ import { prepareLinksTreeForDB } from '@/utils/artifact/llml.links.helper';
 import { tryCatch } from '@/utils/try-catch';
 import type { LinksPostResponse } from '@llml-browser/types';
 import { saveLinksTree } from '@llml/supabase/mutations';
-import { supabaseServerClient } from '@llml/supabase/server';
 import type { JSONValue } from 'ai';
 import { createContentHandler } from '../handler/content-handler';
 
@@ -61,7 +60,6 @@ export const browserContentHandler = createContentHandler<'browser'>({
     //TODO: CONSIDER USING EDGE FUNCTION TO INCREMENTALLY GET MARKDOWN CONTENT OR USE CLOUDFLARE QUEUES
 
     if (result?.status === 'success' && user_id) {
-      const supabase = await supabaseServerClient();
       const linksTree = result.tree;
 
       const linksTreeForDB = prepareLinksTreeForDB({
