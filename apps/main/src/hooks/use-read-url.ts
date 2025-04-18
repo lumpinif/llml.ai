@@ -141,7 +141,6 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
 
           const linksTreeForDB = prepareLinksTreeForDB({
             tree: newTree,
-            view: 'preview',
             user_id,
           }) as LinksTreesDB;
 
