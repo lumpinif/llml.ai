@@ -68,6 +68,7 @@ export async function GET(
   try {
     const validatedOptions = readOptionsSchema.parse(options);
     const data = await fetchReadData(validatedOptions);
+
     return NextResponse.json(data);
   } catch (error) {
     return NextResponse.json(

@@ -1,7 +1,7 @@
 // import { getMarkdown } from '@/actions/browser';
 import { prepareLinksTreeForDB } from '@/utils/artifact/llml.links.helper';
 import { tryCatch } from '@/utils/try-catch';
-import type { LinksPostResponse } from '@llml-browser/types';
+import type { LinksOptions, LinksPostResponse } from '@llml-browser/types';
 import { saveLinksTree } from '@llml/supabase/mutations';
 import type { JSONValue } from 'ai';
 import { createContentHandler } from '../handler/content-handler';
@@ -21,6 +21,14 @@ export const browserContentHandler = createContentHandler<'browser'>({
       content: 'streaming',
     });
 
+    const linksOptions: LinksOptions = {
+      url: url,
+      ...toolOptions,
+      subdomainAsRootUrl: true,
+      linksOrder: 'page',
+      folderFirst: true,
+    };
+
     //TODO: ADD AUTH LOGIC AND RATE LIMITTING FOR BACKEND
     const { data: response, error } = await tryCatch(
       fetch('https://api.llml.ai/links', {
@@ -29,8 +37,7 @@ export const browserContentHandler = createContentHandler<'browser'>({
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          url: url,
-          ...toolOptions,
+          ...linksOptions,
         }),
       }),
     );
@@ -75,6 +82,7 @@ export const browserContentHandler = createContentHandler<'browser'>({
           user_id,
           linksTreeForDB,
           dataStream,
+          rootUrl: linksTreeForDB.url,
         });
 
         // stream the saved links tree to browser sidebar

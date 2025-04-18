@@ -61,6 +61,8 @@ export const browserArtifact = new Artifact<
 
           const startRequestTime = performance.now();
 
+          setSelectedNode(targetUrl);
+
           setArtifact((draftArtifact) => ({
             ...draftArtifact,
             view: view && view !== 'raw' ? view : fileUrl ? 'raw' : 'preview',

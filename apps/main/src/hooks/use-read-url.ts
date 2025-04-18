@@ -1,9 +1,16 @@
 'use client';
 
+import {
+  createLinksTree,
+  findUrlInLinksTrees,
+  prepareLinksTreeForDB,
+} from '@/utils/artifact/llml.links.helper';
 import { withTimeout } from '@/utils/with-timeout';
 import type { ReadOptions, ReadResponse } from '@llml-browser/types';
-import { useMemo } from 'react';
-import useSWR from 'swr';
+import { saveLinksTree } from '@llml/supabase/mutations';
+import type { LinksTreesDB } from '@llml/supabase/types';
+import { useCallback, useMemo } from 'react';
+import useSWR, { mutate as globalMutate } from 'swr';
 
 /**
  * Constructs a URL with query parameters for the read endpoint
@@ -73,6 +80,14 @@ interface UseReadUrlOptions {
   enabled?: boolean;
 }
 
+interface NavigateToUrlOptions {
+  newUrl: string;
+  user_id: string;
+  chat_id: string;
+  getLinksTreesForCurrentChat: () => LinksTreesDB[];
+  updateSidebarWithLinksTree: (args: { linksTree: LinksTreesDB }) => void;
+}
+
 /**
  * Hook for fetching data from the read endpoint
  * @param options Options for the read operation
@@ -94,11 +109,66 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
     dedupingInterval: 60000, // 1 minute
   });
 
+  const navigateToUrl = useCallback(
+    async ({
+      newUrl,
+      getLinksTreesForCurrentChat,
+      user_id,
+      updateSidebarWithLinksTree,
+      chat_id,
+    }: NavigateToUrlOptions) => {
+      const currentLinksTrees = getLinksTreesForCurrentChat();
+      const urlExists = findUrlInLinksTrees(currentLinksTrees, newUrl);
+
+      if (!urlExists) {
+        const newUrlKey = constructReadUrl({ ...options, url: newUrl });
+
+        // Use global mutate with a fetcher for the new key
+        const freshReadResponse = await globalMutate(newUrlKey, () =>
+          readFetcher(newUrlKey),
+        );
+
+        if (
+          freshReadResponse &&
+          typeof freshReadResponse === 'object' &&
+          freshReadResponse.success
+        ) {
+          // Use the fresh readResponse to create the new tree
+          const newTree = createLinksTree({
+            url: newUrl,
+            readResponse: freshReadResponse,
+          });
+
+          const linksTreeForDB = prepareLinksTreeForDB({
+            tree: newTree,
+            view: 'preview',
+            user_id,
+          }) as LinksTreesDB;
+
+          if (linksTreeForDB) {
+            // save the new tree to the database if not already existing
+            await saveLinksTree({
+              user_id,
+              chat_id,
+              linksTreeForDB,
+              rootUrl: linksTreeForDB.url,
+              updateExistingTree: false,
+            });
+
+            updateSidebarWithLinksTree({ linksTree: linksTreeForDB });
+          }
+        }
+      }
+    },
+    [globalMutate, options],
+  );
+
   return {
     data,
     isLoading,
     error,
     mutate,
     ...rest,
+    navigateToUrl,
   };
 }

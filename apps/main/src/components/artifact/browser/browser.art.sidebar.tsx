@@ -12,7 +12,15 @@ import {
   X,
 } from 'lucide-react';
 import * as React from 'react';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  forwardRef,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { FillFlexParent } from '@/components/artifact/browser/fill-flex-parent';
 import { useArtifactContent } from '@/hooks/use-artifact-content';
@@ -119,9 +127,7 @@ export function BrowserSidebar({
     return Math.round(remValue * 16);
   }, [defaultWidth]);
 
-  const [tree, setTree] = useState<TreeApi<LinksTreesDB> | null | undefined>(
-    null,
-  );
+  const treeRef = useRef<TreeApi<LinksTreesDB> | undefined>(undefined);
 
   const [searchState, setSearchState] = useBrowserSearch();
   const [selectedNode, setSelectedNode] = useBrowserSelectedNode();
@@ -170,22 +176,22 @@ export function BrowserSidebar({
 
   // Effect to check if any nodes are open and update the expand state accordingly
   useEffect(() => {
-    if (!tree) return;
+    if (!treeRef.current) return;
 
     // Check if any nodes are open by iterating through visible nodes
-    const hasOpenNodes = tree.visibleNodes.some(
+    const hasOpenNodes = treeRef.current.visibleNodes.some(
       (node) => !node.isLeaf && node.isOpen,
     );
 
     setTreeExpandState(hasOpenNodes ? 'expanded' : 'collapsed');
-  }, [tree]);
+  }, [sidebarData]);
 
   // Handle node toggle events
   const handleNodeToggle = useCallback(() => {
-    if (!tree) return;
+    if (!treeRef.current) return;
 
     // Check if any nodes are open after the toggle
-    const hasOpenNodes = tree.visibleNodes.some(
+    const hasOpenNodes = treeRef.current.visibleNodes.some(
       (node) => !node.isLeaf && node.isOpen,
     );
 
@@ -194,17 +200,17 @@ export function BrowserSidebar({
 
     // Update URL state with the current open nodes
     const newOpenState: Record<string, boolean> = {};
-    for (const node of tree.visibleNodes) {
+    for (const node of treeRef.current.visibleNodes) {
       if (!node.isLeaf && node.isOpen) {
         newOpenState[node.id] = true;
       }
     }
     setInitialOpenNodes(newOpenState);
-  }, [tree, setInitialOpenNodes]);
+  }, [setInitialOpenNodes]);
 
   // Toggle all nodes open or closed
   const toggleAllNodes = useCallback(() => {
-    if (!tree) return;
+    if (!treeRef.current) return;
 
     if (treeExpandState === 'expanded') {
       // Update state first for immediate UI response
@@ -212,14 +218,14 @@ export function BrowserSidebar({
       // Update initialOpenState for next render
       setInitialOpenNodes(null);
       // Then close all nodes
-      tree.closeAll();
+      treeRef.current.closeAll();
     } else {
       // Update state first for immediate UI response
       setTreeExpandState('expanded');
 
       // Create an initialOpenState with all non-leaf nodes set to open
       const newOpenState: Record<string, boolean> = {};
-      for (const node of tree.visibleNodes) {
+      for (const node of treeRef.current.visibleNodes) {
         if (!node.isLeaf) {
           newOpenState[node.id] = true;
         }
@@ -227,9 +233,9 @@ export function BrowserSidebar({
       setInitialOpenNodes(newOpenState);
 
       // Then open all nodes
-      tree.openAll();
+      treeRef.current.openAll();
     }
-  }, [tree, treeExpandState, setInitialOpenNodes]);
+  }, [treeExpandState, setInitialOpenNodes]);
 
   return (
     <ArtifactsSidebar {...props}>
@@ -318,6 +324,7 @@ export function BrowserSidebar({
             >
               {({ width, height }) => (
                 <MemoizedTree
+                  ref={treeRef}
                   width={width}
                   height={height}
                   data={sidebarData || []}
@@ -327,7 +334,6 @@ export function BrowserSidebar({
                   onActivate={(node) => setSelectedNode(node.data?.url || '')}
                   onClick={() => setSearchState({ isOpen: false })}
                   onToggle={handleNodeToggle}
-                  setTree={setTree}
                   user_id={user_id || ''}
                   currentChatId={currentChatId}
                 />
@@ -610,38 +616,39 @@ const DeleteButton = memo(function DeleteButton({
   );
 });
 
-// Memoized Tree component to prevent unnecessary re-renders
+// Memoized Tree component with ref forwarding to prevent infinite loops
 const MemoizedTree = memo(
-  function MemoizedTree({
-    width,
-    height,
-    data,
-    searchTerm,
-    selection,
-    initialOpenState,
-    onActivate,
-    onClick,
-    onToggle,
-    setTree,
-    user_id,
-    currentChatId,
-  }: {
-    width: number;
-    height: number;
-    data: LinksTreesDB[];
-    searchTerm: string;
-    selection: string;
-    initialOpenState: Record<string, boolean>;
-    onActivate: (node: NodeApi<LinksTreesDB>) => void;
-    onClick: () => void;
-    onToggle: () => void;
-    setTree: React.Dispatch<
-      React.SetStateAction<TreeApi<LinksTreesDB> | null | undefined>
-    >;
-    user_id: string;
-    currentChatId?: string;
-  }) {
-    // Create a NodeRenderer that injects the user_id and currentChatId props
+  forwardRef<
+    TreeApi<LinksTreesDB> | undefined,
+    {
+      width: number;
+      height: number;
+      data: LinksTreesDB[];
+      searchTerm: string;
+      selection: string;
+      initialOpenState: Record<string, boolean>;
+      onActivate: (node: NodeApi<LinksTreesDB>) => void;
+      onClick: () => void;
+      onToggle: () => void;
+      user_id: string;
+      currentChatId?: string;
+    }
+  >(function MemoizedTree(
+    {
+      width,
+      height,
+      data,
+      searchTerm,
+      selection,
+      initialOpenState,
+      onActivate,
+      onClick,
+      onToggle,
+      user_id,
+      currentChatId,
+    },
+    ref,
+  ) {
     const NodeRenderer = useCallback(
       (nodeProps: NodeRendererProps<LinksTreesDB>) => (
         <Node {...nodeProps} user_id={user_id} currentChatId={currentChatId} />
@@ -651,21 +658,21 @@ const MemoizedTree = memo(
 
     return (
       <Tree
+        disableDrag
+        ref={ref}
+        data={data}
         indent={12}
         rowHeight={34}
         width={width}
         height={height}
         idAccessor={'url'}
         renderCursor={Cursor}
-        data={data}
-        ref={(t) => setTree(t)}
         childrenAccessor={'children'}
         renderDragPreview={() => null}
         rowClassName="rounded-md group/row"
         searchTerm={searchTerm}
         initialOpenState={initialOpenState}
         openByDefault={false}
-        disableDrag
         disableMultiSelection
         overscanCount={8}
         selection={selection}
@@ -676,19 +683,13 @@ const MemoizedTree = memo(
         {NodeRenderer}
       </Tree>
     );
-  },
+  }),
   (prevProps, nextProps) => {
-    // Custom comparison function to determine if the component should re-render
-
-    // Deep comparison for initialOpenState
     const prevOpenStateKeys = Object.keys(prevProps.initialOpenState);
     const nextOpenStateKeys = Object.keys(nextProps.initialOpenState);
-
-    // If the number of keys is different, they're not equal
     const openStateKeysEqual =
       prevOpenStateKeys.length === nextOpenStateKeys.length;
 
-    // If keys count matches, check if all values match
     const openStateValuesEqual =
       openStateKeysEqual &&
       prevOpenStateKeys.every(
@@ -705,7 +706,6 @@ const MemoizedTree = memo(
       prevProps.onActivate === nextProps.onActivate &&
       prevProps.onClick === nextProps.onClick &&
       prevProps.onToggle === nextProps.onToggle &&
-      prevProps.setTree === nextProps.setTree &&
       openStateValuesEqual
     );
   },
@@ -760,13 +760,10 @@ const Node = memo(function Node({
   );
 
   useEffect(() => {
-    // Only run this effect if selectedNode matches the current node's URL
-    // and the node is not already selected
-
-    if (selectedNode && selectedNode === url) {
+    // Run only when this node becomes selected
+    if (node.isSelected) {
       setArtifact((currentArtifact) => ({
         ...currentArtifact,
-        // view,
         status: 'idle',
         kind: 'browser',
         targetUrl: url,
@@ -780,17 +777,7 @@ const Node = memo(function Node({
         isIframeAllowed: metadata?.isIframeAllowed || false,
       });
     }
-  }, [
-    selectedNode,
-    url,
-    setArtifact,
-    setMetadata,
-    extractedLinks,
-    metadata,
-    name,
-    node.isSelected,
-    skippedUrls,
-  ]);
+  }, [node.isSelected]);
 
   // Memoize the node click handler
   const handleNodeClick = useCallback(() => {
@@ -799,7 +786,6 @@ const Node = memo(function Node({
 
     setArtifact((currentArtifact) => ({
       ...currentArtifact,
-      // view,
       status: 'idle',
       kind: 'browser',
       targetUrl: url,

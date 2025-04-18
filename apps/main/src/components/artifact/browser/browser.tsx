@@ -5,6 +5,7 @@ import { useBrowserSelectedNode } from '@/hooks/use-browser-sidebar';
 import { useLinksTrees } from '@/hooks/use-links-trees';
 import { useReadUrl } from '@/hooks/use-read-url';
 import { artifactDefinitions } from '@/types/artifact/type';
+
 import { isFileUrl } from '@/utils/urls/url-utils';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import type { LinksTreesDB } from '@llml/supabase/types';
@@ -34,14 +35,13 @@ import {
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useArtifactVisibility } from '../artifact-state.context';
 import {
   ArtifactsSidebarTrigger,
   useArtifactsSidebar,
 } from '../virtual-browser/artifacts-sidebar';
-// import { BrowserContent } from './browser-content';
 
 interface ArtifactBrowserProps {
   children?: React.ReactNode;
@@ -85,11 +85,21 @@ export function ArtifactBrowser({
     );
   }, [initialUserLinksTrees, chatIdUrlMap, currentChatId]);
 
-  const { data: linksTrees } = useLinksTrees({
+  const { data: linksTrees, updateSidebarWithLinksTree } = useLinksTrees({
     user_id,
     chat_id: currentChatId,
     initialData: filteredInitialLinksTrees,
   });
+
+  const currentChatUrlsSet = useMemo(() => {
+    if (!chatIdUrlMap || !currentChatId) return new Set<string>();
+    return new Set(chatIdUrlMap.get(currentChatId) || []);
+  }, [chatIdUrlMap, currentChatId]);
+
+  const getLinksTreesForCurrentChat = useCallback(() => {
+    if (!linksTrees) return [];
+    return linksTrees.filter((tree) => currentChatUrlsSet.has(tree.url));
+  }, [linksTrees, currentChatUrlsSet]);
 
   const {
     isLoading,
@@ -97,6 +107,7 @@ export function ArtifactBrowser({
     error: readError,
     mutate,
     isValidating,
+    navigateToUrl,
   } = useReadUrl({
     options: {
       url: artifact.targetUrl || '',
@@ -110,6 +121,7 @@ export function ArtifactBrowser({
 
   const { state } = useArtifactsSidebar();
   const { toggleVisibility } = useArtifactVisibility();
+
   // Use useQueryState to manage view in URL
   const [urlView, setUrlView] = useQueryState(
     'view',
@@ -207,14 +219,23 @@ export function ArtifactBrowser({
         return;
       }
 
-      setSelectedNode(result.data || '');
+      const newUrl = result.data as string;
+      setSelectedNode(newUrl);
 
-      if (inputUrl !== artifact.targetUrl) {
+      if (newUrl !== artifact.targetUrl) {
         // Update the artifact with the new URL and reset view to preview
         setArtifact((currentArtifact) => ({
           ...currentArtifact,
-          targetUrl: inputUrl,
+          targetUrl: newUrl,
         }));
+
+        await navigateToUrl({
+          newUrl,
+          user_id: user_id || '',
+          chat_id: currentChatId || '',
+          getLinksTreesForCurrentChat,
+          updateSidebarWithLinksTree,
+        });
       }
     }
   };

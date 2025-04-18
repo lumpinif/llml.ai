@@ -60,16 +60,48 @@ export async function deleteUserLinksTree({
   }
 }
 
-export async function saveLinksTree({
+export async function insertNewLinksTree({
   linksTreeForDB,
   user_id,
-  chat_id,
-  dataStream,
 }: {
   linksTreeForDB: LinksTreesDBInsert;
   user_id: Profile['id'];
+}) {
+  try {
+    const supabase = await supabaseServerClient();
+
+    // Insert new tree - set both user_id and last_updated_by to current user
+    const { data, error } = await supabase
+      .from('links_trees')
+      .insert({
+        ...linksTreeForDB,
+        user_id: user_id, // Set creator
+        last_updated_by: user_id, // Set updater
+      })
+      .select('url')
+      .single();
+
+    return { data, error };
+  } catch (error) {
+    console.error('Error inserting new links tree:', error);
+    throw error;
+  }
+}
+
+export async function saveLinksTree({
+  linksTreeForDB,
+  user_id,
+  rootUrl,
+  chat_id,
+  dataStream,
+  updateExistingTree = true,
+}: {
+  linksTreeForDB: LinksTreesDBInsert;
+  user_id: Profile['id'];
+  rootUrl: string;
   chat_id?: string;
   dataStream?: DataStreamWriter;
+  updateExistingTree?: boolean;
 }) {
   try {
     const supabase = await supabaseServerClient();
@@ -90,14 +122,37 @@ export async function saveLinksTree({
       user_id = user.id;
     }
 
-    // First check if this tree already exists
+    // First check if this tree already exists for the rootUrl
     const { data: existingTree } = await supabase
       .from('links_trees')
       .select('id, user_id')
-      .eq('url', linksTreeForDB.url)
+      .eq('url', rootUrl)
       .maybeSingle();
 
     if (existingTree) {
+      if (!updateExistingTree) {
+        //*-- important to know: make sure the url is not already existed for current chat_id, otherwise this will override the existing record --
+
+        // save the record into user_links_trees only for browser sidebar
+        if (chat_id) {
+          const { error } = await supabase.from('user_links_trees').upsert({
+            user_id: user_id,
+            url: rootUrl,
+            chat_id: chat_id,
+          });
+
+          if (error) {
+            console.error('Error saving user links tree to database:', error);
+            dataStream?.writeData({
+              type: 'error',
+              content: `Error saving user links tree to database.`,
+            });
+          }
+        }
+
+        return;
+      }
+
       // Update existing tree - keep original user_id but update last_updated_by
       const { data, error } = await supabase
         .from('links_trees')
@@ -114,7 +169,7 @@ export async function saveLinksTree({
         console.error('Error updating links tree in database:', error);
         dataStream?.writeData({
           type: 'error',
-          content: `Error updating links tree in database: ${error.message}`,
+          content: `Error updating links tree in database.`,
         });
       }
 
@@ -130,27 +185,22 @@ export async function saveLinksTree({
           console.error('Error saving user links tree to database:', error);
           dataStream?.writeData({
             type: 'error',
-            content: `Error saving user links tree to database: ${error.message}`,
+            content: `Error saving user links tree to database.`,
           });
         }
       }
     } else {
       // Insert new tree - set both user_id and last_updated_by to current user
-      const { data, error } = await supabase
-        .from('links_trees')
-        .insert({
-          ...linksTreeForDB,
-          user_id: user_id, // Set creator
-          last_updated_by: user_id, // Set updater
-        })
-        .select('url')
-        .single();
+      const { data, error } = await insertNewLinksTree({
+        linksTreeForDB,
+        user_id,
+      });
 
       if (error) {
         console.error('Error saving links tree to database:', error);
         dataStream?.writeData({
           type: 'error',
-          content: `Error saving links tree to database: ${error.message}`,
+          content: `Error saving links tree to database.`,
         });
       }
 
@@ -166,10 +216,16 @@ export async function saveLinksTree({
           console.error('Error saving user links tree to database:', error);
           dataStream?.writeData({
             type: 'error',
-            content: `Error saving user links tree to database: ${error.message}`,
+            content: `Error saving user links tree to database.`,
           });
         }
       }
     }
-  } catch (error) {}
+  } catch (error) {
+    console.error('Error saving links tree to database:', error);
+    dataStream?.writeData({
+      type: 'error',
+      content: `Error saving links tree to database.`,
+    });
+  }
 }

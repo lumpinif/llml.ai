@@ -51,3 +51,49 @@ export const isFileUrl = (url: string): boolean => {
   const urlLower = url.toLowerCase();
   return fileExtensions.some((ext) => urlLower.endsWith(ext));
 };
+
+export const normalizeUrl = ({
+  url,
+  baseUrl,
+  removeQueryParams = true,
+}: {
+  url: string;
+  baseUrl: string;
+  removeQueryParams?: boolean;
+}): string => {
+  try {
+    // Check if URL is valid before attempting to create a URL object
+    if (!url || typeof url !== 'string') {
+      return url || '';
+    }
+
+    // Handle absolute URLs directly without using baseUrl
+    // This fixes issues when baseUrl is empty but url is already absolute
+    let urlObj: URL;
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      urlObj = new URL(url);
+    } else if (baseUrl) {
+      urlObj = new URL(url, baseUrl);
+    } else {
+      // Can't create a URL object without a base for relative URLs
+      return url;
+    }
+
+    // Always remove fragments
+    urlObj.hash = '';
+    // Optionally remove query parameters
+    if (removeQueryParams) {
+      urlObj.search = '';
+    }
+    // Remove trailing slash
+    let urlString = urlObj.toString();
+    if (urlString.endsWith('/')) {
+      urlString = urlString.slice(0, -1);
+    }
+    return urlString;
+  } catch (error) {
+    // Return the original URL instead of throwing an error
+    console.warn(`Warning: Could not normalize URL "${url}": ${String(error)}`);
+    return url;
+  }
+};
