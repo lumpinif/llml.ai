@@ -1,5 +1,4 @@
 import { linksTreesFetcher } from '@/utils/links-trees-fetcher';
-import { supabaseBrowserClient } from '@llml/supabase/client';
 import { deleteUserLinksTree } from '@llml/supabase/mutations';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { useCallback } from 'react';
@@ -9,90 +8,10 @@ interface UseLinksTreesOptions {
   user_id?: string;
   chat_id?: string;
   initialData?: LinksTreesDB[];
-  useDirectClient?: boolean; // Option to use direct Supabase client instead of API
 }
 
-/**
- * Client-side Supabase fetcher that directly queries the database
- * This is an alternative to the API endpoint approach
- */
-const supabaseClientFetcher = async (
-  key: string | string[],
-): Promise<LinksTreesDB[]> => {
-  // Handle array key format: ['api/llml/links/history', user_id, chat_id]
-  if (!Array.isArray(key) || key.length < 2) {
-    return [];
-  }
-
-  const [_, userId, chatId] = key;
-
-  if (!userId) {
-    return [];
-  }
-
-  try {
-    const supabase = supabaseBrowserClient();
-    let allUserLinksTreesUrls: string[] = [];
-
-    // Query to get URLs associated with this user/chat
-    const user_links_trees_query = supabase
-      .from('user_links_trees')
-      .select('url, chat_id')
-      .eq('user_id', userId);
-
-    // If chat_id is provided, filter by it
-    if (chatId) {
-      user_links_trees_query.eq('chat_id', chatId);
-    }
-
-    const { data: userLinksTreesUrls, error: userLinksTreesUrlsError } =
-      await user_links_trees_query;
-
-    if (userLinksTreesUrlsError) {
-      console.error(
-        'Error fetching user links trees:',
-        userLinksTreesUrlsError,
-      );
-      return [];
-    }
-
-    // Extract URLs from the results
-    if (userLinksTreesUrls?.length) {
-      allUserLinksTreesUrls = userLinksTreesUrls.map(
-        (item: { url: string; chat_id: string }) => item.url,
-      );
-    }
-
-    // If we have URLs, query the links_trees table for the full data
-    if (allUserLinksTreesUrls.length > 0) {
-      const { data: userLinksTrees, error: userLinksTreesError } =
-        await supabase
-          .from('links_trees')
-          .select('*')
-          .in('url', allUserLinksTreesUrls);
-
-      if (userLinksTreesError) {
-        console.error('Error fetching links trees data:', userLinksTreesError);
-        return [];
-      }
-
-      return userLinksTrees || [];
-    }
-
-    return [];
-  } catch (error) {
-    console.error('Error in supabaseClientFetcher:', error);
-    return [];
-  }
-};
-
 export function useLinksTrees(options: UseLinksTreesOptions) {
-  const {
-    user_id,
-    chat_id,
-    initialData = [],
-    useDirectClient = true,
-  } = options;
+  const { user_id, chat_id, initialData = [] } = options;
 
   // Use array keys for better caching and dependency tracking
   const linksTreesKey = () => {
@@ -104,8 +23,7 @@ export function useLinksTrees(options: UseLinksTreesOptions) {
     return null;
   };
 
-  // Choose the appropriate fetcher based on the useDirectClient option
-  const fetcher = useDirectClient ? supabaseClientFetcher : linksTreesFetcher;
+  const fetcher = linksTreesFetcher;
 
   const { data, isValidating, isLoading, mutate, error } = useSWR<
     LinksTreesDB[]
@@ -131,20 +49,20 @@ export function useLinksTrees(options: UseLinksTreesOptions) {
       const updateFn = (currentTrees: LinksTreesDB[] = []) => {
         const currentData = Array.isArray(currentTrees) ? currentTrees : [];
 
-        // Check if we already have a tree with the same URL
-        const existingTreeIndex = currentData.findIndex(
-          (item) => item.url === linksTree.url,
-        );
-
-        if (existingTreeIndex !== -1) {
-          // Update existing tree
-          const updatedTrees = [...currentData];
-          updatedTrees[existingTreeIndex] = linksTree;
-          return updatedTrees;
+        // Clone and insert/update linksTree
+        const newTrees = [...currentData];
+        const idx = newTrees.findIndex((item) => item.url === linksTree.url);
+        if (idx !== -1) {
+          newTrees[idx] = linksTree;
         } else {
-          // Add new tree to the array
-          return [...currentData, linksTree];
+          newTrees.unshift(linksTree);
         }
+        // Always sort by lastUpdated descending
+        return newTrees.sort(
+          (a, b) =>
+            new Date(b.lastUpdated).getTime() -
+            new Date(a.lastUpdated).getTime(),
+        );
       };
 
       // Update the local SWR cache with optimistic UI updates

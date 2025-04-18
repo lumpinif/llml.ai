@@ -17,12 +17,12 @@ export async function getUserLinksTrees({
     const supabase = await supabaseServerClient();
     let allUserLinksTreesUrls: string[] = [];
 
-    let links_trees_query = supabase.from('links_trees').select('*');
+    let all_links_trees_query = supabase.from('links_trees').select('*');
+
     const user_links_trees_query = supabase
       .from('user_links_trees')
       .select('url, chat_id')
-      .eq('user_id', user_id)
-      .order('created_at', { ascending: false });
+      .eq('user_id', user_id);
 
     if (chat_id) {
       // First get URLs associated with this chat
@@ -54,10 +54,12 @@ export async function getUserLinksTrees({
       );
     }
 
-    links_trees_query = links_trees_query.in('url', allUserLinksTreesUrls);
+    all_links_trees_query = all_links_trees_query
+      .in('url', allUserLinksTreesUrls)
+      .order('lastUpdated', { ascending: false });
 
     const { data: userLinksTrees, error: userLinksTreesError } =
-      await links_trees_query;
+      await all_links_trees_query;
 
     if (userLinksTreesError) {
       console.error('Error fetching sidebar data:', userLinksTreesError);
