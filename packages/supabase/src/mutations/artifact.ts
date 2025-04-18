@@ -37,6 +37,19 @@ export async function deleteUserLinksTree({
       user_id = user.id;
     }
 
+    // if chat-id is not provided, delete from links trees
+    if (!chat_id) {
+      const { error: deleteError } = await supabase
+        .from('links_trees')
+        .delete()
+        .eq('user_id', user_id)
+        .eq('url', url);
+
+      if (deleteError) throw deleteError;
+
+      return { success: true };
+    }
+
     // Build the delete query
     let query = supabase
       .from('user_links_trees')
