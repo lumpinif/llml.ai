@@ -17,7 +17,10 @@ export async function getUserLinksTrees({
     const supabase = await supabaseServerClient();
     let allUserLinksTreesUrls: string[] = [];
 
-    let all_links_trees_query = supabase.from('links_trees').select('*');
+    let user_all_links_trees_query = supabase
+      .from('links_trees')
+      .select('*')
+      .eq('user_id', user_id);
 
     const user_links_trees_query = supabase
       .from('user_links_trees')
@@ -54,12 +57,12 @@ export async function getUserLinksTrees({
       );
     }
 
-    all_links_trees_query = all_links_trees_query
+    user_all_links_trees_query = user_all_links_trees_query
       .in('url', allUserLinksTreesUrls)
       .order('lastUpdated', { ascending: false });
 
     const { data: userLinksTrees, error: userLinksTreesError } =
-      await all_links_trees_query;
+      await user_all_links_trees_query;
 
     if (userLinksTreesError) {
       console.error('Error fetching sidebar data:', userLinksTreesError);

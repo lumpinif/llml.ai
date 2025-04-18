@@ -70,13 +70,12 @@ export async function insertNewLinksTree({
   try {
     const supabase = await supabaseServerClient();
 
-    // Insert new tree - set both user_id and last_updated_by to current user
+    // Insert new tree - set both user_id  to current user
     const { data, error } = await supabase
       .from('links_trees')
       .insert({
         ...linksTreeForDB,
         user_id: user_id, // Set creator
-        last_updated_by: user_id, // Set updater
       })
       .select('url')
       .single();
@@ -127,6 +126,7 @@ export async function saveLinksTree({
       .from('links_trees')
       .select('id, user_id')
       .eq('url', rootUrl)
+      .eq('user_id', user_id)
       .maybeSingle();
 
     if (existingTree) {
@@ -153,13 +153,11 @@ export async function saveLinksTree({
         return;
       }
 
-      // Update existing tree - keep original user_id but update last_updated_by
+      // Update existing tree - keep original user_id
       const { data, error } = await supabase
         .from('links_trees')
         .update({
           ...linksTreeForDB,
-          user_id: existingTree.user_id, // Keep original creator
-          last_updated_by: user_id, // Set current user as updater
         })
         .eq('id', existingTree.id)
         .select('url')
@@ -190,7 +188,7 @@ export async function saveLinksTree({
         }
       }
     } else {
-      // Insert new tree - set both user_id and last_updated_by to current user
+      // Insert new tree - set both user_id to current user
       const { data, error } = await insertNewLinksTree({
         linksTreeForDB,
         user_id,

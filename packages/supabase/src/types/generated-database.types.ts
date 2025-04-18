@@ -187,7 +187,6 @@ export type Database = {
           executionTime: string | null
           extractedLinks: Json | null
           id: string
-          last_updated_by: string | null
           lastUpdated: string
           lastVisited: string | null
           metadata: Json | null
@@ -196,7 +195,7 @@ export type Database = {
           skippedUrls: Json | null
           totalUrls: number | null
           url: string
-          user_id: string | null
+          user_id: string
         }
         Insert: {
           children?: Json | null
@@ -205,7 +204,6 @@ export type Database = {
           executionTime?: string | null
           extractedLinks?: Json | null
           id?: string
-          last_updated_by?: string | null
           lastUpdated: string
           lastVisited?: string | null
           metadata?: Json | null
@@ -214,7 +212,7 @@ export type Database = {
           skippedUrls?: Json | null
           totalUrls?: number | null
           url: string
-          user_id?: string | null
+          user_id: string
         }
         Update: {
           children?: Json | null
@@ -223,7 +221,6 @@ export type Database = {
           executionTime?: string | null
           extractedLinks?: Json | null
           id?: string
-          last_updated_by?: string | null
           lastUpdated?: string
           lastVisited?: string | null
           metadata?: Json | null
@@ -232,16 +229,9 @@ export type Database = {
           skippedUrls?: Json | null
           totalUrls?: number | null
           url?: string
-          user_id?: string | null
+          user_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "links_trees_last_updated_by_fkey"
-            columns: ["last_updated_by"]
-            isOneToOne: false
-            referencedRelation: "profile"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "links_trees_user_id_fkey"
             columns: ["user_id"]
@@ -608,11 +598,11 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "user_links_trees_url_fkey"
-            columns: ["url"]
+            foreignKeyName: "user_links_trees_url_user_id_fkey"
+            columns: ["url", "user_id"]
             isOneToOne: false
             referencedRelation: "links_trees"
-            referencedColumns: ["url"]
+            referencedColumns: ["url", "user_id"]
           },
           {
             foreignKeyName: "user_links_trees_user_id_fkey"
