@@ -1,7 +1,10 @@
 'use client';
 
 import { useArtifactContent } from '@/hooks/use-artifact-content';
-import { useBrowserSelectedNode } from '@/hooks/use-browser-sidebar';
+import {
+  useBrowserSelectedNode,
+  useBrowserView,
+} from '@/hooks/use-browser-sidebar';
 import { useLinksTrees } from '@/hooks/use-links-trees';
 import { useReadUrl } from '@/hooks/use-read-url';
 import { artifactDefinitions } from '@/types/artifact/type';
@@ -34,7 +37,6 @@ import {
   X,
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
-import { parseAsString, useQueryState } from 'nuqs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useArtifactVisibility } from '../artifact-state.context';
@@ -123,10 +125,7 @@ export function ArtifactBrowser({
   const { toggleVisibility } = useArtifactVisibility();
 
   // Use useQueryState to manage view in URL
-  const [urlView, setUrlView] = useQueryState(
-    'view',
-    parseAsString.withDefault('preview'),
-  );
+  const [urlView, setUrlView] = useBrowserView();
   // Use artifact.view when it's 'raw', otherwise use the URL state
   const view =
     artifact.view === 'raw'

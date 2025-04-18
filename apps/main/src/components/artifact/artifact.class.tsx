@@ -58,7 +58,15 @@ interface ArtifactContent<M = any> {
   setMetadata: Dispatch<SetStateAction<M>>;
   error?: string;
   setUrlView: (
-    value: string | ((old: string) => string | null) | null,
+    value:
+      | 'metadata'
+      | 'preview'
+      | 'markdown'
+      | 'raw'
+      | ((
+          old: 'metadata' | 'preview' | 'markdown' | 'raw',
+        ) => 'metadata' | 'preview' | 'markdown' | 'raw' | null)
+      | null,
     options?: Options,
   ) => Promise<URLSearchParams>;
 }
@@ -77,7 +85,15 @@ interface InitializeParameters<M = any> {
   readError?: Error;
   isLoading?: boolean;
   setUrlView: (
-    value: string | ((old: string) => string | null) | null,
+    value:
+      | 'metadata'
+      | 'preview'
+      | 'markdown'
+      | 'raw'
+      | ((
+          old: 'metadata' | 'preview' | 'markdown' | 'raw',
+        ) => 'metadata' | 'preview' | 'markdown' | 'raw' | null)
+      | null,
     options?: Options,
   ) => Promise<URLSearchParams>;
   setSelectedNode: (

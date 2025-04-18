@@ -29,21 +29,12 @@ export function useBrowserSelectedNode() {
 }
 
 // Custom parser for browser view state
-// This creates a cleaner URL representation:
-// - 'p' for preview
-// - 'm' for markdown
-// - 'd' for metadata (data)
-// - 'r' for raw
+// This ensures consistent view names and type safety
 export const parseAsBrowserView = createParser({
   parse(queryValue) {
-    // Map short codes to full view names
+    // Map to valid view names
     const viewMap: Record<string, 'preview' | 'markdown' | 'metadata' | 'raw'> =
       {
-        p: 'preview',
-        m: 'markdown',
-        d: 'metadata',
-        r: 'raw',
-        // Also support full names for backward compatibility
         preview: 'preview',
         markdown: 'markdown',
         metadata: 'metadata',
@@ -54,23 +45,15 @@ export const parseAsBrowserView = createParser({
     return viewMap[queryValue] || 'preview';
   },
   serialize(value) {
-    // Map full view names to short codes
-    const shortCodeMap: Record<string, string> = {
-      preview: 'p',
-      markdown: 'm',
-      metadata: 'd',
-      raw: 'r',
-    };
-
-    // Return the short code or 'p' as default
-    return shortCodeMap[value] || 'p';
+    // Just return the full name directly
+    return value;
   },
 });
 
 // Hook for browser view state
 export function useBrowserView() {
   return useQueryState(
-    'bv',
+    'view',
     parseAsBrowserView.withDefault('preview').withOptions({
       history: 'push',
     }),
