@@ -759,6 +759,7 @@ const Node = memo(function Node({
     [],
   );
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     // Run only when this node becomes selected
     if (node.isSelected) {

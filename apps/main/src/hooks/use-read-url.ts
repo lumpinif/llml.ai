@@ -160,7 +160,7 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
         }
       }
     },
-    [globalMutate, options],
+    [options],
   );
 
   return {
