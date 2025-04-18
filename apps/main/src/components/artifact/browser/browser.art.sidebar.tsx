@@ -761,8 +761,8 @@ const Node = memo(function Node({
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    // Run only when this node becomes selected
-    if (node.isSelected) {
+    // Run only when this node becomes selected AND matches the global selected node
+    if (node.isSelected && selectedNode === url) {
       setArtifact((currentArtifact) => ({
         ...currentArtifact,
         status: 'idle',
@@ -778,7 +778,7 @@ const Node = memo(function Node({
         isIframeAllowed: metadata?.isIframeAllowed || false,
       });
     }
-  }, [node.isSelected]);
+  }, [node.isSelected, selectedNode, url]);
 
   // Memoize the node click handler
   const handleNodeClick = useCallback(() => {
