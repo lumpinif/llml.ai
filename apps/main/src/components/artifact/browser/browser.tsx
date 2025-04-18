@@ -143,17 +143,6 @@ export function ArtifactBrowser({
     throw new Error('Artifact definition not found!');
   }
 
-  // TODO: FIX THE DOUBLE VIEW SOURCE PROBLEM
-  const setView = (newView: 'preview' | 'markdown' | 'metadata' | 'raw') => {
-    setBrowserView(newView);
-
-    // Always update artifact state
-    setArtifact((currentArtifact) => ({
-      ...currentArtifact,
-      view: newView,
-    }));
-  };
-
   useEffect(() => {
     if (artifactDefinition.initialize) {
       artifactDefinition.initialize({
@@ -288,7 +277,7 @@ export function ArtifactBrowser({
                     'text-muted-foreground',
                 )}
                 onClick={() => {
-                  setView('preview');
+                  setBrowserView('preview');
                   if (metadata?.toast) {
                     toast.warning(metadata.toast);
                   }
@@ -309,7 +298,7 @@ export function ArtifactBrowser({
                   'h-7 rounded-sm',
                   browserView === 'markdown' && 'bg-accent text-primary',
                 )}
-                onClick={() => setView('markdown')}
+                onClick={() => setBrowserView('markdown')}
                 disabled={isLoading || isValidating}
               >
                 <TableOfContents className="size-4" /> Markdown
@@ -340,7 +329,7 @@ export function ArtifactBrowser({
                   'h-7 rounded-sm',
                   browserView === 'raw' && 'bg-accent text-primary',
                 )}
-                onClick={() => setView('raw')}
+                onClick={() => setBrowserView('raw')}
                 disabled={isLoading || isValidating}
               >
                 <MessageSquareQuote className="size-4" /> Raw Response
