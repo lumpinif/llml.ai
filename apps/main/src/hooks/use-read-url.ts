@@ -18,7 +18,7 @@ import useSWR, { mutate as globalMutate } from 'swr';
  * @returns A URL string with query parameters
  */
 function constructReadUrl(options: ReadOptions): string {
-  const url = new URL('/api/read', window.location.origin);
+  const url = new URL('/api/llml/read', window.location.origin);
 
   // Add required url parameter
   url.searchParams.append('url', options.url);
