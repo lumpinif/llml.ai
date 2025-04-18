@@ -49,8 +49,5 @@ export const linksTreesFetcher = async (
   const data = await res.json();
   // Sort linksTrees by lastUpdated descending to keep consistent order
   const trees: LinksTreesDB[] = data.linksTrees || [];
-  return trees.sort(
-    (a, b) =>
-      new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime(),
-  );
+  return trees;
 };
