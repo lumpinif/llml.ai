@@ -5,6 +5,7 @@ import {
   useArtifactContent,
 } from '@/hooks/use-artifact-content';
 
+import { useBrowserView } from '@/hooks/use-browser-sidebar';
 import { useLinksTrees } from '@/hooks/use-links-trees';
 import { type ArtifactKind, artifactDefinitions } from '@/types/artifact/type';
 import { useChat } from '@ai-sdk/react';
@@ -62,6 +63,8 @@ export function DataStreamHandler({
     initialData: initialLinksTrees,
   });
 
+  const [view] = useBrowserView();
+
   const { isVisible, showArtifact } = useArtifactVisibility();
   const { artifact, setArtifact, setMetadata } = useArtifactContent();
   const lastProcessedIndex = useRef(-1);
@@ -98,6 +101,14 @@ export function DataStreamHandler({
             return {
               ...draftArtifact,
               contentId: delta.content as string,
+              status: 'streaming',
+            };
+
+          case 'url':
+            return {
+              ...draftArtifact,
+              targetUrl: delta.content as string,
+              view: view ?? 'preview',
               status: 'streaming',
             };
 
