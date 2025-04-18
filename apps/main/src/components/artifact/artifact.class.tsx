@@ -46,7 +46,7 @@ interface ArtifactContent<M = any> {
   cleanedHtml?: string | null;
   mode?: 'edit' | 'diff';
   isCurrentVersion?: boolean;
-  view?: 'preview' | 'markdown' | 'metadata' | 'raw';
+  browserView?: 'preview' | 'markdown' | 'metadata' | 'raw';
   currentVersionIndex?: number;
   status: 'streaming' | 'idle';
   // suggestions: Array<Suggestion>;
@@ -57,7 +57,7 @@ interface ArtifactContent<M = any> {
   metadata: M;
   setMetadata: Dispatch<SetStateAction<M>>;
   error?: string;
-  setUrlView: (
+  setBrowserView: (
     value:
       | 'metadata'
       | 'preview'
@@ -80,11 +80,11 @@ interface InitializeParameters<M = any> {
   rawHtml?: string | null;
   markdown?: string | null;
   cleanedHtml?: string | null;
-  view?: 'preview' | 'markdown' | 'metadata' | 'raw';
+  browserView?: 'preview' | 'markdown' | 'metadata' | 'raw';
   readResponse?: ReadResponse;
   readError?: Error;
   isLoading?: boolean;
-  setUrlView: (
+  setBrowserView: (
     value:
       | 'metadata'
       | 'preview'
@@ -117,6 +117,10 @@ type ArtifactConfig<T extends string, M = any, S = any> = {
     isVisible?: boolean;
     showArtifact?: () => void;
     updateSidebarWithLinksTree?: ({ linksTree }: { linksTree: S }) => void;
+    setSelectedNode?: (
+      value: string | ((old: string) => string | null) | null,
+      options?: Options,
+    ) => Promise<URLSearchParams>;
   }) => void;
 };
 
@@ -135,6 +139,10 @@ export class Artifact<T extends string, M = any, S = any> {
     isVisible?: boolean;
     showArtifact?: () => void;
     updateSidebarWithLinksTree?: ({ linksTree }: { linksTree: S }) => void;
+    setSelectedNode?: (
+      value: string | ((old: string) => string | null) | null,
+      options?: Options,
+    ) => Promise<URLSearchParams>;
   }) => void;
 
   constructor(config: ArtifactConfig<T, M, S>) {

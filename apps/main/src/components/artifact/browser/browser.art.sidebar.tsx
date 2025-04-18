@@ -731,7 +731,6 @@ const Node = memo(function Node({
   const {
     url,
     name,
-    // view,
     rootUrl,
     totalUrls,
     lastUpdated,

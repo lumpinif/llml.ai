@@ -35,17 +35,16 @@ export const browserArtifact = new Artifact<
     targetUrl,
     rawHtml,
     setArtifact,
-    view,
+    browserView,
     readResponse,
     readError,
     isLoading,
-    setUrlView,
+    setBrowserView,
     setSelectedNode,
   }) => {
     if (!targetUrl) {
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
-        view: undefined,
         status: 'idle',
       }));
 
@@ -62,11 +61,6 @@ export const browserArtifact = new Artifact<
           const startRequestTime = performance.now();
 
           setSelectedNode(targetUrl);
-
-          setArtifact((draftArtifact) => ({
-            ...draftArtifact,
-            view: view && view !== 'raw' ? view : fileUrl ? 'raw' : 'preview',
-          }));
 
           if (isLoading) {
             setArtifact((draftArtifact) => ({
@@ -91,7 +85,7 @@ export const browserArtifact = new Artifact<
           ) {
             const error = `Failed to fetch: ${targetUrl}`;
 
-            setUrlView('preview');
+            setBrowserView('preview');
 
             setArtifact((draftArtifact) => ({
               ...draftArtifact,
@@ -100,7 +94,6 @@ export const browserArtifact = new Artifact<
               cleanedHtml: undefined,
               markdown: undefined,
               rawHtml: undefined,
-              view: 'preview',
             }));
 
             setSelectedNode(null);
@@ -129,7 +122,7 @@ export const browserArtifact = new Artifact<
 
             const useReaderMarkdown = true;
 
-            if (view === 'markdown' && readResponse?.cleanedHtml) {
+            if (browserView === 'markdown' && readResponse?.cleanedHtml) {
               const markdownServiceStart = performance.now();
 
               if (readResponse?.markdown && useReaderMarkdown) {
@@ -144,14 +137,13 @@ export const browserArtifact = new Artifact<
                 performance.now() - markdownServiceStart;
             }
 
-            if (view === 'markdown' && !markdown) {
-              setUrlView('preview');
+            if (browserView === 'markdown' && !markdown) {
+              setBrowserView('preview');
 
               setArtifact((draftArtifact) => ({
                 ...draftArtifact,
                 rawHtml: undefined,
                 markdown: undefined,
-                view: 'preview',
                 error: `${targetUrl} does not have markdown`,
                 status: 'idle',
               }));
@@ -162,15 +154,16 @@ export const browserArtifact = new Artifact<
               }));
             }
 
-            setUrlView(view && view !== 'raw' ? view : 'preview');
+            setBrowserView(
+              browserView && browserView !== 'raw' ? browserView : 'preview',
+            );
 
             setArtifact((draftArtifact) => ({
               ...draftArtifact,
               title: readResponse.title,
               description: readResponse.description,
-              view: view && view !== 'raw' ? view : 'preview',
               cleanedHtml: readResponse?.cleanedHtml,
-              markdown: view === 'markdown' ? markdown : undefined,
+              markdown: browserView === 'markdown' ? markdown : undefined,
               rawHtml: readResponse?.rawHtml,
               error: undefined,
             }));
@@ -186,11 +179,10 @@ export const browserArtifact = new Artifact<
             }));
 
             if (fileUrl) {
-              setUrlView('raw');
+              setBrowserView('raw');
 
               setArtifact((draftArtifact) => ({
                 ...draftArtifact,
-                view: 'raw',
                 markdown: undefined,
                 cleanedHtml: undefined,
                 rawHtml: rawHtml || readResponse?.rawHtml,
@@ -240,7 +232,6 @@ export const browserArtifact = new Artifact<
         markdown: undefined,
         rawHtml: undefined,
         cleanedHtml: undefined,
-        view: undefined,
         status: 'idle',
         error: error instanceof Error ? error.message : String(error),
       }));
@@ -253,6 +244,7 @@ export const browserArtifact = new Artifact<
     showArtifact,
     updateSidebarWithLinksTree,
     setMetadata,
+    setSelectedNode,
   }) => {
     if (streamPart.type === 'browser-delta') {
       const isStreaming = streamPart.content === 'streaming';
@@ -270,6 +262,11 @@ export const browserArtifact = new Artifact<
     // update browser sidebar
     if (streamPart.type === 'browser-sidebar') {
       const targetUrl = streamPart.url;
+
+      if (setSelectedNode) {
+        setSelectedNode(targetUrl);
+      }
+
       const newLinksTrees = streamPart.links_trees;
       const children = newLinksTrees.children as unknown as LinksTree[];
 
@@ -284,7 +281,6 @@ export const browserArtifact = new Artifact<
           status: 'idle',
           targetUrl,
           error: undefined,
-          view: isIframeAllowed ? 'preview' : 'markdown',
         }));
 
         setMetadata((draftMetadata) => ({
@@ -303,7 +299,7 @@ export const browserArtifact = new Artifact<
     }
   },
   content: ({
-    view,
+    browserView,
     status,
     rawHtml,
     metadata,
@@ -311,7 +307,7 @@ export const browserArtifact = new Artifact<
     targetUrl,
     cleanedHtml,
     error,
-    setUrlView,
+    setBrowserView,
   }) => {
     if (status === 'streaming') {
       return (
@@ -328,7 +324,7 @@ export const browserArtifact = new Artifact<
       );
     }
 
-    if (error && view === 'preview') {
+    if (error && browserView === 'preview') {
       return (
         <div className="flex size-full flex-col items-center justify-center gap-y-8 p-4">
           <div className="flex flex-col items-center gap-2">
@@ -360,7 +356,7 @@ export const browserArtifact = new Artifact<
                 'flex items-center gap-2',
                 buttonVariants({ variant: 'link' }),
               )}
-              onClick={() => setUrlView('markdown')}
+              onClick={() => setBrowserView('markdown')}
             >
               <TableOfContents className="size-4" />
               Check Markdown
@@ -377,7 +373,7 @@ export const browserArtifact = new Artifact<
 
     return (
       <div className="relative size-full overflow-y-auto">
-        {view === 'preview' &&
+        {browserView === 'preview' &&
           targetUrl &&
           (isIframeAllowed ? (
             <iframe
@@ -399,7 +395,7 @@ export const browserArtifact = new Artifact<
             </div>
           ))}
 
-        {view === 'markdown' && markdown && (
+        {browserView === 'markdown' && markdown && (
           <div className="relative flex flex-col items-center justify-center px-4 py-20">
             <Markdown className="dark:prose-invert prose relative min-w-0 max-w-5xl whitespace-normal break-words bg-transparent p-0 text-foreground">
               {markdown}
@@ -420,7 +416,7 @@ export const browserArtifact = new Artifact<
           </pre>
         )} */}
 
-        {view === 'raw' && rawHtml && (
+        {browserView === 'raw' && rawHtml && (
           <div className="mx-auto flex max-w-5xl items-center justify-center whitespace-normal px-4 py-10">
             <pre className="text-pretty">{rawHtml}</pre>
           </div>

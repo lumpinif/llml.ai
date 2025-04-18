@@ -22,7 +22,6 @@ export interface UIArtifact {
   content?: string | null | JSONValue;
   markdown?: string | null;
   cleanedHtml?: string | null;
-  view?: 'preview' | 'markdown' | 'metadata' | 'raw';
   isIframeAllowed?: boolean;
   error?: string;
 }

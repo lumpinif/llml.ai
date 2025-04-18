@@ -197,7 +197,6 @@ export type Database = {
           totalUrls: number | null
           url: string
           user_id: string | null
-          view: Database["public"]["Enums"]["links_trees_view"]
         }
         Insert: {
           children?: Json | null
@@ -216,7 +215,6 @@ export type Database = {
           totalUrls?: number | null
           url: string
           user_id?: string | null
-          view?: Database["public"]["Enums"]["links_trees_view"]
         }
         Update: {
           children?: Json | null
@@ -235,7 +233,6 @@ export type Database = {
           totalUrls?: number | null
           url?: string
           user_id?: string | null
-          view?: Database["public"]["Enums"]["links_trees_view"]
         }
         Relationships: [
           {

@@ -71,7 +71,6 @@ export const browserContentHandler = createContentHandler<'browser'>({
 
       const linksTreeForDB = prepareLinksTreeForDB({
         tree: linksTree,
-        view: 'preview',
         user_id: user_id,
       });
 

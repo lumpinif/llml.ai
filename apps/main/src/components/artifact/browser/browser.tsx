@@ -125,12 +125,7 @@ export function ArtifactBrowser({
   const { toggleVisibility } = useArtifactVisibility();
 
   // Use useQueryState to manage view in URL
-  const [urlView, setUrlView] = useBrowserView();
-  // Use artifact.view when it's 'raw', otherwise use the URL state
-  const view =
-    artifact.view === 'raw'
-      ? 'raw'
-      : (urlView as 'preview' | 'markdown' | 'metadata' | 'raw');
+  const [browserView, setBrowserView] = useBrowserView();
 
   const [selectedNode, setSelectedNode] = useBrowserSelectedNode();
 
@@ -150,7 +145,7 @@ export function ArtifactBrowser({
 
   // TODO: FIX THE DOUBLE VIEW SOURCE PROBLEM
   const setView = (newView: 'preview' | 'markdown' | 'metadata' | 'raw') => {
-    setUrlView(newView);
+    setBrowserView(newView);
 
     // Always update artifact state
     setArtifact((currentArtifact) => ({
@@ -167,11 +162,11 @@ export function ArtifactBrowser({
         cleanedHtml: artifact.cleanedHtml,
         setMetadata,
         setArtifact,
-        view,
+        browserView: browserView,
         readResponse,
         readError,
         isLoading,
-        setUrlView,
+        setBrowserView,
         setSelectedNode,
       });
     }
@@ -182,11 +177,11 @@ export function ArtifactBrowser({
     artifact.contentId,
     artifactDefinition,
     artifact.cleanedHtml,
-    view,
+    browserView,
     readResponse,
     readError,
     isLoading,
-    setUrlView,
+    setBrowserView,
     setSelectedNode,
   ]);
 
@@ -288,7 +283,7 @@ export function ArtifactBrowser({
                 variant="ghost"
                 className={cn(
                   'h-7 rounded-sm',
-                  view === 'preview' && 'bg-accent text-primary',
+                  browserView === 'preview' && 'bg-accent text-primary',
                   (!metadata?.isIframeAllowed || metadata?.toast) &&
                     'text-muted-foreground',
                 )}
@@ -312,7 +307,7 @@ export function ArtifactBrowser({
                 variant="ghost"
                 className={cn(
                   'h-7 rounded-sm',
-                  view === 'markdown' && 'bg-accent text-primary',
+                  browserView === 'markdown' && 'bg-accent text-primary',
                 )}
                 onClick={() => setView('markdown')}
                 disabled={isLoading || isValidating}
@@ -343,7 +338,7 @@ export function ArtifactBrowser({
                 variant="ghost"
                 className={cn(
                   'h-7 rounded-sm',
-                  view === 'raw' && 'bg-accent text-primary',
+                  browserView === 'raw' && 'bg-accent text-primary',
                 )}
                 onClick={() => setView('raw')}
                 disabled={isLoading || isValidating}
@@ -518,7 +513,7 @@ export function ArtifactBrowser({
               withCheck
               className="!text-primary h-8 shrink-0 rounded-full border transition-all duration-200 ease-out hover:shadow-sm dark:border-[1.5px] dark:shadow-none dark:hover:text-primary"
               text={(() => {
-                switch (artifact.view) {
+                switch (browserView) {
                   case 'preview':
                     return artifact.targetUrl || '';
                   case 'markdown':
@@ -532,7 +527,7 @@ export function ArtifactBrowser({
                 }
               })()}
               buttonText={(() => {
-                switch (artifact.view) {
+                switch (browserView) {
                   case 'preview':
                     return 'Copy Url';
                   case 'markdown':
@@ -576,8 +571,9 @@ export function ArtifactBrowser({
               targetUrl={address}
               metadata={metadata}
               setMetadata={setMetadata}
-              setUrlView={setUrlView}
+              setBrowserView={setBrowserView}
               markdown={artifact.markdown}
+              browserView={browserView}
               {...artifact}
             />
           )}

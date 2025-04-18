@@ -1,6 +1,5 @@
 import { generateUUID } from '@/lib/ai/id-generator';
-import type { UIArtifact } from '@/types/artifact/type';
-import { isFileUrl, normalizeUrl } from '@/utils/urls/url-utils';
+import { normalizeUrl } from '@/utils/urls/url-utils';
 import type {
   ExtractedLinks,
   LinksPostSuccessResponse,
@@ -69,21 +68,11 @@ export function extractNodeName(url: string, isRoot = false): string {
   }
 }
 
-/**
- * Extended LinksTreeAPI type that includes the view property
- * This provides better type safety when adding the view property to the tree
- */
-interface LinksTreeWithView extends LinksTreeAPI {
-  view: 'preview' | 'markdown' | 'metadata' | 'raw';
-}
-
 export function prepareLinksTreeForDB({
   tree,
-  view = 'preview',
   user_id,
 }: {
   tree: LinksPostSuccessResponse['tree'];
-  view: UIArtifact['view'];
   user_id: User['id'];
 }): LinksTreesDBInsert | undefined {
   if (!tree) return undefined;
@@ -100,17 +89,15 @@ export function prepareLinksTreeForDB({
     let childrenJson: Json = null;
     if (children && children.length > 0) {
       // Process all children recursively
-      const processChildren = (nodes: LinksTreeAPI[]): LinksTreeWithView[] => {
-        return nodes.map((child): LinksTreeWithView => {
+      const processChildren = (nodes: LinksTreeAPI[]): LinksTreeAPI[] => {
+        return nodes.map((child): LinksTreeAPI => {
           // Process this child's children recursively if they exist
           const childChildren = child.children
             ? processChildren(child.children)
             : undefined;
 
-          // Return the child with view property and processed children
           return {
             ...child,
-            view: isFileUrl(child.url) ? 'raw' : view,
             children: childChildren,
           };
         });
@@ -132,8 +119,6 @@ export function prepareLinksTreeForDB({
       // Required properties
       url: node.url,
       user_id,
-      // Determine view based on URL type
-      view: isFileUrl(node.url) ? 'raw' : view,
       // Optional properties with null fallbacks
       name: node.name ?? extractNodeName(node.url, true),
       lastUpdated: node.lastUpdated ?? new Date().toISOString(),
