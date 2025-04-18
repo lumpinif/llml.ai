@@ -46,6 +46,7 @@ import {
 } from '@llml/ui/components/ui/alert-dialog';
 import { Badge } from '@llml/ui/components/ui/badge';
 import { Input } from '@llml/ui/components/ui/input';
+import { Skeleton } from '@llml/ui/components/ui/skeleton';
 import {
   Tooltip,
   TooltipContent,
@@ -723,7 +724,7 @@ const Node = memo(function Node({
   currentChatId?: string;
 }) {
   const [selectedNode] = useBrowserSelectedNode();
-  const { setArtifact, setMetadata } = useArtifactContent();
+  const { artifact, setArtifact, setMetadata } = useArtifactContent();
   // Add state to track if the row is being hovered
   const [isHovered, setIsHovered] = useState(false);
 
@@ -847,8 +848,9 @@ const Node = memo(function Node({
     return cn(
       'flex w-full items-center justify-between overflow-hidden',
       node.state.isLeaf && 'ml-5',
+      artifact.status !== 'idle' && selectedNode === url && 'animate-pulse',
     );
-  }, [node.state.isLeaf]);
+  }, [node.state.isLeaf, artifact.status, selectedNode, url]);
 
   const nameClassName = useMemo(() => {
     return cn('text-nowrap', metadata && 'text-green-500');
