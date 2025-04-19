@@ -30,6 +30,7 @@ import {
   useBrowserSearch,
   useBrowserSelectedNode,
 } from '@/hooks/use-browser-sidebar';
+import { useBrowserTree } from '@/hooks/use-browser-tree';
 import { useLinksTrees } from '@/hooks/use-links-trees';
 import type { PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
@@ -174,6 +175,9 @@ export function BrowserSidebar({
     initialData: filteredInitialLinksTrees,
   });
 
+  // Get tree methods from the context
+  const { expandAll, collapseAll, selectNode } = useBrowserTree();
+
   // Effect to check if any nodes are open and update the expand state accordingly
   useEffect(() => {
     if (!treeRef.current) return;
@@ -208,34 +212,24 @@ export function BrowserSidebar({
     setInitialOpenNodes(newOpenState);
   }, [setInitialOpenNodes]);
 
-  // Toggle all nodes open or closed
+  // Toggle all nodes open or closed using context API
   const toggleAllNodes = useCallback(() => {
-    if (!treeRef.current) return;
-
     if (treeExpandState === 'expanded') {
-      // Update state first for immediate UI response
       setTreeExpandState('collapsed');
-      // Update initialOpenState for next render
       setInitialOpenNodes(null);
-      // Then close all nodes
-      treeRef.current.closeAll();
+      collapseAll();
     } else {
-      // Update state first for immediate UI response
       setTreeExpandState('expanded');
-
-      // Create an initialOpenState with all non-leaf nodes set to open
-      const newOpenState: Record<string, boolean> = {};
-      for (const node of treeRef.current.visibleNodes) {
-        if (!node.isLeaf) {
-          newOpenState[node.id] = true;
-        }
-      }
-      setInitialOpenNodes(newOpenState);
-
-      // Then open all nodes
-      treeRef.current.openAll();
+      expandAll();
     }
-  }, [treeExpandState, setInitialOpenNodes]);
+  }, [treeExpandState, setInitialOpenNodes, collapseAll, expandAll]);
+
+  // Sync selection using context API
+  useEffect(() => {
+    if (selectedNode) {
+      selectNode(selectedNode);
+    }
+  }, [selectedNode, selectNode]);
 
   return (
     <ArtifactsSidebar {...props}>
@@ -331,7 +325,10 @@ export function BrowserSidebar({
                   searchTerm={nodeSearch}
                   selection={selectedNode}
                   initialOpenState={initialOpenNodes}
-                  onActivate={(node) => setSelectedNode(node.data?.url || '')}
+                  onActivate={(node) => {
+                    node.openParents();
+                    setSelectedNode(node.data?.url || '');
+                  }}
                   onClick={() => setSearchState({ isOpen: false })}
                   onToggle={handleNodeToggle}
                   user_id={user_id || ''}
@@ -649,6 +646,16 @@ const MemoizedTree = memo(
     },
     ref,
   ) {
+    const { setTreeApi } = useBrowserTree();
+
+    // Set the tree API reference when the ref changes
+    useEffect(() => {
+      if (ref && typeof ref !== 'function') {
+        // Use non-null assertion to handle the TypeScript error
+        setTreeApi(ref.current || undefined);
+      }
+    }, [ref, setTreeApi]);
+
     const NodeRenderer = useCallback(
       (nodeProps: NodeRendererProps<LinksTreesDB>) => (
         <Node {...nodeProps} user_id={user_id} currentChatId={currentChatId} />
@@ -726,6 +733,7 @@ const Node = memo(function Node({
   const { artifact, setArtifact, setMetadata } = useArtifactContent();
   // Add state to track if the row is being hovered
   const [isHovered, setIsHovered] = useState(false);
+  const { hasSelectedDescendant } = useBrowserTree();
 
   // Extract node data properties to avoid deep object access in render
   const {
@@ -737,7 +745,6 @@ const Node = memo(function Node({
     lastVisited,
     executionTime,
     metadata: metadataJson,
-    // created_at,
     skippedUrls,
     extractedLinks,
   } = node.data;
@@ -805,7 +812,6 @@ const Node = memo(function Node({
     metadata,
     name,
     url,
-    // view,
     extractedLinks,
     skippedUrls,
   ]);
@@ -852,8 +858,21 @@ const Node = memo(function Node({
   }, [node.state.isLeaf, artifact.status, selectedNode, url]);
 
   const nameClassName = useMemo(() => {
-    return cn('text-nowrap', metadata && 'text-green-500');
-  }, [metadata]);
+    return cn(
+      'text-nowrap',
+      node.isOpen && 'text-primary',
+      node.state.isSelected && '!text-green-500',
+      hasSelectedDescendant(url) && '!text-green-500',
+      lastVisited && 'text-primary',
+    );
+  }, [
+    selectedNode,
+    url,
+    lastVisited,
+    node.isOpen,
+    node.state.isSelected,
+    hasSelectedDescendant,
+  ]);
 
   // Memoize the action buttons container class name
   const actionButtonsClassName = useMemo(() => {

@@ -48,7 +48,6 @@ export const browserArtifact = new Artifact<
         status: 'idle',
       }));
 
-      setSelectedNode(null);
       return;
     }
 

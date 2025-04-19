@@ -11,6 +11,7 @@ import {
   COOKIE_EXPIRY_HOURS,
 } from '@/config/constans';
 import { DEMOCHATHISTORY } from '@/config/initial-chat-history';
+import { BrowserTreeProvider } from '@/hooks/use-browser-tree';
 import {
   getAuthOptInCardState,
   getCallToUpdateCardState,
@@ -119,42 +120,44 @@ export async function Providers({ children }: ProviderProps) {
               callToUpdateCardState={callToUpdateCardState}
               expiryHours={COOKIE_EXPIRY_HOURS}
             >
-              <PreferencesDialogProvider
-                userProfileWithActiveSub={userProfileWithActiveSub}
-              >
-                <ArtifactStatesProvider
-                  defaultVisible={defaultVisible}
-                  defaultWidth={artifactsWidth}
+              <BrowserTreeProvider>
+                <PreferencesDialogProvider
+                  userProfileWithActiveSub={userProfileWithActiveSub}
                 >
-                  <ArtifactsSidebarProvider
-                    defaultOpen={defaultArtifactsSidebarOpen}
-                    defaultWidth={artifactsSidebarWidth}
+                  <ArtifactStatesProvider
+                    defaultVisible={defaultVisible}
+                    defaultWidth={artifactsWidth}
                   >
-                    <AppSidebar
-                      initialChatHistory={userChatHistory}
-                      userProfileWithActiveSub={userProfileWithActiveSub}
-                    />
-                    <SidebarInset className="!overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
-                      <LayoutHeader />
-                      {children}
-                    </SidebarInset>
-                    <Artifact>
-                      <ArtifactBrowser
-                        chatIdUrlMap={chatIdUrlsMap}
-                        user_id={userProfileWithActiveSub?.id}
-                        initialUserLinksTrees={initialUserLinksTrees}
-                      >
-                        <BrowserSidebar
+                    <ArtifactsSidebarProvider
+                      defaultOpen={defaultArtifactsSidebarOpen}
+                      defaultWidth={artifactsSidebarWidth}
+                    >
+                      <AppSidebar
+                        initialChatHistory={userChatHistory}
+                        userProfileWithActiveSub={userProfileWithActiveSub}
+                      />
+                      <SidebarInset className="!overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
+                        <LayoutHeader />
+                        {children}
+                      </SidebarInset>
+                      <Artifact>
+                        <ArtifactBrowser
                           chatIdUrlMap={chatIdUrlsMap}
-                          defaultWidth={artifactsWidth}
                           user_id={userProfileWithActiveSub?.id}
                           initialUserLinksTrees={initialUserLinksTrees}
-                        />
-                      </ArtifactBrowser>
-                    </Artifact>
-                  </ArtifactsSidebarProvider>
-                </ArtifactStatesProvider>
-              </PreferencesDialogProvider>
+                        >
+                          <BrowserSidebar
+                            chatIdUrlMap={chatIdUrlsMap}
+                            defaultWidth={artifactsWidth}
+                            user_id={userProfileWithActiveSub?.id}
+                            initialUserLinksTrees={initialUserLinksTrees}
+                          />
+                        </ArtifactBrowser>
+                      </Artifact>
+                    </ArtifactsSidebarProvider>
+                  </ArtifactStatesProvider>
+                </PreferencesDialogProvider>
+              </BrowserTreeProvider>
             </OptInCardsProvider>
           </SidebarProvider>
         </ThemeProvider>
