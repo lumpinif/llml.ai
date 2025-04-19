@@ -703,7 +703,7 @@ const MemoizedTree = memo(
         renderCursor={Cursor}
         childrenAccessor={'children'}
         renderDragPreview={() => null}
-        rowClassName="rounded-md group/row"
+        rowClassName="rounded-md group/row !ring-0 focus:outline-none focus:outline-0 focus:bg-muted focus:dark:bg-muted/50"
         searchTerm={searchTerm}
         initialOpenState={initialOpenState}
         openByDefault={false}
