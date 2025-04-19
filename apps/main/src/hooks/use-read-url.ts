@@ -9,6 +9,7 @@ import { withTimeout } from '@/utils/with-timeout';
 import type { ReadOptions, ReadResponse } from '@llml-browser/types';
 import { saveLinksTree } from '@llml/supabase/mutations';
 import type { LinksTreesDB } from '@llml/supabase/types';
+import { mergeLinksTreeForDB } from '@llml/supabase/utils/linksTrees.helpers';
 import { useCallback, useMemo } from 'react';
 import useSWR, { mutate as globalMutate } from 'swr';
 
@@ -145,16 +146,72 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
           }) as LinksTreesDB;
 
           if (linksTreeForDB) {
-            // save the new tree to the database if not already existing
-            await saveLinksTree({
-              user_id,
-              chat_id,
-              linksTreeForDB,
-              rootUrl: linksTreeForDB.url,
-              overwritingExistingTree: false,
-            });
+            const existingTree = currentLinksTrees.find(
+              (tree) => tree.rootUrl === linksTreeForDB.rootUrl,
+            );
 
-            updateSidebarWithLinksTree({ linksTree: linksTreeForDB });
+            if (existingTree) {
+              const mergedTree = mergeLinksTreeForDB({
+                newTree: linksTreeForDB,
+                existingTree: existingTree,
+                options: {
+                  targetUrl: newUrl,
+                  folderFirst: true,
+                  linksOrder: 'page',
+                },
+              });
+
+              if (mergedTree) {
+                // First update the UI optimistically
+                updateSidebarWithLinksTree({
+                  linksTree: mergedTree as LinksTreesDB,
+                });
+
+                try {
+                  await saveLinksTree({
+                    user_id,
+                    chat_id,
+                    linksTreeForDB: mergedTree,
+                    rootUrl: linksTreeForDB.url,
+                    mergingWithExistingTree: false,
+                  });
+
+                  // After successful save, trigger a revalidation to get the latest data
+                  // This ensures we have the server's version and prevents flickering
+                  await globalMutate([
+                    'api/llml/links/history',
+                    user_id,
+                    chat_id,
+                  ]);
+                } catch (error) {
+                  console.error('Error saving merged links tree:', error);
+                }
+              }
+            } else {
+              try {
+                const { data, error } = await saveLinksTree({
+                  user_id,
+                  chat_id,
+                  linksTreeForDB,
+                  rootUrl: linksTreeForDB.url,
+                  mergingWithExistingTree: true,
+                  targetUrl: newUrl,
+                });
+
+                if (data && !error) {
+                  updateSidebarWithLinksTree({ linksTree: data });
+                }
+
+                // After successful save, trigger a revalidation to get the latest data
+                await globalMutate([
+                  'api/llml/links/history',
+                  user_id,
+                  chat_id,
+                ]);
+              } catch (error) {
+                console.error('Error saving new links tree:', error);
+              }
+            }
           }
         }
       }

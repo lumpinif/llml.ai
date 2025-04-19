@@ -57,9 +57,17 @@ export async function getUserLinksTrees({
       );
     }
 
-    user_all_links_trees_query = user_all_links_trees_query
-      .in('url', allUserLinksTreesUrls)
-      .order('lastUpdated', { ascending: false });
+    if (chat_id) {
+      user_all_links_trees_query = user_all_links_trees_query.in(
+        'url',
+        allUserLinksTreesUrls,
+      );
+    }
+
+    user_all_links_trees_query = user_all_links_trees_query.order(
+      'lastUpdated',
+      { ascending: false },
+    );
 
     const { data: userLinksTrees, error: userLinksTreesError } =
       await user_all_links_trees_query;

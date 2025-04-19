@@ -4,6 +4,7 @@ import { supabaseServerClient } from '@llml/supabase/server';
 import type { DataStreamWriter } from 'ai';
 import { getUserCached } from '../queries';
 import type { LinksTreesDBInsert, Profile } from '../types';
+import { mergeLinksTreeForDB } from '../utils/linksTrees.helpers';
 
 /**
  * Delete a user links tree record from the database
@@ -84,37 +85,54 @@ export async function insertNewLinksTree({
     const supabase = await supabaseServerClient();
 
     // Insert new tree - set both user_id  to current user
-    const { data, error } = await supabase
+    const { data: new_links_tree, error } = await supabase
       .from('links_trees')
       .insert({
         ...linksTreeForDB,
         user_id: user_id, // Set creator
       })
-      .select('url')
+      .select('*')
       .single();
 
-    return { data, error };
+    return { data: new_links_tree, error };
   } catch (error) {
     console.error('Error inserting new links tree:', error);
     throw error;
   }
 }
 
-export async function saveLinksTree({
-  linksTreeForDB,
-  user_id,
-  rootUrl,
-  chat_id,
-  dataStream,
-  overwritingExistingTree = true,
-}: {
+interface BaseSaveLinksTreeParams {
   linksTreeForDB: LinksTreesDBInsert;
   user_id: Profile['id'];
   rootUrl: string;
   chat_id?: string;
   dataStream?: DataStreamWriter;
-  overwritingExistingTree?: boolean;
-}) {
+}
+
+// When merging is false, targetUrl is optional
+interface NonMergingParams extends BaseSaveLinksTreeParams {
+  mergingWithExistingTree?: false;
+  targetUrl?: string;
+}
+
+// When merging is true, targetUrl is required
+interface MergingParams extends BaseSaveLinksTreeParams {
+  mergingWithExistingTree: true;
+  targetUrl: string; // Required when merging
+}
+
+// Union type for all possible parameter combinations
+type SaveLinksTreeParams = NonMergingParams | MergingParams;
+
+export async function saveLinksTree({
+  linksTreeForDB: newLinksTreeForDB,
+  user_id,
+  rootUrl,
+  chat_id,
+  dataStream,
+  targetUrl,
+  mergingWithExistingTree = false,
+}: SaveLinksTreeParams) {
   try {
     const supabase = await supabaseServerClient();
 
@@ -137,22 +155,50 @@ export async function saveLinksTree({
     // First check if this tree already exists for the rootUrl
     const { data: existingTree } = await supabase
       .from('links_trees')
-      .select('id, user_id')
+      .select('*')
       .eq('url', rootUrl)
       .eq('user_id', user_id)
       .maybeSingle();
 
     if (existingTree) {
-      if (!overwritingExistingTree) {
+      if (mergingWithExistingTree) {
         //*-- important to know: make sure the url is not already existed for current chat_id, otherwise this will override the existing record --
 
-        // TODO: IF links tree already existed in the db we should merge the tree if not overwritingExistingTree, migrate the merge function from backend or update create new links tree with flag to control merge or create a new tree
+        // if it is not overwriting existing tree we are merging the new tree into the existing tree
+
+        const mergedTree = mergeLinksTreeForDB({
+          existingTree,
+          newTree: newLinksTreeForDB,
+          options: {
+            targetUrl: targetUrl,
+            folderFirst: true,
+            linksOrder: 'page',
+          },
+        });
+
+        const { data: merged_links_tree, error } = await supabase
+          .from('links_trees')
+          .update({
+            ...mergedTree,
+          })
+          .eq('id', existingTree.id)
+          .eq('user_id', user_id)
+          .select('*')
+          .single();
+
+        if (error) {
+          console.error('Error merging links tree in database:', error);
+          dataStream?.writeData({
+            type: 'error',
+            content: `Error merging links tree in database.`,
+          });
+        }
 
         // save the record into user_links_trees only for browser sidebar
-        if (chat_id) {
+        if (merged_links_tree?.url && chat_id) {
           const { error } = await supabase.from('user_links_trees').upsert({
             user_id: user_id,
-            url: rootUrl,
+            url: merged_links_tree.url,
             chat_id: chat_id,
           });
 
@@ -165,17 +211,18 @@ export async function saveLinksTree({
           }
         }
 
-        return;
+        return { data: merged_links_tree, error };
       }
 
-      // Update existing tree - keep original user_id
-      const { data, error } = await supabase
+      // if not merging existing tree, override existing tree - keep original user_id
+      const { data: updated_links_tree, error } = await supabase
         .from('links_trees')
         .update({
-          ...linksTreeForDB,
+          ...newLinksTreeForDB,
         })
         .eq('id', existingTree.id)
-        .select('url')
+        .eq('user_id', user_id)
+        .select('*')
         .single();
 
       if (error) {
@@ -187,10 +234,10 @@ export async function saveLinksTree({
       }
 
       // save user links tree to user_links_trees table with chat_id
-      if (data?.url && chat_id) {
+      if (updated_links_tree?.url && chat_id) {
         const { error } = await supabase.from('user_links_trees').upsert({
           user_id: user_id,
-          url: data.url,
+          url: updated_links_tree.url,
           chat_id: chat_id,
         });
 
@@ -202,10 +249,12 @@ export async function saveLinksTree({
           });
         }
       }
+
+      return { data: updated_links_tree, error };
     } else {
       // Insert new tree - set both user_id to current user
-      const { data, error } = await insertNewLinksTree({
-        linksTreeForDB,
+      const { data: new_links_tree, error } = await insertNewLinksTree({
+        linksTreeForDB: newLinksTreeForDB,
         user_id,
       });
 
@@ -218,10 +267,10 @@ export async function saveLinksTree({
       }
 
       // save user links tree to user_links_trees table with chat_id
-      if (data?.url && chat_id) {
+      if (new_links_tree?.url && chat_id) {
         const { error } = await supabase.from('user_links_trees').upsert({
           user_id: user_id,
-          url: data.url,
+          url: new_links_tree.url,
           chat_id: chat_id,
         });
 
@@ -233,6 +282,8 @@ export async function saveLinksTree({
           });
         }
       }
+
+      return { data: new_links_tree, error };
     }
   } catch (error) {
     console.error('Error saving links tree to database:', error);
@@ -240,5 +291,7 @@ export async function saveLinksTree({
       type: 'error',
       content: `Error saving links tree to database.`,
     });
+
+    return { data: null, error: error as Error };
   }
 }
