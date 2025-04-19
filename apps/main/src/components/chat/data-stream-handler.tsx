@@ -152,6 +152,7 @@ export function DataStreamHandler({
     showArtifact,
     artifact.kind,
     updateSidebarWithLinksTree,
+    setSelectedNode,
   ]);
 
   return null;

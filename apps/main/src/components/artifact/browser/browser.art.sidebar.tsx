@@ -46,7 +46,6 @@ import {
 } from '@llml/ui/components/ui/alert-dialog';
 import { Badge } from '@llml/ui/components/ui/badge';
 import { Input } from '@llml/ui/components/ui/input';
-import { Skeleton } from '@llml/ui/components/ui/skeleton';
 import {
   Tooltip,
   TooltipContent,
@@ -759,7 +758,6 @@ const Node = memo(function Node({
     [],
   );
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     // Run only when this node becomes selected AND matches the global selected node
     if (node.isSelected && selectedNode === url) {
@@ -778,6 +776,7 @@ const Node = memo(function Node({
         isIframeAllowed: metadata?.isIframeAllowed || false,
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [node.isSelected, selectedNode, url]);
 
   // Memoize the node click handler
