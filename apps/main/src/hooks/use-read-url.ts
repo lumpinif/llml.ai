@@ -151,7 +151,7 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
               chat_id,
               linksTreeForDB,
               rootUrl: linksTreeForDB.url,
-              updateExistingTree: false,
+              overwritingExistingTree: false,
             });
 
             updateSidebarWithLinksTree({ linksTree: linksTreeForDB });

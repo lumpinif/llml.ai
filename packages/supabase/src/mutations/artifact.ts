@@ -106,14 +106,14 @@ export async function saveLinksTree({
   rootUrl,
   chat_id,
   dataStream,
-  updateExistingTree = true,
+  overwritingExistingTree = true,
 }: {
   linksTreeForDB: LinksTreesDBInsert;
   user_id: Profile['id'];
   rootUrl: string;
   chat_id?: string;
   dataStream?: DataStreamWriter;
-  updateExistingTree?: boolean;
+  overwritingExistingTree?: boolean;
 }) {
   try {
     const supabase = await supabaseServerClient();
@@ -143,8 +143,10 @@ export async function saveLinksTree({
       .maybeSingle();
 
     if (existingTree) {
-      if (!updateExistingTree) {
+      if (!overwritingExistingTree) {
         //*-- important to know: make sure the url is not already existed for current chat_id, otherwise this will override the existing record --
+
+        // TODO: IF links tree already existed in the db we should merge the tree if not overwritingExistingTree, migrate the merge function from backend or update create new links tree with flag to control merge or create a new tree
 
         // save the record into user_links_trees only for browser sidebar
         if (chat_id) {
