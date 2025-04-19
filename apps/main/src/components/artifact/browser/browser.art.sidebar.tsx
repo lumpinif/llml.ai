@@ -53,7 +53,7 @@ import {
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
 import { cn } from '@llml/ui/lib/utils';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   type CursorProps,
   type NodeApi,
@@ -558,6 +558,12 @@ const DeleteButton = memo(function DeleteButton({
     user_id,
   });
 
+  const router = useRouter();
+  const { hasSelectedDescendant } = useBrowserTree();
+  const { setArtifact, setMetadata } = useArtifactContent();
+  const [_, setOpenNodes] = useBrowserOpenNodes();
+  const [selectedNode, setSelectedNode] = useBrowserSelectedNode();
+
   // Add state to track if the dialog is open
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -565,11 +571,32 @@ const DeleteButton = memo(function DeleteButton({
     (e?: React.MouseEvent) => {
       e?.stopPropagation();
       if (url) {
+        if (
+          hasSelectedDescendant(url) &&
+          (selectedNode || selectedNode === url)
+        ) {
+          setSelectedNode('');
+          setArtifact((prev) => ({
+            ...prev,
+            status: 'idle',
+            targetUrl: undefined,
+            markdown: undefined,
+            rawHtml: undefined,
+            cleanedHtml: undefined,
+            error: undefined,
+            title: undefined,
+            description: undefined,
+            content: undefined,
+          }));
+          setMetadata(null);
+          setOpenNodes({});
+          router.refresh();
+        }
         removeUserLinksTrees({ url });
       }
       setIsDialogOpen(false);
     },
-    [url, removeUserLinksTrees],
+    [url, removeUserLinksTrees, hasSelectedDescendant, setSelectedNode],
   );
 
   if (!url || !isRoot) return null;
