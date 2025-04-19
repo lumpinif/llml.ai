@@ -827,6 +827,7 @@ const Node = memo(function Node({
   const nodeClassName = useMemo(() => {
     return cn(
       'flex h-full items-center gap-1 text-nowrap rounded-md text-sm transition-colors duration-200 ease-out hover:bg-muted/70 hover:text-primary',
+      '!ring-0 !outline-none',
       node.state.isLeaf && 'text-primary/70',
       node.state.isSelected && 'bg-primary/10 text-primary',
       node.state.isDragging && 'opacity-50',
@@ -863,6 +864,7 @@ const Node = memo(function Node({
       node.isOpen && 'text-primary',
       node.state.isSelected && '!text-green-500',
       hasSelectedDescendant(url) && '!text-green-500',
+      selectedNode === url && '!text-green-500',
       lastVisited && 'text-primary',
     );
   }, [
