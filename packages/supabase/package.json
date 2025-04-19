@@ -35,6 +35,7 @@
     "lint:fix": "biome lint --write --unsafe",
     "format": "biome format --write .",
     "typecheck": "tsc --noEmit",
+    "fix": "bun lint:fix && bun format && bun typecheck",
     "gen:schemas": "supabase-to-zod --input src/types/generated-database.types.ts --output src/schemas/index.ts",
     "gen:types": "supabase gen types --lang=typescript --project-id $PROJECT_ID --schema public > src/types/generated-database.types.ts"
   },
