@@ -18,6 +18,7 @@ import {
 } from '@/lib/opt-in-card-helpers';
 import { SidebarInset, SidebarProvider } from '@llml/ui/components/ui/sidebar';
 import { OptInCardsProvider } from '@llml/ui/hooks/opt-in-cards-provider';
+import { cn } from '@llml/ui/lib/utils';
 import { ThemeProvider } from 'next-themes';
 import { cookies } from 'next/headers';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
@@ -95,6 +96,11 @@ export async function Providers({ children }: ProviderProps) {
   //   ] = initialUserLinksTrees;
   // }
 
+  const insetClassname = cn(
+    '!overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border',
+    'peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-1 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow',
+  );
+
   return (
     <SWRConfig
       value={{
@@ -136,11 +142,15 @@ export async function Providers({ children }: ProviderProps) {
                         initialChatHistory={userChatHistory}
                         userProfileWithActiveSub={userProfileWithActiveSub}
                       />
-                      <SidebarInset className="!overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border">
+                      <SidebarInset className={insetClassname}>
                         <LayoutHeader />
                         {children}
                       </SidebarInset>
-                      <Artifact>
+                      <Artifact
+                        sidebarInsetProps={{
+                          className: insetClassname,
+                        }}
+                      >
                         <ArtifactBrowser
                           chatIdUrlMap={chatIdUrlsMap}
                           user_id={userProfileWithActiveSub?.id}

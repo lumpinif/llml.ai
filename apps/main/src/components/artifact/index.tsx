@@ -21,16 +21,24 @@ const MAX_ARTIFACT_WIDTH = '200rem';
 
 interface ArtifactProps {
   children?: React.ReactNode;
+  sidebarInsetProps?: React.ComponentProps<typeof SidebarInset>;
 }
 
-export function Artifact({ children }: ArtifactProps) {
-  const { isVisible, width, setWidth, isDraggingRail, setIsDraggingRail } =
-    useArtifactStates();
+export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
+  const {
+    isVisible,
+    width,
+    setWidth,
+    isDraggingRail,
+    setIsDraggingRail,
+    toggleVisibility,
+  } = useArtifactStates();
   const prefersReducedMotion = useReducedMotion();
   const { handleMouseDown, dragRef } = useInsetResize({
     direction: 'left',
     currentWidth: width,
     onResize: setWidth,
+    onToggle: toggleVisibility,
     isCollapsed: !isVisible,
     minResizeWidth: MIN_ARTIFACT_WIDTH,
     maxResizeWidth: MAX_ARTIFACT_WIDTH,
@@ -48,56 +56,61 @@ export function Artifact({ children }: ArtifactProps) {
   const transitionSettings: Transition = shouldReduceMotion
     ? { duration: 0 } // Use instant transition when dragging
     : {
-        duration: 0.15,
+        duration: 0.25,
         ease: [0.26, 1, 0.5, 1],
       };
+
+  const withResizingHandler = true;
 
   return (
     <AnimatePresence initial={false}>
       {isVisible && (
         <>
           {/* Resizing handler */}
-          <motion.div
-            initial={{
-              width: 0,
-              opacity: 0,
-              scale: 0.85,
-            }}
-            animate={{
-              width: 4,
-              opacity: 1,
-              scale: 1,
-            }}
-            exit={{
-              width: 0,
-              opacity: 0,
-              scale: 0.85,
-            }}
-            transition={transitionSettings}
-            className="group hidden h-full items-center justify-center md:flex"
-          >
-            <button
-              type="button"
-              ref={dragRef}
-              onMouseDown={handleMouseDown}
-              className="-translate-x-1 h-14 w-2 cursor-e-resize rounded-full bg-primary/10 transition-all duration-200 ease-out hover:cursor-e-resize group-hover:bg-primary/50"
-              title="Resize Artifacts Panel"
-            />
-          </motion.div>
+          {withResizingHandler && (
+            <div
+              style={{
+                opacity: isVisible ? 1 : 0,
+                transition: shouldReduceMotion
+                  ? 'none'
+                  : 'width 0.25s ease, opacity 0.25s ease',
+              }}
+              className="group hidden h-full items-center justify-center md:flex"
+            >
+              <div
+                className={cn(
+                  isDraggingRail &&
+                    'z-50 w-1 cursor-e-resize bg-primary/50 transition-none',
+                  '-translate-x-1 h-14 w-0 cursor-e-resize rounded-full bg-primary/10 transition-all duration-200 ease-out group-hover:w-1 group-hover:cursor-e-resize group-hover:bg-primary/50',
+                )}
+              />
+              <button
+                type="button"
+                ref={dragRef}
+                onMouseDown={handleMouseDown}
+                className={cn(
+                  'cursor-w-resize',
+                  '-translate-x-1/2 absolute inset-y-0 z-50 hidden w-2 transition-all ease-out after:absolute after:inset-y-0 after:left-1/2 after:w-[1px] sm:flex',
+                )}
+                title="Resize Artifacts Panel"
+              />
+            </div>
+          )}
           <MotionSidebarInset
             layout={shouldReduceMotion ? false : 'size'}
             key="artifacts"
             initial={{
               width: 0,
               opacity: 0,
-              filter: 'blur(12px)',
-              scale: 0.85,
+              filter: 'blur(10px)',
+              scale: 1,
             }}
             animate={{
               width,
               opacity: 1,
               filter: 'blur(0px)',
               scale: 1,
+              transition: { duration: 0 },
             }}
             exit={{
               width: 0,
@@ -105,15 +118,17 @@ export function Artifact({ children }: ArtifactProps) {
               marginRight: 0,
               border: 0,
               opacity: 0,
-              scale: 0.85,
+              scale: 0.75,
               display: 'none',
-              filter: 'blur(12px)',
+              filter: 'blur(10px)',
+              transition: transitionSettings,
             }}
             transition={transitionSettings}
             style={{ flex: 'initial', marginLeft: 0, position: 'relative' }}
             className={cn(
               'overflow-hidden bg-muted peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border',
               isDraggingRail && 'transition-none',
+              sidebarInsetProps?.className,
             )}
           >
             {children}
