@@ -311,15 +311,15 @@ export function BrowserSidebar({
           )}
           <ArtifactsSidebarGroupContent className="h-[calc(100vh-5rem)] overflow-hidden px-2 pt-1">
             {!currentChatId ? (
-              <ArtifactsSidebarGroupLabel className="text-muted-foreground">
+              <ArtifactsSidebarGroupLabel className="select-none text-muted-foreground">
                 All Your Browsed Links
               </ArtifactsSidebarGroupLabel>
             ) : sidebarData && sidebarData?.length > 0 ? (
-              <ArtifactsSidebarGroupLabel className="text-muted-foreground">
+              <ArtifactsSidebarGroupLabel className="select-none text-muted-foreground">
                 Browsed Links for current chat
               </ArtifactsSidebarGroupLabel>
             ) : (
-              <ArtifactsSidebarGroupLabel className="text-muted-foreground">
+              <ArtifactsSidebarGroupLabel className="select-none text-muted-foreground">
                 No Browsed Links for current chat
               </ArtifactsSidebarGroupLabel>
             )}
