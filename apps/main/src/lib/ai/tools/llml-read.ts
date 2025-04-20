@@ -1,7 +1,7 @@
 import { contentHandlersByArtifactKind } from '@/components/artifact/handler/content-handler';
 import { artifactKinds } from '@/types/artifact/type';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
-import { type LinksTree, readOptionsSchema } from '@llml-browser/types';
+import { readOptionsSchema } from '@llml-browser/types';
 import { getUserCached } from '@llml/supabase/queries';
 import { type DataStreamWriter, tool } from 'ai';
 import { z } from 'zod';
