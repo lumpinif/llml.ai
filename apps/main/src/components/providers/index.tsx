@@ -153,7 +153,11 @@ export async function Providers({ children }: ProviderProps) {
                       </SidebarInset>
                       <Artifact
                         sidebarInsetProps={{
-                          className: insetClassname,
+                          className: cn(
+                            insetClassname,
+                            'peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.8))] max-md:max-h-[calc(100svh-theme(spacing.8))]',
+                            'peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.8))] md:peer-data-[variant=inset]:m-4 md:peer-data-[variant=inset]:mr-2',
+                          ),
                         }}
                       >
                         <ArtifactBrowser
