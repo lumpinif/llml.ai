@@ -23,7 +23,6 @@ import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
 import { AlertTriangle } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
-import { parseAsString, useQueryState } from 'nuqs';
 import { useState } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 import { IntroHero } from '../hero/intro-hero';
@@ -56,7 +55,6 @@ export function Chat({
   selectedVisibilityType = 'private',
   userProfileWithActiveSub,
 }: ChatProps) {
-  const [tab] = useQueryState('tab', parseAsString.withDefault('chat'));
   const {
     data: chatHistory,
     mutate,
@@ -162,11 +160,10 @@ export function Chat({
     // append user message or body if needed
     if (isReady || isError) void append({ content: input, role: 'user' });
 
-    window.history.replaceState(
-      {},
-      '',
-      tab === 'chat' ? `/chat/${chatId}` : `/chat/${chatId}?tab=${tab}`,
-    );
+    const url = new URL(window.location.href);
+    url.pathname = `/chat/${chatId}`;
+    // Do not touch url.search — preserves all nuqs/browser/query states
+    window.history.replaceState({}, '', url.toString());
 
     // clear input
     setInput('');
