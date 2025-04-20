@@ -1,10 +1,18 @@
 import type { ArtifactKind } from '@/types/artifact/type';
-import type { LinksOptions, LinksPostResponse } from '@llml-browser/types';
+import {
+  createLinksTree,
+  prepareLinksTreeForDB,
+} from '@/utils/artifact/llml.links.helper';
+import type {
+  LinksOptions,
+  LinksPostResponse,
+  ReadOptions,
+  ReadPostResponse,
+} from '@llml-browser/types';
+import { saveLinksTree } from '@llml/supabase/mutations';
+import type { LinksTreesDB } from '@llml/supabase/types';
 import type { DataStreamWriter, JSONValue } from 'ai';
 import { browserContentHandler } from '../browser/browser.art.server';
-
-//TODO: UPDATE @llml-browser/types
-//TODO: REIMPLEMENT THE DATA PERSISTANCE WITH NEW TYPES FROM @llml-browser/types
 
 export interface CreateContentCallbackProps {
   id: string;
@@ -27,16 +35,19 @@ export interface UpdateBrowserSidebarCallbackProps {
   url: string;
   title?: string;
   dataStream: DataStreamWriter;
-  toolOptions?: LinksOptions | Record<string, unknown>;
+  toolOptions?: LinksOptions | ReadOptions | Record<string, unknown>;
   user_id?: string;
   chat_id: string;
 }
 
 export type ContentHandler<T = ArtifactKind> = {
   kind: T;
-  onUpdateBrowserSidebar?: (
+  onLinksPostResponse?: (
     args: UpdateBrowserSidebarCallbackProps,
   ) => Promise<LinksPostResponse | undefined>;
+  onReadPostResponse?: (
+    args: UpdateBrowserSidebarCallbackProps,
+  ) => Promise<ReadPostResponse | undefined>;
   onCreateContent?: (
     args: CreateContentCallbackProps,
   ) => Promise<string | JSONValue | undefined>;
@@ -47,9 +58,12 @@ export type ContentHandler<T = ArtifactKind> = {
 
 export interface createContentHandlerProps<T extends ArtifactKind>
   extends ContentHandler<T> {
-  onUpdateBrowserSidebar?: (
+  onLinksPostResponse?: (
     args: UpdateBrowserSidebarCallbackProps,
   ) => Promise<LinksPostResponse | undefined>;
+  onReadPostResponse?: (
+    args: UpdateBrowserSidebarCallbackProps,
+  ) => Promise<ReadPostResponse | undefined>;
   onCreateContent?: (
     params: CreateContentCallbackProps,
   ) => Promise<string | JSONValue | undefined>;
@@ -63,43 +77,109 @@ export function createContentHandler<T extends ArtifactKind>(
 ): ContentHandler<T> {
   return {
     kind: config.kind,
-    onUpdateBrowserSidebar: async (args: UpdateBrowserSidebarCallbackProps) => {
-      const result = await config.onUpdateBrowserSidebar?.({
-        id: args.id,
-        url: args.url,
-        title: args.title,
-        dataStream: args.dataStream,
-        toolOptions: args.toolOptions,
-        user_id: args.user_id,
-        chat_id: args.chat_id,
+    onLinksPostResponse: async (args: UpdateBrowserSidebarCallbackProps) => {
+      const { id, url, title, user_id, chat_id, dataStream, toolOptions } =
+        args;
+
+      const result = await config.onLinksPostResponse?.({
+        id,
+        url,
+        title,
+        user_id,
+        chat_id,
+        dataStream,
+        toolOptions,
       });
 
-      // TODO: CREATE TABLE FOR STORING CONTENT TOO, E.G., markdown, metadata,...
+      if (result?.status === 'success' && user_id) {
+        const linksTree = result.tree;
+
+        const linksTreeForDB = prepareLinksTreeForDB({
+          tree: linksTree,
+          user_id: user_id,
+        });
+
+        // save linksTree to the db
+        if (linksTreeForDB) {
+          await saveLinksTree({
+            chat_id,
+            user_id,
+            linksTreeForDB,
+            dataStream,
+            rootUrl: linksTreeForDB.url,
+          });
+
+          // stream the saved links tree to browser sidebar
+          dataStream.writeData({
+            id,
+            chat_id,
+            user_id,
+            url: result.targetUrl,
+            type: 'browser-sidebar',
+            links_trees: linksTreeForDB as unknown as JSONValue,
+          });
+        }
+      }
+
+      // After successful save, trigger a revalidation to get the latest data
+      return result;
+    },
+    onReadPostResponse: async (args: UpdateBrowserSidebarCallbackProps) => {
+      const { id, url, title, user_id, chat_id, dataStream, toolOptions } =
+        args;
+
+      const result = await config.onReadPostResponse?.({
+        id,
+        url,
+        title,
+        user_id,
+        chat_id,
+        dataStream,
+        toolOptions,
+      });
+
+      if (result && typeof result === 'object' && result.success && user_id) {
+        // Use the fresh readResponse to create the new tree
+        const newTree = createLinksTree({
+          url: url,
+          readResponse: result,
+        });
+
+        const linksTreeForDB = prepareLinksTreeForDB({
+          tree: newTree,
+          user_id,
+        }) as LinksTreesDB;
+
+        if (linksTreeForDB) {
+          try {
+            const { data, error } = await saveLinksTree({
+              user_id,
+              chat_id,
+              linksTreeForDB,
+              rootUrl: linksTreeForDB.url,
+              mergingWithExistingTree: true,
+              targetUrl: url,
+            });
+
+            if (data && !error) {
+              // stream the saved links tree to browser sidebar
+              dataStream.writeData({
+                id,
+                chat_id,
+                user_id,
+                url: result.targetUrl,
+                type: 'browser-sidebar',
+                links_trees: linksTreeForDB as unknown as JSONValue,
+              });
+            }
+          } catch (error) {
+            console.error('Error saving new links tree:', error);
+          }
+        }
+      }
 
       return result;
     },
-    // onCreateContent: async (args: CreateContentCallbackProps) => {
-    //   const draftContent = await config.onCreateContent?.({
-    //     id: args.id,
-    //     url: args.url,
-    //     title: args.title,
-    //     dataStream: args.dataStream,
-    //     toolOptions: args.toolOptions,
-    //   });
-
-    //   return draftContent;
-    // },
-    // onUpdateContent: async (args: UpdateContentCallbackProps) => {
-    //   const draftContent = await config.onUpdateContent?.({
-    //     id: args.id,
-    //     url: args.url,
-    //     title: args.title,
-    //     dataStream: args.dataStream,
-    //     toolOptions: args.toolOptions,
-    //   });
-
-    //   return draftContent;
-    // },
   };
 }
 

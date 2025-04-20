@@ -1,21 +1,18 @@
 // import { getMarkdown } from '@/actions/browser';
-import { prepareLinksTreeForDB } from '@/utils/artifact/llml.links.helper';
 import { tryCatch } from '@/utils/try-catch';
-import type { LinksOptions, LinksPostResponse } from '@llml-browser/types';
-import { saveLinksTree } from '@llml/supabase/mutations';
-import type { JSONValue } from 'ai';
+import type {
+  LinksOptions,
+  LinksPostResponse,
+  ReadOptions,
+  ReadPostResponse,
+} from '@llml-browser/types';
 import { createContentHandler } from '../handler/content-handler';
+
+//TODO: ERROR HANDLING
 
 export const browserContentHandler = createContentHandler<'browser'>({
   kind: 'browser',
-  onUpdateBrowserSidebar: async ({
-    id,
-    url,
-    chat_id,
-    user_id,
-    dataStream,
-    toolOptions,
-  }) => {
+  onLinksPostResponse: async ({ url, dataStream, toolOptions }) => {
     dataStream.writeData({
       type: 'browser-delta',
       content: 'streaming',
@@ -64,36 +61,53 @@ export const browserContentHandler = createContentHandler<'browser'>({
       });
     }
 
-    //TODO: CONSIDER USING EDGE FUNCTION TO INCREMENTALLY GET MARKDOWN CONTENT OR USE CLOUDFLARE QUEUES
+    // return to content handler wrapper to handle the tree saving
+    return result;
+  },
+  onReadPostResponse: async ({ url, dataStream, toolOptions }) => {
+    dataStream.writeData({
+      type: 'browser-delta',
+      content: 'streaming',
+    });
 
-    if (result?.status === 'success' && user_id) {
-      const linksTree = result.tree;
+    const readOptions: ReadOptions = {
+      url: url,
+      ...toolOptions,
+    };
 
-      const linksTreeForDB = prepareLinksTreeForDB({
-        tree: linksTree,
-        user_id: user_id,
+    //TODO: ADD AUTH LOGIC AND RATE LIMITTING FOR BACKEND
+    const { data: response, error } = await tryCatch(
+      fetch('https://api.llml.ai/read', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...readOptions,
+        }),
+      }),
+    );
+
+    if (!response?.ok || error) {
+      const errorMessage = error
+        ? error instanceof Error
+          ? error.message
+          : error
+        : 'Unknown error';
+
+      dataStream.writeData({
+        type: 'error',
+        content: `Read request failed: ${response?.statusText} ${errorMessage}`,
       });
+    }
 
-      // save linksTree to the db
-      if (linksTreeForDB) {
-        await saveLinksTree({
-          chat_id,
-          user_id,
-          linksTreeForDB,
-          dataStream,
-          rootUrl: linksTreeForDB.url,
-        });
+    const result = (await response?.json()) as ReadPostResponse;
 
-        // stream the saved links tree to browser sidebar
-        dataStream.writeData({
-          id,
-          chat_id: chat_id,
-          user_id: user_id,
-          url: result.targetUrl,
-          type: 'browser-sidebar',
-          links_trees: linksTreeForDB as unknown as JSONValue,
-        });
-      }
+    if (!result.success) {
+      dataStream.writeData({
+        type: 'error',
+        content: result.error,
+      });
     }
 
     // return to content handler wrapper to handle the tree saving

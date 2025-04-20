@@ -68,7 +68,7 @@ export const LLMLLinksTool = ({ dataStream, chatId }: LLMLLinksToolProps) =>
         };
       }
 
-      const linkPostResponse = await documentHandler.onUpdateBrowserSidebar?.({
+      const linkPostResponse = await documentHandler.onLinksPostResponse?.({
         id,
         url: validUrl,
         dataStream,
