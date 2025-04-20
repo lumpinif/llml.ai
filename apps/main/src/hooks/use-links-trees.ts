@@ -8,16 +8,29 @@ interface UseLinksTreesOptions {
   user_id?: string;
   chat_id?: string;
   initialData?: LinksTreesDB[];
+  linksTreesKeyProps?: string | string[];
+  // gettingAllUserLinksTrees?: boolean;
 }
 
 export function useLinksTrees(options: UseLinksTreesOptions) {
-  const { user_id, chat_id, initialData = [] } = options;
+  const {
+    user_id,
+    chat_id,
+    initialData = [],
+    linksTreesKeyProps,
+    /* if uses this option, it will lost the ssr rendering */
+    // gettingAllUserLinksTrees = true,
+  } = options;
 
   // Use array keys for better caching and dependency tracking
   const linksTreesKey = () => {
+    if (linksTreesKeyProps) {
+      return linksTreesKeyProps;
+    }
     if (user_id && chat_id) {
       return ['api/llml/links/history', user_id, chat_id];
     } else if (user_id) {
+      /* USED FOR GETTING ALL USER LINKS TREES */
       return ['api/llml/links/history', user_id];
     }
     return null;

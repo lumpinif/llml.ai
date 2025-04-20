@@ -110,7 +110,7 @@ export function BrowserSidebar({
     const currentUrls = chatIdUrlMap.get(currentChatId);
 
     if (!currentUrls?.length) {
-      return initialUserLinksTrees; // Return all trees if no URLs are mapped to this chat
+      return [];
     }
 
     // Find all LinksTrees that match any of the URLs for the current chat ID
@@ -309,12 +309,21 @@ export function BrowserSidebar({
               />
             </div>
           )}
-          <ArtifactsSidebarGroupContent className="h-[calc(100vh-5rem)] overflow-hidden pt-1">
+          <ArtifactsSidebarGroupContent className="h-[calc(100vh-5rem)] overflow-hidden px-2 pt-1">
+            {!currentChatId ? (
+              <ArtifactsSidebarGroupLabel className="text-muted-foreground">
+                All Your Browsed Links
+              </ArtifactsSidebarGroupLabel>
+            ) : (
+              <ArtifactsSidebarGroupLabel className="text-muted-foreground">
+                Browsed Links for current chat
+              </ArtifactsSidebarGroupLabel>
+            )}
             {/* Using FillFlexParent with default dimensions to prevent rendering issues */}
             <FillFlexParent
               defaultHeight={1225}
               defaultWidth={widthInPixels}
-              className="size-full overflow-hidden px-2"
+              className="size-full overflow-hidden"
             >
               {({ width, height }) => (
                 <MemoizedTree
