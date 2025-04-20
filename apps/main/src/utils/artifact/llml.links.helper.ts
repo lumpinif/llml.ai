@@ -394,9 +394,6 @@ export function buildLinksTree({
     }
   }
 
-  // --- 4. Optional: Prune empty children arrays from leaf nodes ---
-  pruneEmptyChildren(rootNode);
-
   // Final sort of all levels to ensure consistent folder-first display
   const sortQueue: Tree[] = [rootNode];
   while (sortQueue.length > 0) {
@@ -711,16 +708,6 @@ export function sortNodeChildren(
   }
 
   return [...folders, ...leaves];
-}
-
-function pruneEmptyChildren(node: Tree) {
-  if (node.children) {
-    if (node.children.length === 0) {
-      node.children = undefined; // Remove empty array for leaf nodes
-    } else {
-      node.children.forEach(pruneEmptyChildren); // Recurse
-    }
-  }
 }
 
 /**
