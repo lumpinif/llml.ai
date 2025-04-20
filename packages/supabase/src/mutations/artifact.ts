@@ -77,9 +77,11 @@ export async function deleteUserLinksTree({
 export async function insertNewLinksTree({
   linksTreeForDB,
   user_id,
+  links_holistic,
 }: {
   linksTreeForDB: LinksTreesDBInsert;
   user_id: Profile['id'];
+  links_holistic?: boolean;
 }) {
   try {
     const supabase = await supabaseServerClient();
@@ -90,6 +92,7 @@ export async function insertNewLinksTree({
       .insert({
         ...linksTreeForDB,
         user_id: user_id, // Set creator
+        links_holistic,
       })
       .select('*')
       .single();
@@ -107,6 +110,7 @@ interface BaseSaveLinksTreeParams {
   rootUrl: string;
   chat_id?: string;
   dataStream?: DataStreamWriter;
+  links_holistic?: boolean;
 }
 
 // When merging is false, targetUrl is optional
@@ -132,6 +136,8 @@ export async function saveLinksTree({
   dataStream,
   targetUrl,
   mergingWithExistingTree = false,
+  /* if the tree coming from /links endpoint, we consider it is holistic */
+  links_holistic = false,
 }: SaveLinksTreeParams) {
   try {
     const supabase = await supabaseServerClient();
@@ -180,6 +186,8 @@ export async function saveLinksTree({
           .from('links_trees')
           .update({
             ...mergedTree,
+            links_holistic:
+              existingTree.links_holistic === true || links_holistic === true,
           })
           .eq('id', existingTree.id)
           .eq('user_id', user_id)
@@ -219,6 +227,8 @@ export async function saveLinksTree({
         .from('links_trees')
         .update({
           ...newLinksTreeForDB,
+          links_holistic:
+            existingTree.links_holistic === true || links_holistic === true,
         })
         .eq('id', existingTree.id)
         .eq('user_id', user_id)
@@ -256,6 +266,7 @@ export async function saveLinksTree({
       const { data: new_links_tree, error } = await insertNewLinksTree({
         linksTreeForDB: newLinksTreeForDB,
         user_id,
+        links_holistic,
       });
 
       if (error) {

@@ -107,6 +107,7 @@ export function createContentHandler<T extends ArtifactKind>(
             linksTreeForDB,
             dataStream,
             rootUrl: linksTreeForDB.url,
+            links_holistic: true,
           });
 
           // stream the saved links tree to browser sidebar
