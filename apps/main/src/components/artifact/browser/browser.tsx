@@ -445,7 +445,7 @@ export function ArtifactBrowser({
           <div className="group relative w-full">
             <Input
               value={inputUrl}
-              placeholder="Enter URL..."
+              placeholder="Enter URL here or ask chat to read links for you"
               onKeyDown={handleUrlSubmit}
               onChange={(e) => setInputUrl(e.target.value)}
               className="flex h-8 flex-1 items-center rounded-full bg-muted px-3 pr-16 text-sm focus-visible:ring-0 lg:pr-24"
@@ -494,62 +494,64 @@ export function ArtifactBrowser({
               </Button>
             )}
 
-          <Separator orientation="vertical" className="h-1/2" />
-
           {/* Copy button and Browser collapse toggle */}
           {artifact?.targetUrl && (
-            <ButtonCopy
-              withCheck
-              className="!text-primary h-8 shrink-0 rounded-full border transition-all duration-200 ease-out hover:shadow-sm dark:border-[1.5px] dark:shadow-none dark:hover:text-primary"
-              text={(() => {
-                switch (browserView) {
-                  case 'preview':
-                    return artifact.targetUrl || '';
-                  case 'markdown':
-                    return artifact.markdown || '';
-                  case 'metadata':
-                    return JSON.stringify(metadata, null, 2) || '';
-                  case 'raw':
-                    return artifact.rawHtml || '';
-                  default:
-                    return '';
-                }
-              })()}
-              buttonText={(() => {
-                switch (browserView) {
-                  case 'preview':
-                    return 'Copy Url';
-                  case 'markdown':
-                    return 'Copy Markdown';
-                  case 'metadata':
-                    return 'Copy JSON';
-                  case 'raw':
-                    return `Copy ${artifact.targetUrl}`;
-                  default:
-                    return 'Copy';
-                }
-              })()}
-            />
+            <>
+              <Separator orientation="vertical" className="h-1/2" />
+              <ButtonCopy
+                withCheck
+                className="!text-primary h-8 shrink-0 rounded-full border transition-all duration-200 ease-out hover:shadow-sm dark:border-[1.5px] dark:shadow-none dark:hover:text-primary"
+                text={(() => {
+                  switch (browserView) {
+                    case 'preview':
+                      return artifact.targetUrl || '';
+                    case 'markdown':
+                      return artifact.markdown || '';
+                    case 'metadata':
+                      return JSON.stringify(metadata, null, 2) || '';
+                    case 'raw':
+                      return artifact.rawHtml || '';
+                    default:
+                      return '';
+                  }
+                })()}
+                buttonText={(() => {
+                  switch (browserView) {
+                    case 'preview':
+                      return 'Copy Url';
+                    case 'markdown':
+                      return 'Copy Markdown';
+                    case 'metadata':
+                      return 'Copy JSON';
+                    case 'raw':
+                      return `Copy ${artifact.targetUrl}`;
+                    default:
+                      return 'Copy';
+                  }
+                })()}
+              />
+            </>
           )}
 
-          <Separator orientation="vertical" className="h-1/2" />
-
           {artifact.targetUrl && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8 shrink-0 rounded-full"
-              asChild
-            >
-              <a
-                href={address}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Open in new tab"
+            <>
+              <Separator orientation="vertical" className="h-1/2" />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 shrink-0 rounded-full"
+                asChild
               >
-                <ExternalLink className="size-4" />
-              </a>
-            </Button>
+                <a
+                  href={address}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open in new tab"
+                >
+                  <ExternalLink className="size-4" />
+                </a>
+              </Button>
+            </>
           )}
         </div>
 
