@@ -314,9 +314,13 @@ export function BrowserSidebar({
               <ArtifactsSidebarGroupLabel className="text-muted-foreground">
                 All Your Browsed Links
               </ArtifactsSidebarGroupLabel>
-            ) : (
+            ) : sidebarData && sidebarData?.length > 0 ? (
               <ArtifactsSidebarGroupLabel className="text-muted-foreground">
                 Browsed Links for current chat
+              </ArtifactsSidebarGroupLabel>
+            ) : (
+              <ArtifactsSidebarGroupLabel className="text-muted-foreground">
+                No Browsed Links for current chat
               </ArtifactsSidebarGroupLabel>
             )}
             {/* Using FillFlexParent with default dimensions to prevent rendering issues */}
