@@ -244,6 +244,8 @@ export const browserArtifact = new Artifact<
     updateSidebarWithLinksTree,
     setMetadata,
     setSelectedNode,
+    browserView,
+    setBrowserView,
   }) => {
     if (streamPart.type === 'browser-delta') {
       const isStreaming = streamPart.content === 'streaming';
@@ -262,12 +264,18 @@ export const browserArtifact = new Artifact<
     if (streamPart.type === 'browser-sidebar') {
       const targetUrl = streamPart.url;
 
+      if (setBrowserView && browserView) {
+        // TODO: THIS IS STILL NOT FIXING THE VIEW FALLS BACK TO PREVIEW ACROSS CHAT RELOADING
+        setBrowserView(browserView);
+      }
+
       if (setSelectedNode) {
         setSelectedNode(targetUrl);
       }
 
       const newLinksTrees = streamPart.links_trees;
-      const children = newLinksTrees.children as unknown as LinksTree[];
+      const children =
+        (newLinksTrees?.children as unknown as LinksTree[]) ?? [];
 
       // find the tree node of the url
       const urlNode = children.find((node) => node.url === targetUrl);

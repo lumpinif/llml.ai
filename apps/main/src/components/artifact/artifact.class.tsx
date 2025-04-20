@@ -121,6 +121,19 @@ type ArtifactConfig<T extends string, M = any, S = any> = {
       value: string | ((old: string) => string | null) | null,
       options?: Options,
     ) => Promise<URLSearchParams>;
+    browserView?: 'preview' | 'markdown' | 'metadata' | 'raw';
+    setBrowserView?: (
+      value:
+        | 'metadata'
+        | 'preview'
+        | 'markdown'
+        | 'raw'
+        | ((
+            old: 'metadata' | 'preview' | 'markdown' | 'raw',
+          ) => 'metadata' | 'preview' | 'markdown' | 'raw' | null)
+        | null,
+      options?: Options,
+    ) => Promise<URLSearchParams>;
   }) => void;
 };
 
@@ -141,6 +154,19 @@ export class Artifact<T extends string, M = any, S = any> {
     updateSidebarWithLinksTree?: ({ linksTree }: { linksTree: S }) => void;
     setSelectedNode?: (
       value: string | ((old: string) => string | null) | null,
+      options?: Options,
+    ) => Promise<URLSearchParams>;
+    browserView?: 'preview' | 'markdown' | 'metadata' | 'raw';
+    setBrowserView?: (
+      value:
+        | 'metadata'
+        | 'preview'
+        | 'markdown'
+        | 'raw'
+        | ((
+            old: 'metadata' | 'preview' | 'markdown' | 'raw',
+          ) => 'metadata' | 'preview' | 'markdown' | 'raw' | null)
+        | null,
       options?: Options,
     ) => Promise<URLSearchParams>;
   }) => void;

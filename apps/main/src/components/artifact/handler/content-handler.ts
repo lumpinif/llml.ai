@@ -153,7 +153,7 @@ export function createContentHandler<T extends ArtifactKind>(
 
         if (linksTreeForDB) {
           try {
-            const { data, error } = await saveLinksTree({
+            const { data: mergedTree, error } = await saveLinksTree({
               user_id,
               chat_id,
               linksTreeForDB,
@@ -162,15 +162,15 @@ export function createContentHandler<T extends ArtifactKind>(
               targetUrl: url,
             });
 
-            if (data && !error) {
+            if (mergedTree && !error) {
               // stream the saved links tree to browser sidebar
               dataStream.writeData({
                 id,
                 chat_id,
                 user_id,
-                url: result.targetUrl,
+                url: url,
                 type: 'browser-sidebar',
-                links_trees: linksTreeForDB as unknown as JSONValue,
+                links_trees: mergedTree as unknown as JSONValue,
               });
             }
           } catch (error) {

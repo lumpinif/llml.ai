@@ -5,7 +5,10 @@ import {
   useArtifactContent,
 } from '@/hooks/use-artifact-content';
 
-import { useBrowserSelectedNode } from '@/hooks/use-browser-sidebar';
+import {
+  useBrowserSelectedNode,
+  useBrowserView,
+} from '@/hooks/use-browser-sidebar';
 import { useLinksTrees } from '@/hooks/use-links-trees';
 import { type ArtifactKind, artifactDefinitions } from '@/types/artifact/type';
 import { useChat } from '@ai-sdk/react';
@@ -64,7 +67,7 @@ export function DataStreamHandler({
   });
 
   const [_, setSelectedNode] = useBrowserSelectedNode();
-
+  const [browserView, setBrowserView] = useBrowserView();
   const { isVisible, showArtifact } = useArtifactVisibility();
   const { artifact, setArtifact, setMetadata } = useArtifactContent();
   const lastProcessedIndex = useRef(-1);
@@ -89,6 +92,8 @@ export function DataStreamHandler({
           streamPart: delta,
           updateSidebarWithLinksTree,
           setSelectedNode,
+          browserView,
+          setBrowserView,
         });
       }
 
