@@ -189,6 +189,7 @@ export type Database = {
           id: string;
           lastUpdated: string;
           lastVisited: string | null;
+          links_holistic: boolean | null;
           metadata: Json | null;
           name: string | null;
           rootUrl: string | null;
@@ -206,6 +207,7 @@ export type Database = {
           id?: string;
           lastUpdated: string;
           lastVisited?: string | null;
+          links_holistic?: boolean | null;
           metadata?: Json | null;
           name?: string | null;
           rootUrl?: string | null;
@@ -223,6 +225,7 @@ export type Database = {
           id?: string;
           lastUpdated?: string;
           lastVisited?: string | null;
+          links_holistic?: boolean | null;
           metadata?: Json | null;
           name?: string | null;
           rootUrl?: string | null;
