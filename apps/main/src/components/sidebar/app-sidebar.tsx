@@ -75,7 +75,7 @@ export function AppSidebar({
     <Sidebar
       variant="inset"
       collapsible="icon"
-      className="border-r-0"
+      className="border border-r-[1.5px] dark:border-none"
       {...props}
     >
       <SidebarHeader>

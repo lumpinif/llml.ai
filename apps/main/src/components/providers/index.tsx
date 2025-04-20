@@ -142,7 +142,12 @@ export async function Providers({ children }: ProviderProps) {
                         initialChatHistory={userChatHistory}
                         userProfileWithActiveSub={userProfileWithActiveSub}
                       />
-                      <SidebarInset className={insetClassname}>
+                      <SidebarInset
+                        className={cn(
+                          insetClassname,
+                          '!shadow-none border-none bg-sidebar-background',
+                        )}
+                      >
                         <LayoutHeader />
                         {children}
                       </SidebarInset>
