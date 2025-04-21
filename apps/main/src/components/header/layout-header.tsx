@@ -8,7 +8,7 @@ import {
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
 import { useIsMobile } from '@llml/ui/hooks/use-mobile';
-import { PanelRightOpen, Settings } from 'lucide-react';
+import { AppWindow } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 import { usePreferencesDialog } from '../preferences/preferences-dialog-provider';
@@ -42,7 +42,7 @@ export function LayoutHeader() {
         </Breadcrumb> */}
       </div>
       <div className="mr-2 flex items-center">
-        <Tooltip>
+        {/* <Tooltip>
           <TooltipTrigger asChild>
             <Button
               variant="ghost"
@@ -57,7 +57,7 @@ export function LayoutHeader() {
           <TooltipContent align="end">
             <span>Open Preferences</span>
           </TooltipContent>
-        </Tooltip>
+        </Tooltip> */}
         {/* Browser collapse toggle */}
         {!isVisible && (
           <Tooltip>
@@ -68,7 +68,7 @@ export function LayoutHeader() {
                 onClick={toggleVisibility}
                 className="group size-8 text-muted-foreground hover:text-foreground"
               >
-                <PanelRightOpen className="size-4" />
+                <AppWindow className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent align="end">
