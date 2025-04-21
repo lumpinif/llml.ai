@@ -50,6 +50,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from '@llml/ui/components/ui/sidebar';
+import { Switch } from '@llml/ui/components/ui/switch';
 import { useMediaQuery } from '@llml/ui/hooks/use-media-query';
 import {
   Check,
@@ -68,6 +69,7 @@ import * as React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LogOutButton } from '../auth/log-out-button';
 import { SubmitButton } from '../buttons/submit-button';
+import { useDeveloperMode } from './developer-context';
 import { usePreferencesDialog } from './preferences-dialog-provider';
 
 // This is sample data.
@@ -77,6 +79,7 @@ const data = {
     { name: 'Appearance', icon: Paintbrush },
     { name: 'Billing', icon: CreditCard },
     { name: 'Contacts & terms', icon: Shield },
+    { name: 'Developer', icon: Code },
     // { name: 'Connected accounts', icon: Link },
     // { name: 'Language & region', icon: Globe },
   ],
@@ -129,6 +132,8 @@ export function ResponsivePreferencesDialog({
       //     return <LanguageContent />;
       // case 'Connected accounts':
       //   return <ConnectedAccountsContent />;
+      case 'Developer':
+        return <DeveloperContent />;
       default:
         return <AccountContent />;
     }
@@ -686,6 +691,46 @@ function ConnectedAccountsContent() {
             </Button>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+function DeveloperContent() {
+  const { isDeveloperMode, toggleDeveloperMode } = useDeveloperMode();
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h3 className="font-medium text-lg">Developer Settings</h3>
+        <p className="text-muted-foreground text-sm">
+          Configure developer-specific settings and tools.
+        </p>
+      </div>
+      <Separator />
+
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="space-y-0.5">
+            <Label htmlFor="debug-mode">Debug Mode</Label>
+            <p className="text-muted-foreground text-sm">
+              Show debugging information in the chat interface
+            </p>
+          </div>
+          <Switch
+            id="debug-mode"
+            checked={isDeveloperMode}
+            onCheckedChange={toggleDeveloperMode}
+          />
+        </div>
+
+        <div className="rounded-md bg-muted p-4 text-sm">
+          <p className="text-muted-foreground">
+            When debug mode is enabled, a debugger panel will be available in
+            the chat interface showing detailed information about the current
+            chat session, messages, and API responses.
+          </p>
+        </div>
       </div>
     </div>
   );

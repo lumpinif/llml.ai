@@ -1,10 +1,17 @@
 'use client';
 
+import { useDeveloperMode } from '@/components/preferences/developer-context';
 import { Button } from '@llml/ui/components/ui/button';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@llml/ui/components/ui/tabs';
 import { useInsetResize } from '@llml/ui/hooks/use-inset-resize';
 import { cn } from '@llml/ui/lib/utils';
 import type { JSONValue, UIMessage } from 'ai';
-import { GripVertical, Maximize, Minimize, X } from 'lucide-react';
+import { GripVertical, Maximize, Minimize, Trash2, X } from 'lucide-react';
 import * as React from 'react';
 
 // Constants for the debugger
@@ -28,6 +35,7 @@ interface ChatDebuggerProps {
   data?: JSONValue[];
   status?: string;
   onClose?: () => void;
+  onClear?: () => void;
 }
 
 interface DebuggerState {
@@ -47,7 +55,18 @@ export function ChatDebugger({
   data,
   status,
   onClose,
+  onClear,
 }: ChatDebuggerProps) {
+  // Access developer mode context
+  const { toggleDeveloperMode } = useDeveloperMode();
+
+  // Client-side only rendering to prevent hydration errors
+  const [isClient, setIsClient] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   // Initialize state from cookies or defaults
   const [state, setState] = React.useState<DebuggerState>(() => {
     // Default state
@@ -60,10 +79,10 @@ export function ChatDebugger({
       dragStartPosition: { x: 0, y: 0 },
     };
 
-    // Try to get state from cookies
-    try {
-      if (typeof document !== 'undefined') {
-        const cookiesMap = document.cookie
+    // Only try to access cookies on the client side
+    if (typeof window !== 'undefined') {
+      try {
+        const cookiesMap = window.document.cookie
           .split(';')
           .reduce<Record<string, string>>((acc, cookie) => {
             const parts = cookie.trim().split('=');
@@ -109,35 +128,86 @@ export function ChatDebugger({
           defaultState.isMinimized =
             cookiesMap[DEBUGGER_MINIMIZED_COOKIE_NAME] === 'true';
         }
+      } catch (e) {
+        console.error('Failed to get debugger state from cookies', e);
       }
-    } catch (e) {
-      console.error('Failed to get debugger state from cookies', e);
     }
 
     return defaultState;
   });
+
+  // State for cleared content
+  const [clearedState, setClearedState] = React.useState({
+    messages: false,
+    data: false,
+    error: false,
+  });
+
+  // Reset cleared state when new props come in - using a single effect
+  React.useEffect(() => {
+    // Create a new state object only if needed
+    const updates: Partial<typeof clearedState> = {};
+    let hasUpdates = false;
+
+    // Check each prop and update only if necessary
+    if (messages && clearedState.messages) {
+      updates.messages = false;
+      hasUpdates = true;
+    }
+
+    if (data && clearedState.data) {
+      updates.data = false;
+      hasUpdates = true;
+    }
+
+    if (error && clearedState.error) {
+      updates.error = false;
+      hasUpdates = true;
+    }
+
+    // Only update state if there are changes
+    if (hasUpdates) {
+      setClearedState((prev) => ({ ...prev, ...updates }));
+    }
+  }, [messages, data, error, clearedState]);
 
   // Save state to cookies
   const saveStateToCookies = React.useCallback(
     (newState: Partial<DebuggerState>) => {
       const updatedState = { ...state, ...newState };
 
-      document.cookie = `${DEBUGGER_WIDTH_COOKIE_NAME}=${updatedState.width}; path=/; max-age=${DEBUGGER_COOKIE_MAX_AGE}`;
-      document.cookie = `${DEBUGGER_HEIGHT_COOKIE_NAME}=${updatedState.height}; path=/; max-age=${DEBUGGER_COOKIE_MAX_AGE}`;
-      document.cookie = `${DEBUGGER_POSITION_COOKIE_NAME}=${encodeURIComponent(
+      window.document.cookie = `${DEBUGGER_WIDTH_COOKIE_NAME}=${updatedState.width}; path=/; max-age=${DEBUGGER_COOKIE_MAX_AGE}`;
+      window.document.cookie = `${DEBUGGER_HEIGHT_COOKIE_NAME}=${updatedState.height}; path=/; max-age=${DEBUGGER_COOKIE_MAX_AGE}`;
+      window.document.cookie = `${DEBUGGER_POSITION_COOKIE_NAME}=${encodeURIComponent(
         JSON.stringify(updatedState.position),
       )}; path=/; max-age=${DEBUGGER_COOKIE_MAX_AGE}`;
-      document.cookie = `${DEBUGGER_MINIMIZED_COOKIE_NAME}=${updatedState.isMinimized}; path=/; max-age=${DEBUGGER_COOKIE_MAX_AGE}`;
+      window.document.cookie = `${DEBUGGER_MINIMIZED_COOKIE_NAME}=${updatedState.isMinimized}; path=/; max-age=${DEBUGGER_COOKIE_MAX_AGE}`;
 
       setState(updatedState);
     },
     [state],
   );
 
+  // Clear debugger content
+  const clearDebugger = React.useCallback(() => {
+    setClearedState({
+      messages: true,
+      data: true,
+      error: true,
+    });
+
+    // If an external clear handler is provided, call it
+    if (onClear) {
+      onClear();
+    }
+  }, [onClear]);
+
   // Toggle debugger visibility
   const toggleDebugger = React.useCallback(() => {
     if (onClose) onClose();
-  }, [onClose]);
+    // If no onClose is provided, toggle developer mode directly
+    else toggleDeveloperMode();
+  }, [onClose, toggleDeveloperMode]);
 
   // Toggle minimized state
   const toggleMinimized = React.useCallback(() => {
@@ -159,6 +229,11 @@ export function ChatDebugger({
     },
     [saveStateToCookies],
   );
+
+  // Get the current values considering cleared state
+  const currentMessages = clearedState.messages ? undefined : messages;
+  const currentData = clearedState.data ? undefined : data;
+  const currentError = clearedState.error ? undefined : error;
 
   // Horizontal resize handler using useInsetResize
   const {
@@ -219,13 +294,13 @@ export function ChatDebugger({
     };
 
     if (state.isDragging) {
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
+      window.document.addEventListener('mousemove', handleMouseMove);
+      window.document.addEventListener('mouseup', handleMouseUp);
     }
 
     return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
+      window.document.removeEventListener('mousemove', handleMouseMove);
+      window.document.removeEventListener('mouseup', handleMouseUp);
     };
   }, [
     state.isDragging,
@@ -282,15 +357,20 @@ export function ChatDebugger({
     };
 
     if (isResizingHeight) {
-      document.addEventListener('mousemove', handleVerticalMouseMove);
-      document.addEventListener('mouseup', handleVerticalMouseUp);
+      window.document.addEventListener('mousemove', handleVerticalMouseMove);
+      window.document.addEventListener('mouseup', handleVerticalMouseUp);
     }
 
     return () => {
-      document.removeEventListener('mousemove', handleVerticalMouseMove);
-      document.removeEventListener('mouseup', handleVerticalMouseUp);
+      window.document.removeEventListener('mousemove', handleVerticalMouseMove);
+      window.document.removeEventListener('mouseup', handleVerticalMouseUp);
     };
   }, [isResizingHeight, handleHeightResize]);
+
+  // If not client-side yet, return null to prevent hydration errors
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <div
@@ -324,11 +404,20 @@ export function ChatDebugger({
                 status !== 'ready' && 'animate-pulse text-blue-500',
               )}
             >
-              • {status}
+              • Chat {status}
             </p>
           </span>
         </div>
         <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-6"
+            onClick={clearDebugger}
+            title="Clear debugger content"
+          >
+            <Trash2 className="size-3" />
+          </Button>
           <Button
             variant="ghost"
             size="icon"
@@ -355,9 +444,74 @@ export function ChatDebugger({
       {/* Content */}
       {!state.isMinimized && (
         <>
-          <pre className="flex-1 overflow-auto text-pretty p-4 text-xs">
-            {JSON.stringify({ error, chatId, data, messages }, null, 2)}
-          </pre>
+          <div className="flex-1 overflow-auto p-2">
+            <Tabs defaultValue="all" className="my-4">
+              <TabsList className="sticky top-6 mx-auto mb-4 grid w-fit grid-cols-5 rounded-full">
+                <TabsTrigger className="rounded-full" value="all">
+                  All
+                </TabsTrigger>
+                <TabsTrigger className="rounded-full" value="messages">
+                  Messages
+                </TabsTrigger>
+                <TabsTrigger className="rounded-full" value="data">
+                  Data
+                </TabsTrigger>
+                <TabsTrigger className="rounded-full" value="status">
+                  Status
+                </TabsTrigger>
+                <TabsTrigger className="rounded-full" value="error">
+                  Error
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="all" className="mt-2">
+                <pre className="whitespace-pre-wrap text-pretty p-4 text-xs">
+                  {JSON.stringify(
+                    {
+                      error: currentError,
+                      chatId,
+                      status,
+                      data: currentData,
+                      messages: currentMessages,
+                    },
+                    null,
+                    2,
+                  )}
+                </pre>
+              </TabsContent>
+
+              <TabsContent value="messages" className="mt-2">
+                <pre className="whitespace-pre-wrap text-pretty p-2 text-xs">
+                  {JSON.stringify(currentMessages, null, 2)}
+                </pre>
+              </TabsContent>
+
+              <TabsContent value="data" className="mt-2">
+                <pre className="whitespace-pre-wrap text-pretty p-2 text-xs">
+                  {JSON.stringify(currentData, null, 2)}
+                </pre>
+              </TabsContent>
+
+              <TabsContent value="status" className="mt-2">
+                <div className="p-2 text-xs">
+                  <p>
+                    <strong>Chat ID:</strong> {chatId || 'N/A'}
+                  </p>
+                  <p>
+                    <strong>Status:</strong> {status || 'N/A'}
+                  </p>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="error" className="mt-2">
+                <pre className="whitespace-pre-wrap text-pretty p-2 text-destructive text-xs">
+                  {currentError
+                    ? JSON.stringify(currentError, null, 2)
+                    : 'No errors'}
+                </pre>
+              </TabsContent>
+            </Tabs>
+          </div>
 
           {/* Horizontal resize handle */}
           <button

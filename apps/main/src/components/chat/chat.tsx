@@ -26,6 +26,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 import { IntroHero } from '../hero/intro-hero';
+import { useDeveloperMode } from '../preferences/developer-context';
 import { ChatDebugger } from './debugger/chat-debugger';
 import { MessagesArea } from './messages-area';
 import { ModelSelector } from './model-selector';
@@ -177,8 +178,8 @@ export function Chat({
   // Use the artifacts context for toggling visibilitys
   const { isVisible, toggleVisibility } = useArtifactVisibility();
 
-  // State for debugger visibility
-  const [showDebugger, setShowDebugger] = useState(false);
+  // Use developer mode context for debugger visibility
+  const { isDeveloperMode } = useDeveloperMode();
 
   if (messages.length === 0) {
     return (
@@ -207,14 +208,6 @@ export function Chat({
                 className="ml-2"
               >
                 {isVisible ? 'Hide Artifacts' : 'Show Artifacts'}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowDebugger(!showDebugger)}
-                className="ml-2"
-              >
-                {showDebugger ? 'Hide Debugger' : 'Show Debugger'}
               </Button>
             </ChatInputToolBar>
           </ChatInput>
@@ -268,28 +261,18 @@ export function Chat({
             <Button variant="outline" size="sm" onClick={toggleVisibility}>
               {isVisible ? 'Hide Artifacts' : 'Show Artifacts'}
             </Button>
-            {messages.length > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowDebugger(!showDebugger)}
-              >
-                {showDebugger ? 'Hide Debugger' : 'Show Debugger'}
-              </Button>
-            )}
           </ChatInputToolBar>
         </ChatInput>
       </div>
 
       {/* Chat Debugger */}
-      {showDebugger && (
+      {isDeveloperMode && (
         <ChatDebugger
           data={data}
           error={error}
           chatId={chatId}
           status={status}
           messages={messages}
-          onClose={() => setShowDebugger(false)}
         />
       )}
     </MessagesArea>

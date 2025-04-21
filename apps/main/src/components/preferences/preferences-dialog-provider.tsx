@@ -3,7 +3,8 @@
 import type { UserProfileWithActiveSub } from '@llml/supabase/types';
 import { useSidebar } from '@llml/ui/components/ui/sidebar';
 import { type ReactNode, createContext, useContext, useState } from 'react';
-import { ResponsivePreferencesDialog } from './responseive-preferences-dialog';
+import { DeveloperProvider } from '../preferences/developer-context';
+import { ResponsivePreferencesDialog } from './responsive-preferences-dialog';
 
 interface PreferencesContextType {
   isOpen: boolean;
@@ -56,8 +57,10 @@ export function PreferencesDialogProvider({
 
   return (
     <PreferencesContext.Provider value={value}>
-      <ResponsivePreferencesDialog />
-      {children}
+      <DeveloperProvider>
+        <ResponsivePreferencesDialog />
+        {children}
+      </DeveloperProvider>
     </PreferencesContext.Provider>
   );
 }
