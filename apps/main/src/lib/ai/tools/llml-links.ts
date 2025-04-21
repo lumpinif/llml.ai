@@ -100,7 +100,9 @@ export const LLMLLinksTool = ({ dataStream, chatId }: LLMLLinksToolProps) =>
         id,
         url: validUrl,
         kind,
-        content: `A link map has been fetched and here is the result for ${validUrl} : ${JSON.stringify(trimmedResponse)}`,
+        type: 'llml-links tool response',
+        content: `A link map has been fetched for ${validUrl}`,
+        data: trimmedResponse,
       };
     },
   });

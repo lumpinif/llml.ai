@@ -96,7 +96,9 @@ export const LLMLReadTool = ({ dataStream, chatId }: LLMLReadToolProps) =>
         id,
         url: validUrl,
         kind,
-        content: `Read response for ${validUrl} : ${JSON.stringify(trimmedResponse)}`,
+        type: 'llml-read tool response',
+        content: `Read response for ${validUrl} has been fetched.`,
+        data: trimmedResponse,
       };
     },
   });
