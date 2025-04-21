@@ -80,8 +80,8 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
               <div
                 className={cn(
                   isDraggingRail &&
-                    'z-50 w-1 cursor-e-resize bg-primary/50 transition-none',
-                  '-translate-x-1 h-14 w-0 cursor-e-resize rounded-full bg-primary/10 transition-all duration-200 ease-out group-hover:w-1 group-hover:cursor-e-resize group-hover:bg-primary/50',
+                    'z-50 w-2 cursor-e-resize bg-primary/50 transition-none',
+                  '-translate-x-1 h-14 w-1 cursor-e-resize rounded-full bg-primary/10 transition-all duration-200 ease-out group-hover:w-2 group-hover:cursor-e-resize group-hover:bg-primary/50',
                 )}
               />
               <button

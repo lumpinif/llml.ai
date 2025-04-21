@@ -155,8 +155,8 @@ export async function Providers({ children }: ProviderProps) {
                         sidebarInsetProps={{
                           className: cn(
                             insetClassname,
-                            'peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.8))] max-md:max-h-[calc(100svh-theme(spacing.8))]',
-                            'peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.8))] md:peer-data-[variant=inset]:m-4 md:peer-data-[variant=inset]:mr-2',
+                            'peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.28))] max-md:max-h-[calc(100svh-theme(spacing.28))]',
+                            'peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.28))] md:peer-data-[variant=inset]:mt-14 md:peer-data-[variant=inset]:mr-4',
                           ),
                         }}
                       >
