@@ -81,7 +81,8 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
                 className={cn(
                   isDraggingRail &&
                     'z-50 w-2 cursor-e-resize bg-primary/50 transition-none',
-                  '-translate-x-1 h-14 w-1 cursor-e-resize rounded-full bg-primary/10 transition-all duration-200 ease-out group-hover:w-2 group-hover:cursor-e-resize group-hover:bg-primary/50',
+                  'h-12 w-1 translate-x-1 cursor-e-resize rounded-full bg-primary/10 transition-all duration-200 ease-out',
+                  'group-hover:h-20 group-hover:w-2 group-hover:cursor-e-resize group-hover:bg-primary/50',
                 )}
               />
               <button
@@ -90,7 +91,7 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
                 onMouseDown={handleMouseDown}
                 className={cn(
                   'cursor-w-resize',
-                  '-translate-x-1/2 absolute inset-y-0 z-50 hidden w-2 transition-all ease-out after:absolute after:inset-y-0 after:left-1/2 after:w-[1px] sm:flex',
+                  'absolute inset-y-0 z-50 hidden w-8 translate-x-[4.5px] transition-all ease-out after:absolute after:inset-y-0 after:left-1/2 after:w-[1px] sm:flex',
                 )}
                 title="Resize Artifacts Panel"
               />
