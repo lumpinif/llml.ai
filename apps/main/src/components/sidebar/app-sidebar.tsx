@@ -12,6 +12,7 @@ import {
   SidebarHeader,
   SidebarRail,
 } from '@llml/ui/components/ui/sidebar';
+import { useArtifactVisibility } from '../artifact/artifact-state.context';
 import { NavChatHistory } from './nav-chat-history';
 import { NavFavorites } from './nav-favorites';
 import { NavFooter } from './nav-footer';
@@ -71,6 +72,19 @@ export function AppSidebar({
     deleteAllChatMutate,
     isValidating,
   } = useChatHistory(user_id, initialChatHistory);
+
+  const { isVisible, isFullWindow } = useArtifactVisibility();
+
+  if (isVisible && isFullWindow) {
+    return (
+      <Sidebar
+        variant="inset"
+        collapsible="offcanvas"
+        className="hide select-none opacity-0"
+        {...props}
+      />
+    );
+  }
 
   return (
     <Sidebar
