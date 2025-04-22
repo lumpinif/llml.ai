@@ -167,11 +167,11 @@ export function ArtifactStatesProvider({
     document.cookie = `${ARTIFACT_WIDTH_COOKIE_NAME}=${encodeURIComponent(width)}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
   }, [width]);
 
-  // Add keyboard shortcut listener for Ctrl+B
+  // Add keyboard shortcut listener for Ctrl+B or Meta+B (for Mac)
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
-      // Check for Ctrl+B (keyCode 66 is 'b')
-      if (event.ctrlKey && event.key.toLowerCase() === 'b') {
+      // Check for Ctrl+B or Meta+B (for Mac)
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
         event.preventDefault(); // Prevent default browser behavior
         toggleVisibility();
       }
