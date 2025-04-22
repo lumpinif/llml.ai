@@ -126,7 +126,7 @@ export function BrowserSidebar({
     initialData: filteredInitialLinksTrees,
   });
 
-  const { setArtifact, setMetadata } = useArtifactContent();
+  const { artifact, setArtifact, setMetadata } = useArtifactContent();
 
   const router = useRouter();
 
@@ -346,17 +346,23 @@ export function BrowserSidebar({
             </div>
           )}
           <ArtifactsSidebarGroupContent className="h-[calc(100vh-5rem)] overflow-hidden px-2 pt-1">
-            {!currentChatId ? (
-              <ArtifactsSidebarGroupLabel className="select-none text-muted-foreground">
-                All Your Browsed Links
-              </ArtifactsSidebarGroupLabel>
-            ) : sidebarData && sidebarData?.length > 0 ? (
-              <ArtifactsSidebarGroupLabel className="select-none text-muted-foreground">
-                Browsed Links for current chat
+            {sidebarData && sidebarData?.length > 0 ? (
+              !currentChatId ? (
+                <ArtifactsSidebarGroupLabel className="mt-1 select-none text-muted-foreground">
+                  All Browsed Links
+                </ArtifactsSidebarGroupLabel>
+              ) : (
+                <ArtifactsSidebarGroupLabel className="mt-1 select-none text-muted-foreground">
+                  Browsed Links for current chat
+                </ArtifactsSidebarGroupLabel>
+              )
+            ) : artifact?.status === 'streaming' ? (
+              <ArtifactsSidebarGroupLabel className="mt-1 animate-pulse select-none text-muted-foreground">
+                Loading Browsed Links
               </ArtifactsSidebarGroupLabel>
             ) : (
-              <ArtifactsSidebarGroupLabel className="select-none text-muted-foreground">
-                No Browsed Links for current chat
+              <ArtifactsSidebarGroupLabel className="mt-1 select-none text-muted-foreground">
+                No Browsing history yet
               </ArtifactsSidebarGroupLabel>
             )}
             {/* Using FillFlexParent with default dimensions to prevent rendering issues */}
