@@ -30,7 +30,9 @@ import {
   ArrowRight,
   Braces,
   ExternalLink,
+  Maximize2,
   MessageSquareQuote,
+  Minimize2,
   PanelLeftOpen,
   RefreshCwIcon,
   TableOfContents,
@@ -124,7 +126,8 @@ export function ArtifactBrowser({
   });
 
   const { state } = useArtifactsSidebar();
-  const { toggleVisibility } = useArtifactVisibility();
+  const { toggleVisibility, toggleFullWindow, isFullWindow } =
+    useArtifactVisibility();
 
   // Use useQueryState to manage view in URL
   const [browserView, setBrowserView] = useBrowserView();
@@ -367,6 +370,27 @@ export function ArtifactBrowser({
             </div>
           )}
 
+          {/* Expand to full window button */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleFullWindow}
+                className="group size-8 text-muted-foreground hover:text-yellow-500"
+              >
+                {isFullWindow ? (
+                  <Minimize2 className="size-4" />
+                ) : (
+                  <Maximize2 className="size-4" />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent align="end">
+              <span>{isFullWindow ? 'Restore' : 'Full Window'}</span>
+            </TooltipContent>
+          </Tooltip>
+
           {/* Close button */}
           <Tooltip>
             <TooltipTrigger asChild>
@@ -374,7 +398,7 @@ export function ArtifactBrowser({
                 variant="ghost"
                 size="icon"
                 onClick={toggleVisibility}
-                className="group size-8 text-muted-foreground hover:text-foreground"
+                className="group size-8 text-muted-foreground hover:text-destructive hover:dark:text-red-500"
               >
                 <X className="size-4" />
               </Button>

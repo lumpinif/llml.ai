@@ -25,6 +25,9 @@ interface ArtifactContextType {
   setArtifact: (
     updaterFn: UIArtifact | ((currentArtifact: UIArtifact) => UIArtifact),
   ) => void;
+  isFullWindow: boolean;
+  toggleFullWindow: () => void;
+  previousWidth: string;
 }
 
 const ArtifactContext = createContext<ArtifactContextType | undefined>(
@@ -33,6 +36,8 @@ const ArtifactContext = createContext<ArtifactContextType | undefined>(
 
 export const ARTIFACT_VISIBILITY_COOKIE_NAME = 'artifacts:state';
 export const ARTIFACT_WIDTH_COOKIE_NAME = 'artifacts:width';
+export const ARTIFACT_FULL_WINDOW_COOKIE_NAME = 'artifacts:fullwindow';
+export const ARTIFACT_PREVIOUS_WIDTH_COOKIE_NAME = 'artifacts:prevwidth';
 export const ARTIFACT_COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 export const DEFAULT_ARTIFACT_WIDTH = '40rem';
 
@@ -40,17 +45,25 @@ interface ArtifactProviderProps {
   children: ReactNode;
   defaultVisible?: boolean;
   defaultWidth?: string;
+  defaultIsFullWindow?: boolean;
+  defaultPreviousWidth?: string;
 }
 
 export function ArtifactStatesProvider({
   children,
   defaultVisible = false,
   defaultWidth = DEFAULT_ARTIFACT_WIDTH,
+  defaultIsFullWindow = false,
+  defaultPreviousWidth = DEFAULT_ARTIFACT_WIDTH,
 }: ArtifactProviderProps) {
   const { artifact, setArtifact } = useArtifactContent();
   const [isVisible, _setIsVisible] = useState<boolean>(defaultVisible);
   const [width, setWidth] = useState<string>(defaultWidth);
   const [isDraggingRail, setIsDraggingRail] = useState<boolean>(false);
+  const [isFullWindow, setIsFullWindow] =
+    useState<boolean>(defaultIsFullWindow);
+  const [previousWidth, setPreviousWidth] =
+    useState<string>(defaultPreviousWidth);
 
   const toggleVisibility = useCallback(() => {
     _setIsVisible((prev) => !prev);
@@ -64,10 +77,95 @@ export function ArtifactStatesProvider({
     _setIsVisible(false);
   }, []);
 
+  // Toggle between full window and previous width
+  const toggleFullWindow = useCallback(() => {
+    if (!isFullWindow) {
+      // Save current width before going full window
+      setPreviousWidth(width);
+      setWidth('100vw');
+      setIsFullWindow(true);
+
+      // Save to cookies
+      document.cookie = `${ARTIFACT_WIDTH_COOKIE_NAME}=100vw; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+      document.cookie = `${ARTIFACT_PREVIOUS_WIDTH_COOKIE_NAME}=${encodeURIComponent(width)}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+      document.cookie = `${ARTIFACT_FULL_WINDOW_COOKIE_NAME}=true; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+    } else {
+      // Restore previous width
+      setWidth(previousWidth);
+      setIsFullWindow(false);
+
+      // Save to cookies
+      document.cookie = `${ARTIFACT_WIDTH_COOKIE_NAME}=${encodeURIComponent(previousWidth)}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+      document.cookie = `${ARTIFACT_FULL_WINDOW_COOKIE_NAME}=false; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+    }
+  }, [isFullWindow, width, previousWidth]);
+
+  // Helper function to convert window width to the appropriate unit
+  const getWindowWidthInUnit = useCallback(
+    (unit: 'rem' | 'px' = 'rem'): string => {
+      if (typeof window === 'undefined') return DEFAULT_ARTIFACT_WIDTH;
+
+      if (unit === 'rem') {
+        // Convert window width to rem (assuming 1rem = 16px)
+        const widthInRem = window.innerWidth / 16;
+        return `${widthInRem.toFixed(1)}rem`;
+      } else {
+        // Return window width in pixels
+        return `${window.innerWidth}px`;
+      }
+    },
+    [],
+  );
+
+  // Detect unit from width string
+  const getUnitFromWidth = useCallback((widthStr: string): 'rem' | 'px' => {
+    return widthStr.endsWith('rem') ? 'rem' : 'px';
+  }, []);
+
+  // Update width when in full window mode and window is resized
+  useEffect(() => {
+    if (!isFullWindow) return;
+
+    // Get the unit from previous width
+    const unit = getUnitFromWidth(previousWidth);
+
+    // Initial update to set width to window width in the correct unit
+    setWidth(getWindowWidthInUnit(unit));
+
+    // Handle window resize
+    const handleResize = () => {
+      if (isFullWindow) {
+        setWidth(getWindowWidthInUnit(unit));
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [isFullWindow, previousWidth, getWindowWidthInUnit, getUnitFromWidth]);
+
+  // When rail dragging starts, disable full window mode
+  const handleSetIsDraggingRail = useCallback(
+    (isDragging: boolean) => {
+      if (isDragging && isFullWindow) {
+        setIsFullWindow(false);
+        document.cookie = `${ARTIFACT_FULL_WINDOW_COOKIE_NAME}=false; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+      }
+      setIsDraggingRail(isDragging);
+    },
+    [isFullWindow],
+  );
+
   // Sync visibility state with artifact & Save visibility state to cookie when it changes
   useEffect(() => {
     document.cookie = `${ARTIFACT_VISIBILITY_COOKIE_NAME}=${isVisible}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
   }, [isVisible]);
+
+  // Sync width to cookie when it changes
+  useEffect(() => {
+    document.cookie = `${ARTIFACT_WIDTH_COOKIE_NAME}=${encodeURIComponent(width)}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+  }, [width]);
 
   // Add keyboard shortcut listener for Ctrl+B
   useEffect(() => {
@@ -97,9 +195,12 @@ export function ArtifactStatesProvider({
       width,
       setWidth,
       isDraggingRail,
-      setIsDraggingRail,
+      setIsDraggingRail: handleSetIsDraggingRail,
       artifact,
       setArtifact,
+      isFullWindow,
+      toggleFullWindow,
+      previousWidth,
     }),
     [
       isVisible,
@@ -109,9 +210,11 @@ export function ArtifactStatesProvider({
       width,
       setWidth,
       isDraggingRail,
-      setIsDraggingRail,
       artifact,
       setArtifact,
+      isFullWindow,
+      toggleFullWindow,
+      previousWidth,
     ],
   );
 
@@ -134,6 +237,20 @@ export function useArtifactVisibility() {
   const context = useContext(ArtifactContext);
   if (!context) throw new Error('Must be used within ArtifactProvider');
 
-  const { isVisible, showArtifact, hideArtifact, toggleVisibility } = context;
-  return { isVisible, showArtifact, hideArtifact, toggleVisibility };
+  const {
+    isVisible,
+    showArtifact,
+    hideArtifact,
+    toggleVisibility,
+    toggleFullWindow,
+    isFullWindow,
+  } = context;
+  return {
+    isVisible,
+    showArtifact,
+    hideArtifact,
+    toggleVisibility,
+    toggleFullWindow,
+    isFullWindow,
+  };
 }

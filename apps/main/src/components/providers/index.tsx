@@ -53,6 +53,8 @@ export async function Providers({ children }: ProviderProps) {
   // Get artifacts state from cookies
   const artifactsState = cookieStore.get('artifacts:state')?.value;
   const artifactsWidth = cookieStore.get('artifacts:width')?.value;
+  const artifactsFullWindow = cookieStore.get('artifacts:fullwindow')?.value;
+  const artifactsPreviousWidth = cookieStore.get('artifacts:prevwidth')?.value;
 
   // Get opt-in card states from server-side
   const authOptInCardState = await getAuthOptInCardState();
@@ -70,6 +72,11 @@ export async function Providers({ children }: ProviderProps) {
   let defaultVisible = false;
   if (artifactsState) {
     defaultVisible = artifactsState === 'true';
+  }
+
+  let defaultIsFullWindow = false;
+  if (artifactsFullWindow) {
+    defaultIsFullWindow = artifactsFullWindow === 'true';
   }
 
   const userChatHistory = userProfileWithActiveSub
@@ -133,6 +140,8 @@ export async function Providers({ children }: ProviderProps) {
                   <ArtifactStatesProvider
                     defaultVisible={defaultVisible}
                     defaultWidth={artifactsWidth}
+                    defaultIsFullWindow={defaultIsFullWindow}
+                    defaultPreviousWidth={artifactsPreviousWidth}
                   >
                     <ArtifactsSidebarProvider
                       defaultOpen={defaultArtifactsSidebarOpen}
