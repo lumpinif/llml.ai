@@ -73,7 +73,7 @@ export function useChatHistoryActions({
         console.error('Toggle chat favorite error:', error);
       }
     },
-    [user_id, toggleChatFavoriteMutate, router],
+    [user_id, toggleChatFavoriteMutate],
   );
 
   const handleDeleteAll = useCallback(async () => {

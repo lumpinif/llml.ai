@@ -139,7 +139,7 @@ export function useLinksTrees(options: UseLinksTreesOptions) {
         },
       );
     },
-    [user_id, chat_id, mutate],
+    [user_id, chat_id, mutate, is_guest],
   );
 
   return {

@@ -651,7 +651,17 @@ const DeleteButton = memo(function DeleteButton({
       }
       setIsDialogOpen(false);
     },
-    [url, removeUserLinksTrees, hasSelectedDescendant, setSelectedNode],
+    [
+      url,
+      removeUserLinksTrees,
+      hasSelectedDescendant,
+      setSelectedNode,
+      router,
+      selectedNode,
+      setArtifact,
+      setMetadata,
+      setOpenNodes,
+    ],
   );
 
   if (!url || !isRoot) return null;

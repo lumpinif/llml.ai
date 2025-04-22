@@ -254,6 +254,7 @@ export function ArtifactStatesProvider({
       setWidth,
       resetWidth,
       isDraggingRail,
+      handleSetIsDraggingRail,
       artifact,
       setArtifact,
       isFullWindow,

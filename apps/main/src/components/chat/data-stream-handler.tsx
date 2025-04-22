@@ -159,6 +159,8 @@ export function DataStreamHandler({
     artifact.kind,
     updateSidebarWithLinksTree,
     setSelectedNode,
+    browserView,
+    setBrowserView,
   ]);
 
   return null;
