@@ -29,7 +29,7 @@ export function mergeButtonRefs<T extends HTMLButtonElement>(
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
 type AnyRef = React.RefObject<any> | React.RefCallback<any> | null;
 
-export default function mergeRefs(...refs: AnyRef[]) {
+export function mergeRefs(...refs: AnyRef[]) {
   // biome-ignore lint/suspicious/noExplicitAny: <explanation>
   return (instance: any) => {
     for (const ref of refs) {

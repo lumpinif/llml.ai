@@ -1,4 +1,4 @@
-import mergeRefs from '@llml/ui/lib/utils';
+import { mergeRefs } from '@llml/ui/lib/utils';
 import { type ReactElement, forwardRef } from 'react';
 import useResizeObserver from 'use-resize-observer';
 
