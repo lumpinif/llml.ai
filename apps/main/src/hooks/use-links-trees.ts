@@ -104,20 +104,22 @@ export function useLinksTrees(options: UseLinksTreesOptions) {
       url: string;
       shouldRevalidate?: boolean;
     }) => {
-      if (!user_id || !url) {
-        console.error('Cannot remove links tree: missing user_id or url');
+      if (!url) {
+        console.error('Cannot remove links tree: missing url');
         return false;
       }
 
       return mutate(
         async (currentTrees: LinksTreesDB[] = []) => {
           try {
-            // Use the server-side mutation function
-            await deleteUserLinksTree({
-              user_id,
-              url,
-              chat_id,
-            });
+            if (user_id && !is_guest) {
+              // Use the server-side mutation function
+              await deleteUserLinksTree({
+                user_id,
+                url,
+                chat_id,
+              });
+            }
 
             // Return filtered data
             return currentTrees.filter((item) => item.url !== url);
