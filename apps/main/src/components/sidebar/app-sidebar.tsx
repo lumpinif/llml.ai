@@ -82,7 +82,7 @@ export function AppSidebar({
         <NavHeader />
         <NavMain items={navData.navMain} />
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="scrollbar-thumb-transparent scrollbar-track-transparent [&:not(:hover)]:minimal-scrollbar">
         <NavFavorites
           user_id={user_id}
           chatHistory={chatHistory}

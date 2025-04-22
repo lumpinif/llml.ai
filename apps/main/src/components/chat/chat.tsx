@@ -176,7 +176,7 @@ export function Chat({
   );
 
   // Use the artifacts context for toggling visibilitys
-  const { isVisible: isArtVisible, toggleVisibility } = useArtifactVisibility();
+  const { isVisible, toggleVisibility } = useArtifactVisibility();
 
   // Use developer mode context for debugger visibility
   const { isDeveloperMode } = useDeveloperMode();
@@ -201,16 +201,14 @@ export function Chat({
             <ChatInputTextArea placeholder={placeholder} />
             <ChatInputToolBar>
               <ModelSelector selectedModelId={selectedModelId} />
-              {!isArtVisible && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={toggleVisibility}
-                  className="ml-2"
-                >
-                  Open Browser
-                </Button>
-              )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={toggleVisibility}
+                className="ml-2"
+              >
+                {isVisible ? 'Hide Artifacts' : 'Show Artifacts'}
+              </Button>
             </ChatInputToolBar>
           </ChatInput>
         </div>
@@ -260,11 +258,9 @@ export function Chat({
           <ChatInputTextArea />
           <ChatInputToolBar>
             <ModelSelector selectedModelId={selectedModelId} />
-            {!isArtVisible && (
-              <Button variant="outline" size="sm" onClick={toggleVisibility}>
-                Open Browser
-              </Button>
-            )}
+            <Button variant="outline" size="sm" onClick={toggleVisibility}>
+              {isVisible ? 'Hide Artifacts' : 'Show Artifacts'}
+            </Button>
           </ChatInputToolBar>
         </ChatInput>
       </div>
