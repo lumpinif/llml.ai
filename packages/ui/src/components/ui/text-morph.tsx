@@ -6,7 +6,7 @@ import {
   type Variants,
   motion,
 } from 'motion/react';
-import { useId, useMemo } from 'react';
+import { memo, useId, useMemo } from 'react';
 
 export type TextMorphProps = {
   children: string;
@@ -17,7 +17,7 @@ export type TextMorphProps = {
   transition?: Transition;
 };
 
-export function TextMorph({
+function TextMorphComponent({
   children,
   as: Component = 'p',
   className,
@@ -81,3 +81,15 @@ export function TextMorph({
     </Component>
   );
 }
+
+// Memoize TextMorph to prevent unnecessary re-renders when props haven't changed
+export const TextMorph = memo(
+  TextMorphComponent,
+  (prevProps, nextProps) =>
+    prevProps.children === nextProps.children &&
+    prevProps.as === nextProps.as &&
+    prevProps.className === nextProps.className &&
+    prevProps.style === nextProps.style &&
+    prevProps.variants === nextProps.variants &&
+    prevProps.transition === nextProps.transition,
+);
