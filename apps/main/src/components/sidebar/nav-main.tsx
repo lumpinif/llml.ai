@@ -39,10 +39,13 @@ export function NavMain({
         <SidebarMenuButton
           type="submit"
           className={cn(
-            'w-full gap-2 hover:text-primary-foreground active:bg-primary/80 active:text-primary-foreground',
+            'w-full gap-2 border-none hover:text-primary-foreground active:bg-primary/80 active:text-primary-foreground',
             buttonVariants({
               variant: state === 'collapsed' ? 'outline' : 'outline',
-              className: '!h-8',
+              className: cn(
+                '!h-8',
+                state === 'collapsed' && 'bg-sidebar-background shadow-none',
+              ),
             }),
           )}
           tooltip={{
@@ -64,9 +67,13 @@ export function NavMain({
         type="submit"
         className={cn(
           'w-full gap-2 hover:text-primary-foreground active:bg-primary/80 active:text-primary-foreground',
+          state === 'collapsed' && 'border-none',
           buttonVariants({
             variant: state === 'collapsed' ? 'outline' : 'outline',
-            className: '!h-8',
+            className: cn(
+              '!h-8',
+              state === 'collapsed' && 'bg-sidebar-background shadow-none',
+            ),
           }),
         )}
         tooltip={'New Chat'}

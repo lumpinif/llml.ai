@@ -95,7 +95,10 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <SidebarMenuButton size="lg" asChild>
-                    <Link href="/login" className="border hover:cursor-pointer">
+                    <Link
+                      href="/login"
+                      className="border transition-colors duration-200 ease-out hover:cursor-pointer group-data-[state=collapsed]:bg-accent"
+                    >
                       <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-foreground">
                         <User className="size-4" />
                       </div>
