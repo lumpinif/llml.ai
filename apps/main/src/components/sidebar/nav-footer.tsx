@@ -28,7 +28,6 @@ import {
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
 import { useOptInCards } from '@llml/ui/hooks/opt-in-cards-provider';
-import { cn } from '@llml/ui/lib/utils';
 import { ChevronsUpDown, Settings, Sparkles, User } from 'lucide-react';
 import Link from 'next/link';
 import { LogOutButton } from '../auth/log-out-button';

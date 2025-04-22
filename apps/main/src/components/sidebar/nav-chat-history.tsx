@@ -13,8 +13,6 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 
 import type { Chat, UserFavoriteChat } from '@llml/supabase/types';
-
-import { DEMOCHATHISTORY } from '@/config/initial-chat-history';
 import { useChatHistoryActions } from '@/hooks/use-chat-actions';
 import { groupChatsByDate } from '@/utils/chats';
 import {
@@ -37,7 +35,6 @@ import {
 } from '@llml/ui/components/ui/dropdown-menu';
 import {
   SidebarGroup,
-  SidebarGroupContent,
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuAction,
