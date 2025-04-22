@@ -50,7 +50,7 @@ export function PreferenceDialogButton({ isOpen }: { isOpen: boolean }) {
             <button
               type="button"
               onClick={() => openDialog()}
-              className={cn('border-none hover:cursor-pointer')}
+              className="border-none hover:cursor-pointer group-data-[state=collapsed]:rounded-full"
             >
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-foreground">
                 <Settings className="size-4" />
@@ -177,7 +177,7 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
             <DropdownMenuContent
               className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg bg-background-subtle"
               side="bottom"
-              align="center"
+              align="start"
               sideOffset={10}
             >
               <DropdownMenuGroup className="p-0 font-normal">
