@@ -119,6 +119,46 @@ export function BrowserSidebar({
     );
   }, [initialUserLinksTrees, chatIdUrlMap, currentChatId]);
 
+  // Get sidebar data from the API
+  const { data: sidebarData } = useLinksTrees({
+    chat_id: currentChatId,
+    user_id,
+    initialData: filteredInitialLinksTrees,
+  });
+
+  const { setArtifact, setMetadata } = useArtifactContent();
+
+  const router = useRouter();
+
+  const [searchState, setSearchState] = useBrowserSearch();
+  const [selectedNode, setSelectedNode] = useBrowserSelectedNode();
+  const [initialOpenNodes, setInitialOpenNodes] = useBrowserOpenNodes();
+
+  // Track the expand state locally without adding it to the URL
+  const [treeExpandState, setTreeExpandState] = useState<
+    'expanded' | 'collapsed'
+  >(Object.keys(initialOpenNodes).length > 0 ? 'expanded' : 'collapsed');
+
+  // Derived values from the search state
+  const nodeSearch = searchState.content;
+  const isSearchOpen = searchState.isOpen;
+
+  // Get tree methods from the context
+  const treeRef = useRef<TreeApi<LinksTreesDB> | undefined>(undefined);
+  const { expandAll, collapseAll, selectNode } = useBrowserTree();
+
+  // Effect to check if any nodes are open and update the expand state accordingly
+  useEffect(() => {
+    if (!treeRef.current) return;
+
+    // Check if any nodes are open by iterating through visible nodes
+    const hasOpenNodes = treeRef.current.visibleNodes.some(
+      (node) => !node.isLeaf && node.isOpen,
+    );
+
+    setTreeExpandState(hasOpenNodes ? 'expanded' : 'collapsed');
+  }, [sidebarData]);
+
   // Convert rem to pixels (1rem = 16px by default)
   const widthInPixels = useMemo(() => {
     // Extract numeric value from string (e.g., "31.9rem" -> 31.9)
@@ -127,16 +167,6 @@ export function BrowserSidebar({
     // Convert rem to pixels (1rem = 16px by default)
     return Math.round(remValue * 16);
   }, [defaultWidth]);
-
-  const treeRef = useRef<TreeApi<LinksTreesDB> | undefined>(undefined);
-
-  const [searchState, setSearchState] = useBrowserSearch();
-  const [selectedNode, setSelectedNode] = useBrowserSelectedNode();
-  const [initialOpenNodes, setInitialOpenNodes] = useBrowserOpenNodes();
-
-  // Derived values from the search state
-  const nodeSearch = searchState.content;
-  const isSearchOpen = searchState.isOpen;
 
   // Function to toggle search visibility
   const toggleSearch = useCallback(() => {
@@ -163,32 +193,6 @@ export function BrowserSidebar({
       isOpen: false,
     });
   }, [setSearchState]);
-
-  // Track the expand state locally without adding it to the URL
-  const [treeExpandState, setTreeExpandState] = useState<
-    'expanded' | 'collapsed'
-  >(Object.keys(initialOpenNodes).length > 0 ? 'expanded' : 'collapsed');
-
-  const { data: sidebarData } = useLinksTrees({
-    chat_id: currentChatId,
-    user_id,
-    initialData: filteredInitialLinksTrees,
-  });
-
-  // Get tree methods from the context
-  const { expandAll, collapseAll, selectNode } = useBrowserTree();
-
-  // Effect to check if any nodes are open and update the expand state accordingly
-  useEffect(() => {
-    if (!treeRef.current) return;
-
-    // Check if any nodes are open by iterating through visible nodes
-    const hasOpenNodes = treeRef.current.visibleNodes.some(
-      (node) => !node.isLeaf && node.isOpen,
-    );
-
-    setTreeExpandState(hasOpenNodes ? 'expanded' : 'collapsed');
-  }, [sidebarData]);
 
   // Handle node toggle events
   const handleNodeToggle = useCallback(() => {
@@ -231,14 +235,46 @@ export function BrowserSidebar({
     }
   }, [selectedNode, selectNode]);
 
+  const handleBrowserReset = useCallback(() => {
+    setArtifact((currentArtifact) => ({
+      ...currentArtifact,
+      status: 'idle',
+      kind: 'browser',
+      targetUrl: undefined,
+      title: undefined,
+      description: undefined,
+      cleanedHtml: undefined,
+      markdown: undefined,
+    }));
+    setMetadata(null);
+    clearSearch();
+    setInitialOpenNodes({});
+    setSelectedNode('');
+    collapseAll();
+    router.refresh();
+  }, [
+    setArtifact,
+    setMetadata,
+    setSelectedNode,
+    setInitialOpenNodes,
+    clearSearch,
+    collapseAll,
+    router,
+  ]);
+
   return (
     <ArtifactsSidebar {...props}>
       <ArtifactsSidebarContent className="bg-background">
         <ArtifactsSidebarGroup className="overflow-hidden px-0 pt-0">
           <ArtifactsSidebarGroupLabel className="z-50 flex h-12 items-center justify-between rounded-none border-b bg-background/50 pr-0 backdrop-blur-md">
-            <span className="select-none pl-2 font-medium text-xs">
+            <button
+              type="button"
+              title="Reset Browser"
+              onClick={handleBrowserReset}
+              className="select-none pl-2 font-medium text-xs"
+            >
               Browser
-            </span>
+            </button>
             {/* Actions */}
             <div className="flex items-center gap-x-3 pr-2">
               <Tooltip delayDuration={200}>
