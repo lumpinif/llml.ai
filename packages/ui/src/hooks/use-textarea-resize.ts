@@ -23,12 +23,20 @@ export function useTextareaResize(
       // Calculate minimum height based on rows
       const minHeight = lineHeight * rows + padding;
 
-      // Reset height to auto first to get the correct scrollHeight
-      textArea.style.height = '0px';
-      const scrollHeight = Math.max(textArea.scrollHeight, minHeight);
+      // Only adjust height if there's content or we need to reset to minimum
+      const hasContent = value && String(value).length > 0;
 
-      // Set the final height
-      textArea.style.height = `${scrollHeight + 2}px`;
+      if (hasContent) {
+        // Reset height to auto first to get the correct scrollHeight
+        textArea.style.height = '0px';
+        const scrollHeight = Math.max(textArea.scrollHeight, minHeight);
+
+        // Set the final height
+        textArea.style.height = `${scrollHeight + 2}px`;
+      } else {
+        // When empty, just set to minimum height
+        textArea.style.height = `${minHeight}px`;
+      }
     }
   }, [textareaRef, value, rows]);
 
