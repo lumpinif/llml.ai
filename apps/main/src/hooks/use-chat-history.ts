@@ -39,7 +39,8 @@ export function useChatHistory(
           // Don't rollback on navigation aborts
           return error instanceof Error && error.name !== 'AbortError';
         },
-        revalidate: false,
+        revalidate: true,
+        populateCache: true,
       },
     );
 
@@ -57,7 +58,8 @@ export function useChatHistory(
           // Don't rollback on navigation aborts
           return error instanceof Error && error.name !== 'AbortError';
         },
-        revalidate: false,
+        revalidate: true,
+        populateCache: true,
       },
     );
 
@@ -140,7 +142,7 @@ export function useChatHistory(
           return [optimisticChat, ...currentChats];
         },
         rollbackOnError: true,
-        populateCache: false,
+        populateCache: true,
         revalidate: false,
       },
     );
