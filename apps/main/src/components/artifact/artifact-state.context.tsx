@@ -2,6 +2,7 @@
 
 import { useArtifactContent } from '@/hooks/use-artifact-content';
 import type { UIArtifact } from '@/types/artifact/type';
+import { focusChatInputTextArea } from '@llml/ui/components/chat/chat-input';
 import {
   type ReactNode,
   createContext,
@@ -19,7 +20,7 @@ interface ArtifactContextType {
   hideArtifact: () => void;
   width: string;
   setWidth: (width: string) => void;
-  resetWidth: () => void;
+  resetWidth: (onReset?: () => void) => void;
   isDraggingRail: boolean;
   setIsDraggingRail: (isDragging: boolean) => void;
   artifact: UIArtifact;
@@ -79,30 +80,38 @@ export function ArtifactStatesProvider({
   }, []);
 
   // Reset width to previous width or default width
-  const resetWidth = useCallback(() => {
-    // Only take action if in full window mode
-    if (isFullWindow) {
-      // If we have a previous width, use that
-      if (previousWidth && previousWidth !== width) {
-        setWidth(previousWidth);
-      } else {
-        // Otherwise fall back to default width
-        setWidth(DEFAULT_ARTIFACT_WIDTH);
+  const resetWidth = useCallback(
+    (onReset?: () => void) => {
+      // Only take action if in full window mode
+      if (isFullWindow) {
+        // If we have a previous width, use that
+        if (previousWidth && previousWidth !== width) {
+          setWidth(previousWidth);
+        } else {
+          // Otherwise fall back to default width
+          setWidth(DEFAULT_ARTIFACT_WIDTH);
+        }
+
+        // Exit full window mode
+        setIsFullWindow(false);
+        document.cookie = `${ARTIFACT_FULL_WINDOW_COOKIE_NAME}=false; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+
+        // Save to cookie
+        const newWidth =
+          previousWidth && previousWidth !== width
+            ? previousWidth
+            : DEFAULT_ARTIFACT_WIDTH;
+
+        document.cookie = `${ARTIFACT_WIDTH_COOKIE_NAME}=${encodeURIComponent(newWidth)}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
       }
 
-      // Exit full window mode
-      setIsFullWindow(false);
-      document.cookie = `${ARTIFACT_FULL_WINDOW_COOKIE_NAME}=false; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
-
-      // Save to cookie
-      const newWidth =
-        previousWidth && previousWidth !== width
-          ? previousWidth
-          : DEFAULT_ARTIFACT_WIDTH;
-
-      document.cookie = `${ARTIFACT_WIDTH_COOKIE_NAME}=${encodeURIComponent(newWidth)}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
-    }
-  }, [previousWidth, width, isFullWindow]);
+      // Execute the callback if provided
+      if (onReset) {
+        onReset();
+      }
+    },
+    [previousWidth, width, isFullWindow],
+  );
 
   // Toggle between full window and previous width
   const toggleFullWindow = useCallback(() => {
@@ -206,7 +215,7 @@ export function ArtifactStatesProvider({
       // Check for Ctrl+L or Meta+L (for Mac) to reset width when in full window mode
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'l') {
         event.preventDefault(); // Prevent default browser behavior (like focusing the address bar)
-        resetWidth();
+        resetWidth(() => focusChatInputTextArea());
       }
     };
 

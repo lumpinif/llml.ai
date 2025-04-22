@@ -13,6 +13,7 @@ import { isFileUrl } from '@/utils/urls/url-utils';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { ButtonCopy } from '@llml/ui/components/chat/button-copy';
+import { focusChatInputTextArea } from '@llml/ui/components/chat/chat-input';
 import { Button } from '@llml/ui/components/ui/button';
 import { Input } from '@llml/ui/components/ui/input';
 import { Separator } from '@llml/ui/components/ui/separator';
@@ -542,7 +543,9 @@ export function ArtifactBrowser({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
-                    onClick={resetWidth}
+                    onClick={() => {
+                      resetWidth(focusChatInputTextArea);
+                    }}
                     variant="secondary"
                     className="h-8 shrink-0 rounded-full text-xs dark:border-[1.5px]"
                   >

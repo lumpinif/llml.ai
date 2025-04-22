@@ -15,6 +15,23 @@ import { createContext, useContext, useRef, useState } from 'react';
 import { GlowEffect } from '../glow-effect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
+// Unique ID for the ChatInputTextArea
+const CHAT_INPUT_TEXTAREA_ID = 'llml-chat-input-textarea';
+
+// Utility function to focus the ChatInputTextArea
+function focusChatInputTextArea(): void {
+  if (typeof document !== 'undefined') {
+    setTimeout(() => {
+      const textarea = document.getElementById(
+        CHAT_INPUT_TEXTAREA_ID,
+      ) as HTMLTextAreaElement | null;
+      if (textarea) {
+        textarea.focus();
+      }
+    }, 0);
+  }
+}
+
 interface ChatInputContextValue {
   value?: string;
   onChange?: React.ChangeEventHandler<HTMLTextAreaElement>;
@@ -240,6 +257,7 @@ function ChatInputTextArea({
       value={value}
       onChange={onChange}
       onKeyDown={handleKeyDown}
+      id={CHAT_INPUT_TEXTAREA_ID}
       className={cn(
         'max-h-[450px] min-h-14 resize-none overflow-x-hidden px-2 py-1 max-md:min-h-20 md:text-lg xl:min-h-16',
         variant === 'unstyled' &&
@@ -417,4 +435,5 @@ export {
   ChatInputSubmit,
   ChatInputTextArea,
   ChatInputToolBar,
+  focusChatInputTextArea,
 };
