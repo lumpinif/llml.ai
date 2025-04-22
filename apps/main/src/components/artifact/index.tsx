@@ -16,7 +16,7 @@ import {
 const MotionSidebarInset = motion.create(SidebarInset);
 
 // Constants for min/max width
-const MIN_ARTIFACT_WIDTH = '40rem';
+const MIN_ARTIFACT_WIDTH = '50rem';
 const MAX_ARTIFACT_WIDTH = '200rem';
 
 interface ArtifactProps {

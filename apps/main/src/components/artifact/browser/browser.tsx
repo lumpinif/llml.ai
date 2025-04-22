@@ -11,6 +11,7 @@ import { artifactDefinitions } from '@/types/artifact/type';
 
 import { isFileUrl } from '@/utils/urls/url-utils';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
+import type { PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { ButtonCopy } from '@llml/ui/components/chat/button-copy';
 import { focusChatInputTextArea } from '@llml/ui/components/chat/chat-input';
@@ -72,6 +73,8 @@ export function ArtifactBrowser({
 
   const { artifact, metadata, setMetadata, setArtifact } = useArtifactContent();
 
+  const pageMetadata = metadata?.pageMetadata as PageMetadata | undefined;
+  const pageTitle = pageMetadata?.ogTitle || pageMetadata?.title;
   const address = artifact.targetUrl || artifact.title;
   const rawHtml = metadata?.rawHtml || artifact.rawHtml;
 
@@ -366,9 +369,19 @@ export function ArtifactBrowser({
             )}
           </div>
 
-          {!artifact.targetUrl && (
+          {!artifact.targetUrl ? (
             <div className="mx-auto w-fit text-center text-muted-foreground">
               llml.ai Browser
+            </div>
+          ) : (
+            <div
+              className={
+                '-translate-x-20 mx-auto hidden w-fit text-nowrap text-center text-muted-foreground md:flex'
+              }
+            >
+              {pageTitle && pageTitle?.length > 60
+                ? `${pageTitle.substring(0, 60)}...`
+                : pageTitle}
             </div>
           )}
 
