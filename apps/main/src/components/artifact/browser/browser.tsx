@@ -371,47 +371,48 @@ export function ArtifactBrowser({
           )}
 
           {/* Expand to full window button */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleFullWindow}
-                className="group size-8 text-muted-foreground hover:text-yellow-500"
-              >
-                {isFullWindow ? (
-                  <Minimize2 className="size-4" />
-                ) : (
-                  <Maximize2 className="size-4" />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent align="end">
-              <span>{isFullWindow ? 'Restore' : 'Full Window'}</span>
-            </TooltipContent>
-          </Tooltip>
-
-          {/* Close button */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleVisibility}
-                className="group size-8 text-muted-foreground hover:text-destructive hover:dark:text-red-500"
-              >
-                <X className="size-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent align="end">
-              <span>
-                Close Browser{' '}
-                <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                  Ctrl + B
-                </kbd>
-              </span>
-            </TooltipContent>
-          </Tooltip>
+          <div className="flex items-center gap-1">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleFullWindow}
+                  className="group size-8 text-muted-foreground hover:text-yellow-500"
+                >
+                  {isFullWindow ? (
+                    <Minimize2 className="size-4" />
+                  ) : (
+                    <Maximize2 className="size-4" />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent align="end">
+                <span>{isFullWindow ? 'Restore' : 'Full Window'}</span>
+              </TooltipContent>
+            </Tooltip>
+            {/* Close button */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleVisibility}
+                  className="group size-8 text-muted-foreground hover:text-destructive hover:dark:text-red-500"
+                >
+                  <X className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent align="end">
+                <span>
+                  Close Browser{' '}
+                  <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                    Ctrl + B
+                  </kbd>
+                </span>
+              </TooltipContent>
+            </Tooltip>
+          </div>
         </div>
 
         {/* Address bar */}
