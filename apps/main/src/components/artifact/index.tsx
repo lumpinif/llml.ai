@@ -30,6 +30,7 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
     width,
     setWidth,
     isDraggingRail,
+    isFullWindow,
     setIsDraggingRail,
     toggleVisibility,
   } = useArtifactStates();
@@ -130,6 +131,8 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
               'overflow-hidden bg-muted peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border',
               isDraggingRail && 'transition-none',
               sidebarInsetProps?.className,
+              isFullWindow &&
+                'md:peer-data-[variant=inset]:!ml-2 peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2',
             )}
           >
             {children}

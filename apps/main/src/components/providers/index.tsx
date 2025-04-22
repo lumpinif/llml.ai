@@ -103,7 +103,7 @@ export async function Providers({ children }: ProviderProps) {
   //   ] = initialUserLinksTrees;
   // }
 
-  const insetClassname = cn(
+  const defaultInsetClassname = cn(
     '!overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border',
     'peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-1 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow',
   );
@@ -153,7 +153,7 @@ export async function Providers({ children }: ProviderProps) {
                       />
                       <SidebarInset
                         className={cn(
-                          insetClassname,
+                          defaultInsetClassname,
                           '!shadow-none border-none bg-sidebar-background',
                         )}
                       >
@@ -163,7 +163,7 @@ export async function Providers({ children }: ProviderProps) {
                       <Artifact
                         sidebarInsetProps={{
                           className: cn(
-                            insetClassname,
+                            defaultInsetClassname,
                             'peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.28))] max-md:max-h-[calc(100svh-theme(spacing.28))]',
                             'peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.28))] md:peer-data-[variant=inset]:mt-14 md:peer-data-[variant=inset]:mr-4 md:peer-data-[variant=inset]:!ml-4',
                           ),
