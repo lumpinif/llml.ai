@@ -45,6 +45,8 @@ import {
   useArtifactsSidebar,
 } from '../virtual-browser/artifacts-sidebar';
 
+const isDev = process.env.NODE_ENV === 'development';
+
 interface ArtifactBrowserProps {
   children?: React.ReactNode;
   user_id?: string;
@@ -336,18 +338,20 @@ export function ArtifactBrowser({
               </Button>
             )}
 
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className={cn(
-                'h-7 rounded-sm',
-                debugMode && 'bg-accent text-primary',
-              )}
-              onClick={() => setDebugMode((prev) => !prev)}
-            >
-              <Braces className="size-4" /> Debug
-            </Button>
+            {isDev && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className={cn(
+                  'h-7 rounded-sm',
+                  debugMode && 'bg-accent text-primary',
+                )}
+                onClick={() => setDebugMode((prev) => !prev)}
+              >
+                <Braces className="size-4" /> Debug
+              </Button>
+            )}
           </div>
           {/* Close button */}
           <div>
@@ -569,7 +573,7 @@ export function ArtifactBrowser({
             />
           )}
 
-          {debugMode && (
+          {debugMode && isDev && (
             <div className="container mx-auto flex flex-col flex-wrap text-wrap">
               <div className="m-6 border-b font-medium text-lg">
                 Artifact Data
