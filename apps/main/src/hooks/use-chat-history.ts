@@ -1,4 +1,8 @@
-import { deleteChatById, toggleChatFavorite } from '@llml/supabase/mutations';
+import {
+  deleteAllChatById,
+  deleteChatById,
+  toggleChatFavorite,
+} from '@llml/supabase/mutations';
 import type { Chat, VisibilityType } from '@llml/supabase/types';
 import useSWR from 'swr';
 import { fetcher } from '../utils/fetcher';
@@ -26,6 +30,22 @@ export function useChatHistory(
       {
         optimisticData: (currentChats: Chat[] = []) =>
           currentChats.filter((chat) => chat.id !== chatId),
+        rollbackOnError: (error: unknown) => {
+          // Don't rollback on navigation aborts
+          return error instanceof Error && error.name !== 'AbortError';
+        },
+        revalidate: false,
+      },
+    );
+
+  const deleteAllChatMutate = () =>
+    mutate(
+      async () => {
+        await deleteAllChatById();
+        return [];
+      },
+      {
+        optimisticData: () => [],
         rollbackOnError: (error: unknown) => {
           // Don't rollback on navigation aborts
           return error instanceof Error && error.name !== 'AbortError';
@@ -121,6 +141,7 @@ export function useChatHistory(
     data,
     isValidating,
     mutate,
+    deleteAllChatMutate,
     addNewChatMutate,
     deleteChatMutate,
     toggleChatFavoriteMutate,

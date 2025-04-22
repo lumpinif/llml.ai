@@ -46,6 +46,11 @@ import {
   useSidebar,
 } from '@llml/ui/components/ui/sidebar';
 import { TextScramble } from '@llml/ui/components/ui/text-scramble';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@llml/ui/components/ui/tooltip';
 import { useCopyToClipboard } from '@llml/ui/hooks/use-copy-to-clipboard';
 import { cn } from '@llml/ui/lib/utils';
 import { useParams, useSelectedLayoutSegments } from 'next/navigation';
@@ -105,6 +110,7 @@ const PureChatItem = ({
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={isChatActive}>
         <Link
+          title={chat.title}
           href={`/chat/${chat.id}`}
           onClick={() => setOpenMobile(false)}
           className={cn(chat.isUpdatingTitle && 'animate-pulse')}
@@ -129,7 +135,7 @@ const PureChatItem = ({
               showOnHover={!isChatActive}
             >
               {isCopied ? <Check /> : <MoreHorizontal />}
-              <span className="sr-only">More</span>
+              <span className="sr-only">Copy</span>
             </SidebarMenuAction>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -351,6 +357,40 @@ function ChatHistoryList({
   );
 }
 
+function ChatHistoryClean({
+  handleDeleteAll,
+}: { handleDeleteAll: () => Promise<void> }) {
+  return (
+    <Tooltip>
+      <AlertDialog>
+        <AlertDialogTrigger className="opacity-0 transition-all duration-200 ease-out group-hover:opacity-100 data-[state=open]:opacity-100">
+          <TooltipTrigger asChild>
+            <Trash2 className="size-4 text-destructive" />
+          </TooltipTrigger>
+        </AlertDialogTrigger>
+        <TooltipContent side="right">
+          <span>Delete all chat history</span>
+        </TooltipContent>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete your
+              chat history and remove your data from our servers.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="ring-0">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteAll}>
+              Confirm
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </Tooltip>
+  );
+}
+
 export interface NavChatHistoryProps {
   user_id?: string;
   chatHistory?: Array<Chat>;
@@ -360,6 +400,7 @@ export interface NavChatHistoryProps {
     chatId: Chat['id'],
     isFavorited: boolean,
   ) => Promise<Array<Chat> | undefined>;
+  deleteAllChatMutate?: () => Promise<Array<Chat> | undefined>;
 }
 
 export function NavChatHistory({
@@ -368,46 +409,30 @@ export function NavChatHistory({
   isValidating,
   deleteChatMutate,
   toggleChatFavoriteMutate,
+  deleteAllChatMutate,
 }: NavChatHistoryProps) {
   const { id: currentParamsId } = useParams();
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { isMobile, setOpenMobile, open } = useSidebar();
 
-  const { handleDelete, handleToggleFavorite } = useChatHistoryActions({
-    user_id,
-    currentParamsId,
-    deleteChatMutate,
-    toggleChatFavoriteMutate,
-  });
+  const { handleDelete, handleToggleFavorite, handleDeleteAll } =
+    useChatHistoryActions({
+      user_id,
+      currentParamsId,
+      deleteChatMutate,
+      toggleChatFavoriteMutate,
+      deleteAllChatMutate,
+    });
 
   const chatHistoryWithoutFavorites = useFilteredChatHistory(chatHistory);
 
   if (!chatHistory || chatHistory.length === 0) {
     return (
-      <SidebarGroup>
+      <SidebarGroup className="group-data-[collapsible=icon]:hidden group-data-[state=collapsed]:hidden">
         <SidebarGroupLabel>Start a conversation</SidebarGroupLabel>
-        <SidebarGroupContent>
-          <div className="flex w-full flex-row items-center justify-center gap-2 px-2 text-muted-foreground text-sm">
-            Your conversations will appear here once you start chatting
-          </div>
-        </SidebarGroupContent>
-      </SidebarGroup>
-    );
-  }
-
-  if (chatHistoryWithoutFavorites.length > 0) {
-    return (
-      <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-        <SidebarGroupLabel>Recent Chats</SidebarGroupLabel>
         <SidebarMenu>
-          <ChatHistoryList
-            isMobile={isMobile}
-            onDelete={handleDelete}
-            isValidating={isValidating}
-            setOpenMobile={setOpenMobile}
-            currentParamsId={currentParamsId}
-            onToggleFavorite={handleToggleFavorite}
-            chatHistory={chatHistoryWithoutFavorites}
-          />
+          <SidebarMenuItem className="flex w-full flex-row items-center justify-center gap-2 px-2 text-muted-foreground text-sm">
+            Your conversations will appear here once you start chatting
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroup>
     );
@@ -415,6 +440,9 @@ export function NavChatHistory({
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+      <SidebarGroupLabel className="flex items-center justify-between">
+        Recent Chats <ChatHistoryClean handleDeleteAll={handleDeleteAll} />
+      </SidebarGroupLabel>
       <SidebarMenu>
         <ChatHistoryList
           isMobile={isMobile}
@@ -423,7 +451,7 @@ export function NavChatHistory({
           setOpenMobile={setOpenMobile}
           currentParamsId={currentParamsId}
           onToggleFavorite={handleToggleFavorite}
-          chatHistory={DEMOCHATHISTORY}
+          chatHistory={chatHistoryWithoutFavorites}
         />
       </SidebarMenu>
     </SidebarGroup>

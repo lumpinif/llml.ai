@@ -133,11 +133,41 @@ export async function deleteChatById({ id }: { id: Chat['id'] }) {
     const { error: deleteError } = await supabase
       .from('chat')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .eq('user_id', user.id);
 
     if (deleteError) throw deleteError;
   } catch (error) {
     console.error('Failed to delete chat by id from database');
+    throw error;
+  }
+}
+
+export async function deleteAllChatById() {
+  try {
+    // Throw test error
+    // throw new Error('Test error: Delete operation failed');
+
+    const supabase = await supabaseServerClient();
+    const {
+      data: { user },
+      error,
+    } = await getUserCached(supabase);
+
+    if (!user || !user.id) {
+      return new Error('Unauthorized!');
+    }
+
+    if (error) throw error;
+
+    const { error: deleteError } = await supabase
+      .from('chat')
+      .delete()
+      .eq('user_id', user.id);
+
+    if (deleteError) throw deleteError;
+  } catch (error) {
+    console.error('Failed to delete all chat from database');
     throw error;
   }
 }

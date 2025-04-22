@@ -68,6 +68,7 @@ export function AppSidebar({
     data: chatHistory,
     deleteChatMutate,
     toggleChatFavoriteMutate,
+    deleteAllChatMutate,
     isValidating,
   } = useChatHistory(user_id, initialChatHistory);
 
@@ -96,6 +97,7 @@ export function AppSidebar({
           isValidating={isValidating}
           deleteChatMutate={deleteChatMutate}
           toggleChatFavoriteMutate={toggleChatFavoriteMutate}
+          deleteAllChatMutate={deleteAllChatMutate}
         />
         {/* <NavSecondary items={data.navSecondary} className="mt-auto" /> */}
       </SidebarContent>

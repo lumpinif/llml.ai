@@ -11,6 +11,7 @@ interface UseChatActionsProps {
     chatId: Chat['id'],
     isFavorited: boolean,
   ) => Promise<Array<Chat> | undefined>;
+  deleteAllChatMutate?: () => Promise<Array<Chat> | undefined>;
 }
 
 export function useChatHistoryActions({
@@ -18,6 +19,7 @@ export function useChatHistoryActions({
   currentParamsId,
   deleteChatMutate,
   toggleChatFavoriteMutate,
+  deleteAllChatMutate,
 }: UseChatActionsProps) {
   const router = useRouter();
 
@@ -71,8 +73,30 @@ export function useChatHistoryActions({
     [user_id, toggleChatFavoriteMutate, router],
   );
 
+  const handleDeleteAll = useCallback(async () => {
+    if (!user_id) return;
+
+    if (!deleteAllChatMutate) return;
+
+    try {
+      toast.promise(deleteAllChatMutate(), {
+        loading: 'Deleting All Chat History...',
+        success: () => {
+          // Force a refresh
+          router.refresh();
+
+          return 'All chat history deleted successfully';
+        },
+        error: 'Failed to delete all chat history',
+      });
+    } catch (error) {
+      console.error('Delete All Chat History error:', error);
+    }
+  }, [user_id, deleteAllChatMutate, router]);
+
   return {
     handleDelete,
     handleToggleFavorite,
+    handleDeleteAll,
   };
 }
