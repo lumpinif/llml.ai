@@ -19,6 +19,7 @@ interface ArtifactContextType {
   hideArtifact: () => void;
   width: string;
   setWidth: (width: string) => void;
+  resetWidth: () => void;
   isDraggingRail: boolean;
   setIsDraggingRail: (isDragging: boolean) => void;
   artifact: UIArtifact;
@@ -76,6 +77,32 @@ export function ArtifactStatesProvider({
   const hideArtifact = useCallback(() => {
     _setIsVisible(false);
   }, []);
+
+  // Reset width to previous width or default width
+  const resetWidth = useCallback(() => {
+    // Only take action if in full window mode
+    if (isFullWindow) {
+      // If we have a previous width, use that
+      if (previousWidth && previousWidth !== width) {
+        setWidth(previousWidth);
+      } else {
+        // Otherwise fall back to default width
+        setWidth(DEFAULT_ARTIFACT_WIDTH);
+      }
+
+      // Exit full window mode
+      setIsFullWindow(false);
+      document.cookie = `${ARTIFACT_FULL_WINDOW_COOKIE_NAME}=false; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+
+      // Save to cookie
+      const newWidth =
+        previousWidth && previousWidth !== width
+          ? previousWidth
+          : DEFAULT_ARTIFACT_WIDTH;
+
+      document.cookie = `${ARTIFACT_WIDTH_COOKIE_NAME}=${encodeURIComponent(newWidth)}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+    }
+  }, [previousWidth, width, isFullWindow]);
 
   // Toggle between full window and previous width
   const toggleFullWindow = useCallback(() => {
@@ -167,13 +194,19 @@ export function ArtifactStatesProvider({
     document.cookie = `${ARTIFACT_WIDTH_COOKIE_NAME}=${encodeURIComponent(width)}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
   }, [width]);
 
-  // Add keyboard shortcut listener for Ctrl+B or Meta+B (for Mac)
+  // Add keyboard shortcut listeners
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
       // Check for Ctrl+B or Meta+B (for Mac)
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
         event.preventDefault(); // Prevent default browser behavior
         toggleVisibility();
+      }
+
+      // Check for Ctrl+L or Meta+L (for Mac) to reset width when in full window mode
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'l') {
+        event.preventDefault(); // Prevent default browser behavior (like focusing the address bar)
+        resetWidth();
       }
     };
 
@@ -184,7 +217,7 @@ export function ArtifactStatesProvider({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [toggleVisibility]);
+  }, [toggleVisibility, resetWidth]);
 
   const contextValue = useMemo(
     () => ({
@@ -194,6 +227,7 @@ export function ArtifactStatesProvider({
       hideArtifact,
       width,
       setWidth,
+      resetWidth,
       isDraggingRail,
       setIsDraggingRail: handleSetIsDraggingRail,
       artifact,
@@ -209,6 +243,7 @@ export function ArtifactStatesProvider({
       hideArtifact,
       width,
       setWidth,
+      resetWidth,
       isDraggingRail,
       artifact,
       setArtifact,
@@ -244,6 +279,7 @@ export function useArtifactVisibility() {
     toggleVisibility,
     toggleFullWindow,
     isFullWindow,
+    resetWidth,
   } = context;
   return {
     isVisible,
@@ -252,5 +288,6 @@ export function useArtifactVisibility() {
     toggleVisibility,
     toggleFullWindow,
     isFullWindow,
+    resetWidth,
   };
 }
