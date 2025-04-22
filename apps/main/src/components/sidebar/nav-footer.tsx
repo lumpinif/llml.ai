@@ -20,7 +20,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarTrigger,
   useSidebar,
 } from '@llml/ui/components/ui/sidebar';
 import {
@@ -29,6 +28,7 @@ import {
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
 import { useOptInCards } from '@llml/ui/hooks/opt-in-cards-provider';
+import { cn } from '@llml/ui/lib/utils';
 import { ChevronsUpDown, Settings, Sparkles, User } from 'lucide-react';
 import Link from 'next/link';
 import { LogOutButton } from '../auth/log-out-button';
@@ -39,35 +39,40 @@ interface NavFooterProps {
   userProfileWithActiveSub: UserProfileWithActiveSub | null;
 }
 
-export function NavToggleMenuButton() {
+export function PreferenceDialogButton({ isOpen }: { isOpen: boolean }) {
+  const { openDialog } = usePreferencesDialog();
+
   return (
-    <SidebarMenuButton
-      asChild
-      tooltip={{
-        children: (
-          <span>
-            Toggle Sidebar{' '}
-            <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-              Ctrl + Space
-            </kbd>
-          </span>
-        ),
-      }}
-    >
+    <SidebarMenuItem className="space-y-2">
       <Tooltip>
         <TooltipTrigger asChild>
-          <SidebarTrigger className="aspect-square size-8 border text-muted-foreground hover:bg-sidebar-background" />
+          <SidebarMenuButton size="lg" asChild>
+            <button
+              type="button"
+              onClick={() => openDialog()}
+              className={cn('border-none hover:cursor-pointer')}
+            >
+              <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-foreground">
+                <Settings className="size-4" />
+              </div>
+              <div className="grid flex-1 text-left text-sm leading-tight">
+                <span className="truncate font-semibold">Open Preferences</span>
+              </div>
+            </button>
+          </SidebarMenuButton>
         </TooltipTrigger>
-        <TooltipContent side="right">
-          <span>
-            Toggle Sidebar{' '}
-            <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-              Ctrl + Space
-            </kbd>
-          </span>
-        </TooltipContent>
+        {!isOpen && (
+          <TooltipContent align="center" side="right">
+            <span>
+              Open Preferences{' '}
+              <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                Ctrl + k
+              </kbd>
+            </span>
+          </TooltipContent>
+        )}
       </Tooltip>
-    </SidebarMenuButton>
+    </SidebarMenuItem>
   );
 }
 
@@ -85,6 +90,7 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
           className={isCardClosed ? '' : 'group-data-[state=expanded]:hidden'}
         >
           <SidebarMenu>
+            <PreferenceDialogButton isOpen={open} />
             <SidebarMenuItem className="space-y-2">
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -109,11 +115,12 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
                     </Link>
                   </SidebarMenuButton>
                 </TooltipTrigger>
-                <TooltipContent align="start" side="right">
-                  Login Here
-                </TooltipContent>
+                {!open && (
+                  <TooltipContent align="center" side="right">
+                    Login Here
+                  </TooltipContent>
+                )}
               </Tooltip>
-              {!open && <NavToggleMenuButton />}
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
@@ -135,6 +142,7 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
   return (
     <SidebarFooter>
       <SidebarMenu>
+        {!open && !isMobile && <PreferenceDialogButton isOpen={open} />}
         <SidebarMenuItem className="space-y-2">
           <DropdownMenu modal={isMobile}>
             <DropdownMenuTrigger asChild>
@@ -166,7 +174,7 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
             <DropdownMenuContent
               className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg bg-background-subtle"
               side="bottom"
-              align="start"
+              align="center"
               sideOffset={10}
             >
               <DropdownMenuGroup className="p-0 font-normal">
@@ -204,7 +212,6 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
               <LogOutButton variant="dropdownItem" />
             </DropdownMenuContent>
           </DropdownMenu>
-          {!open && !isMobile && <NavToggleMenuButton />}
         </SidebarMenuItem>
       </SidebarMenu>
     </SidebarFooter>

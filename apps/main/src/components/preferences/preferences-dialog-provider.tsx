@@ -2,7 +2,14 @@
 
 import type { UserProfileWithActiveSub } from '@llml/supabase/types';
 import { useSidebar } from '@llml/ui/components/ui/sidebar';
-import { type ReactNode, createContext, useContext, useState } from 'react';
+import {
+  type ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import { DeveloperProvider } from '../preferences/developer-context';
 import { ResponsivePreferencesDialog } from './responsive-preferences-dialog';
 
@@ -43,7 +50,26 @@ export function PreferencesDialogProvider({
     }
     setIsOpen(false);
   };
-  const togglePreferences = () => setIsOpen((prev) => !prev);
+  const togglePreferences = useCallback(() => setIsOpen((prev) => !prev), []);
+
+  // Handle keyboard shortcut (Ctrl+K or Cmd+K)
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      // Check for Ctrl+K (Windows) or Cmd+K (Mac)
+      if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
+        event.preventDefault(); // Prevent browser's default behavior
+        togglePreferences();
+      }
+    };
+
+    // Add event listener with passive: false to allow preventDefault
+    window.addEventListener('keydown', handleKeyDown, { passive: false });
+
+    // Cleanup function to remove event listener
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [togglePreferences]);
 
   const value = {
     isOpen,

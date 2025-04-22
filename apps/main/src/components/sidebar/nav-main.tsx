@@ -7,7 +7,7 @@ import {
   useSidebar,
 } from '@llml/ui/components/ui/sidebar';
 import { cn } from '@llml/ui/lib/utils';
-import { type LucideIcon, Sparkles } from 'lucide-react';
+import { type LucideIcon, PanelLeft, SquarePen } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
@@ -21,9 +21,9 @@ export function NavMain({
     isActive?: boolean;
   }[];
 }) {
-  const { state } = useSidebar();
   const router = useRouter();
   const pathname = usePathname();
+  const { state, open, toggleSidebar } = useSidebar();
 
   const handleNewChat = () => {
     if (pathname === '/') {
@@ -35,6 +35,31 @@ export function NavMain({
 
   return (
     <SidebarMenu className="gap-2">
+      {!open && state === 'collapsed' && (
+        <SidebarMenuButton
+          type="submit"
+          className={cn(
+            'w-full gap-2 hover:text-primary-foreground active:bg-primary/80 active:text-primary-foreground',
+            buttonVariants({
+              variant: state === 'collapsed' ? 'outline' : 'outline',
+              className: '!h-8',
+            }),
+          )}
+          tooltip={{
+            children: (
+              <span>
+                Toggle Sidebar{' '}
+                <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                  Ctrl + Space
+                </kbd>
+              </span>
+            ),
+          }}
+          onClick={toggleSidebar}
+        >
+          <PanelLeft />
+        </SidebarMenuButton>
+      )}
       <SidebarMenuButton
         type="submit"
         className={cn(
@@ -44,11 +69,11 @@ export function NavMain({
             className: '!h-8',
           }),
         )}
-        tooltip={'New chat'}
+        tooltip={'New Chat'}
         onClick={handleNewChat}
       >
-        <Sparkles />
-        <span className="group-data-[collapsible=icon]:hidden">New chat</span>
+        {state === 'collapsed' && <SquarePen />}
+        <span className="group-data-[collapsible=icon]:hidden">New Chat</span>
       </SidebarMenuButton>
       {items.map((item) => (
         <SidebarMenuItem key={item.title}>
