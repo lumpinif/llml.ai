@@ -5,10 +5,10 @@ import { withTimeout } from '@/utils/with-timeout';
 import type { LinksTree, MetaFiles, PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { Loader } from '@llml/ui/components/chat/loader';
-import { Markdown } from '@llml/ui/components/chat/markdown';
 import { buttonVariants } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
 import { AlertCircle, ExternalLink, TableOfContents } from 'lucide-react';
+import { ArtifactMarkdown } from '../artifact-markdown';
 
 export interface BrowserArtifactMetadata {
   pageMetadata?: PageMetadata;
@@ -404,9 +404,9 @@ export const browserArtifact = new Artifact<
 
         {browserView === 'markdown' && markdown && (
           <div className="relative flex flex-col items-center justify-center px-4 py-20">
-            <Markdown className="dark:prose-invert prose relative min-w-0 max-w-5xl whitespace-normal break-words bg-transparent p-0 text-foreground">
+            <ArtifactMarkdown className="dark:prose-invert prose relative min-w-0 max-w-5xl whitespace-normal break-words bg-transparent p-0 text-foreground">
               {markdown}
-            </Markdown>
+            </ArtifactMarkdown>
           </div>
         )}
 

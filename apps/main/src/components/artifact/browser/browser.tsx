@@ -43,7 +43,7 @@ import { useArtifactVisibility } from '../artifact-state.context';
 import {
   ArtifactsSidebarTrigger,
   useArtifactsSidebar,
-} from '../virtual-browser/artifacts-sidebar';
+} from '../artifacts-sidebar';
 
 const isDev = process.env.NODE_ENV === 'development';
 

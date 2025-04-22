@@ -70,7 +70,7 @@ import {
   ArtifactsSidebarRail,
   ArtifactsSidebarTrigger,
   MIN_ART_SIDEBAR_WIDTH,
-} from '../virtual-browser/artifacts-sidebar';
+} from '../artifacts-sidebar';
 
 interface BrowserSidebarProps
   extends React.ComponentProps<typeof ArtifactsSidebar> {
