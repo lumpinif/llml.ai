@@ -1,4 +1,4 @@
-import { setupAnalytics } from '@llml/analytics/server';
+// import { setupAnalytics } from '@llml/analytics/server';
 import { RateLimiter } from '@llml/kv'; // Import the new RateLimiter
 import type { ActionType, SlidingWindowConfig } from '@llml/kv/types';
 import { logger } from '@llml/logger';
@@ -89,7 +89,9 @@ export const authActionClient = actionClientWithMeta
   // Define rate limiting middleware.
   .use(async ({ next, metadata }) => {
     const ip = (await headers()).get('x-forwarded-for');
-    const actionType = actionTypeMap[metadata.name];
+    const actionType =
+      actionTypeMap[metadata.name] ||
+      (customRules[metadata.name] as ActionType | undefined);
 
     const { success, remaining } = await rateLimiter.limit({
       actionType,
@@ -118,15 +120,16 @@ export const authActionClient = actionClientWithMeta
       throw new Error('Unauthorized');
     }
 
-    if (metadata) {
-      const analytics = await setupAnalytics({
-        userId: user.id,
-      });
+    //TODO: SETUP ANALYTICS LATER
+    // if (metadata) {
+    //   const analytics = await setupAnalytics({
+    //     userId: user.id,
+    //   });
 
-      if (metadata.track) {
-        analytics.track(metadata.track);
-      }
-    }
+    //   if (metadata.track) {
+    //     analytics.track(metadata.track);
+    //   }
+    // }
 
     return next({
       ctx: {
