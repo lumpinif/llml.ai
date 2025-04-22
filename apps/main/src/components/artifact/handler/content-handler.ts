@@ -38,6 +38,7 @@ export interface UpdateBrowserSidebarCallbackProps {
   toolOptions?: LinksOptions | ReadOptions | Record<string, unknown>;
   user_id?: string;
   chat_id: string;
+  is_guest?: boolean;
 }
 
 export type ContentHandler<T = ArtifactKind> = {
@@ -78,8 +79,16 @@ export function createContentHandler<T extends ArtifactKind>(
   return {
     kind: config.kind,
     onLinksPostResponse: async (args: UpdateBrowserSidebarCallbackProps) => {
-      const { id, url, title, user_id, chat_id, dataStream, toolOptions } =
-        args;
+      const {
+        id,
+        url,
+        title,
+        user_id,
+        chat_id,
+        dataStream,
+        toolOptions,
+        is_guest,
+      } = args;
 
       const result = await config.onLinksPostResponse?.({
         id,
@@ -91,43 +100,56 @@ export function createContentHandler<T extends ArtifactKind>(
         toolOptions,
       });
 
-      if (result?.status === 'success' && user_id) {
-        const linksTree = result.tree;
+      try {
+        if (result?.status === 'success' && user_id) {
+          const linksTree = result.tree;
 
-        const linksTreeForDB = prepareLinksTreeForDB({
-          tree: linksTree,
-          user_id: user_id,
-        });
-
-        // save linksTree to the db
-        if (linksTreeForDB) {
-          await saveLinksTree({
-            chat_id,
-            user_id,
-            linksTreeForDB,
-            dataStream,
-            rootUrl: linksTreeForDB.url,
-            links_holistic: true,
+          const linksTreeForDB = prepareLinksTreeForDB({
+            tree: linksTree,
+            user_id: user_id,
           });
+
+          // save linksTree to the db
+          if (linksTreeForDB && !is_guest) {
+            await saveLinksTree({
+              chat_id,
+              user_id,
+              linksTreeForDB,
+              dataStream,
+              rootUrl: linksTreeForDB.url,
+              links_holistic: true,
+            });
+          }
 
           // stream the saved links tree to browser sidebar
           dataStream.writeData({
             id,
             chat_id,
             user_id,
+            is_guest: is_guest || false,
             url: result.targetUrl,
             type: 'browser-sidebar',
             links_trees: linksTreeForDB as unknown as JSONValue,
           });
         }
+      } catch (error) {
+        console.error('Error saving new links tree:', error);
       }
 
       // After successful save, trigger a revalidation to get the latest data
       return result;
     },
     onReadPostResponse: async (args: UpdateBrowserSidebarCallbackProps) => {
-      const { id, url, title, user_id, chat_id, dataStream, toolOptions } =
-        args;
+      const {
+        id,
+        url,
+        title,
+        user_id,
+        chat_id,
+        dataStream,
+        toolOptions,
+        is_guest,
+      } = args;
 
       const result = await config.onReadPostResponse?.({
         id,
@@ -139,20 +161,35 @@ export function createContentHandler<T extends ArtifactKind>(
         toolOptions,
       });
 
-      if (result && typeof result === 'object' && result.success && user_id) {
-        // Use the fresh readResponse to create the new tree
-        const newTree = createLinksTree({
-          url: url,
-          readResponse: result,
-        });
+      try {
+        if (result && typeof result === 'object' && result.success && user_id) {
+          // Use the fresh readResponse to create the new tree
+          const newTree = createLinksTree({
+            url: url,
+            readResponse: result,
+          });
 
-        const linksTreeForDB = prepareLinksTreeForDB({
-          tree: newTree,
-          user_id,
-        }) as LinksTreesDB;
+          const linksTreeForDB = prepareLinksTreeForDB({
+            tree: newTree,
+            user_id,
+          }) as LinksTreesDB;
 
-        if (linksTreeForDB) {
-          try {
+          if (is_guest) {
+            // no user_id overwrite existing tree
+            dataStream.writeData({
+              id,
+              chat_id,
+              user_id,
+              is_guest: true,
+              url: url,
+              type: 'browser-sidebar',
+              links_trees: linksTreeForDB as unknown as JSONValue,
+            });
+
+            return;
+          }
+
+          if (linksTreeForDB) {
             const { data: mergedTree, error } = await saveLinksTree({
               user_id,
               chat_id,
@@ -168,17 +205,17 @@ export function createContentHandler<T extends ArtifactKind>(
                 id,
                 chat_id,
                 user_id,
+                is_guest: false,
                 url: url,
                 type: 'browser-sidebar',
                 links_trees: mergedTree as unknown as JSONValue,
               });
             }
-          } catch (error) {
-            console.error('Error saving new links tree:', error);
           }
         }
+      } catch (error) {
+        console.error('Error saving new links tree:', error);
       }
-
       return result;
     },
   };

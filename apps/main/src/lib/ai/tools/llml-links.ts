@@ -26,6 +26,18 @@ export const LLMLLinksTool = ({ dataStream, chatId }: LLMLLinksToolProps) =>
         data: { user },
       } = await getUserCached();
 
+      let user_id: string | undefined;
+      let is_guest = false;
+
+      if (!user) {
+        //!! THIS IS ONLY TEMPORARY, CREATE GUEST USER ID IN CHAT.TSX
+        // create a guest user
+        is_guest = true;
+        user_id = generateUUID();
+      } else {
+        user_id = user.id;
+      }
+
       const validationResult = validateAndTransformUrl(url);
       const validUrl = validationResult.data as string;
       const id = generateUUID();
@@ -73,8 +85,9 @@ export const LLMLLinksTool = ({ dataStream, chatId }: LLMLLinksToolProps) =>
         url: validUrl,
         dataStream,
         toolOptions: options,
-        user_id: user?.id,
+        user_id,
         chat_id: chatId,
+        is_guest,
       });
 
       dataStream.writeData({

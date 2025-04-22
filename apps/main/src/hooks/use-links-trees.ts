@@ -10,6 +10,7 @@ interface UseLinksTreesOptions {
   initialData?: LinksTreesDB[];
   linksTreesKeyProps?: string | string[];
   // gettingAllUserLinksTrees?: boolean;
+  is_guest?: boolean;
 }
 
 export function useLinksTrees(options: UseLinksTreesOptions) {
@@ -20,6 +21,7 @@ export function useLinksTrees(options: UseLinksTreesOptions) {
     linksTreesKeyProps,
     /* if uses this option, it will lost the ssr rendering */
     // gettingAllUserLinksTrees = true,
+    is_guest = false,
   } = options;
 
   // Use array keys for better caching and dependency tracking
@@ -32,15 +34,16 @@ export function useLinksTrees(options: UseLinksTreesOptions) {
     } else if (user_id) {
       /* USED FOR GETTING ALL USER LINKS TREES */
       return ['api/llml/links/history', user_id];
+    } else {
+      return 'links-trees';
     }
-    return null;
   };
 
   const fetcher = linksTreesFetcher;
 
   const { data, isValidating, isLoading, mutate, error } = useSWR<
     LinksTreesDB[]
-  >(user_id ? linksTreesKey() : null, fetcher, {
+  >(linksTreesKey(), user_id && !is_guest ? fetcher : null, {
     fallbackData: initialData || [],
     revalidateOnFocus: true,
     revalidateOnReconnect: true,
