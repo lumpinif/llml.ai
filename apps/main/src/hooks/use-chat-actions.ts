@@ -32,7 +32,10 @@ export function useChatHistoryActions({
           loading: 'Deleting chat...',
           success: () => {
             // If we're currently viewing the chat that was deleted, redirect to home
-            if (chatId === currentParamsId) {
+            if (
+              chatId === currentParamsId ||
+              currentParamsId?.includes(chatId)
+            ) {
               router.push('/');
             }
 
@@ -82,8 +85,7 @@ export function useChatHistoryActions({
       toast.promise(deleteAllChatMutate(), {
         loading: 'Deleting All Chat History...',
         success: () => {
-          // Force a refresh
-          router.refresh();
+          router.push('/');
 
           return 'All chat history deleted successfully';
         },
