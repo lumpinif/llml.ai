@@ -12,9 +12,9 @@ import {
 import Link from 'next/link';
 import { toast } from 'sonner';
 
-import type { Chat, UserFavoriteChat } from '@llml/supabase/types';
 import { useChatHistoryActions } from '@/hooks/use-chat-actions';
 import { groupChatsByDate } from '@/utils/chats';
+import type { Chat, UserFavoriteChat } from '@llml/supabase/types';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -79,7 +79,8 @@ function useFilteredChatHistory(chatHistory: Array<Chat> | undefined) {
   return useMemo(
     () =>
       chatHistory?.filter(
-        (chat) => !isChatFavorited(chat) && !isDefaultChat(chat),
+        (chat) => !isChatFavorited(chat),
+        // && !isDefaultChat(chat),
       ) ?? [],
     [chatHistory],
   );
@@ -409,7 +410,7 @@ export function NavChatHistory({
   deleteAllChatMutate,
 }: NavChatHistoryProps) {
   const { id: currentParamsId } = useParams();
-  const { isMobile, setOpenMobile, open } = useSidebar();
+  const { isMobile, setOpenMobile } = useSidebar();
 
   const { handleDelete, handleToggleFavorite, handleDeleteAll } =
     useChatHistoryActions({
@@ -438,7 +439,10 @@ export function NavChatHistory({
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
       <SidebarGroupLabel className="flex items-center justify-between">
-        Recent Chats <ChatHistoryClean handleDeleteAll={handleDeleteAll} />
+        Recent Chats{' '}
+        {chatHistory.length > 0 && (
+          <ChatHistoryClean handleDeleteAll={handleDeleteAll} />
+        )}
       </SidebarGroupLabel>
       <SidebarMenu>
         <ChatHistoryList

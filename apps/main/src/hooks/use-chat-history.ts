@@ -7,15 +7,18 @@ import type { Chat, VisibilityType } from '@llml/supabase/types';
 import useSWR from 'swr';
 import { fetcher } from '../utils/fetcher';
 
+//TODO: IMPLEMENT THE LocalStorage Based Persistent Cache
+
 export function useChatHistory(
   user_id?: string,
   initialData: Array<Chat> | null = null,
+  is_guest?: boolean,
 ) {
-  const key = user_id ? ('/api/ai/chat/history' as const) : null;
+  const key = user_id ? ('/api/ai/chat/history' as const) : 'chat-history';
 
   const { data, isValidating, mutate, ...rest } = useSWR<Array<Chat>>(
     key,
-    fetcher,
+    user_id && !is_guest ? fetcher : null,
     {
       fallbackData: initialData ?? [],
     },
@@ -24,7 +27,9 @@ export function useChatHistory(
   const deleteChatMutate = (chatId: Chat['id']) =>
     mutate(
       async (currentChats: Chat[] = []) => {
-        await deleteChatById({ id: chatId });
+        if (user_id && !is_guest) {
+          await deleteChatById({ id: chatId });
+        }
         return currentChats.filter((chat) => chat.id !== chatId);
       },
       {
@@ -41,7 +46,9 @@ export function useChatHistory(
   const deleteAllChatMutate = () =>
     mutate(
       async () => {
-        await deleteAllChatById();
+        if (user_id && !is_guest) {
+          await deleteAllChatById();
+        }
         return [];
       },
       {
@@ -57,10 +64,12 @@ export function useChatHistory(
   const toggleChatFavoriteMutate = (chatId: Chat['id'], isFavorited: boolean) =>
     mutate(
       async (currentChats: Chat[] = []) => {
-        await toggleChatFavorite({
-          chat_id: chatId,
-          isFavorited,
-        });
+        if (user_id && !is_guest) {
+          await toggleChatFavorite({
+            chat_id: chatId,
+            isFavorited,
+          });
+        }
         return currentChats;
       },
       {
@@ -106,8 +115,8 @@ export function useChatHistory(
           temperature: 0.7,
           visibility: selectedVisibilityType ?? 'private',
           description: null,
-          user_id: '',
-          isUpdatingTitle: true,
+          user_id: user_id ?? '',
+          isUpdatingTitle: user_id && !is_guest,
         };
 
         // Return optimistic chat without clearing isUpdatingTitle
@@ -125,8 +134,8 @@ export function useChatHistory(
             temperature: 0.7,
             visibility: selectedVisibilityType ?? 'private',
             description: null,
-            user_id: '',
-            isUpdatingTitle: true,
+            user_id: user_id ?? '',
+            isUpdatingTitle: user_id && !is_guest,
           };
           return [optimisticChat, ...currentChats];
         },

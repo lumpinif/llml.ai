@@ -116,7 +116,10 @@ export function Chat({
           (currentChats: ChatType[] = []) => {
             // Mark this chat as updating in the cache
             return currentChats.map((chat) =>
-              chat.id === chatId ? { ...chat, isUpdatingTitle: true } : chat,
+              chat.id === chatId
+                ? //CHECK IF THE USER IS GUEST
+                  { ...chat, isUpdatingTitle: !!user_id }
+                : chat,
             );
           },
           {
