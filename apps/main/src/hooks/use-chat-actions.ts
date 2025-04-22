@@ -1,5 +1,6 @@
 import type { Chat } from '@llml/supabase/types';
 import { useRouter } from 'next/navigation';
+import { useCallback } from 'react';
 import { toast } from 'sonner';
 
 interface UseChatActionsProps {
@@ -20,47 +21,55 @@ export function useChatHistoryActions({
 }: UseChatActionsProps) {
   const router = useRouter();
 
-  const handleDelete = async (chatId: string) => {
-    if (!user_id) return;
+  const handleDelete = useCallback(
+    async (chatId: string) => {
+      if (!user_id) return;
 
-    try {
-      toast.promise(deleteChatMutate(chatId), {
-        loading: 'Deleting chat...',
-        success: () => {
-          // If we're currently viewing the chat that was deleted, redirect to home
-          if (chatId === currentParamsId) {
-            router.push('/');
-          }
+      try {
+        toast.promise(deleteChatMutate(chatId), {
+          loading: 'Deleting chat...',
+          success: () => {
+            // If we're currently viewing the chat that was deleted, redirect to home
+            if (chatId === currentParamsId) {
+              router.push('/');
+            }
 
-          // Force a refresh
-          router.refresh();
+            // Force a refresh
+            router.refresh();
 
-          return 'Chat deleted successfully';
-        },
-        error: 'Failed to delete chat',
-      });
-    } catch (error) {
-      console.error('Delete chat error:', error);
-    }
-  };
+            return 'Chat deleted successfully';
+          },
+          error: 'Failed to delete chat',
+        });
+      } catch (error) {
+        console.error('Delete chat error:', error);
+      }
+    },
+    [user_id, currentParamsId, deleteChatMutate, router],
+  );
 
-  const handleToggleFavorite = async (chatId: string, isFavorited: boolean) => {
-    if (!user_id) return;
+  const handleToggleFavorite = useCallback(
+    async (chatId: string, isFavorited: boolean) => {
+      if (!user_id) return;
 
-    try {
-      toast.promise(toggleChatFavoriteMutate(chatId, isFavorited), {
-        loading: isFavorited
-          ? 'Removing from favorites...'
-          : 'Adding to favorites...',
-        success: () => {
-          return isFavorited ? 'Removed from favorites' : 'Added to favorites';
-        },
-        error: 'Failed to update favorite status',
-      });
-    } catch (error) {
-      console.error('Toggle chat favorite error:', error);
-    }
-  };
+      try {
+        toast.promise(toggleChatFavoriteMutate(chatId, isFavorited), {
+          loading: isFavorited
+            ? 'Removing from favorites...'
+            : 'Adding to favorites...',
+          success: () => {
+            return isFavorited
+              ? 'Removed from favorites'
+              : 'Added to favorites';
+          },
+          error: 'Failed to update favorite status',
+        });
+      } catch (error) {
+        console.error('Toggle chat favorite error:', error);
+      }
+    },
+    [user_id, toggleChatFavoriteMutate, router],
+  );
 
   return {
     handleDelete,
