@@ -357,7 +357,7 @@ export function BrowserSidebar({
                 </ArtifactsSidebarGroupLabel>
               )
             ) : artifact?.status === 'streaming' ? (
-              <ArtifactsSidebarGroupLabel className="mt-1 animate-pulse select-none text-muted-foreground">
+              <ArtifactsSidebarGroupLabel className="mt-1 select-none text-muted-foreground">
                 Loading Browsed Links
               </ArtifactsSidebarGroupLabel>
             ) : (
