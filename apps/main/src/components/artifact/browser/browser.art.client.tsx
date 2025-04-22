@@ -5,6 +5,7 @@ import { withTimeout } from '@/utils/with-timeout';
 import type { LinksTree, MetaFiles, PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { Loader } from '@llml/ui/components/chat/loader';
+import { LLMLLogo } from '@llml/ui/components/llml-logo';
 import { buttonVariants } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
 import { AlertCircle, ExternalLink, TableOfContents } from 'lucide-react';
@@ -378,6 +379,19 @@ export const browserArtifact = new Artifact<
       metadata?.pageMetadata?.isIframeAllowed ||
       false;
 
+    if (!targetUrl) {
+      return (
+        <div className="relative flex size-full select-none items-center justify-center text-muted-foreground">
+          <div className="flex flex-col items-center justify-center gap-2">
+            <LLMLLogo
+              className="size-12 text-muted-foreground md:size-16 lg:size-20"
+              fill="hsl(var(--muted-foreground))"
+            />
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="relative size-full overflow-y-auto">
         {browserView === 'preview' &&
@@ -401,7 +415,6 @@ export const browserArtifact = new Artifact<
               Content is not available right now
             </div>
           ))}
-
         {browserView === 'markdown' && markdown && (
           <div className="relative flex flex-col items-center justify-center px-4 py-20">
             <ArtifactMarkdown className="dark:prose-invert prose relative min-w-0 max-w-5xl whitespace-normal break-words bg-transparent p-0 text-foreground">
@@ -409,20 +422,17 @@ export const browserArtifact = new Artifact<
             </ArtifactMarkdown>
           </div>
         )}
-
         {/* {view === 'metadata' && metadata?.pageMetadata && (
           <pre className="text-pretty">
             {JSON.stringify(metadata.pageMetadata, null, 2)}
           </pre>
         )}
         */}
-
         {/* {view === 'metadata' && metadata?.metaFiles && (
           <pre className="text-pretty">
             {JSON.stringify(metadata.metaFiles, null, 2)}
           </pre>
         )} */}
-
         {browserView === 'raw' && rawHtml && (
           <div className="mx-auto flex max-w-5xl items-center justify-center whitespace-normal px-4 py-10">
             <pre className="text-pretty">{rawHtml}</pre>

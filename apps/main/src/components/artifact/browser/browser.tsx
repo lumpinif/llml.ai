@@ -191,7 +191,12 @@ export function ArtifactBrowser({
     if (address) {
       setInputUrl(address);
     }
-  }, [address]);
+
+    // Reset input URL when artifact target URL is not set
+    if (!artifact.targetUrl) {
+      setInputUrl('');
+    }
+  }, [address, artifact.targetUrl]);
 
   const handleUrlSubmit = async (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -267,7 +272,7 @@ export function ArtifactBrowser({
               </Tooltip>
             )}
 
-            {!isFileUrl(artifact.targetUrl || '') && (
+            {!isFileUrl(artifact.targetUrl || '') && artifact.targetUrl && (
               <Button
                 type="button"
                 size="sm"
@@ -291,7 +296,7 @@ export function ArtifactBrowser({
             )}
 
             {/* Always show Markdown button only if the URL is not a file URL */}
-            {!isFileUrl(artifact.targetUrl || '') && (
+            {!isFileUrl(artifact.targetUrl || '') && artifact.targetUrl && (
               <Button
                 type="button"
                 size="sm"
@@ -322,23 +327,25 @@ export function ArtifactBrowser({
               </Button>
             )} */}
 
-            {isFileUrl(artifact.targetUrl || '') && rawHtml && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className={cn(
-                  'h-7 rounded-sm',
-                  browserView === 'raw' && 'bg-accent text-primary',
-                )}
-                onClick={() => setBrowserView('raw')}
-                disabled={isLoading || isValidating}
-              >
-                <MessageSquareQuote className="size-4" /> Raw Response
-              </Button>
-            )}
+            {isFileUrl(artifact.targetUrl || '') &&
+              rawHtml &&
+              artifact.targetUrl && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className={cn(
+                    'h-7 rounded-sm',
+                    browserView === 'raw' && 'bg-accent text-primary',
+                  )}
+                  onClick={() => setBrowserView('raw')}
+                  disabled={isLoading || isValidating}
+                >
+                  <MessageSquareQuote className="size-4" /> Raw Response
+                </Button>
+              )}
 
-            {isDev && (
+            {isDev && artifact.targetUrl && (
               <Button
                 type="button"
                 size="sm"
@@ -353,29 +360,34 @@ export function ArtifactBrowser({
               </Button>
             )}
           </div>
+
+          {!artifact.targetUrl && (
+            <div className="mx-auto w-fit text-center text-muted-foreground">
+              llml.ai Browser
+            </div>
+          )}
+
           {/* Close button */}
-          <div>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={toggleVisibility}
-                  className="group size-8 text-muted-foreground hover:text-foreground"
-                >
-                  <X className="size-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent align="end">
-                <span>
-                  Close Browser{' '}
-                  <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                    Ctrl + B
-                  </kbd>
-                </span>
-              </TooltipContent>
-            </Tooltip>
-          </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleVisibility}
+                className="group size-8 text-muted-foreground hover:text-foreground"
+              >
+                <X className="size-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent align="end">
+              <span>
+                Close Browser{' '}
+                <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                  Ctrl + B
+                </kbd>
+              </span>
+            </TooltipContent>
+          </Tooltip>
         </div>
 
         {/* Address bar */}
@@ -449,7 +461,7 @@ export function ArtifactBrowser({
           <div className="group relative w-full">
             <Input
               value={inputUrl}
-              placeholder="Enter URL here or ask chat to read links for you"
+              placeholder="Type URL here or ask chat to read links"
               onKeyDown={handleUrlSubmit}
               onChange={(e) => setInputUrl(e.target.value)}
               className="flex h-8 flex-1 items-center rounded-full bg-muted px-3 pr-16 text-sm focus-visible:ring-0 lg:pr-24"
