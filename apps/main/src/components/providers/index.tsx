@@ -43,14 +43,14 @@ export async function Providers({ children }: ProviderProps) {
   const cookieStore = await cookies();
   const sidebarState = cookieStore.get('sidebar:state')?.value;
   const sidebarWidth = cookieStore.get('sidebar:width')?.value;
+
+  // Get artifacts state from cookies
   const artifactsSidebarState = cookieStore.get(
     'artifacts:sidebar:state',
   )?.value;
   const artifactsSidebarWidth = cookieStore.get(
     'artifacts:sidebar:width',
   )?.value;
-
-  // Get artifacts state from cookies
   const artifactsState = cookieStore.get('artifacts:state')?.value;
   const artifactsWidth = cookieStore.get('artifacts:width')?.value;
   const artifactsFullWindow = cookieStore.get('artifacts:fullwindow')?.value;
