@@ -539,25 +539,23 @@ export function ArtifactBrowser({
           {/* Copy button and Browser collapse toggle */}
           {artifact?.targetUrl && (
             <>
-              {isFullWindow && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      onClick={resetWidth}
-                      variant="secondary"
-                      className="h-8 shrink-0 rounded-full text-xs dark:border-[1.5px]"
-                    >
-                      <Sparkles className="size-4" /> Ask Chat
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" align="center">
-                    Ask Chat{' '}
-                    <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
-                      Ctrl + L
-                    </kbd>
-                  </TooltipContent>
-                </Tooltip>
-              )}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    onClick={resetWidth}
+                    variant="secondary"
+                    className="h-8 shrink-0 rounded-full text-xs dark:border-[1.5px]"
+                  >
+                    <Sparkles className="size-4" /> Ask Chat
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" align="center">
+                  Ask Chat{' '}
+                  <kbd className="rounded bg-muted-foreground/50 px-1 font-mono text-xs leading-tight tracking-tight">
+                    Ctrl + L
+                  </kbd>
+                </TooltipContent>
+              </Tooltip>
               <Separator orientation="vertical" className="h-1/2" />
               <ButtonCopy
                 withCheck
