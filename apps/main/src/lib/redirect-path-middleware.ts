@@ -87,7 +87,7 @@ export function redirectPathMiddleware(
     : targetUrl;
 
   // Create the crawl endpoint URL
-  const crawlEndpoint = new URL('/crawl', origin);
+  const newChatEndpoint = new URL('/', origin);
 
   // Validate the constructed URL
   // Example: https://example.com/search?q=test&category=books
@@ -96,8 +96,8 @@ export function redirectPathMiddleware(
   const urlValidation = validateUrlWithProtocol(constructedUrl);
 
   if (!urlValidation.success) {
-    crawlEndpoint.searchParams.set('error', 'invalid_url');
-    return NextResponse.redirect(crawlEndpoint.href);
+    newChatEndpoint.searchParams.set('error', 'invalid_url');
+    return NextResponse.redirect(newChatEndpoint.href);
   }
 
   // Encode the URL for safe transport
@@ -105,12 +105,12 @@ export function redirectPathMiddleware(
   // Output: example.com%2Fsearch%3Fq%3Dtest%26category%3Dbooks
   const safeUrl = encodeURIComponent(decodeURIComponent(fullTargetUrl));
   // console.log('🚀 ~ safeUrl:', safeUrl);
-  crawlEndpoint.searchParams.set('url', safeUrl);
+  newChatEndpoint.searchParams.set('url', safeUrl);
 
   // Add locale back to crawl endpoint if present
   // Example: /en/crawl instead of /crawl
   if (isLocaleRoute) {
-    crawlEndpoint.pathname = `/${firstPathPart}${crawlEndpoint.pathname}`;
+    newChatEndpoint.pathname = `/${firstPathPart}${newChatEndpoint.pathname}`;
   }
 
   // console.log('🚀 ~ Input URL:', url.href);
@@ -118,6 +118,6 @@ export function redirectPathMiddleware(
   // console.log('🚀 ~ Target URL before encoding:', fullTargetUrl);
   // console.log('🚀 ~ Final redirect URL:', crawlEndpoint.href);
 
-  const response = NextResponse.redirect(crawlEndpoint.href);
+  const response = NextResponse.redirect(newChatEndpoint.href);
   return response;
 }
