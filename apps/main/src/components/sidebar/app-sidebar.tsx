@@ -12,6 +12,7 @@ import {
   SidebarHeader,
   SidebarRail,
 } from '@llml/ui/components/ui/sidebar';
+import { cn } from '@llml/ui/lib/utils';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 import { NavChatHistory } from './nav-chat-history';
 import { NavFavorites } from './nav-favorites';
@@ -86,18 +87,25 @@ export function AppSidebar({
     );
   }
 
+  const backgroundColorCN = 'group-data-[state=expanded]:!bg-background/50';
+
   return (
     <Sidebar
       variant="inset"
       collapsible="icon"
-      className="border-r-[1.5px] dark:border-none"
+      className={cn('border-r-[1.5px] dark:border-none', backgroundColorCN)}
       {...props}
     >
-      <SidebarHeader>
+      <SidebarHeader className={backgroundColorCN}>
         <NavHeader />
         <NavMain items={navData.navMain} />
       </SidebarHeader>
-      <SidebarContent className="scrollbar-thumb-transparent scrollbar-track-transparent [&:not(:hover)]:minimal-scrollbar">
+      <SidebarContent
+        className={cn(
+          'scrollbar-thumb-transparent scrollbar-track-transparent [&:not(:hover)]:minimal-scrollbar',
+          backgroundColorCN,
+        )}
+      >
         <NavFavorites
           user_id={user_id}
           chatHistory={chatHistory}
@@ -115,7 +123,10 @@ export function AppSidebar({
         />
         {/* <NavSecondary items={data.navSecondary} className="mt-auto" /> */}
       </SidebarContent>
-      <NavFooter userProfileWithActiveSub={userProfileWithActiveSub} />
+      <NavFooter
+        userProfileWithActiveSub={userProfileWithActiveSub}
+        className={backgroundColorCN}
+      />
       <SidebarRail />
     </Sidebar>
   );

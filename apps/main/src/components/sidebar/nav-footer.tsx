@@ -28,6 +28,7 @@ import {
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
 import { useOptInCards } from '@llml/ui/hooks/opt-in-cards-provider';
+import { cn } from '@llml/ui/lib/utils';
 import { ChevronsUpDown, Settings, Sparkles, User } from 'lucide-react';
 import Link from 'next/link';
 import { LogOutButton } from '../auth/log-out-button';
@@ -36,6 +37,7 @@ import { usePreferencesDialog } from '../preferences/preferences-dialog-provider
 
 interface NavFooterProps {
   userProfileWithActiveSub: UserProfileWithActiveSub | null;
+  className?: string;
 }
 
 export function PreferenceDialogButton({ isOpen }: { isOpen: boolean }) {
@@ -75,7 +77,10 @@ export function PreferenceDialogButton({ isOpen }: { isOpen: boolean }) {
   );
 }
 
-export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
+export function NavFooter({
+  userProfileWithActiveSub,
+  className,
+}: NavFooterProps) {
   const { open, isMobile } = useSidebar();
   const { openDialog } = usePreferencesDialog();
   const user_profile = userProfileWithActiveSub;
@@ -86,7 +91,10 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
       <>
         {/* Always show login button, but hide it when sidebar is expanded and card is visible */}
         <SidebarFooter
-          className={isCardClosed ? '' : 'group-data-[state=expanded]:hidden'}
+          className={cn(
+            className,
+            isCardClosed ? '' : 'group-data-[state=expanded]:hidden',
+          )}
         >
           <SidebarMenu>
             <PreferenceDialogButton isOpen={open} />
@@ -129,7 +137,9 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
 
         {/* Only show opt-in card if not closed */}
         {!isCardClosed && (
-          <SidebarFooter className="group-data-[collapsible=icon]:hidden">
+          <SidebarFooter
+            className={cn('group-data-[collapsible=icon]:hidden', className)}
+          >
             <SidebarMenu>
               <SidebarMenuItem>
                 <AuthOptInCard />
@@ -142,7 +152,7 @@ export function NavFooter({ userProfileWithActiveSub }: NavFooterProps) {
   }
 
   return (
-    <SidebarFooter>
+    <SidebarFooter className={className}>
       <SidebarMenu>
         {!open && !isMobile && <PreferenceDialogButton isOpen={open} />}
         <SidebarMenuItem className="space-y-2">
