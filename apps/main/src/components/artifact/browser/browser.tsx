@@ -55,14 +55,14 @@ const isDev = process.env.NODE_ENV === 'development';
 interface ArtifactBrowserProps {
   children?: React.ReactNode;
   user_id?: string;
-  chatIdUrlMap?: Map<string, string[]>;
+  chatIdUrlsMap?: Map<string, string[]>;
   initialUserLinksTrees?: LinksTreesDB[];
 }
 
 export function ArtifactBrowser({
   children,
   user_id,
-  chatIdUrlMap,
+  chatIdUrlsMap,
   initialUserLinksTrees,
 }: ArtifactBrowserProps) {
   const router = useRouter();
@@ -79,12 +79,12 @@ export function ArtifactBrowser({
   const rawHtml = metadata?.rawHtml || artifact.rawHtml;
 
   const filteredInitialLinksTrees = useMemo(() => {
-    if (!initialUserLinksTrees?.length || !chatIdUrlMap || !currentChatId) {
+    if (!initialUserLinksTrees?.length || !chatIdUrlsMap || !currentChatId) {
       return [];
     }
 
     // Get the URLs for the current chat ID
-    const currentUrls = chatIdUrlMap.get(currentChatId);
+    const currentUrls = chatIdUrlsMap.get(currentChatId);
 
     if (!currentUrls?.length) {
       return initialUserLinksTrees; // Return all trees if no URLs are mapped to this chat
@@ -94,7 +94,7 @@ export function ArtifactBrowser({
     return initialUserLinksTrees.filter((tree) =>
       currentUrls.includes(tree.url),
     );
-  }, [initialUserLinksTrees, chatIdUrlMap, currentChatId]);
+  }, [initialUserLinksTrees, chatIdUrlsMap, currentChatId]);
 
   const { data: linksTrees, updateSidebarWithLinksTree } = useLinksTrees({
     user_id,
@@ -103,9 +103,9 @@ export function ArtifactBrowser({
   });
 
   const currentChatUrlsSet = useMemo(() => {
-    if (!chatIdUrlMap || !currentChatId) return new Set<string>();
-    return new Set(chatIdUrlMap.get(currentChatId) || []);
-  }, [chatIdUrlMap, currentChatId]);
+    if (!chatIdUrlsMap || !currentChatId) return new Set<string>();
+    return new Set(chatIdUrlsMap.get(currentChatId) || []);
+  }, [chatIdUrlsMap, currentChatId]);
 
   const getLinksTreesForCurrentChat = useCallback(() => {
     if (!linksTrees) return [];
@@ -669,9 +669,9 @@ export function ArtifactBrowser({
                 Chat ID URL Map
               </div>
               <pre className="text-wrap text-sm">
-                {chatIdUrlMap ? (
+                {chatIdUrlsMap ? (
                   <div>
-                    {Array.from(chatIdUrlMap).map(([chatId, urls]) => (
+                    {Array.from(chatIdUrlsMap).map(([chatId, urls]) => (
                       <div key={chatId} className="mb-2">
                         <strong>Chat ID:</strong> {chatId}
                         <br />

@@ -7,6 +7,7 @@ import { FULL_MARKDOWN_SHOWCASE } from '@/config/markdown-test';
 import { getSelectedModel } from '@/lib/ai/cookies';
 import { DEFAULT_MODEL_NAME } from '@/lib/ai/models';
 import { convertToUIMessages } from '@/utils/ai';
+import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import {
   getChatWithMessagesByChatId,
   getUserLinksTrees,
@@ -23,6 +24,8 @@ export default async function ChatPage({
 }) {
   const { id } = await params;
   const chatId = id?.[0];
+  const url = (await searchParams).url as string;
+  const validatedUrl = validateAndTransformUrl(url);
 
   if (!chatId) {
     return redirect('/');
@@ -36,10 +39,11 @@ export default async function ChatPage({
     id: chatId,
   });
 
-  const { linksTrees: initialUserLinksTrees } = await getUserLinksTrees({
-    user_id: userProfileWithActiveSub?.id,
-    chat_id: chatId,
-  });
+  const { linksTrees: initialUserLinksTrees, chatIdUrlsMap } =
+    await getUserLinksTrees({
+      user_id: userProfileWithActiveSub?.id,
+      chat_id: chatId,
+    });
 
   if (demoChat) {
     return (
@@ -60,6 +64,7 @@ export default async function ChatPage({
         <DataStreamHandler
           chatId={chatId}
           user_id={user_profile?.id}
+          chatIdUrlsMap={chatIdUrlsMap}
           initialLinksTrees={initialUserLinksTrees}
         />
       </>
@@ -83,6 +88,8 @@ export default async function ChatPage({
       <DataStreamHandler
         chatId={chatId}
         user_id={user_profile?.id}
+        chatIdUrlsMap={chatIdUrlsMap}
+        urlRequest={validatedUrl.data}
         initialLinksTrees={initialUserLinksTrees}
       />
     </>

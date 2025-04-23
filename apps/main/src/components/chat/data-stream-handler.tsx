@@ -10,11 +10,12 @@ import {
   useBrowserView,
 } from '@/hooks/use-browser-sidebar';
 import { useLinksTrees } from '@/hooks/use-links-trees';
+import { useReadUrl } from '@/hooks/use-read-url';
 import { type ArtifactKind, artifactDefinitions } from '@/types/artifact/type';
 import { useChat } from '@ai-sdk/react';
 import type { LinksPostSuccessResponse } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 
 // Browser sidebar specific delta
@@ -55,13 +56,21 @@ export function DataStreamHandler({
   chatId,
   user_id,
   initialLinksTrees,
-}: { chatId: string; user_id?: string; initialLinksTrees?: LinksTreesDB[] }) {
+  urlRequest,
+  chatIdUrlsMap,
+}: {
+  chatId: string;
+  user_id?: string;
+  initialLinksTrees?: LinksTreesDB[];
+  urlRequest?: string;
+  chatIdUrlsMap?: Map<string, string[]>;
+}) {
   const { data: dataStream } = useChat({
     id: chatId,
     api: '/api/ai/chat',
   });
 
-  const { updateSidebarWithLinksTree } = useLinksTrees({
+  const { data: linksTrees, updateSidebarWithLinksTree } = useLinksTrees({
     chat_id: chatId,
     user_id,
     initialData: initialLinksTrees,
@@ -71,7 +80,46 @@ export function DataStreamHandler({
   const [browserView, setBrowserView] = useBrowserView();
   const { isVisible, showArtifact } = useArtifactVisibility();
   const { artifact, setArtifact, setMetadata } = useArtifactContent();
+  const { navigateToUrl } = useReadUrl({
+    options: {
+      url: artifact.targetUrl || '',
+      metadata: true,
+      markdown: true,
+      cleanedHtml: true,
+      robots: false,
+    },
+  });
+
   const lastProcessedIndex = useRef(-1);
+
+  const currentChatUrlsSet = useMemo(() => {
+    if (!chatIdUrlsMap || !chatId) return new Set<string>();
+    return new Set(chatIdUrlsMap.get(chatId) || []);
+  }, [chatIdUrlsMap, chatId]);
+
+  const getLinksTreesForCurrentChat = useCallback(() => {
+    if (!linksTrees) return [];
+    return linksTrees.filter((tree) => currentChatUrlsSet.has(tree.url));
+  }, [linksTrees, currentChatUrlsSet]);
+
+  useEffect(() => {
+    if (urlRequest) {
+      navigateToUrl({
+        newUrl: urlRequest,
+        chat_id: chatId,
+        getLinksTreesForCurrentChat,
+        updateSidebarWithLinksTree,
+        user_id,
+      });
+
+      setArtifact((draft) => ({
+        ...draft,
+        targetUrl: urlRequest,
+        status: 'streaming',
+      }));
+      showArtifact();
+    }
+  }, [urlRequest, showArtifact]);
 
   useEffect(() => {
     if (!dataStream?.length) return;
