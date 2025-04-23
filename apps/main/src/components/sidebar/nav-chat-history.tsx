@@ -361,9 +361,9 @@ function ChatHistoryClean({
   return (
     <Tooltip>
       <AlertDialog>
-        <AlertDialogTrigger className="opacity-0 transition-all duration-200 ease-out group-hover:opacity-100 data-[state=open]:opacity-100">
+        <AlertDialogTrigger className="pb-1 opacity-0 transition-all duration-200 ease-out group-hover:opacity-100 data-[state=open]:opacity-100">
           <TooltipTrigger asChild>
-            <Trash2 className="size-4 text-destructive" />
+            <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
           </TooltipTrigger>
         </AlertDialogTrigger>
         <TooltipContent side="right">
@@ -439,8 +439,8 @@ export function NavChatHistory({
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
       <SidebarGroupLabel className="flex items-center justify-between">
-        Recent Chats{' '}
-        {chatHistory.length > 0 && (
+        <span>Recent Chats</span>
+        {chatHistory.filter((chat) => !isDefaultChat(chat)).length > 0 && (
           <ChatHistoryClean handleDeleteAll={handleDeleteAll} />
         )}
       </SidebarGroupLabel>

@@ -120,7 +120,7 @@ export function ThemeGroupToggle({
             buttonClassName,
             'rounded-full',
             mounted && theme === value
-              ? 'bg-muted text-primary shadow-md'
+              ? 'bg-muted text-primary'
               : 'hover:bg-muted/50',
           )}
           variant={mounted && theme === value ? 'outline' : 'ghost'}
