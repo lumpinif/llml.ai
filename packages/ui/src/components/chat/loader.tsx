@@ -20,6 +20,7 @@ export interface LoaderProps {
   text?: string;
   className?: string;
   itemCN?: string;
+  waveSize?: 'xl' | '2xl';
 }
 
 export function CircularLoader({
@@ -231,29 +232,39 @@ export function TypingLoader({
 
 export function WaveLoader({
   className,
-  size = 'md',
+  size: sizeProp = 'md',
   itemCN,
+  waveSize,
 }: {
   className?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   itemCN?: string;
+  waveSize?: 'xl' | '2xl';
 }) {
+  const size = waveSize || sizeProp;
+
   const barWidths = {
     sm: 'w-0.5',
     md: 'w-0.5',
     lg: 'w-1',
+    xl: 'w-1.5',
+    '2xl': 'w-2',
   };
 
   const containerSizes = {
     sm: 'h-4',
     md: 'h-5',
     lg: 'h-6',
+    xl: 'h-7',
+    '2xl': 'h-8',
   };
 
   const heights = {
     sm: ['6px', '9px', '12px', '9px', '6px'],
     md: ['8px', '12px', '16px', '12px', '8px'],
     lg: ['10px', '15px', '20px', '15px', '10px'],
+    xl: ['12px', '18px', '24px', '18px', '12px'],
+    '2xl': ['14px', '21px', '28px', '21px', '14px'],
   };
 
   return (
@@ -467,6 +478,7 @@ function Loader({
   text,
   className,
   itemCN,
+  waveSize,
 }: LoaderProps) {
   switch (variant) {
     case 'circular':
@@ -482,7 +494,14 @@ function Loader({
     case 'typing':
       return <TypingLoader size={size} className={className} />;
     case 'wave':
-      return <WaveLoader size={size} className={className} itemCN={itemCN} />;
+      return (
+        <WaveLoader
+          size={size}
+          className={className}
+          itemCN={itemCN}
+          waveSize={waveSize}
+        />
+      );
     case 'bars':
       return <BarsLoader size={size} className={className} />;
     case 'terminal':

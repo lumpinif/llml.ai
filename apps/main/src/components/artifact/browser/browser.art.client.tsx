@@ -324,7 +324,7 @@ export const browserArtifact = new Artifact<
           className=" flex size-full flex-col items-center justify-center gap-2 p-4"
         >
           <Loader
-            size={'lg'}
+            waveSize={'2xl'}
             variant={'wave'}
             itemCN="dark:bg-muted-foreground"
           />
@@ -384,7 +384,7 @@ export const browserArtifact = new Artifact<
         <div className="relative flex size-full select-none items-center justify-center text-muted-foreground">
           <div className="flex flex-col items-center justify-center gap-2">
             <LLMLLogo
-              className="size-12 text-muted-foreground md:size-16 lg:size-20"
+              className="mb-16 size-12 text-muted-foreground md:size-16 lg:size-20"
               fill="hsl(var(--muted-foreground))"
             />
           </div>
