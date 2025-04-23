@@ -83,7 +83,8 @@ interface UseReadUrlOptions {
 
 interface NavigateToUrlOptions {
   newUrl: string;
-  user_id: string;
+  user_id?: string;
+  is_guest?: boolean;
   chat_id: string;
   getLinksTreesForCurrentChat: () => LinksTreesDB[];
   updateSidebarWithLinksTree: (args: { linksTree: LinksTreesDB }) => void;
@@ -115,6 +116,7 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
       newUrl,
       getLinksTreesForCurrentChat,
       user_id,
+      is_guest = false,
       updateSidebarWithLinksTree,
       chat_id,
     }: NavigateToUrlOptions) => {
@@ -142,7 +144,7 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
 
           const linksTreeForDB = prepareLinksTreeForDB({
             tree: newTree,
-            user_id,
+            user_id: user_id || '',
           }) as LinksTreesDB;
 
           if (linksTreeForDB) {
@@ -168,13 +170,15 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
                 });
 
                 try {
-                  await saveLinksTree({
-                    user_id,
-                    chat_id,
-                    linksTreeForDB: mergedTree,
-                    rootUrl: linksTreeForDB.url,
-                    mergingWithExistingTree: false,
-                  });
+                  if (user_id && !is_guest) {
+                    await saveLinksTree({
+                      user_id,
+                      chat_id,
+                      linksTreeForDB: mergedTree,
+                      rootUrl: linksTreeForDB.url,
+                      mergingWithExistingTree: false,
+                    });
+                  }
 
                   // After successful save, trigger a revalidation to get the latest data
                   // This ensures we have the server's version and prevents flickering
@@ -189,6 +193,13 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
               }
             } else {
               try {
+                if (!user_id || is_guest) {
+                  updateSidebarWithLinksTree({
+                    linksTree: linksTreeForDB,
+                  });
+                  return;
+                }
+
                 const { data, error } = await saveLinksTree({
                   user_id,
                   chat_id,
