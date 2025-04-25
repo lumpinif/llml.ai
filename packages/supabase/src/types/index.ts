@@ -28,10 +28,10 @@ export type LinksTreesDBUpdate = TablesUpdate<'links_trees'>;
 
 export type UserLinksTreeDB = Tables<'user_links_trees'>;
 
-export type Price = Tables<'prices'>;
-export type Product = Tables<'products'>;
-export type Subscription = Tables<'subscriptions'>;
-export type Customer = Tables<'customers'>;
+export type Prices = Tables<'prices'>;
+export type Products = Tables<'products'>;
+export type Subscriptions = Tables<'subscriptions'>;
+export type Customers = Tables<'customers'>;
 
 export type VisibilityType = Enums<'visibility_type'>;
 export type BlockKind = Enums<'block_kind'>;
@@ -45,11 +45,11 @@ export type ChatWithUserFavorite = Chats & {
   user_favorite_chats: UserFavoriteChats[];
 };
 
-export interface PriceWithProduct extends Price {
-  products: Product | null;
+export interface PriceWithProduct extends Prices {
+  products: Products | null;
 }
 
-export interface SubscriptionWithPriceAndProduct extends Subscription {
+export interface SubscriptionWithPriceAndProduct extends Subscriptions {
   prices: PriceWithProduct | null;
 }
 

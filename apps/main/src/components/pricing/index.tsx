@@ -1,9 +1,9 @@
 'use client';
 import { createCheckoutSession } from '@/actions/stripe/create-checkout';
 import type {
-  Price,
+  Prices,
   PricingPlanInterval,
-  Product,
+  Products,
   UserProfileWithActiveSub,
 } from '@llml/supabase/types';
 import { getErrorRedirect } from '@llml/supabase/utils/helpers';
@@ -65,8 +65,8 @@ const pricingOptions = [
   },
 ];
 
-interface ProductWithPrices extends Product {
-  prices: Price[];
+interface ProductWithPrices extends Products {
+  prices: Prices[];
 }
 
 interface PricingProps {
@@ -94,23 +94,23 @@ export function Pricing({
 
   // Memoize the handleStripeCheckout function to prevent infinite loops
   const handleStripeCheckout = useCallback(
-    async (price: Price) => {
+    async (prices: Prices) => {
       // If we're already processing a checkout, don't allow another one
       if (isAutoProcessing || priceIdLoading) return;
 
-      setPriceIdLoading(price.id);
+      setPriceIdLoading(prices.id);
 
       if (!user_profile) {
         setPriceIdLoading(undefined);
         window.location.href = getErrorRedirect(
-          `/login?redirect_to=${encodeURIComponent(`/pricing?priceId=${price.id}`)}`,
+          `/login?redirect_to=${encodeURIComponent(`/pricing?priceId=${prices.id}`)}`,
           'Authentication required',
           'Please login to continue with checkout.',
         );
         return;
       }
 
-      if (userSub && price.id === userSubPrice?.id) {
+      if (userSub && prices.id === userSubPrice?.id) {
         const billingPortalUrl = await createStripePortal('/pricing');
         window.location.href = billingPortalUrl;
         return;
@@ -118,7 +118,7 @@ export function Pricing({
 
       try {
         const result = await createCheckoutSession({
-          priceId: price.id,
+          priceId: prices.id,
           quantity: 1,
           return_url: currentPath,
         });
