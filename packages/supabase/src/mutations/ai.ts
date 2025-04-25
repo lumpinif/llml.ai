@@ -194,13 +194,13 @@ export async function toggleChatFavorite({
 
     if (!isFavorited) {
       const { error } = await supabase
-        .from('user_favorite_chat')
+        .from('user_favorite_chats')
         .upsert({ user_id: user.id, chat_id });
 
       if (error) throw error;
     } else {
       const { error } = await supabase
-        .from('user_favorite_chat')
+        .from('user_favorite_chats')
         .delete()
         .match({ user_id: user.id, chat_id });
 

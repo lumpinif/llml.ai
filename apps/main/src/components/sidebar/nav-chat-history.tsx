@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 
 import { useChatHistoryActions } from '@/hooks/use-chat-actions';
 import { groupChatsByDate } from '@/utils/chats';
-import type { Chat, UserFavoriteChat } from '@llml/supabase/types';
+import type { Chat, UserFavoriteChats } from '@llml/supabase/types';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -56,7 +56,7 @@ import { memo, useMemo } from 'react';
 // for rendering loading state of title updating and favorite state
 export type ChatHistoryItem = Chat & {
   isUpdatingTitle?: boolean;
-  user_favorite_chat?: Array<UserFavoriteChat>;
+  user_favorite_chat?: Array<UserFavoriteChats>;
 };
 
 interface ChatItemProps {

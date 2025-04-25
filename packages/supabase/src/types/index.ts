@@ -13,14 +13,14 @@ export * from './generated-database.types';
 
 export type { User };
 
-export type Suggestion = Tables<'suggestion'>;
+export type Suggestions = Tables<'suggestions'>;
 export type Messages = Tables<'messages'>;
 export type Chat = Tables<'chat'>;
 export type Profiles = Tables<'profiles'>;
-export type Vote = Tables<'vote'>;
-export type Document = Tables<'document'>;
-export type Attachment = Tables<'attachment'>;
-export type UserFavoriteChat = Tables<'user_favorite_chat'>;
+export type Votes = Tables<'votes'>;
+export type Documents = Tables<'documents'>;
+export type Attachments = Tables<'chat_attachments'>;
+export type UserFavoriteChats = Tables<'user_favorite_chats'>;
 
 export type LinksTreesDB = Tables<'links_trees'>;
 export type LinksTreesDBInsert = TablesInsert<'links_trees'>;
@@ -42,7 +42,7 @@ export type PricingType = Enums<'pricing_type'>;
 export type SubscriptionStatus = Enums<'subscription_status'>;
 
 export type ChatWithUserFavorite = Chat & {
-  user_favorite_chat: UserFavoriteChat[];
+  user_favorite_chat: UserFavoriteChats[];
 };
 
 export interface PriceWithProduct extends Price {

@@ -9,7 +9,54 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      attachment: {
+      chat: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          last_message_at: string | null
+          model: string
+          temperature: number | null
+          title: string
+          updated_at: string
+          user_id: string
+          visibility: Database["public"]["Enums"]["visibility_type"]
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          last_message_at?: string | null
+          model?: string
+          temperature?: number | null
+          title: string
+          updated_at?: string
+          user_id: string
+          visibility?: Database["public"]["Enums"]["visibility_type"]
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          last_message_at?: string | null
+          model?: string
+          temperature?: number | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+          visibility?: Database["public"]["Enums"]["visibility_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_attachments: {
         Row: {
           access_path: string
           bucket_name: string
@@ -71,53 +118,6 @@ export type Database = {
           },
         ]
       }
-      chat: {
-        Row: {
-          created_at: string
-          description: string | null
-          id: string
-          last_message_at: string | null
-          model: string
-          temperature: number | null
-          title: string
-          updated_at: string
-          user_id: string
-          visibility: Database["public"]["Enums"]["visibility_type"]
-        }
-        Insert: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          last_message_at?: string | null
-          model?: string
-          temperature?: number | null
-          title: string
-          updated_at?: string
-          user_id: string
-          visibility?: Database["public"]["Enums"]["visibility_type"]
-        }
-        Update: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          last_message_at?: string | null
-          model?: string
-          temperature?: number | null
-          title?: string
-          updated_at?: string
-          user_id?: string
-          visibility?: Database["public"]["Enums"]["visibility_type"]
-        }
-        Relationships: [
-          {
-            foreignKeyName: "chat_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       customers: {
         Row: {
           billing_address: Json | null
@@ -144,7 +144,7 @@ export type Database = {
           },
         ]
       }
-      document: {
+      documents: {
         Row: {
           content: string | null
           created_at: string
@@ -483,7 +483,7 @@ export type Database = {
           },
         ]
       }
-      suggestion: {
+      suggestions: {
         Row: {
           created_at: string
           description: string | null
@@ -522,7 +522,7 @@ export type Database = {
             foreignKeyName: "suggestion_document_id_document_created_at_fkey"
             columns: ["document_id", "document_created_at"]
             isOneToOne: false
-            referencedRelation: "document"
+            referencedRelation: "documents"
             referencedColumns: ["id", "created_at"]
           },
           {
@@ -534,7 +534,7 @@ export type Database = {
           },
         ]
       }
-      user_favorite_chat: {
+      user_favorite_chats: {
         Row: {
           chat_id: string
           created_at: string
@@ -619,7 +619,7 @@ export type Database = {
           },
         ]
       }
-      vote: {
+      votes: {
         Row: {
           chat_id: string
           is_upvoted: boolean
