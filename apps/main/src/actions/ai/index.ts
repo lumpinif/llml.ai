@@ -1,6 +1,6 @@
 'use server';
 
-import type { Message as DBMessage } from '@llml/supabase/types';
+import type { Messages as DBMessages } from '@llml/supabase/types';
 import { type Message, generateText } from 'ai';
 
 import { DEFAULT_MODEL_NAME, type Model, customModel } from '@/lib/ai/models';
@@ -29,7 +29,7 @@ export async function generateTitleFromUserMessage({
 
 export async function deleteTrailingMessages({
   message_id,
-}: { message_id: DBMessage['id'] }) {
+}: { message_id: DBMessages['id'] }) {
   const message = await getMessageById({ id: message_id });
   if (!message) return;
   await deleteMessagesByChatIdAfterCreatedAt({

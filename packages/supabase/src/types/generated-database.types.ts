@@ -244,7 +244,7 @@ export type Database = {
           },
         ]
       }
-      message: {
+      messages: {
         Row: {
           chat_id: string
           content: string
@@ -647,7 +647,7 @@ export type Database = {
             foreignKeyName: "vote_message_id_fkey"
             columns: ["message_id"]
             isOneToOne: false
-            referencedRelation: "message"
+            referencedRelation: "messages"
             referencedColumns: ["id"]
           },
         ]

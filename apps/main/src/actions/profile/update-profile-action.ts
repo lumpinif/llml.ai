@@ -2,10 +2,10 @@
 
 import { authActionClient } from '@/actions/safe-action';
 import { updateUserProfile } from '@llml/supabase/mutations';
-import { profileUpdateSchema } from '@llml/supabase/schemas';
+import { profilesUpdateSchema } from '@llml/supabase/schemas';
 
 export const updateUserAction = authActionClient
-  .schema(profileUpdateSchema)
+  .schema(profilesUpdateSchema)
   .metadata({
     name: 'update-user',
   })

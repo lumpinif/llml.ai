@@ -16,7 +16,7 @@ import type {
   UIMessage,
 } from 'ai';
 
-import type { Message as DBMessage } from '@llml/supabase/types';
+import type { Messages as DBMessages } from '@llml/supabase/types';
 
 export function getMostRecentUserMessage(messages: Array<UIMessage>) {
   const userMessages = messages.filter((message) => message.role === 'user');
@@ -39,7 +39,7 @@ export function sanitizeUrl(url: string): string {
  */
 
 export function convertToUIMessages(
-  messages: Array<DBMessage> | undefined,
+  messages: Array<DBMessages> | undefined,
 ): Array<UIMessage> {
   if (!messages) return [];
 
@@ -133,8 +133,8 @@ export function prepareResponseMessagesForDB({
   chatId: string;
   finishReason?: LanguageModelV1FinishReason;
   usage: LanguageModelUsage;
-  user_id: DBMessage['user_id'];
-}): Omit<DBMessage, 'created_at' | 'updated_at'>[] {
+  user_id: DBMessages['user_id'];
+}): Omit<DBMessages, 'created_at' | 'updated_at'>[] {
   // Transform messages into the database schema format
   return messages.map((message) => ({
     id: message.id,

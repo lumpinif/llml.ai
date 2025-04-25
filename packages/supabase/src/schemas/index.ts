@@ -651,7 +651,7 @@ export const voteRelationshipsSchema = z.tuple([
     foreignKeyName: z.literal('vote_message_id_fkey'),
     columns: z.tuple([z.literal('message_id')]),
     isOneToOne: z.literal(false),
-    referencedRelation: z.literal('message'),
+    referencedRelation: z.literal('messages'),
     referencedColumns: z.tuple([z.literal('id')]),
   }),
 ]);

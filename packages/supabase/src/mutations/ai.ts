@@ -5,7 +5,7 @@ import { supabaseServerClient } from '@llml/supabase/server';
 import { getUserCached } from '../queries';
 import type {
   Chat,
-  Message as DBMessage,
+  Messages as DBMessage,
   User,
   VisibilityType,
 } from '../types';
@@ -70,7 +70,7 @@ export async function saveMessage({
 
     if (getUserError) throw getUserError;
 
-    const { error } = await supabase.from('message').upsert({
+    const { error } = await supabase.from('messages').upsert({
       id,
       chat_id,
       user_id,
@@ -104,7 +104,7 @@ export async function saveMessages({
 
     if (getUserError) throw getUserError;
 
-    const { error } = await supabase.from('message').upsert([...DBmessages]);
+    const { error } = await supabase.from('messages').upsert([...DBmessages]);
     if (error) throw error;
   } catch (error) {
     logger.error(error);
@@ -233,7 +233,7 @@ export async function deleteMessagesByChatIdAfterCreatedAt({
     if (error) throw error;
 
     const { error: deleteError } = await supabase
-      .from('message')
+      .from('messages')
       .delete()
       .eq('chat_id', chat_id)
       .gte('created_at', message_created_at);

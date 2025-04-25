@@ -71,7 +71,7 @@ export default async function ChatPage({
     );
   }
 
-  const initialMessages = convertToUIMessages(chatWithMessages?.message);
+  const initialMessages = convertToUIMessages(chatWithMessages?.messages);
 
   return (
     <>

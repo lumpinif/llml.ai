@@ -50,8 +50,8 @@ export async function POST(req: Request) {
   // }
 
   // get user's last message
-  const userMessage = getMostRecentUserMessage(messages);
-  if (!userMessage) {
+  const userLastMessage = getMostRecentUserMessage(messages);
+  if (!userLastMessage) {
     return new Response('No user message found', { status: 400 });
   }
 
@@ -66,7 +66,7 @@ export async function POST(req: Request) {
   if (!exsitingChat && user) {
     const title = await generateTitleFromUserMessage({
       model: model,
-      message: userMessage,
+      message: userLastMessage,
     });
     await saveNewChat({
       title,
@@ -76,15 +76,17 @@ export async function POST(req: Request) {
     });
   }
 
-  // if user is authenticated, save user message
+  // if user is authenticated, save user last message
   if (user) {
     await saveMessage({
       chat_id: chatId,
       user_id: user.id,
-      id: userMessage.id,
-      role: userMessage.role,
-      content: userMessage.content,
-      parts: userMessage.parts ? (userMessage.parts as JSONValue) : null,
+      id: userLastMessage.id,
+      role: userLastMessage.role,
+      content: userLastMessage.content,
+      parts: userLastMessage.parts
+        ? (userLastMessage.parts as JSONValue)
+        : null,
       usage: null,
       finish_reason: null,
     });
@@ -130,7 +132,7 @@ export async function POST(req: Request) {
             }
 
             const [, assistantMessage] = appendResponseMessages({
-              messages: [userMessage],
+              messages: [userLastMessage],
               responseMessages: response.messages,
             });
 

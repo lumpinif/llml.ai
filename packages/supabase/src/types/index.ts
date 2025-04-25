@@ -14,7 +14,7 @@ export * from './generated-database.types';
 export type { User };
 
 export type Suggestion = Tables<'suggestion'>;
-export type Message = Tables<'message'>;
+export type Messages = Tables<'messages'>;
 export type Chat = Tables<'chat'>;
 export type Profiles = Tables<'profiles'>;
 export type Vote = Tables<'vote'>;
