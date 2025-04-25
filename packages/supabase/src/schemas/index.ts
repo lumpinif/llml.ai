@@ -22,60 +22,6 @@ export const visibilityTypeSchema = z.union([
   z.literal('unlisted'),
 ]);
 
-export const chatInsertSchema = z.object({
-  created_at: z.string().optional(),
-  description: z.string().optional().nullable(),
-  id: z.string().optional(),
-  last_message_at: z.string().optional().nullable(),
-  model: z.string().optional(),
-  temperature: z.number().optional().nullable(),
-  title: z.string(),
-  updated_at: z.string().optional(),
-  user_id: z.string(),
-  visibility: visibilityTypeSchema.optional(),
-});
-
-export const chatUpdateSchema = z.object({
-  created_at: z.string().optional(),
-  description: z.string().optional().nullable(),
-  id: z.string().optional(),
-  last_message_at: z.string().optional().nullable(),
-  model: z.string().optional(),
-  temperature: z.number().optional().nullable(),
-  title: z.string().optional(),
-  updated_at: z.string().optional(),
-  user_id: z.string().optional(),
-  visibility: visibilityTypeSchema.optional(),
-});
-
-export const chatRelationshipsSchema = z.tuple([
-  z.object({
-    foreignKeyName: z.literal('chat_user_id_fkey'),
-    columns: z.tuple([z.literal('user_id')]),
-    isOneToOne: z.literal(false),
-    referencedRelation: z.literal('profiles'),
-    referencedColumns: z.tuple([z.literal('id')]),
-  }),
-]);
-
-export const chatAttachmentsRowSchema = z.object({
-  access_path: z.string(),
-  bucket_name: z.string(),
-  chat_id: z.string(),
-  content_type: z.string(),
-  created_at: z.string(),
-  filename: z.string(),
-  id: z.string(),
-  original_name: z.string(),
-  public_url: z.string().nullable(),
-  size: z.number(),
-  storage_path: z.string(),
-  updated_at: z.string(),
-  user_id: z.string(),
-  version: z.number(),
-  visibility: visibilityTypeSchema,
-});
-
 export const chatAttachmentsInsertSchema = z.object({
   access_path: z.string(),
   bucket_name: z.string().optional(),
@@ -114,10 +60,59 @@ export const chatAttachmentsUpdateSchema = z.object({
 
 export const chatAttachmentsRelationshipsSchema = z.tuple([
   z.object({
-    foreignKeyName: z.literal('attachment_chat_id_fkey'),
+    foreignKeyName: z.literal('chat_attachments_chat_id_fkey'),
     columns: z.tuple([z.literal('chat_id')]),
     isOneToOne: z.literal(false),
-    referencedRelation: z.literal('chat'),
+    referencedRelation: z.literal('chats'),
+    referencedColumns: z.tuple([z.literal('id')]),
+  }),
+]);
+
+export const chatsRowSchema = z.object({
+  created_at: z.string(),
+  description: z.string().nullable(),
+  id: z.string(),
+  last_message_at: z.string().nullable(),
+  model: z.string(),
+  temperature: z.number().nullable(),
+  title: z.string(),
+  updated_at: z.string(),
+  user_id: z.string(),
+  visibility: visibilityTypeSchema,
+});
+
+export const chatsInsertSchema = z.object({
+  created_at: z.string().optional(),
+  description: z.string().optional().nullable(),
+  id: z.string().optional(),
+  last_message_at: z.string().optional().nullable(),
+  model: z.string().optional(),
+  temperature: z.number().optional().nullable(),
+  title: z.string(),
+  updated_at: z.string().optional(),
+  user_id: z.string(),
+  visibility: visibilityTypeSchema.optional(),
+});
+
+export const chatsUpdateSchema = z.object({
+  created_at: z.string().optional(),
+  description: z.string().optional().nullable(),
+  id: z.string().optional(),
+  last_message_at: z.string().optional().nullable(),
+  model: z.string().optional(),
+  temperature: z.number().optional().nullable(),
+  title: z.string().optional(),
+  updated_at: z.string().optional(),
+  user_id: z.string().optional(),
+  visibility: visibilityTypeSchema.optional(),
+});
+
+export const chatsRelationshipsSchema = z.tuple([
+  z.object({
+    foreignKeyName: z.literal('chat_user_id_fkey'),
+    columns: z.tuple([z.literal('user_id')]),
+    isOneToOne: z.literal(false),
+    referencedRelation: z.literal('profiles'),
     referencedColumns: z.tuple([z.literal('id')]),
   }),
 ]);
@@ -176,7 +171,7 @@ export const documentsUpdateSchema = z.object({
 
 export const documentsRelationshipsSchema = z.tuple([
   z.object({
-    foreignKeyName: z.literal('document_user_id_fkey'),
+    foreignKeyName: z.literal('documents_user_id_fkey'),
     columns: z.tuple([z.literal('user_id')]),
     isOneToOne: z.literal(false),
     referencedRelation: z.literal('profiles'),
@@ -287,14 +282,14 @@ export const messagesUpdateSchema = z.object({
 
 export const messagesRelationshipsSchema = z.tuple([
   z.object({
-    foreignKeyName: z.literal('message_chat_id_fkey'),
+    foreignKeyName: z.literal('messages_chat_id_fkey'),
     columns: z.tuple([z.literal('chat_id')]),
     isOneToOne: z.literal(false),
-    referencedRelation: z.literal('chat'),
+    referencedRelation: z.literal('chats'),
     referencedColumns: z.tuple([z.literal('id')]),
   }),
   z.object({
-    foreignKeyName: z.literal('message_user_id_fkey'),
+    foreignKeyName: z.literal('messages_user_id_fkey'),
     columns: z.tuple([z.literal('user_id')]),
     isOneToOne: z.literal(false),
     referencedRelation: z.literal('profiles'),
@@ -518,7 +513,7 @@ export const suggestionsUpdateSchema = z.object({
 export const suggestionsRelationshipsSchema = z.tuple([
   z.object({
     foreignKeyName: z.literal(
-      'suggestion_document_id_document_created_at_fkey',
+      'suggestions_document_id_document_created_at_fkey',
     ),
     columns: z.tuple([
       z.literal('document_id'),
@@ -529,7 +524,7 @@ export const suggestionsRelationshipsSchema = z.tuple([
     referencedColumns: z.tuple([z.literal('id'), z.literal('created_at')]),
   }),
   z.object({
-    foreignKeyName: z.literal('suggestion_user_id_fkey'),
+    foreignKeyName: z.literal('suggestions_user_id_fkey'),
     columns: z.tuple([z.literal('user_id')]),
     isOneToOne: z.literal(false),
     referencedRelation: z.literal('profiles'),
@@ -560,14 +555,14 @@ export const userFavoriteChatsUpdateSchema = z.object({
 
 export const userFavoriteChatsRelationshipsSchema = z.tuple([
   z.object({
-    foreignKeyName: z.literal('user_favorite_chat_chat_id_fkey'),
+    foreignKeyName: z.literal('user_favorite_chats_chat_id_fkey'),
     columns: z.tuple([z.literal('chat_id')]),
     isOneToOne: z.literal(false),
-    referencedRelation: z.literal('chat'),
+    referencedRelation: z.literal('chats'),
     referencedColumns: z.tuple([z.literal('id')]),
   }),
   z.object({
-    foreignKeyName: z.literal('user_favorite_chat_user_id_fkey'),
+    foreignKeyName: z.literal('user_favorite_chats_user_id_fkey'),
     columns: z.tuple([z.literal('user_id')]),
     isOneToOne: z.literal(false),
     referencedRelation: z.literal('profiles'),
@@ -607,7 +602,7 @@ export const userLinksTreesRelationshipsSchema = z.tuple([
     foreignKeyName: z.literal('user_links_trees_chat_id_fkey'),
     columns: z.tuple([z.literal('chat_id')]),
     isOneToOne: z.literal(false),
-    referencedRelation: z.literal('chat'),
+    referencedRelation: z.literal('chats'),
     referencedColumns: z.tuple([z.literal('id')]),
   }),
   z.object({
@@ -646,14 +641,14 @@ export const votesUpdateSchema = z.object({
 
 export const votesRelationshipsSchema = z.tuple([
   z.object({
-    foreignKeyName: z.literal('vote_chat_id_fkey'),
+    foreignKeyName: z.literal('votes_chat_id_fkey'),
     columns: z.tuple([z.literal('chat_id')]),
     isOneToOne: z.literal(false),
-    referencedRelation: z.literal('chat'),
+    referencedRelation: z.literal('chats'),
     referencedColumns: z.tuple([z.literal('id')]),
   }),
   z.object({
-    foreignKeyName: z.literal('vote_message_id_fkey'),
+    foreignKeyName: z.literal('votes_message_id_fkey'),
     columns: z.tuple([z.literal('message_id')]),
     isOneToOne: z.literal(false),
     referencedRelation: z.literal('messages'),
@@ -668,16 +663,21 @@ export const linksTreesViewSchema = z.union([
   z.literal('raw'),
 ]);
 
-export const chatRowSchema = z.object({
+export const chatAttachmentsRowSchema = z.object({
+  access_path: z.string(),
+  bucket_name: z.string(),
+  chat_id: z.string(),
+  content_type: z.string(),
   created_at: z.string(),
-  description: z.string().nullable(),
+  filename: z.string(),
   id: z.string(),
-  last_message_at: z.string().nullable(),
-  model: z.string(),
-  temperature: z.number().nullable(),
-  title: z.string(),
+  original_name: z.string(),
+  public_url: z.string().nullable(),
+  size: z.number(),
+  storage_path: z.string(),
   updated_at: z.string(),
   user_id: z.string(),
+  version: z.number(),
   visibility: visibilityTypeSchema,
 });
 

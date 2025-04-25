@@ -14,7 +14,7 @@ export const DEMOCHATHISTORY: ChatWithUserFavorite[] = [
     temperature: 0.6,
     user_id: 'system',
     visibility: 'public',
-    user_favorite_chat: [
+    user_favorite_chats: [
       // {
       //   chat_id: 'why-llml',
       //   created_at: '',
@@ -34,7 +34,7 @@ export const DEMOCHATHISTORY: ChatWithUserFavorite[] = [
     temperature: 0.6,
     user_id: 'system',
     visibility: 'public',
-    user_favorite_chat: [
+    user_favorite_chats: [
       // {
       //   chat_id: 'full-markdown-showcase',
       //   created_at: '',

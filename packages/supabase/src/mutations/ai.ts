@@ -4,7 +4,7 @@ import { logger } from '@llml/logger';
 import { supabaseServerClient } from '@llml/supabase/server';
 import { getUserCached } from '../queries';
 import type {
-  Chat,
+  Chats,
   Messages as DBMessage,
   User,
   VisibilityType,
@@ -18,7 +18,7 @@ export async function saveNewChat({
 }: {
   chat_id: string;
   user_id: User['id'];
-  title: Chat['title'];
+  title: Chats['title'];
   visibility: VisibilityType;
 }) {
   try {
@@ -34,7 +34,7 @@ export async function saveNewChat({
 
     if (getUserError) throw getUserError;
 
-    const { error } = await supabase.from('chat').insert({
+    const { error } = await supabase.from('chats').insert({
       title,
       user_id,
       id: chat_id,
@@ -113,7 +113,7 @@ export async function saveMessages({
   }
 }
 
-export async function deleteChatById({ id }: { id: Chat['id'] }) {
+export async function deleteChatById({ id }: { id: Chats['id'] }) {
   try {
     // Throw test error
     // throw new Error('Test error: Delete operation failed');
@@ -131,7 +131,7 @@ export async function deleteChatById({ id }: { id: Chat['id'] }) {
     if (error) throw error;
 
     const { error: deleteError } = await supabase
-      .from('chat')
+      .from('chats')
       .delete()
       .eq('id', id)
       .eq('user_id', user.id);
@@ -143,7 +143,7 @@ export async function deleteChatById({ id }: { id: Chat['id'] }) {
   }
 }
 
-export async function deleteAllChatById() {
+export async function deleteAllChatsById() {
   try {
     // Throw test error
     // throw new Error('Test error: Delete operation failed');
@@ -161,7 +161,7 @@ export async function deleteAllChatById() {
     if (error) throw error;
 
     const { error: deleteError } = await supabase
-      .from('chat')
+      .from('chats')
       .delete()
       .eq('user_id', user.id);
 
@@ -216,7 +216,7 @@ export async function deleteMessagesByChatIdAfterCreatedAt({
   chat_id,
   message_created_at,
 }: {
-  chat_id: Chat['id'];
+  chat_id: Chats['id'];
   message_created_at: DBMessage['created_at'];
 }) {
   try {

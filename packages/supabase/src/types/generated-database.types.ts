@@ -9,53 +9,6 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      chat: {
-        Row: {
-          created_at: string
-          description: string | null
-          id: string
-          last_message_at: string | null
-          model: string
-          temperature: number | null
-          title: string
-          updated_at: string
-          user_id: string
-          visibility: Database["public"]["Enums"]["visibility_type"]
-        }
-        Insert: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          last_message_at?: string | null
-          model?: string
-          temperature?: number | null
-          title: string
-          updated_at?: string
-          user_id: string
-          visibility?: Database["public"]["Enums"]["visibility_type"]
-        }
-        Update: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          last_message_at?: string | null
-          model?: string
-          temperature?: number | null
-          title?: string
-          updated_at?: string
-          user_id?: string
-          visibility?: Database["public"]["Enums"]["visibility_type"]
-        }
-        Relationships: [
-          {
-            foreignKeyName: "chat_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       chat_attachments: {
         Row: {
           access_path: string
@@ -110,10 +63,57 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "attachment_chat_id_fkey"
+            foreignKeyName: "chat_attachments_chat_id_fkey"
             columns: ["chat_id"]
             isOneToOne: false
-            referencedRelation: "chat"
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chats: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          last_message_at: string | null
+          model: string
+          temperature: number | null
+          title: string
+          updated_at: string
+          user_id: string
+          visibility: Database["public"]["Enums"]["visibility_type"]
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          last_message_at?: string | null
+          model?: string
+          temperature?: number | null
+          title: string
+          updated_at?: string
+          user_id: string
+          visibility?: Database["public"]["Enums"]["visibility_type"]
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          last_message_at?: string | null
+          model?: string
+          temperature?: number | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+          visibility?: Database["public"]["Enums"]["visibility_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -171,7 +171,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "document_user_id_fkey"
+            foreignKeyName: "documents_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -283,14 +283,14 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "message_chat_id_fkey"
+            foreignKeyName: "messages_chat_id_fkey"
             columns: ["chat_id"]
             isOneToOne: false
-            referencedRelation: "chat"
+            referencedRelation: "chats"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "message_user_id_fkey"
+            foreignKeyName: "messages_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -519,14 +519,14 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "suggestion_document_id_document_created_at_fkey"
+            foreignKeyName: "suggestions_document_id_document_created_at_fkey"
             columns: ["document_id", "document_created_at"]
             isOneToOne: false
             referencedRelation: "documents"
             referencedColumns: ["id", "created_at"]
           },
           {
-            foreignKeyName: "suggestion_user_id_fkey"
+            foreignKeyName: "suggestions_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -555,14 +555,14 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "user_favorite_chat_chat_id_fkey"
+            foreignKeyName: "user_favorite_chats_chat_id_fkey"
             columns: ["chat_id"]
             isOneToOne: false
-            referencedRelation: "chat"
+            referencedRelation: "chats"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "user_favorite_chat_user_id_fkey"
+            foreignKeyName: "user_favorite_chats_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -600,7 +600,7 @@ export type Database = {
             foreignKeyName: "user_links_trees_chat_id_fkey"
             columns: ["chat_id"]
             isOneToOne: false
-            referencedRelation: "chat"
+            referencedRelation: "chats"
             referencedColumns: ["id"]
           },
           {
@@ -637,14 +637,14 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "vote_chat_id_fkey"
+            foreignKeyName: "votes_chat_id_fkey"
             columns: ["chat_id"]
             isOneToOne: false
-            referencedRelation: "chat"
+            referencedRelation: "chats"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "vote_message_id_fkey"
+            foreignKeyName: "votes_message_id_fkey"
             columns: ["message_id"]
             isOneToOne: false
             referencedRelation: "messages"

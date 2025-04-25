@@ -1,4 +1,4 @@
-import type { Chat } from '@llml/supabase/types';
+import type { Chats } from '@llml/supabase/types';
 import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
@@ -6,12 +6,12 @@ import { toast } from 'sonner';
 interface UseChatActionsProps {
   user_id?: string;
   currentParamsId?: string | string[] | undefined;
-  deleteChatMutate: (chatId: Chat['id']) => Promise<Array<Chat> | undefined>;
+  deleteChatMutate: (chatId: Chats['id']) => Promise<Array<Chats> | undefined>;
   toggleChatFavoriteMutate: (
-    chatId: Chat['id'],
+    chatId: Chats['id'],
     isFavorited: boolean,
-  ) => Promise<Array<Chat> | undefined>;
-  deleteAllChatMutate?: () => Promise<Array<Chat> | undefined>;
+  ) => Promise<Array<Chats> | undefined>;
+  deleteAllChatMutate?: () => Promise<Array<Chats> | undefined>;
 }
 
 export function useChatHistoryActions({

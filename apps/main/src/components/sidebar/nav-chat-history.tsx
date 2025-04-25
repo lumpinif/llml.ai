@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 
 import { useChatHistoryActions } from '@/hooks/use-chat-actions';
 import { groupChatsByDate } from '@/utils/chats';
-import type { Chat, UserFavoriteChats } from '@llml/supabase/types';
+import type { Chats, UserFavoriteChats } from '@llml/supabase/types';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -54,9 +54,9 @@ import { useParams, useSelectedLayoutSegments } from 'next/navigation';
 import { memo, useMemo } from 'react';
 
 // for rendering loading state of title updating and favorite state
-export type ChatHistoryItem = Chat & {
+export type ChatHistoryItem = Chats & {
   isUpdatingTitle?: boolean;
-  user_favorite_chat?: Array<UserFavoriteChats>;
+  user_favorite_chats?: Array<UserFavoriteChats>;
 };
 
 interface ChatItemProps {
@@ -70,12 +70,12 @@ interface ChatItemProps {
 }
 
 export const isChatFavorited = (chat: ChatHistoryItem) =>
-  Boolean(chat.user_favorite_chat?.length);
+  Boolean(chat.user_favorite_chats?.length);
 
 export const isDefaultChat = (chat: ChatHistoryItem) =>
   chat.id === 'why-llml' || chat.id === 'full-markdown-showcase';
 
-function useFilteredChatHistory(chatHistory: Array<Chat> | undefined) {
+function useFilteredChatHistory(chatHistory: Array<Chats> | undefined) {
   return useMemo(
     () =>
       chatHistory?.filter(
@@ -247,7 +247,7 @@ export const ChatItem = memo(PureChatItem, (prevProps, nextProps) => {
 });
 
 interface ChatHistoryProps extends Omit<ChatItemProps, 'chat' | 'isActive'> {
-  chatHistory: Array<Chat>;
+  chatHistory: Array<Chats>;
   paramsId?: string | string[] | undefined;
   isValidating: boolean;
 }
@@ -264,7 +264,7 @@ function ChatGroup({
   setOpenMobile,
 }: {
   label: ChatGroups[0]['label'];
-  chats: Array<Chat>;
+  chats: Array<Chats>;
   maxItems: number;
 } & Omit<ChatHistoryProps, 'chatHistory'>) {
   if (!chats.length) return null;
@@ -308,7 +308,7 @@ export type ChatGroups = {
     | 'Last 30 days'
     | 'Older'
     | 'Examples';
-  chats: Array<Chat>;
+  chats: Array<Chats>;
   maxItems: number;
 }[];
 
@@ -391,14 +391,14 @@ function ChatHistoryClean({
 
 export interface NavChatHistoryProps {
   user_id?: string;
-  chatHistory?: Array<Chat>;
+  chatHistory?: Array<Chats>;
   isValidating: boolean;
-  deleteChatMutate: (chatId: Chat['id']) => Promise<Array<Chat> | undefined>;
+  deleteChatMutate: (chatId: Chats['id']) => Promise<Array<Chats> | undefined>;
   toggleChatFavoriteMutate: (
-    chatId: Chat['id'],
+    chatId: Chats['id'],
     isFavorited: boolean,
-  ) => Promise<Array<Chat> | undefined>;
-  deleteAllChatMutate?: () => Promise<Array<Chat> | undefined>;
+  ) => Promise<Array<Chats> | undefined>;
+  deleteAllChatMutate?: () => Promise<Array<Chats> | undefined>;
 }
 
 export function NavChatHistory({

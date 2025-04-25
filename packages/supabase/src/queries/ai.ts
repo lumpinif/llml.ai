@@ -3,7 +3,7 @@
 import { logger } from '@llml/logger';
 import { supabaseServerClient } from '@llml/supabase/server';
 import type {
-  Chat as DBChat,
+  Chats as DBChat,
   Messages as DBMessage,
   Profiles,
 } from '@llml/supabase/types';
@@ -16,10 +16,10 @@ export async function getChatsByUserId({
   try {
     const supabase = await supabaseServerClient();
     const { data, error } = await supabase
-      .from('chat')
+      .from('chats')
       .select(`
         *,
-        user_favorite_chat (
+        user_favorite_chats (
           user_id
         )
       `)
@@ -38,7 +38,7 @@ export async function getChatById({ id }: { id: DBChat['id'] }) {
   try {
     const supabase = await supabaseServerClient();
     const { data, error } = await supabase
-      .from('chat')
+      .from('chats')
       .select('*')
       .eq('id', id)
       .maybeSingle();
@@ -65,10 +65,10 @@ export async function getChatWithMessagesByChatId({
     const supabase = await supabaseServerClient();
 
     const { data, error } = await supabase
-      .from('chat')
+      .from('chats')
       .select(`
           *,
-          messages!message_chat_id_fkey (*)
+          messages!messages_chat_id_fkey (*)
         `)
       .eq('id', id)
       .order('created_at', { referencedTable: 'messages', ascending: true })

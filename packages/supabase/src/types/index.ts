@@ -15,7 +15,7 @@ export type { User };
 
 export type Suggestions = Tables<'suggestions'>;
 export type Messages = Tables<'messages'>;
-export type Chat = Tables<'chat'>;
+export type Chats = Tables<'chats'>;
 export type Profiles = Tables<'profiles'>;
 export type Votes = Tables<'votes'>;
 export type Documents = Tables<'documents'>;
@@ -41,8 +41,8 @@ export type PricingPlanInterval = Enums<'pricing_plan_interval'>;
 export type PricingType = Enums<'pricing_type'>;
 export type SubscriptionStatus = Enums<'subscription_status'>;
 
-export type ChatWithUserFavorite = Chat & {
-  user_favorite_chat: UserFavoriteChats[];
+export type ChatWithUserFavorite = Chats & {
+  user_favorite_chats: UserFavoriteChats[];
 };
 
 export interface PriceWithProduct extends Price {

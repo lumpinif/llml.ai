@@ -1,16 +1,16 @@
-import type { Chat } from '@llml/supabase/types';
+import type { Chats } from '@llml/supabase/types';
 import { isToday, isYesterday, subMonths, subWeeks } from 'date-fns';
 
 export type GroupedChats = {
-  today: Chat[];
-  yesterday: Chat[];
-  lastWeek: Chat[];
-  lastMonth: Chat[];
-  older: Chat[];
-  demo: Chat[];
+  today: Chats[];
+  yesterday: Chats[];
+  lastWeek: Chats[];
+  lastMonth: Chats[];
+  older: Chats[];
+  demo: Chats[];
 };
 
-export const groupChatsByDate = (chats: Array<Chat>): GroupedChats => {
+export const groupChatsByDate = (chats: Array<Chats>): GroupedChats => {
   if (!chats || !Array.isArray(chats)) {
     return {
       today: [],

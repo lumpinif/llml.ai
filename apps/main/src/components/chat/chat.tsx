@@ -1,7 +1,7 @@
 'use client';
 
 import type {
-  Chat as ChatType,
+  Chats as DBChats,
   UserProfileWithActiveSub,
   VisibilityType,
 } from '@llml/supabase/types';
@@ -113,7 +113,7 @@ export function Chat({
 
       if (isNewChat) {
         mutate(
-          (currentChats: ChatType[] = []) => {
+          (currentChats: DBChats[] = []) => {
             // Mark this chat as updating in the cache
             return currentChats.map((chat) =>
               chat.id === chatId

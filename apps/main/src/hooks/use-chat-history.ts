@@ -1,9 +1,9 @@
 import {
-  deleteAllChatById,
+  deleteAllChatsById,
   deleteChatById,
   toggleChatFavorite,
 } from '@llml/supabase/mutations';
-import type { Chat, VisibilityType } from '@llml/supabase/types';
+import type { Chats, VisibilityType } from '@llml/supabase/types';
 import useSWR from 'swr';
 import { fetcher } from '../utils/fetcher';
 
@@ -11,12 +11,12 @@ import { fetcher } from '../utils/fetcher';
 
 export function useChatHistory(
   user_id?: string,
-  initialData: Array<Chat> | null = null,
+  initialData: Array<Chats> | null = null,
   is_guest?: boolean,
 ) {
   const key = user_id ? ('/api/ai/chat/history' as const) : 'chat-history';
 
-  const { data, isValidating, mutate, ...rest } = useSWR<Array<Chat>>(
+  const { data, isValidating, mutate, ...rest } = useSWR<Array<Chats>>(
     key,
     user_id && !is_guest ? fetcher : null,
     {
@@ -24,16 +24,16 @@ export function useChatHistory(
     },
   );
 
-  const deleteChatMutate = (chatId: Chat['id']) =>
+  const deleteChatMutate = (chatId: Chats['id']) =>
     mutate(
-      async (currentChats: Chat[] = []) => {
+      async (currentChats: Chats[] = []) => {
         if (user_id && !is_guest) {
           await deleteChatById({ id: chatId });
         }
         return currentChats.filter((chat) => chat.id !== chatId);
       },
       {
-        optimisticData: (currentChats: Chat[] = []) =>
+        optimisticData: (currentChats: Chats[] = []) =>
           currentChats.filter((chat) => chat.id !== chatId),
         rollbackOnError: (error: unknown) => {
           // Don't rollback on navigation aborts
@@ -47,7 +47,7 @@ export function useChatHistory(
     mutate(
       async () => {
         if (user_id && !is_guest) {
-          await deleteAllChatById();
+          await deleteAllChatsById();
         }
         return [];
       },
@@ -61,9 +61,12 @@ export function useChatHistory(
       },
     );
 
-  const toggleChatFavoriteMutate = (chatId: Chat['id'], isFavorited: boolean) =>
+  const toggleChatFavoriteMutate = (
+    chatId: Chats['id'],
+    isFavorited: boolean,
+  ) =>
     mutate(
-      async (currentChats: Chat[] = []) => {
+      async (currentChats: Chats[] = []) => {
         if (user_id && !is_guest) {
           await toggleChatFavorite({
             chat_id: chatId,
@@ -73,12 +76,12 @@ export function useChatHistory(
         return currentChats;
       },
       {
-        optimisticData: (currentChats: Chat[] = []) =>
+        optimisticData: (currentChats: Chats[] = []) =>
           currentChats.map((chat) => {
             if (chat.id !== chatId) return chat;
             return {
               ...chat,
-              user_favorite_chat: isFavorited
+              user_favorite_chats: isFavorited
                 ? []
                 : [{ user_id: user_id, chat_id: chatId }],
             };
@@ -98,13 +101,13 @@ export function useChatHistory(
     selectedModelId,
     selectedVisibilityType,
   }: {
-    chatId: Chat['id'];
+    chatId: Chats['id'];
     input: string;
     selectedModelId: string;
     selectedVisibilityType: VisibilityType;
   }) =>
     mutate(
-      async (currentChats: Chat[] = []) => {
+      async (currentChats: Chats[] = []) => {
         const optimisticChat = {
           id: chatId,
           title: input.trim(),
@@ -123,7 +126,7 @@ export function useChatHistory(
         return [optimisticChat, ...currentChats];
       },
       {
-        optimisticData: (currentChats: Chat[] = []) => {
+        optimisticData: (currentChats: Chats[] = []) => {
           const optimisticChat = {
             id: chatId,
             title: input.trim(),
