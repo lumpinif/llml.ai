@@ -22,9 +22,9 @@ export default async function ResetPassword(props: {
         <h1 className="font-medium text-2xl">
           {profile ? 'Reset password' : 'You need to login first'}
         </h1>
-        <Link className="text-foreground text-sm hover:underline" href="/login">
+        {/* <Link className="text-foreground text-sm hover:underline" href="/login">
           Login here
-        </Link>
+        </Link> */}
       </div>
       <p className="mb-4 text-foreground/60 text-sm">
         Please enter your new password below.
