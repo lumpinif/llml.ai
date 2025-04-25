@@ -276,7 +276,10 @@ const syncSubscriptionData = async ({
 
   // returns a single subscription object.
   const subscription = await stripe.subscriptions.retrieve(subscriptionId, {
-    // expand: ['default_payment_method'],
+    expand: [
+      // 'default_payment_method',
+      'items.data.price.product',
+    ],
   });
   // Upsert the latest status of the subscription object.
   const subscriptionData: TablesInsert<'subscriptions'> = {
@@ -325,8 +328,44 @@ const syncSubscriptionData = async ({
   if (upsertError)
     throw new Error(`Subscription insert/update failed: ${upsertError}`);
   console.log(
-    `Inserted/updated subscription [${subscription.id}] for user [${user_id}]`,
+    `Inserted/updated subscription [${subscription.id}] for user [${customer_user_id}]`,
   );
+
+  // --- Plan extraction and profiles update ---
+  // This function extracts the plan from the subscription, preferring price metadata, then product metadata.
+  function getPlanFromSubscription(
+    subscription: Stripe.Subscription,
+  ): 'pro' | 'hobby' | 'free' {
+    if (
+      !subscription ||
+      (subscription.status !== 'active' && subscription.status !== 'trialing')
+    ) {
+      return 'free';
+    }
+    const price = subscription.items.data[0]?.price;
+    if (!price) {
+      return 'free';
+    }
+    const plan =
+      price.metadata?.plan ||
+      (typeof price.product !== 'string' &&
+        'metadata' in price.product &&
+        price.product.metadata?.plan) ||
+      'free';
+    return plan as 'pro' | 'hobby' | 'free';
+  }
+
+  const plan = getPlanFromSubscription(subscription);
+
+  // Update the user's plan in the profiles table after syncing the subscription.
+  const { error: profileUpdateError } = await supabaseAdmin
+    .from('profiles')
+    .update({ plan })
+    .eq('id', (customer_user_id as string) ?? (user_id as string));
+
+  if (profileUpdateError) {
+    throw new Error(`Profile update failed: ${profileUpdateError}`);
+  }
 
   // For a new subscription copy the billing details to the customer object.
   // NOTE: This is a costly operation and should happen at the very end.

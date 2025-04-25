@@ -300,7 +300,7 @@ function AccountContent() {
             <h1 className="font-medium text-2xl">Login</h1>
             {/* Link to sign-up page for new users */}
             <div className="text flex items-center justify-between text-muted-foreground text-sm">
-              <p>more messages and higher crawling power</p>
+              <p>more messages and higher browsing power</p>
               <button
                 type="button"
                 className="font-medium text-foreground hover:underline"

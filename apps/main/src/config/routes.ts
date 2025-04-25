@@ -3,7 +3,6 @@
 
 export const PUBLIC_ROUTES = [
   '/',
-  '/crawl',
   '/login',
   '/sign-up',
   '/magic-link',

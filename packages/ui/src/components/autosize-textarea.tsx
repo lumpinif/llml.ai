@@ -4,7 +4,7 @@ import { Textarea } from '@llml/ui/components/ui/textarea';
 import { cn } from '@llml/ui/lib/utils';
 import * as React from 'react';
 import { useCallback } from 'react';
-import { TextareaToolBar } from './crawl-textarea-tool-bar';
+import { TextareaToolBar } from './textarea-tool-bar';
 
 interface AutosizeTextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {

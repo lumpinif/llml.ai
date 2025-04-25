@@ -178,7 +178,8 @@ function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
           !userProfileWithActiveSub?.subscriptions && (
             <div className="relative mb-1 flex items-center justify-between pt-2 pr-2 pl-4">
               <p className="text-muted-foreground">
-                Need more messages or crawling jobs? Get higher limits with Pro.
+                Need more messages or web browsing jobs? Get higher limits with
+                Pro.
               </p>
               <div className="relative flex items-center gap-x-2">
                 <Link

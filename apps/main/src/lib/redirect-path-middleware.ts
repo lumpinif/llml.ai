@@ -30,10 +30,10 @@ function isExactPublicRoute(path: string): boolean {
 }
 
 /**
- * Handles URL crawling requests by redirecting them to the /crawl endpoint
+ * Handles URL crawling requests by redirecting them to the / endpoint
  * Example flow:
  * 1. Input URL: http://localhost:3000/https:/example.com/search?q=test&category=books
- * 2. Redirects to: /crawl?url=example.com%2Fsearch%3Fq%3Dtest%26category%3Dbooks
+ * 2. Redirects to: /?url=example.com%2Fsearch%3Fq%3Dtest%26category%3Dbooks
  */
 export function redirectPathMiddleware(
   request: NextRequest,
@@ -86,7 +86,7 @@ export function redirectPathMiddleware(
     ? `${targetUrl}?${searchParams}`
     : targetUrl;
 
-  // Create the crawl endpoint URL
+  // Create the / endpoint URL
   const newChatEndpoint = new URL('/', origin);
 
   // Validate the constructed URL
@@ -107,8 +107,8 @@ export function redirectPathMiddleware(
   // console.log('🚀 ~ safeUrl:', safeUrl);
   newChatEndpoint.searchParams.set('url', safeUrl);
 
-  // Add locale back to crawl endpoint if present
-  // Example: /en/crawl instead of /crawl
+  // Add locale back to / endpoint if present
+  // Example: /en/ instead of /
   if (isLocaleRoute) {
     newChatEndpoint.pathname = `/${firstPathPart}${newChatEndpoint.pathname}`;
   }
@@ -116,7 +116,7 @@ export function redirectPathMiddleware(
   // console.log('🚀 ~ Input URL:', url.href);
   // console.log('🚀 ~ Protocol found:', protocol);
   // console.log('🚀 ~ Target URL before encoding:', fullTargetUrl);
-  // console.log('🚀 ~ Final redirect URL:', crawlEndpoint.href);
+  // console.log('🚀 ~ Final redirect URL:', newChatEndpoint.href);
 
   const response = NextResponse.redirect(newChatEndpoint.href);
   return response;
