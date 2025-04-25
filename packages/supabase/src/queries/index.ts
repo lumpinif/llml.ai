@@ -1,4 +1,4 @@
 export * from './ai';
-export * from './profile';
-export * from './cached/profile';
+export * from './profiles';
+export * from './cached/profiles';
 export * from './artifact';

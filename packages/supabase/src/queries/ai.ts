@@ -5,13 +5,13 @@ import { supabaseServerClient } from '@llml/supabase/server';
 import type {
   Chat as DBChat,
   Message as DBMessage,
-  Profile,
+  Profiles,
 } from '@llml/supabase/types';
 
 export async function getChatsByUserId({
   user_id,
 }: {
-  user_id: Profile['id'];
+  user_id: Profiles['id'];
 }) {
   try {
     const supabase = await supabaseServerClient();

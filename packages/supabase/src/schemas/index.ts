@@ -74,7 +74,7 @@ export const chatRowSchema = z.object({
   id: z.string(),
   last_message_at: z.string().nullable(),
   model: z.string(),
-  temperature: z.number(),
+  temperature: z.number().nullable(),
   title: z.string(),
   updated_at: z.string(),
   user_id: z.string(),
@@ -87,7 +87,7 @@ export const chatInsertSchema = z.object({
   id: z.string().optional(),
   last_message_at: z.string().optional().nullable(),
   model: z.string().optional(),
-  temperature: z.number().optional(),
+  temperature: z.number().optional().nullable(),
   title: z.string(),
   updated_at: z.string().optional(),
   user_id: z.string(),
@@ -100,7 +100,7 @@ export const chatUpdateSchema = z.object({
   id: z.string().optional(),
   last_message_at: z.string().optional().nullable(),
   model: z.string().optional(),
-  temperature: z.number().optional(),
+  temperature: z.number().optional().nullable(),
   title: z.string().optional(),
   updated_at: z.string().optional(),
   user_id: z.string().optional(),
@@ -112,7 +112,35 @@ export const chatRelationshipsSchema = z.tuple([
     foreignKeyName: z.literal('chat_user_id_fkey'),
     columns: z.tuple([z.literal('user_id')]),
     isOneToOne: z.literal(false),
-    referencedRelation: z.literal('profile'),
+    referencedRelation: z.literal('profiles'),
+    referencedColumns: z.tuple([z.literal('id')]),
+  }),
+]);
+
+export const customersRowSchema = z.object({
+  billing_address: jsonSchema.nullable(),
+  stripe_customer_id: z.string().nullable(),
+  user_id: z.string(),
+});
+
+export const customersInsertSchema = z.object({
+  billing_address: jsonSchema.optional().nullable(),
+  stripe_customer_id: z.string().optional().nullable(),
+  user_id: z.string(),
+});
+
+export const customersUpdateSchema = z.object({
+  billing_address: jsonSchema.optional().nullable(),
+  stripe_customer_id: z.string().optional().nullable(),
+  user_id: z.string().optional(),
+});
+
+export const customersRelationshipsSchema = z.tuple([
+  z.object({
+    foreignKeyName: z.literal('customers_user_id_fkey1'),
+    columns: z.tuple([z.literal('user_id')]),
+    isOneToOne: z.literal(true),
+    referencedRelation: z.literal('profiles'),
     referencedColumns: z.tuple([z.literal('id')]),
   }),
 ]);
@@ -146,41 +174,109 @@ export const documentRelationshipsSchema = z.tuple([
     foreignKeyName: z.literal('document_user_id_fkey'),
     columns: z.tuple([z.literal('user_id')]),
     isOneToOne: z.literal(false),
-    referencedRelation: z.literal('profile'),
+    referencedRelation: z.literal('profiles'),
     referencedColumns: z.tuple([z.literal('id')]),
   }),
 ]);
 
-export const messageRowSchema = z.object({
-  chat_id: z.string(),
-  content: jsonSchema,
-  created_at: z.string(),
+export const linksTreesRowSchema = z.object({
+  children: jsonSchema.nullable(),
+  created_at: z.string().nullable(),
+  error: z.string().nullable(),
+  executionTime: z.string().nullable(),
+  extractedLinks: jsonSchema.nullable(),
   id: z.string(),
-  role: z.string(),
-  tokens: z.number().nullable(),
-  updated_at: z.string(),
-  user_id: z.string().nullable(),
+  lastUpdated: z.string(),
+  lastVisited: z.string().nullable(),
+  links_holistic: z.boolean().nullable(),
+  metadata: jsonSchema.nullable(),
+  name: z.string().nullable(),
+  rootUrl: z.string().nullable(),
+  skippedUrls: jsonSchema.nullable(),
+  totalUrls: z.number().nullable(),
+  url: z.string(),
+  user_id: z.string(),
 });
+
+export const linksTreesInsertSchema = z.object({
+  children: jsonSchema.optional().nullable(),
+  created_at: z.string().optional().nullable(),
+  error: z.string().optional().nullable(),
+  executionTime: z.string().optional().nullable(),
+  extractedLinks: jsonSchema.optional().nullable(),
+  id: z.string().optional(),
+  lastUpdated: z.string(),
+  lastVisited: z.string().optional().nullable(),
+  links_holistic: z.boolean().optional().nullable(),
+  metadata: jsonSchema.optional().nullable(),
+  name: z.string().optional().nullable(),
+  rootUrl: z.string().optional().nullable(),
+  skippedUrls: jsonSchema.optional().nullable(),
+  totalUrls: z.number().optional().nullable(),
+  url: z.string(),
+  user_id: z.string(),
+});
+
+export const linksTreesUpdateSchema = z.object({
+  children: jsonSchema.optional().nullable(),
+  created_at: z.string().optional().nullable(),
+  error: z.string().optional().nullable(),
+  executionTime: z.string().optional().nullable(),
+  extractedLinks: jsonSchema.optional().nullable(),
+  id: z.string().optional(),
+  lastUpdated: z.string().optional(),
+  lastVisited: z.string().optional().nullable(),
+  links_holistic: z.boolean().optional().nullable(),
+  metadata: jsonSchema.optional().nullable(),
+  name: z.string().optional().nullable(),
+  rootUrl: z.string().optional().nullable(),
+  skippedUrls: jsonSchema.optional().nullable(),
+  totalUrls: z.number().optional().nullable(),
+  url: z.string().optional(),
+  user_id: z.string().optional(),
+});
+
+export const linksTreesRelationshipsSchema = z.tuple([
+  z.object({
+    foreignKeyName: z.literal('links_trees_user_id_fkey'),
+    columns: z.tuple([z.literal('user_id')]),
+    isOneToOne: z.literal(false),
+    referencedRelation: z.literal('profiles'),
+    referencedColumns: z.tuple([z.literal('id')]),
+  }),
+]);
+
+export const messageRoleSchema = z.union([
+  z.literal('system'),
+  z.literal('user'),
+  z.literal('assistant'),
+  z.literal('data'),
+  z.literal('tool'),
+]);
 
 export const messageInsertSchema = z.object({
   chat_id: z.string(),
-  content: jsonSchema,
+  content: z.string(),
   created_at: z.string().optional(),
+  finish_reason: z.string().optional().nullable(),
   id: z.string().optional(),
-  role: z.string(),
-  tokens: z.number().optional().nullable(),
+  parts: jsonSchema.optional().nullable(),
+  role: messageRoleSchema,
   updated_at: z.string().optional(),
+  usage: jsonSchema.optional().nullable(),
   user_id: z.string().optional().nullable(),
 });
 
 export const messageUpdateSchema = z.object({
   chat_id: z.string().optional(),
-  content: jsonSchema.optional(),
+  content: z.string().optional(),
   created_at: z.string().optional(),
+  finish_reason: z.string().optional().nullable(),
   id: z.string().optional(),
-  role: z.string().optional(),
-  tokens: z.number().optional().nullable(),
+  parts: jsonSchema.optional().nullable(),
+  role: messageRoleSchema.optional(),
   updated_at: z.string().optional(),
+  usage: jsonSchema.optional().nullable(),
   user_id: z.string().optional().nullable(),
 });
 
@@ -196,45 +292,187 @@ export const messageRelationshipsSchema = z.tuple([
     foreignKeyName: z.literal('message_user_id_fkey'),
     columns: z.tuple([z.literal('user_id')]),
     isOneToOne: z.literal(false),
-    referencedRelation: z.literal('profile'),
+    referencedRelation: z.literal('profiles'),
     referencedColumns: z.tuple([z.literal('id')]),
   }),
 ]);
 
-export const profileRowSchema = z.object({
-  avatar_url: z.string().nullable(),
-  created_at: z.string(),
-  email: z.string(),
-  full_name: z.string().nullable(),
+export const pricingPlanIntervalSchema = z.union([
+  z.literal('day'),
+  z.literal('week'),
+  z.literal('month'),
+  z.literal('year'),
+]);
+
+export const pricingTypeSchema = z.union([
+  z.literal('one_time'),
+  z.literal('recurring'),
+]);
+
+export const pricesInsertSchema = z.object({
+  active: z.boolean().optional().nullable(),
+  currency: z.string().optional().nullable(),
+  description: z.string().optional().nullable(),
   id: z.string(),
-  updated_at: z.string(),
-  username: z.string().nullable(),
-  website: z.string().nullable(),
+  interval: pricingPlanIntervalSchema.optional().nullable(),
+  interval_count: z.number().optional().nullable(),
+  metadata: jsonSchema.optional().nullable(),
+  product_id: z.string().optional().nullable(),
+  trial_period_days: z.number().optional().nullable(),
+  type: pricingTypeSchema.optional().nullable(),
+  unit_amount: z.number().optional().nullable(),
 });
 
-export const profileInsertSchema = z.object({
+export const pricesUpdateSchema = z.object({
+  active: z.boolean().optional().nullable(),
+  currency: z.string().optional().nullable(),
+  description: z.string().optional().nullable(),
+  id: z.string().optional(),
+  interval: pricingPlanIntervalSchema.optional().nullable(),
+  interval_count: z.number().optional().nullable(),
+  metadata: jsonSchema.optional().nullable(),
+  product_id: z.string().optional().nullable(),
+  trial_period_days: z.number().optional().nullable(),
+  type: pricingTypeSchema.optional().nullable(),
+  unit_amount: z.number().optional().nullable(),
+});
+
+export const pricesRelationshipsSchema = z.tuple([
+  z.object({
+    foreignKeyName: z.literal('prices_product_id_fkey'),
+    columns: z.tuple([z.literal('product_id')]),
+    isOneToOne: z.literal(false),
+    referencedRelation: z.literal('products'),
+    referencedColumns: z.tuple([z.literal('id')]),
+  }),
+]);
+
+export const productsRowSchema = z.object({
+  active: z.boolean().nullable(),
+  description: z.string().nullable(),
+  id: z.string(),
+  image: z.string().nullable(),
+  metadata: jsonSchema.nullable(),
+  name: z.string().nullable(),
+});
+
+export const productsInsertSchema = z.object({
+  active: z.boolean().optional().nullable(),
+  description: z.string().optional().nullable(),
+  id: z.string(),
+  image: z.string().optional().nullable(),
+  metadata: jsonSchema.optional().nullable(),
+  name: z.string().optional().nullable(),
+});
+
+export const productsUpdateSchema = z.object({
+  active: z.boolean().optional().nullable(),
+  description: z.string().optional().nullable(),
+  id: z.string().optional(),
+  image: z.string().optional().nullable(),
+  metadata: jsonSchema.optional().nullable(),
+  name: z.string().optional().nullable(),
+});
+
+export const productsRelationshipsSchema = z.tuple([]);
+
+export const planTypeSchema = z.union([
+  z.literal('free'),
+  z.literal('hobby'),
+  z.literal('pro'),
+]);
+
+export const profilesInsertSchema = z.object({
   avatar_url: z.string().optional().nullable(),
   created_at: z.string().optional(),
   email: z.string(),
   full_name: z.string().optional().nullable(),
   id: z.string(),
+  plan: planTypeSchema.optional(),
   updated_at: z.string().optional(),
   username: z.string().optional().nullable(),
   website: z.string().optional().nullable(),
 });
 
-export const profileUpdateSchema = z.object({
+export const profilesUpdateSchema = z.object({
   avatar_url: z.string().optional().nullable(),
   created_at: z.string().optional(),
   email: z.string().optional(),
   full_name: z.string().optional().nullable(),
   id: z.string().optional(),
+  plan: planTypeSchema.optional(),
   updated_at: z.string().optional(),
   username: z.string().optional().nullable(),
   website: z.string().optional().nullable(),
 });
 
-export const profileRelationshipsSchema = z.tuple([]);
+export const profilesRelationshipsSchema = z.tuple([]);
+
+export const subscriptionStatusSchema = z.union([
+  z.literal('trialing'),
+  z.literal('active'),
+  z.literal('canceled'),
+  z.literal('incomplete'),
+  z.literal('incomplete_expired'),
+  z.literal('past_due'),
+  z.literal('unpaid'),
+  z.literal('paused'),
+]);
+
+export const subscriptionsInsertSchema = z.object({
+  cancel_at: z.string().optional().nullable(),
+  cancel_at_period_end: z.boolean().optional().nullable(),
+  canceled_at: z.string().optional().nullable(),
+  created: z.string().optional(),
+  current_period_end: z.string().optional(),
+  current_period_start: z.string().optional(),
+  ended_at: z.string().optional().nullable(),
+  id: z.string(),
+  metadata: jsonSchema.optional().nullable(),
+  payment_method: jsonSchema.optional().nullable(),
+  price_id: z.string().optional().nullable(),
+  quantity: z.number().optional().nullable(),
+  status: subscriptionStatusSchema.optional().nullable(),
+  trial_end: z.string().optional().nullable(),
+  trial_start: z.string().optional().nullable(),
+  user_id: z.string(),
+});
+
+export const subscriptionsUpdateSchema = z.object({
+  cancel_at: z.string().optional().nullable(),
+  cancel_at_period_end: z.boolean().optional().nullable(),
+  canceled_at: z.string().optional().nullable(),
+  created: z.string().optional(),
+  current_period_end: z.string().optional(),
+  current_period_start: z.string().optional(),
+  ended_at: z.string().optional().nullable(),
+  id: z.string().optional(),
+  metadata: jsonSchema.optional().nullable(),
+  payment_method: jsonSchema.optional().nullable(),
+  price_id: z.string().optional().nullable(),
+  quantity: z.number().optional().nullable(),
+  status: subscriptionStatusSchema.optional().nullable(),
+  trial_end: z.string().optional().nullable(),
+  trial_start: z.string().optional().nullable(),
+  user_id: z.string().optional(),
+});
+
+export const subscriptionsRelationshipsSchema = z.tuple([
+  z.object({
+    foreignKeyName: z.literal('subscriptions_price_id_fkey'),
+    columns: z.tuple([z.literal('price_id')]),
+    isOneToOne: z.literal(false),
+    referencedRelation: z.literal('prices'),
+    referencedColumns: z.tuple([z.literal('id')]),
+  }),
+  z.object({
+    foreignKeyName: z.literal('subscriptions_user_id_fkey1'),
+    columns: z.tuple([z.literal('user_id')]),
+    isOneToOne: z.literal(false),
+    referencedRelation: z.literal('profiles'),
+    referencedColumns: z.tuple([z.literal('id')]),
+  }),
+]);
 
 export const suggestionRowSchema = z.object({
   created_at: z.string(),
@@ -289,7 +527,96 @@ export const suggestionRelationshipsSchema = z.tuple([
     foreignKeyName: z.literal('suggestion_user_id_fkey'),
     columns: z.tuple([z.literal('user_id')]),
     isOneToOne: z.literal(false),
-    referencedRelation: z.literal('profile'),
+    referencedRelation: z.literal('profiles'),
+    referencedColumns: z.tuple([z.literal('id')]),
+  }),
+]);
+
+export const userFavoriteChatRowSchema = z.object({
+  chat_id: z.string(),
+  created_at: z.string(),
+  updated_at: z.string().nullable(),
+  user_id: z.string(),
+});
+
+export const userFavoriteChatInsertSchema = z.object({
+  chat_id: z.string(),
+  created_at: z.string().optional(),
+  updated_at: z.string().optional().nullable(),
+  user_id: z.string(),
+});
+
+export const userFavoriteChatUpdateSchema = z.object({
+  chat_id: z.string().optional(),
+  created_at: z.string().optional(),
+  updated_at: z.string().optional().nullable(),
+  user_id: z.string().optional(),
+});
+
+export const userFavoriteChatRelationshipsSchema = z.tuple([
+  z.object({
+    foreignKeyName: z.literal('user_favorite_chat_chat_id_fkey'),
+    columns: z.tuple([z.literal('chat_id')]),
+    isOneToOne: z.literal(false),
+    referencedRelation: z.literal('chat'),
+    referencedColumns: z.tuple([z.literal('id')]),
+  }),
+  z.object({
+    foreignKeyName: z.literal('user_favorite_chat_user_id_fkey'),
+    columns: z.tuple([z.literal('user_id')]),
+    isOneToOne: z.literal(false),
+    referencedRelation: z.literal('profiles'),
+    referencedColumns: z.tuple([z.literal('id')]),
+  }),
+]);
+
+export const userLinksTreesRowSchema = z.object({
+  chat_id: z.string(),
+  created_at: z.string().nullable(),
+  id: z.string(),
+  updated_at: z.string().nullable(),
+  url: z.string(),
+  user_id: z.string(),
+});
+
+export const userLinksTreesInsertSchema = z.object({
+  chat_id: z.string(),
+  created_at: z.string().optional().nullable(),
+  id: z.string().optional(),
+  updated_at: z.string().optional().nullable(),
+  url: z.string(),
+  user_id: z.string().optional(),
+});
+
+export const userLinksTreesUpdateSchema = z.object({
+  chat_id: z.string().optional(),
+  created_at: z.string().optional().nullable(),
+  id: z.string().optional(),
+  updated_at: z.string().optional().nullable(),
+  url: z.string().optional(),
+  user_id: z.string().optional(),
+});
+
+export const userLinksTreesRelationshipsSchema = z.tuple([
+  z.object({
+    foreignKeyName: z.literal('user_links_trees_chat_id_fkey'),
+    columns: z.tuple([z.literal('chat_id')]),
+    isOneToOne: z.literal(false),
+    referencedRelation: z.literal('chat'),
+    referencedColumns: z.tuple([z.literal('id')]),
+  }),
+  z.object({
+    foreignKeyName: z.literal('user_links_trees_url_user_id_fkey'),
+    columns: z.tuple([z.literal('url'), z.literal('user_id')]),
+    isOneToOne: z.literal(false),
+    referencedRelation: z.literal('links_trees'),
+    referencedColumns: z.tuple([z.literal('url'), z.literal('user_id')]),
+  }),
+  z.object({
+    foreignKeyName: z.literal('user_links_trees_user_id_fkey'),
+    columns: z.tuple([z.literal('user_id')]),
+    isOneToOne: z.literal(false),
+    referencedRelation: z.literal('profiles'),
     referencedColumns: z.tuple([z.literal('id')]),
   }),
 ]);
@@ -329,6 +656,13 @@ export const voteRelationshipsSchema = z.tuple([
   }),
 ]);
 
+export const linksTreesViewSchema = z.union([
+  z.literal('preview'),
+  z.literal('markdown'),
+  z.literal('metadata'),
+  z.literal('raw'),
+]);
+
 export const attachmentRowSchema = z.object({
   access_path: z.string(),
   bucket_name: z.string(),
@@ -353,5 +687,63 @@ export const documentRowSchema = z.object({
   id: z.string(),
   kind: blockKindSchema,
   title: z.string(),
+  user_id: z.string(),
+});
+
+export const messageRowSchema = z.object({
+  chat_id: z.string(),
+  content: z.string(),
+  created_at: z.string(),
+  finish_reason: z.string().nullable(),
+  id: z.string(),
+  parts: jsonSchema.nullable(),
+  role: messageRoleSchema,
+  updated_at: z.string(),
+  usage: jsonSchema.nullable(),
+  user_id: z.string().nullable(),
+});
+
+export const pricesRowSchema = z.object({
+  active: z.boolean().nullable(),
+  currency: z.string().nullable(),
+  description: z.string().nullable(),
+  id: z.string(),
+  interval: pricingPlanIntervalSchema.nullable(),
+  interval_count: z.number().nullable(),
+  metadata: jsonSchema.nullable(),
+  product_id: z.string().nullable(),
+  trial_period_days: z.number().nullable(),
+  type: pricingTypeSchema.nullable(),
+  unit_amount: z.number().nullable(),
+});
+
+export const profilesRowSchema = z.object({
+  avatar_url: z.string().nullable(),
+  created_at: z.string(),
+  email: z.string(),
+  full_name: z.string().nullable(),
+  id: z.string(),
+  plan: planTypeSchema,
+  updated_at: z.string(),
+  username: z.string().nullable(),
+  website: z.string().nullable(),
+});
+
+export const subscriptionsRowSchema = z.object({
+  cancel_at: z.string().nullable(),
+  cancel_at_period_end: z.boolean().nullable(),
+  canceled_at: z.string().nullable(),
+  created: z.string(),
+  current_period_end: z.string(),
+  current_period_start: z.string(),
+  ended_at: z.string().nullable(),
+  id: z.string(),
+  metadata: jsonSchema.nullable(),
+  payment_method: jsonSchema.nullable(),
+  price_id: z.string().nullable(),
+  quantity: z.number().nullable(),
+  status: subscriptionStatusSchema.nullable(),
+  trial_end: z.string().nullable(),
+  trial_start: z.string().nullable(),
   user_id: z.string(),
 });

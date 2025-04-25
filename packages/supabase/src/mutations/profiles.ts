@@ -6,12 +6,15 @@ import type { TablesUpdate } from '../types';
 
 export async function updateUserProfile(
   userId: string,
-  data: TablesUpdate<'profile'>,
+  data: TablesUpdate<'profiles'>,
 ) {
   const supabase = await supabaseServerClient();
 
   try {
-    const result = await supabase.from('profile').update(data).eq('id', userId);
+    const result = await supabase
+      .from('profiles')
+      .update(data)
+      .eq('id', userId);
 
     return result;
   } catch (error) {

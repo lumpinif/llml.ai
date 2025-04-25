@@ -2,8 +2,8 @@
 
 import { logger } from '@llml/logger';
 import { supabaseServerClient } from '../clients/server';
-import type { Profile, TypedSupabaseClient } from '../types';
-import { getUserCached } from './cached/profile';
+import type { Profiles, TypedSupabaseClient } from '../types';
+import { getUserCached } from './cached/profiles';
 
 export async function getUser(client?: TypedSupabaseClient) {
   const supabase = client ?? (await supabaseServerClient());
@@ -21,10 +21,10 @@ export async function getProfileQuery(supabase: TypedSupabaseClient) {
 
   try {
     const { data: profile, error } = await supabase
-      .from('profile')
+      .from('profiles')
       .select('*')
       .eq('id', user.id)
-      .maybeSingle<Profile>();
+      .maybeSingle<Profiles>();
     if (error) throw error;
     return profile;
   } catch (error) {
@@ -47,7 +47,7 @@ export async function getUserProfileWithActiveSub() {
     };
 
   const { data: userProfileWithActiveSub, error } = await supabase
-    .from('profile')
+    .from('profiles')
     .select(`*, subscriptions(*,prices!inner(*, products!inner(*)))`)
     .eq('id', user.id)
     .in('subscriptions.status', ['trialing', 'active'])

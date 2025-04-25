@@ -16,7 +16,7 @@ export type { User };
 export type Suggestion = Tables<'suggestion'>;
 export type Message = Tables<'message'>;
 export type Chat = Tables<'chat'>;
-export type Profile = Tables<'profile'>;
+export type Profiles = Tables<'profiles'>;
 export type Vote = Tables<'vote'>;
 export type Document = Tables<'document'>;
 export type Attachment = Tables<'attachment'>;
@@ -53,6 +53,6 @@ export interface SubscriptionWithPriceAndProduct extends Subscription {
   prices: PriceWithProduct | null;
 }
 
-export interface UserProfileWithActiveSub extends Profile {
+export interface UserProfileWithActiveSub extends Profiles {
   subscriptions: SubscriptionWithPriceAndProduct[] | null;
 }

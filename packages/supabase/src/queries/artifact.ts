@@ -1,11 +1,11 @@
 import { supabaseServerClient } from '@llml/supabase/server';
-import type { LinksTreesDB, Profile } from '@llml/supabase/types';
+import type { LinksTreesDB, Profiles } from '@llml/supabase/types';
 
 export async function getUserLinksTrees({
   user_id,
   chat_id,
 }: {
-  user_id?: Profile['id'];
+  user_id?: Profiles['id'];
   chat_id?: string;
 }) {
   const initialData: LinksTreesDB[] = [];

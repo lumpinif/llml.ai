@@ -3,7 +3,7 @@
 import { supabaseServerClient } from '@llml/supabase/server';
 import type { DataStreamWriter } from 'ai';
 import { getUserCached } from '../queries';
-import type { LinksTreesDBInsert, Profile } from '../types';
+import type { LinksTreesDBInsert, Profiles } from '../types';
 import { mergeLinksTreeForDB } from '../utils/linksTrees.helpers';
 
 /**
@@ -15,7 +15,7 @@ export async function deleteUserLinksTree({
   url,
   chat_id,
 }: {
-  user_id: Profile['id'];
+  user_id: Profiles['id'];
   url: string;
   chat_id?: string;
 }) {
@@ -80,7 +80,7 @@ export async function insertNewLinksTree({
   links_holistic,
 }: {
   linksTreeForDB: LinksTreesDBInsert;
-  user_id: Profile['id'];
+  user_id: Profiles['id'];
   links_holistic?: boolean;
 }) {
   try {
@@ -106,7 +106,7 @@ export async function insertNewLinksTree({
 
 interface BaseSaveLinksTreeParams {
   linksTreeForDB: LinksTreesDBInsert;
-  user_id: Profile['id'];
+  user_id: Profiles['id'];
   rootUrl: string;
   chat_id?: string;
   dataStream?: DataStreamWriter;
