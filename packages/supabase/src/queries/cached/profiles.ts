@@ -4,7 +4,7 @@ import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 import { supabaseServerClient } from '../../clients/server';
 import type { TypedSupabaseClient } from '../../types';
-import { getProfileQuery } from '../profiles';
+import { getUserProfile } from '../profiles';
 
 // request-level deduplication cache
 export const getUserCached = cache(async (client?: TypedSupabaseClient) => {
@@ -23,9 +23,12 @@ export const getUserProfileCached = cache(
 
     // Call the function returned by unstable_cache immediately
     return unstable_cache(
-      () => getProfileQuery(supabase),
+      () => getUserProfile(supabase),
       ['profiles', user.id],
-      { tags: [`profile_${user.id}`], revalidate: 180 },
+      {
+        tags: [`profile_${user.id}`],
+        revalidate: 180,
+      },
     )(); // Call the function to get the actual profile data
   },
 );

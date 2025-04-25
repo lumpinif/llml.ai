@@ -10,7 +10,7 @@ export async function getUser(client?: TypedSupabaseClient) {
   return supabase.auth.getUser();
 }
 
-export async function getProfileQuery(supabase: TypedSupabaseClient) {
+export async function getUserProfile(supabase: TypedSupabaseClient) {
   const {
     data: { user },
   } = await getUserCached(supabase);
