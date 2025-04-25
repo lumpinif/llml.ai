@@ -8,7 +8,6 @@ import { getUserProfileCached } from '@llml/supabase/queries';
 
 import { Input } from '@llml/ui/components/ui/input';
 import { Label } from '@llml/ui/components/ui/label';
-import Link from 'next/link';
 
 export default async function ResetPassword(props: {
   searchParams: Promise<AuthFormMessage>;

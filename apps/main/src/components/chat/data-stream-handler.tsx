@@ -119,7 +119,16 @@ export function DataStreamHandler({
       }));
       showArtifact();
     }
-  }, [urlRequest, showArtifact]);
+  }, [
+    urlRequest,
+    navigateToUrl,
+    setArtifact,
+    showArtifact,
+    user_id,
+    chatId,
+    getLinksTreesForCurrentChat,
+    updateSidebarWithLinksTree,
+  ]);
 
   useEffect(() => {
     if (!dataStream?.length) return;
