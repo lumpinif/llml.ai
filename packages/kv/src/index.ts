@@ -58,10 +58,17 @@ export class RateLimiter {
    * @param identifier A unique identifier for the entity being rate limited (e.g., user ID, IP address).
    * @param limit Optional custom limit to override the default for this specific call.
    * @param window Optional custom time window to override the default for this specific call.
+   * @param errorMessage Optional custom error message to display when rate limit is exceeded.
    * @returns A promise that resolves to the rate limiting result.
    * @throws RateLimitError if the rate limit is exceeded or if there's an error during the process.
    */
-  async limit({ actionType, identifier, limit, window }: RateLimitProps) {
+  async limit({
+    actionType,
+    identifier,
+    limit,
+    window,
+    errorMessage,
+  }: RateLimitProps) {
     try {
       let rateLimiter: Ratelimit;
 
@@ -85,16 +92,17 @@ export class RateLimiter {
         const retryAfterMinutes = Math.floor(retryAfterSeconds / 60);
         const remainingSeconds = retryAfterSeconds % 60;
 
-        let errorMessage = `Whoa, chill out! Please try again in ${retryAfterMinutes} minutes and ${remainingSeconds} seconds.`;
+        const defaultRetryMessage = `Please try again in ${retryAfterMinutes} minutes and ${remainingSeconds} seconds.`;
 
-        // Add plan and limit information if available
-        if (actionType === 'readUrl' && limit !== undefined) {
-          const planInfo = `Your current plan limit is ${limit} requests per minute.`;
-          errorMessage = `${errorMessage} ${planInfo}`;
-        }
+        // Use custom error message if provided, otherwise use default with plan info
+        const finalErrorMessage: string = errorMessage
+          ? `${errorMessage} ${defaultRetryMessage}`
+          : actionType === 'readUrl' && limit !== undefined
+            ? `${defaultRetryMessage} Your current plan limit is ${limit} requests per minute.`
+            : defaultRetryMessage;
 
         throw new RateLimitError(
-          errorMessage,
+          finalErrorMessage,
           retryAfterSeconds,
           actionType,
           limit,

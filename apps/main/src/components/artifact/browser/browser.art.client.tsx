@@ -3,7 +3,7 @@ import { Artifact } from '@/components/artifact/artifact.class';
 import { isFileUrl } from '@/utils/urls/url-utils';
 import { withTimeout } from '@/utils/with-timeout';
 import type { LinksTree, MetaFiles, PageMetadata } from '@llml-browser/types';
-import type { RateLimitError } from '@llml/kv/types';
+import { RateLimitError } from '@llml/kv/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { Loader } from '@llml/ui/components/chat/loader';
 import { LLMLLogo } from '@llml/ui/components/llml-logo';
@@ -85,10 +85,8 @@ export const browserArtifact = new Artifact<
             readError ||
             (typeof readResponse === 'object' && !readResponse.success)
           ) {
-            const isRateLimitError =
-              (readError as RateLimitError).code === 'RATE_LIMIT_EXCEEDED' ||
-              (readError instanceof Error &&
-                readError.message.includes('chill out'));
+            // Improved detection of rate limit errors
+            const isRateLimitError = readError instanceof RateLimitError;
 
             // Extract specific error message if available
             const errorMessage =

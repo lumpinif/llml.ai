@@ -10,6 +10,7 @@ export interface RateLimitProps {
   identifier: string;
   limit?: number;
   window?: Duration | string | number;
+  errorMessage?: string;
 }
 
 export type ActionType =

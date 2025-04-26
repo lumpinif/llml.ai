@@ -1,4 +1,4 @@
-import { PLAN_LIMITS_PER_MIN } from '@/config/constans';
+import { PLAN_CONFIG } from '@/config/constans';
 import { RateLimiter } from '@llml/kv';
 import type { RateLimitProps } from '@llml/kv/types';
 import { headers } from 'next/headers';
@@ -6,8 +6,8 @@ import { headers } from 'next/headers';
 const rateLimiter = new RateLimiter();
 
 export interface PlanBasedRateLimitProps
-  extends Omit<RateLimitProps, 'limit' | 'window'> {
-  plan?: keyof typeof PLAN_LIMITS_PER_MIN;
+  extends Omit<RateLimitProps, 'limit' | 'window' | 'errorMessage'> {
+  plan?: keyof typeof PLAN_CONFIG;
 }
 
 /**
@@ -26,10 +26,18 @@ export async function rateLimit({
   // Only apply plan-specific limits for readUrl action
   let limit: number | undefined;
   let window: string | undefined;
+  let errorMessage: string | undefined;
 
   if (actionType === 'readUrl') {
-    limit = PLAN_LIMITS_PER_MIN[plan] ?? PLAN_LIMITS_PER_MIN.guest;
+    const planConfig = PLAN_CONFIG[plan] ?? PLAN_CONFIG.guest;
+    limit = planConfig.limitPerMin;
     window = '1m';
+
+    // Get plan-specific error message
+    errorMessage = planConfig.rateLimitMessage.replace(
+      '{limit}',
+      String(limit),
+    );
   }
 
   await rateLimiter.limit({
@@ -37,6 +45,7 @@ export async function rateLimit({
     identifier: identifier ?? ip,
     limit,
     window,
+    errorMessage,
   });
 
   return;

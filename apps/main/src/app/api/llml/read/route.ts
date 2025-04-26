@@ -64,7 +64,7 @@ export async function GET(
   const profile = await getUserProfile();
 
   if (profile?.id) {
-    plan = (profile.plan as keyof typeof PLAN_LIMITS_PER_MIN) || 'free';
+    plan = (profile.plan as keyof typeof PLAN_LIMITS_PER_MIN) ?? 'free';
     userId = profile.id;
     rateLimitKey = userId;
   } else {
@@ -99,12 +99,16 @@ export async function GET(
       ? (error as RateLimitError).code
       : 'RATE_LIMIT_EXCEEDED';
 
+    // Get the custom error message if available, otherwise use a default
+    const errorMessage =
+      error instanceof Error ? error.message : 'This URL may not be accessible';
+
     // Handle rate limit exceeded error
     return NextResponse.json(
       {
         success: false,
         targetUrl: url,
-        error: error instanceof Error ? error.message : 'Rate limit exceeded',
+        error: errorMessage,
         code: errorCode,
       },
       {

@@ -7,6 +7,7 @@ import {
 } from '@/utils/artifact/llml.links.helper';
 import { withTimeout } from '@/utils/with-timeout';
 import type { ReadOptions, ReadResponse } from '@llml-browser/types';
+import { RateLimitError } from '@llml/kv/types';
 import { saveLinksTree } from '@llml/supabase/mutations';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { mergeLinksTreeForDB } from '@llml/supabase/utils/linksTrees.helpers';
@@ -60,8 +61,13 @@ async function readFetcher(url: string): Promise<ReadResponse> {
           const errorData = await response.json().catch(() => null);
           // Check for the standardized error code instead of message content
           if (errorData?.code === 'RATE_LIMIT_EXCEEDED') {
-            // Use the error message directly from the backend
-            throw new Error(errorData.error);
+            // Use the RateLimitError class from @llml/kv/types
+            throw new RateLimitError(
+              errorData.error,
+              errorData.retryAfterSeconds || 60,
+              errorData.actionType,
+              errorData.limit,
+            );
           }
           throw new Error('Too many requests. Please try again later.');
         }
@@ -141,13 +147,18 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
       updateSidebarWithLinksTree,
       chat_id,
     }: NavigateToUrlOptions) => {
+      if (!newUrl) return;
+
       const currentLinksTrees = getLinksTreesForCurrentChat();
       const urlExists = findUrlInLinksTrees(currentLinksTrees, newUrl);
 
       if (!urlExists) {
-        const newUrlKey = constructReadUrl({ ...options, url: newUrl });
+        const newUrlKey = constructReadUrl({
+          ...options,
+          url: newUrl,
+        });
 
-        try {
+        if (newUrlKey) {
           // Use global mutate with a fetcher for the new key
           const freshReadResponse = await globalMutate(newUrlKey, () =>
             readFetcher(newUrlKey),
@@ -191,64 +202,55 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
                     linksTree: mergedTree as LinksTreesDB,
                   });
 
-                  try {
-                    if (user_id && !is_guest) {
-                      await saveLinksTree({
-                        user_id,
-                        chat_id,
-                        linksTreeForDB: mergedTree,
-                        rootUrl: linksTreeForDB.url,
-                        mergingWithExistingTree: false,
-                      });
-                    }
+                  // Only save to database if user is logged in and not a guest
+                  if (user_id && !is_guest) {
+                    await saveLinksTree({
+                      user_id,
+                      chat_id,
+                      linksTreeForDB: mergedTree,
+                      rootUrl: linksTreeForDB.url,
+                      mergingWithExistingTree: false,
+                    });
 
                     // After successful save, trigger a revalidation to get the latest data
-                    // This ensures we have the server's version and prevents flickering
                     await globalMutate([
                       'api/llml/links/history',
                       user_id,
                       chat_id,
                     ]);
-                  } catch (error) {
-                    console.error('Error saving merged links tree:', error);
                   }
                 }
               } else {
-                try {
-                  if (!user_id || is_guest) {
-                    updateSidebarWithLinksTree({
-                      linksTree: linksTreeForDB,
-                    });
-                    return;
-                  }
-
-                  const { data, error } = await saveLinksTree({
-                    user_id,
-                    chat_id,
-                    linksTreeForDB,
-                    rootUrl: linksTreeForDB.url,
-                    mergingWithExistingTree: true,
-                    targetUrl: newUrl,
+                // For new trees (not merging)
+                if (!user_id || is_guest) {
+                  updateSidebarWithLinksTree({
+                    linksTree: linksTreeForDB,
                   });
-
-                  if (data && !error) {
-                    updateSidebarWithLinksTree({ linksTree: data });
-                  }
-
-                  // After successful save, trigger a revalidation to get the latest data
-                  await globalMutate([
-                    'api/llml/links/history',
-                    user_id,
-                    chat_id,
-                  ]);
-                } catch (error) {
-                  console.error('Error saving new links tree:', error);
+                  return;
                 }
+
+                const { data, error } = await saveLinksTree({
+                  user_id,
+                  chat_id,
+                  linksTreeForDB,
+                  rootUrl: linksTreeForDB.url,
+                  mergingWithExistingTree: true,
+                  targetUrl: newUrl,
+                });
+
+                if (data && !error) {
+                  updateSidebarWithLinksTree({ linksTree: data });
+                }
+
+                // After successful save, trigger a revalidation to get the latest data
+                await globalMutate([
+                  'api/llml/links/history',
+                  user_id,
+                  chat_id,
+                ]);
               }
             }
           }
-        } catch (error) {
-          console.error('[useReadUrl] Error fetching new URL:', error);
         }
       }
     },
