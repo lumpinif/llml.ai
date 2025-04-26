@@ -59,7 +59,7 @@ export async function GET(
   const rateLimitResponse = await planBasedRateLimit<ReadErrorResponse>(
     request,
     url,
-    'readUrl',
+    'llml-read',
   );
   if (rateLimitResponse) {
     return rateLimitResponse;
@@ -113,7 +113,7 @@ export async function POST(
     const rateLimitResponse = await planBasedRateLimit<ReadErrorResponse>(
       request,
       validatedOptions.url,
-      'readUrl',
+      'llml-read',
     );
     if (rateLimitResponse) {
       return rateLimitResponse;

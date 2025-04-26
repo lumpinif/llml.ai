@@ -25,12 +25,12 @@ export async function rateLimit({
   const headersList = await headers();
   const ip = headersList.get('x-real-ip') || '127.0.0.1';
 
-  // Only apply plan-specific limits for readUrl action
+  // Only apply plan-specific limits for llml-read and llml-links actions
   let limit: number | undefined;
   let window: string | undefined;
   let errorMessage: string | undefined;
 
-  if (actionType === 'readUrl') {
+  if (actionType === 'llml-read' || actionType === 'llml-links') {
     const planConfig = PLAN_CONFIG[plan] ?? PLAN_CONFIG.guest;
     limit = planConfig.limitPerMin;
     window = '1m';
@@ -57,7 +57,7 @@ export async function rateLimit({
  * Apply rate limiting and handle rate limit errors for any API route
  * @param request The NextRequest object
  * @param targetUrl The URL being requested (for error reporting)
- * @param actionType The type of action being rate limited (defaults to 'readUrl')
+ * @param actionType The type of action being rate limited
  * @returns NextResponse with rate limit error or null if rate limit not exceeded
  */
 export async function planBasedRateLimit<T>(

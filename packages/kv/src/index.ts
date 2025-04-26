@@ -97,7 +97,7 @@ export class RateLimiter {
         // Use custom error message if provided, otherwise use default with plan info
         const finalErrorMessage: string = errorMessage
           ? `${errorMessage} ${defaultRetryMessage}`
-          : actionType === 'readUrl' && limit !== undefined
+          : actionType === 'llml-read' && limit !== undefined
             ? `${defaultRetryMessage} Your current plan limit is ${limit} requests per minute.`
             : defaultRetryMessage;
 

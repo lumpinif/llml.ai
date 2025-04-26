@@ -1,4 +1,5 @@
 import {
+  type LinksPostErrorResponse,
   type LinksPostResponse,
   linksOptionsSchema,
 } from '@llml-browser/types';
@@ -10,15 +11,6 @@ import { z } from 'zod';
  * Forwards requests to the Cloudflare backend
  */
 export async function POST(request: Request) {
-  //   const {
-  //     data: { user },
-  //   } = await getUserCached();
-
-  // Uncomment if authentication is required
-  // if (!user || !user.id) {
-  //   return new Response('You need to login to use llml.ai', { status: 401 });
-  // }
-
   try {
     const body = await request.json();
 

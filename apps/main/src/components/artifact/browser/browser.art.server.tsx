@@ -55,7 +55,7 @@ export const browserContentHandler = createContentHandler<'browser'>({
 
     const result = (await response?.json()) as LinksPostResponse;
 
-    if (result.status === 'error') {
+    if (!result.success) {
       dataStream.writeData({
         type: 'error',
         content: result.error,

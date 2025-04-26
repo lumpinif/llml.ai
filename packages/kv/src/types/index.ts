@@ -18,7 +18,8 @@ export type ActionType =
   | 'loginEmail'
   | 'shareLink'
   | 'updateUser'
-  | 'readUrl';
+  | 'llml-read'
+  | 'llml-links';
 
 /**
  * Custom error class for rate limiting errors

@@ -101,7 +101,7 @@ export function createContentHandler<T extends ArtifactKind>(
       });
 
       try {
-        if (result?.status === 'success' && user_id) {
+        if (result?.success && user_id) {
           const linksTree = result.tree;
 
           const linksTreeForDB = prepareLinksTreeForDB({
