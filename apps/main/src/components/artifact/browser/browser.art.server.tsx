@@ -6,6 +6,7 @@ import type {
   ReadOptions,
   ReadPostResponse,
 } from '@llml-browser/types';
+import { RateLimitError } from '@llml/kv/types';
 import { createContentHandler } from '../handler/content-handler';
 
 //TODO: ERROR HANDLING
@@ -75,7 +76,6 @@ export const browserContentHandler = createContentHandler<'browser'>({
       ...toolOptions,
     };
 
-    //TODO: ADD AUTH LOGIC AND RATE LIMITTING FOR BACKEND
     const { data: response, error } = await tryCatch(
       fetch('https://api.llml.ai/read', {
         method: 'POST',
@@ -90,7 +90,7 @@ export const browserContentHandler = createContentHandler<'browser'>({
 
     if (!response?.ok || error) {
       const errorMessage = error
-        ? error instanceof Error
+        ? error instanceof Error || RateLimitError
           ? error.message
           : error
         : 'Unknown error';

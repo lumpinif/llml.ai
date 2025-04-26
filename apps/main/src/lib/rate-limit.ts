@@ -1,7 +1,9 @@
-import { PLAN_CONFIG } from '@/config/constans';
+import { PLAN_CONFIG, type PLAN_LIMITS_PER_MIN } from '@/config/constans';
 import { RateLimiter } from '@llml/kv';
-import type { RateLimitProps } from '@llml/kv/types';
+import type { RateLimitError, RateLimitProps } from '@llml/kv/types';
+import { getUserProfile } from '@llml/supabase/queries';
 import { headers } from 'next/headers';
+import { type NextRequest, NextResponse } from 'next/server';
 
 const rateLimiter = new RateLimiter();
 
@@ -49,4 +51,87 @@ export async function rateLimit({
   });
 
   return;
+}
+
+/**
+ * Apply rate limiting and handle rate limit errors for any API route
+ * @param request The NextRequest object
+ * @param targetUrl The URL being requested (for error reporting)
+ * @param actionType The type of action being rate limited (defaults to 'readUrl')
+ * @returns NextResponse with rate limit error or null if rate limit not exceeded
+ */
+export async function planBasedRateLimit<T>(
+  request: NextRequest,
+  targetUrl: string,
+  actionType: RateLimitProps['actionType'],
+): Promise<NextResponse<T> | null> {
+  // --- Plan-based Rate Limiting ---
+  let plan: keyof typeof PLAN_LIMITS_PER_MIN = 'guest';
+  let rateLimitKey: string | undefined;
+  let userId: string | undefined;
+
+  // Try to get logged-in user's plan from Supabase profile
+  const profile = await getUserProfile();
+
+  if (profile?.id) {
+    plan = (profile.plan as keyof typeof PLAN_LIMITS_PER_MIN) ?? 'free';
+    userId = profile.id;
+    rateLimitKey = userId;
+  } else {
+    const headersList = await headers();
+    const ip = headersList.get('x-real-ip') || '127.0.0.1';
+    // fallback: use IP address for guests
+    rateLimitKey = request.headers.get('x-forwarded-for') || ip;
+    plan = 'guest';
+  }
+
+  // Apply plan-based rate limiting
+  try {
+    await rateLimit({
+      identifier: rateLimitKey,
+      actionType,
+      plan,
+    });
+
+    // Rate limit not exceeded, return null
+    return null;
+  } catch (error) {
+    // Check if it's a RateLimitError from our custom class using code property
+    const isRateLimitError =
+      error instanceof Error &&
+      'code' in error &&
+      (error as RateLimitError).code === 'RATE_LIMIT_EXCEEDED';
+
+    // Get retry seconds if available
+    const retryAfter = isRateLimitError
+      ? String((error as RateLimitError).retryAfterSeconds || 60)
+      : '60';
+
+    // Include the error code if it's a RateLimitError
+    const errorCode = isRateLimitError
+      ? (error as RateLimitError).code
+      : 'RATE_LIMIT_EXCEEDED';
+
+    // Get the custom error message if available, otherwise use a default
+    const errorMessage =
+      error instanceof Error ? error.message : 'This URL may not be accessible';
+
+    // Create a generic error response that matches the ApiErrorResponse interface
+    // Use type assertion with unknown first to avoid TypeScript errors
+    const errorResponse = {
+      success: false,
+      targetUrl,
+      error: errorMessage,
+      code: errorCode,
+    } as unknown as T;
+
+    // Handle rate limit exceeded error
+    return NextResponse.json(errorResponse, {
+      status: 429,
+      headers: {
+        'Retry-After': retryAfter,
+        'Content-Type': 'application/json',
+      },
+    });
+  }
 }

@@ -94,7 +94,7 @@ export const authActionClient = actionClientWithMeta
       (customRules[metadata.name] as ActionType | undefined);
 
     const { success, remaining } = await rateLimiter.limit({
-      actionType,
+      actionType: actionType as ActionType,
       identifier: `${ip}-${metadata.name}`,
     });
 
