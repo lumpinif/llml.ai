@@ -27,7 +27,6 @@ export const browserContentHandler = createContentHandler<'browser'>({
       folderFirst: true,
     };
 
-    //TODO: ADD AUTH LOGIC AND RATE LIMITTING FOR BACKEND
     const { data: response, error } = await tryCatch(
       fetch('https://api.llml.ai/links', {
         method: 'POST',
