@@ -1,5 +1,10 @@
+import type { PLAN_LIMITS_PER_MIN } from '@/config/constans';
+import { rateLimit } from '@/lib/rate-limit';
 import type { ReadOptions, ReadResponse } from '@llml-browser/types';
 import { readOptionsSchema } from '@llml-browser/types';
+import type { RateLimitError } from '@llml/kv/types';
+import { getUserProfile } from '@llml/supabase/queries';
+import { headers } from 'next/headers';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
@@ -47,6 +52,68 @@ export async function GET(
         error: 'URL parameter is required',
       },
       { status: 400 },
+    );
+  }
+
+  // --- Plan-based Rate Limiting ---
+  let plan: keyof typeof PLAN_LIMITS_PER_MIN = 'free';
+  let rateLimitKey: string | undefined;
+  let userId: string | undefined;
+
+  // Try to get logged-in user's plan from Supabase profile
+  const profile = await getUserProfile();
+
+  if (profile?.id) {
+    plan = (profile.plan as keyof typeof PLAN_LIMITS_PER_MIN) || 'free';
+    userId = profile.id;
+    rateLimitKey = userId;
+  } else {
+    const headersList = await headers();
+    const ip = headersList.get('x-real-ip') || '127.0.0.1';
+    // fallback: use IP address for guests
+    rateLimitKey = request.headers.get('x-forwarded-for') || ip;
+    plan = 'guest';
+  }
+
+  // Apply plan-based rate limiting
+  try {
+    await rateLimit({
+      identifier: rateLimitKey,
+      actionType: 'readUrl',
+      plan,
+    });
+  } catch (error) {
+    // Check if it's a RateLimitError from our custom class using code property
+    const isRateLimitError =
+      error instanceof Error &&
+      'code' in error &&
+      (error as RateLimitError).code === 'RATE_LIMIT_EXCEEDED';
+
+    // Get retry seconds if available
+    const retryAfter = isRateLimitError
+      ? String((error as RateLimitError).retryAfterSeconds || 60)
+      : '60';
+
+    // Include the error code if it's a RateLimitError
+    const errorCode = isRateLimitError
+      ? (error as RateLimitError).code
+      : 'RATE_LIMIT_EXCEEDED';
+
+    // Handle rate limit exceeded error
+    return NextResponse.json(
+      {
+        success: false,
+        targetUrl: url,
+        error: error instanceof Error ? error.message : 'Rate limit exceeded',
+        code: errorCode,
+      },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': retryAfter,
+          'Content-Type': 'application/json',
+        },
+      },
     );
   }
 

@@ -3,6 +3,7 @@ import { Artifact } from '@/components/artifact/artifact.class';
 import { isFileUrl } from '@/utils/urls/url-utils';
 import { withTimeout } from '@/utils/with-timeout';
 import type { LinksTree, MetaFiles, PageMetadata } from '@llml-browser/types';
+import type { RateLimitError } from '@llml/kv/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { Loader } from '@llml/ui/components/chat/loader';
 import { LLMLLogo } from '@llml/ui/components/llml-logo';
@@ -21,6 +22,7 @@ export interface BrowserArtifactMetadata {
     markdownService?: number;
   };
   toast?: string;
+  isRateLimitError?: boolean;
 }
 
 export const browserArtifact = new Artifact<
@@ -83,14 +85,25 @@ export const browserArtifact = new Artifact<
             readError ||
             (typeof readResponse === 'object' && !readResponse.success)
           ) {
-            const error = `Failed to fetch: ${targetUrl}`;
+            const isRateLimitError =
+              (readError as RateLimitError).code === 'RATE_LIMIT_EXCEEDED' ||
+              (readError instanceof Error &&
+                readError.message.includes('chill out'));
+
+            // Extract specific error message if available
+            const errorMessage =
+              readError instanceof Error
+                ? isRateLimitError
+                  ? readError.message
+                  : `This URL may not be accessible`
+                : `Failed to fetch: ${targetUrl}`;
 
             setBrowserView('preview');
 
             setArtifact((draftArtifact) => ({
               ...draftArtifact,
               status: 'idle',
-              error: error,
+              error: errorMessage,
               cleanedHtml: undefined,
               markdown: undefined,
               rawHtml: undefined,
@@ -98,9 +111,13 @@ export const browserArtifact = new Artifact<
 
             setSelectedNode(null);
 
+            // Use the specific error message in the toast
             setMetadata((draftMetadata) => ({
               ...draftMetadata,
-              toast: 'Failed to fetch the URL',
+              isRateLimitError,
+              toast: isRateLimitError
+                ? 'Rate limit exceeded, please try again later'
+                : `This URL may not be accessible`,
             }));
 
             return;
@@ -122,7 +139,11 @@ export const browserArtifact = new Artifact<
 
             const useReaderMarkdown = true;
 
-            if (browserView === 'markdown' && readResponse?.cleanedHtml) {
+            if (
+              (browserView === 'markdown' ||
+                !readResponse?.metadata?.isIframeAllowed) &&
+              readResponse?.cleanedHtml
+            ) {
               const markdownServiceStart = performance.now();
 
               if (readResponse?.markdown && useReaderMarkdown) {
@@ -163,7 +184,7 @@ export const browserArtifact = new Artifact<
               title: readResponse.title,
               description: readResponse.description,
               cleanedHtml: readResponse?.cleanedHtml,
-              markdown: browserView === 'markdown' ? markdown : undefined,
+              markdown: markdown,
               rawHtml: readResponse?.rawHtml,
               error: undefined,
             }));
@@ -194,13 +215,13 @@ export const browserArtifact = new Artifact<
               setArtifact((draftArtifact) => ({
                 ...draftArtifact,
                 rawHtml: undefined,
-                error: `${targetUrl} does not allow iframe`,
+                error: `The URL does not allow iframe preview Please check extracted markdown content instead`,
                 status: 'idle',
               }));
 
               setMetadata((draftMetadata) => ({
                 ...draftMetadata,
-                toast: `${targetUrl} does not allow iframe`,
+                toast: `The URL does not allow iframe`,
               }));
 
               return;
@@ -334,14 +355,47 @@ export const browserArtifact = new Artifact<
 
     if (error && browserView === 'preview') {
       return (
-        <div className="flex size-full flex-col items-center justify-center gap-y-8 p-4">
-          <div className="flex flex-col items-center gap-2">
-            <AlertCircle className="size-6" />
-            <span className="text-pretty text-center text-muted-foreground">
-              We have issues loading this page for preview. Please check the URL
-              and try again later.
-            </span>
-            {error && <span>{error}</span>}
+        <div className="flex size-full flex-col items-center justify-center gap-y-6 p-4 pb-24">
+          <div className="flex flex-col items-center gap-4">
+            <AlertCircle className="size-6 text-yellow-500" />
+            <a
+              href={targetUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                'flex items-center gap-2',
+                buttonVariants({
+                  variant: 'link',
+                  className: 'text-muted-foreground hover:text-primary',
+                }),
+              )}
+            >
+              {targetUrl}
+            </a>
+            {error && (
+              <div className="flex flex-col gap-1">
+                {error.split(' ').length > 10 ? (
+                  <>
+                    <span className="text-pretty text-center text-primary text-xl">
+                      {error
+                        .split(' ')
+                        .slice(0, Math.ceil(error.split(' ').length / 2))
+                        .join(' ')}
+                    </span>
+                    <span className="text-pretty text-center text-primary text-xl">
+                      {error
+                        .split(' ')
+                        .slice(Math.ceil(error.split(' ').length / 2))
+                        .join(' ')}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-pretty text-center text-primary text-xl">
+                    {error}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-x-2">
@@ -351,24 +405,34 @@ export const browserArtifact = new Artifact<
               rel="noopener noreferrer"
               className={cn(
                 'flex items-center gap-2',
-                buttonVariants({ variant: 'link' }),
+                buttonVariants({
+                  variant: 'link',
+                  className: 'text-muted-foreground hover:text-primary',
+                }),
               )}
             >
               <span>Go to Source</span>
               <ExternalLink className="size-4" />
             </a>
-            <span>or</span>
-            <button
-              type="button"
-              className={cn(
-                'flex items-center gap-2',
-                buttonVariants({ variant: 'link' }),
-              )}
-              onClick={() => setBrowserView('markdown')}
-            >
-              <TableOfContents className="size-4" />
-              Check Markdown
-            </button>
+            {markdown && (
+              <>
+                <span>or</span>
+                <button
+                  type="button"
+                  className={cn(
+                    'flex items-center gap-2',
+                    buttonVariants({
+                      variant: 'link',
+                      className: 'animate-pulse',
+                    }),
+                  )}
+                  onClick={() => setBrowserView('markdown')}
+                >
+                  <TableOfContents className="size-4" />
+                  Check Markdown
+                </button>
+              </>
+            )}
           </div>
         </div>
       );

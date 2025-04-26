@@ -239,12 +239,16 @@ export function ArtifactBrowser({
   };
 
   const handleRefresh = () => {
+    if (metadata?.isRateLimitError) {
+      toast.error(metadata.toast);
+      return;
+    }
+
     setArtifact((currentArtifact) => ({
       ...currentArtifact,
       status: 'streaming',
     }));
 
-    //TODO: ADD RATE LIMITING FOR REFRESHING
     mutate();
   };
 

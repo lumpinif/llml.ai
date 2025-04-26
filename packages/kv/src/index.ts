@@ -1,7 +1,9 @@
 import { Ratelimit } from '@upstash/ratelimit';
+import type { Duration } from '@upstash/ratelimit';
 import type { Redis } from '@upstash/redis';
 import { createRedisClient } from './redis-client';
 import type { ActionType, RateLimitProps, SlidingWindowConfig } from './types';
+import { RateLimitError } from './types';
 
 /**
  * RateLimiter class for managing rate limiting across different action types.
@@ -31,8 +33,6 @@ export class RateLimiter {
         return { limit: 2, duration: '30m' };
       case 'loginEmail':
         return { limit: 3, duration: '1h' };
-      case 'testRateLimiter':
-        return { limit: 2, duration: '10m' };
       default:
         return { limit: 1, duration: '10s' };
     }
@@ -56,20 +56,48 @@ export class RateLimiter {
    * Applies rate limiting based on the action type and identifier.
    * @param actionType The type of action being rate limited (e.g., "sendEmail", "loginEmail").
    * @param identifier A unique identifier for the entity being rate limited (e.g., user ID, IP address).
+   * @param limit Optional custom limit to override the default for this specific call.
+   * @param window Optional custom time window to override the default for this specific call.
    * @returns A promise that resolves to the rate limiting result.
-   * @throws Error if the rate limit is exceeded or if there's an error during the process.
+   * @throws RateLimitError if the rate limit is exceeded or if there's an error during the process.
    */
-  async limit({ actionType, identifier }: RateLimitProps) {
+  async limit({ actionType, identifier, limit, window }: RateLimitProps) {
     try {
-      const rateLimiter = this.getDynamicRateLimiter(actionType);
+      let rateLimiter: Ratelimit;
+
+      // If dynamic limit and window are provided, create a one-time limiter
+      if (limit !== undefined && window !== undefined) {
+        rateLimiter = new Ratelimit({
+          redis: this.redis,
+          analytics: true,
+          prefix: `ratelimit:${actionType ?? 'default'}:dynamic`,
+          limiter: Ratelimit.slidingWindow(limit, window as Duration),
+        });
+      } else {
+        // Otherwise use the cached limiter with default rules
+        rateLimiter = this.getDynamicRateLimiter(actionType);
+      }
+
       const result = await rateLimiter.limit(identifier);
 
       if (!result.success) {
         const retryAfterSeconds = Math.ceil((result.reset - Date.now()) / 1000);
         const retryAfterMinutes = Math.floor(retryAfterSeconds / 60);
         const remainingSeconds = retryAfterSeconds % 60;
-        throw new Error(
-          `Too many requests. Please try again in ${retryAfterMinutes} minutes and ${remainingSeconds} seconds.`,
+
+        let errorMessage = `Whoa, chill out! Please try again in ${retryAfterMinutes} minutes and ${remainingSeconds} seconds.`;
+
+        // Add plan and limit information if available
+        if (actionType === 'readUrl' && limit !== undefined) {
+          const planInfo = `Your current plan limit is ${limit} requests per minute.`;
+          errorMessage = `${errorMessage} ${planInfo}`;
+        }
+
+        throw new RateLimitError(
+          errorMessage,
+          retryAfterSeconds,
+          actionType,
+          limit,
         );
       }
       return result;

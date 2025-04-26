@@ -55,11 +55,32 @@ async function readFetcher(url: string): Promise<ReadResponse> {
       const response = await fetch(url);
 
       if (!response.ok) {
+        // Special handling for rate limit (429) errors
+        if (response.status === 429) {
+          const errorData = await response.json().catch(() => null);
+          // Check for the standardized error code instead of message content
+          if (errorData?.code === 'RATE_LIMIT_EXCEEDED') {
+            // Use the error message directly from the backend
+            throw new Error(errorData.error);
+          }
+          throw new Error('Too many requests. Please try again later.');
+        }
+
+        // Handle other errors
         const errorText = await response.text();
-        throw new Error(
-          errorText ||
-            `Failed to fetch: ${response.status} ${response.statusText}`,
-        );
+        try {
+          // Try to parse as JSON
+          const errorJson = JSON.parse(errorText);
+          if (errorJson.error) {
+            throw new Error(errorJson.error);
+          }
+        } catch (e) {
+          // If not JSON or no error field, use the raw text
+          throw new Error(
+            errorText ||
+              `Failed to fetch: ${response.status} ${response.statusText}`,
+          );
+        }
       }
 
       return response.json();
@@ -126,104 +147,108 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
       if (!urlExists) {
         const newUrlKey = constructReadUrl({ ...options, url: newUrl });
 
-        // Use global mutate with a fetcher for the new key
-        const freshReadResponse = await globalMutate(newUrlKey, () =>
-          readFetcher(newUrlKey),
-        );
+        try {
+          // Use global mutate with a fetcher for the new key
+          const freshReadResponse = await globalMutate(newUrlKey, () =>
+            readFetcher(newUrlKey),
+          );
 
-        if (
-          freshReadResponse &&
-          typeof freshReadResponse === 'object' &&
-          freshReadResponse.success
-        ) {
-          // Use the fresh readResponse to create the new tree
-          const newTree = createLinksTree({
-            url: newUrl,
-            readResponse: freshReadResponse,
-          });
+          if (
+            freshReadResponse &&
+            typeof freshReadResponse === 'object' &&
+            freshReadResponse.success
+          ) {
+            // Use the fresh readResponse to create the new tree
+            const newTree = createLinksTree({
+              url: newUrl,
+              readResponse: freshReadResponse,
+            });
 
-          const linksTreeForDB = prepareLinksTreeForDB({
-            tree: newTree,
-            user_id: user_id || '',
-          }) as LinksTreesDB;
+            const linksTreeForDB = prepareLinksTreeForDB({
+              tree: newTree,
+              user_id: user_id || '',
+            }) as LinksTreesDB;
 
-          if (linksTreeForDB) {
-            const existingTree = currentLinksTrees.find(
-              (tree) => tree.rootUrl === linksTreeForDB.rootUrl,
-            );
+            if (linksTreeForDB) {
+              const existingTree = currentLinksTrees.find(
+                (tree) => tree.rootUrl === linksTreeForDB.rootUrl,
+              );
 
-            if (existingTree) {
-              const mergedTree = mergeLinksTreeForDB({
-                newTree: linksTreeForDB,
-                existingTree: existingTree,
-                options: {
-                  targetUrl: newUrl,
-                  folderFirst: true,
-                  linksOrder: 'page',
-                },
-              });
-
-              if (mergedTree) {
-                // First update the UI optimistically
-                updateSidebarWithLinksTree({
-                  linksTree: mergedTree as LinksTreesDB,
+              if (existingTree) {
+                const mergedTree = mergeLinksTreeForDB({
+                  newTree: linksTreeForDB,
+                  existingTree: existingTree,
+                  options: {
+                    targetUrl: newUrl,
+                    folderFirst: true,
+                    linksOrder: 'page',
+                  },
                 });
 
-                try {
-                  if (user_id && !is_guest) {
-                    await saveLinksTree({
+                if (mergedTree) {
+                  // First update the UI optimistically
+                  updateSidebarWithLinksTree({
+                    linksTree: mergedTree as LinksTreesDB,
+                  });
+
+                  try {
+                    if (user_id && !is_guest) {
+                      await saveLinksTree({
+                        user_id,
+                        chat_id,
+                        linksTreeForDB: mergedTree,
+                        rootUrl: linksTreeForDB.url,
+                        mergingWithExistingTree: false,
+                      });
+                    }
+
+                    // After successful save, trigger a revalidation to get the latest data
+                    // This ensures we have the server's version and prevents flickering
+                    await globalMutate([
+                      'api/llml/links/history',
                       user_id,
                       chat_id,
-                      linksTreeForDB: mergedTree,
-                      rootUrl: linksTreeForDB.url,
-                      mergingWithExistingTree: false,
+                    ]);
+                  } catch (error) {
+                    console.error('Error saving merged links tree:', error);
+                  }
+                }
+              } else {
+                try {
+                  if (!user_id || is_guest) {
+                    updateSidebarWithLinksTree({
+                      linksTree: linksTreeForDB,
                     });
+                    return;
+                  }
+
+                  const { data, error } = await saveLinksTree({
+                    user_id,
+                    chat_id,
+                    linksTreeForDB,
+                    rootUrl: linksTreeForDB.url,
+                    mergingWithExistingTree: true,
+                    targetUrl: newUrl,
+                  });
+
+                  if (data && !error) {
+                    updateSidebarWithLinksTree({ linksTree: data });
                   }
 
                   // After successful save, trigger a revalidation to get the latest data
-                  // This ensures we have the server's version and prevents flickering
                   await globalMutate([
                     'api/llml/links/history',
                     user_id,
                     chat_id,
                   ]);
                 } catch (error) {
-                  console.error('Error saving merged links tree:', error);
+                  console.error('Error saving new links tree:', error);
                 }
-              }
-            } else {
-              try {
-                if (!user_id || is_guest) {
-                  updateSidebarWithLinksTree({
-                    linksTree: linksTreeForDB,
-                  });
-                  return;
-                }
-
-                const { data, error } = await saveLinksTree({
-                  user_id,
-                  chat_id,
-                  linksTreeForDB,
-                  rootUrl: linksTreeForDB.url,
-                  mergingWithExistingTree: true,
-                  targetUrl: newUrl,
-                });
-
-                if (data && !error) {
-                  updateSidebarWithLinksTree({ linksTree: data });
-                }
-
-                // After successful save, trigger a revalidation to get the latest data
-                await globalMutate([
-                  'api/llml/links/history',
-                  user_id,
-                  chat_id,
-                ]);
-              } catch (error) {
-                console.error('Error saving new links tree:', error);
               }
             }
           }
+        } catch (error) {
+          console.error('[useReadUrl] Error fetching new URL:', error);
         }
       }
     },
