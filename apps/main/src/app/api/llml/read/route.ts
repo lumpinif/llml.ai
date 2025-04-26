@@ -122,10 +122,19 @@ export async function POST(
     const data = await fetchReadData(validatedOptions);
     return NextResponse.json(data);
   } catch (error) {
+    // Try to extract the URL from the request body if possible
+    let requestUrl = '';
+    try {
+      const requestBody = await request.clone().json();
+      requestUrl = requestBody?.url || '';
+    } catch {
+      // If we can't parse the body, use an empty string
+    }
+
     return NextResponse.json(
       {
         success: false,
-        targetUrl: '',
+        targetUrl: requestUrl,
         error: error instanceof Error ? error.message : 'Invalid request body',
       },
       { status: 400 },
