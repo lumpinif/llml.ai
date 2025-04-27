@@ -1,4 +1,4 @@
-import { Cookies } from '@/utils/constants';
+import { Cookies } from '@/config';
 import { supabaseServerClient } from '@llml/supabase/server';
 import { addYears } from 'date-fns';
 import { cookies } from 'next/headers';
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
 
   // If a provider is specified, set a cookie to remember the user's preferred login method
   if (provider) {
-    cookieStore.set(Cookies.PreferredSignInProvider, provider, {
+    cookieStore.set(Cookies.PREFERRED_SIGNIN_PROVIDER, provider, {
       expires: addYears(new Date(), 1), // Cookie expires in 1 year
     });
   }

@@ -1,4 +1,4 @@
-import { PLAN_CONFIG, type PLAN_LIMITS_PER_MIN } from '@/config/constans';
+import { PLAN_CONFIG, type PLAN_LIMITS_PER_MIN } from '@/config';
 import { RateLimiter } from '@llml/kv';
 import type { RateLimitError, RateLimitProps } from '@llml/kv/types';
 import { getUserProfile } from '@llml/supabase/queries';

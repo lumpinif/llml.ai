@@ -1,23 +1,16 @@
 'use client';
 
+import { Cookies } from '@/config';
 import { SidebarInset } from '@llml/ui/components/ui/sidebar';
 import { useInsetResize } from '@llml/ui/hooks/use-inset-resize';
 import { cn } from '@llml/ui/lib/utils';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Transition } from 'motion/react';
 import React from 'react';
-import {
-  ARTIFACT_COOKIE_MAX_AGE,
-  ARTIFACT_WIDTH_COOKIE_NAME,
-  useArtifactStates,
-} from './artifact-state.context';
+import { useArtifactStates } from './artifact-state.context';
 
 // Create a motion component from SidebarInset
 const MotionSidebarInset = motion.create(SidebarInset);
-
-// Constants for min/max width
-const MIN_ARTIFACT_WIDTH = '50rem';
-const MAX_ARTIFACT_WIDTH = '200rem';
 
 interface ArtifactProps {
   children?: React.ReactNode;
@@ -41,10 +34,10 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
     onResize: setWidth,
     onToggle: toggleVisibility,
     isCollapsed: !isVisible,
-    minResizeWidth: MIN_ARTIFACT_WIDTH,
-    maxResizeWidth: MAX_ARTIFACT_WIDTH,
-    widthCookieName: ARTIFACT_WIDTH_COOKIE_NAME,
-    widthCookieMaxAge: ARTIFACT_COOKIE_MAX_AGE,
+    minResizeWidth: Cookies.MIN_ARTIFACT_WIDTH,
+    maxResizeWidth: Cookies.MAX_ARTIFACT_WIDTH,
+    widthCookieName: Cookies.ARTIFACT_WIDTH_COOKIE_NAME,
+    widthCookieMaxAge: Cookies.ARTIFACT_COOKIE_MAX_AGE,
     enableAutoCollapse: true,
     setIsDraggingRail,
     isNested: true,

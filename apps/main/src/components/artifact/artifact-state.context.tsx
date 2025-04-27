@@ -1,5 +1,6 @@
 'use client';
 
+import { Cookies } from '@/config';
 import { useArtifactContent } from '@/hooks/use-artifact-content';
 import type { UIArtifact } from '@/types/artifact/type';
 import { focusChatInputTextArea } from '@llml/ui/components/chat/chat-input';
@@ -36,13 +37,6 @@ const ArtifactContext = createContext<ArtifactContextType | undefined>(
   undefined,
 );
 
-export const ARTIFACT_VISIBILITY_COOKIE_NAME = 'artifacts:state';
-export const ARTIFACT_WIDTH_COOKIE_NAME = 'artifacts:width';
-export const ARTIFACT_FULL_WINDOW_COOKIE_NAME = 'artifacts:fullwindow';
-export const ARTIFACT_PREVIOUS_WIDTH_COOKIE_NAME = 'artifacts:prevwidth';
-export const ARTIFACT_COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
-export const DEFAULT_ARTIFACT_WIDTH = '40rem';
-
 interface ArtifactProviderProps {
   children: ReactNode;
   defaultVisible?: boolean;
@@ -54,9 +48,9 @@ interface ArtifactProviderProps {
 export function ArtifactStatesProvider({
   children,
   defaultVisible = false,
-  defaultWidth = DEFAULT_ARTIFACT_WIDTH,
+  defaultWidth = Cookies.DEFAULT_ARTIFACT_WIDTH,
   defaultIsFullWindow = false,
-  defaultPreviousWidth = DEFAULT_ARTIFACT_WIDTH,
+  defaultPreviousWidth = Cookies.DEFAULT_ARTIFACT_WIDTH,
 }: ArtifactProviderProps) {
   const { artifact, setArtifact } = useArtifactContent();
   const [isVisible, _setIsVisible] = useState<boolean>(defaultVisible);
@@ -89,20 +83,20 @@ export function ArtifactStatesProvider({
           setWidth(previousWidth);
         } else {
           // Otherwise fall back to default width
-          setWidth(DEFAULT_ARTIFACT_WIDTH);
+          setWidth(Cookies.DEFAULT_ARTIFACT_WIDTH);
         }
 
         // Exit full window mode
         setIsFullWindow(false);
-        document.cookie = `${ARTIFACT_FULL_WINDOW_COOKIE_NAME}=false; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+        document.cookie = `${Cookies.ARTIFACT_FULL_WINDOW_COOKIE_NAME}=false; path=/; max-age=${Cookies.ARTIFACT_COOKIE_MAX_AGE}`;
 
         // Save to cookie
         const newWidth =
           previousWidth && previousWidth !== width
             ? previousWidth
-            : DEFAULT_ARTIFACT_WIDTH;
+            : Cookies.DEFAULT_ARTIFACT_WIDTH;
 
-        document.cookie = `${ARTIFACT_WIDTH_COOKIE_NAME}=${encodeURIComponent(newWidth)}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+        document.cookie = `${Cookies.ARTIFACT_WIDTH_COOKIE_NAME}=${encodeURIComponent(newWidth)}; path=/; max-age=${Cookies.ARTIFACT_COOKIE_MAX_AGE}`;
       }
 
       // Execute the callback if provided
@@ -122,24 +116,24 @@ export function ArtifactStatesProvider({
       setIsFullWindow(true);
 
       // Save to cookies
-      document.cookie = `${ARTIFACT_WIDTH_COOKIE_NAME}=100vw; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
-      document.cookie = `${ARTIFACT_PREVIOUS_WIDTH_COOKIE_NAME}=${encodeURIComponent(width)}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
-      document.cookie = `${ARTIFACT_FULL_WINDOW_COOKIE_NAME}=true; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+      document.cookie = `${Cookies.ARTIFACT_WIDTH_COOKIE_NAME}=100vw; path=/; max-age=${Cookies.ARTIFACT_COOKIE_MAX_AGE}`;
+      document.cookie = `${Cookies.ARTIFACT_PREVIOUS_WIDTH_COOKIE_NAME}=${encodeURIComponent(width)}; path=/; max-age=${Cookies.ARTIFACT_COOKIE_MAX_AGE}`;
+      document.cookie = `${Cookies.ARTIFACT_FULL_WINDOW_COOKIE_NAME}=true; path=/; max-age=${Cookies.ARTIFACT_COOKIE_MAX_AGE}`;
     } else {
       // Restore previous width
       setWidth(previousWidth);
       setIsFullWindow(false);
 
       // Save to cookies
-      document.cookie = `${ARTIFACT_WIDTH_COOKIE_NAME}=${encodeURIComponent(previousWidth)}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
-      document.cookie = `${ARTIFACT_FULL_WINDOW_COOKIE_NAME}=false; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+      document.cookie = `${Cookies.ARTIFACT_WIDTH_COOKIE_NAME}=${encodeURIComponent(previousWidth)}; path=/; max-age=${Cookies.ARTIFACT_COOKIE_MAX_AGE}`;
+      document.cookie = `${Cookies.ARTIFACT_FULL_WINDOW_COOKIE_NAME}=false; path=/; max-age=${Cookies.ARTIFACT_COOKIE_MAX_AGE}`;
     }
   }, [isFullWindow, width, previousWidth]);
 
   // Helper function to convert window width to the appropriate unit
   const getWindowWidthInUnit = useCallback(
     (unit: 'rem' | 'px' = 'rem'): string => {
-      if (typeof window === 'undefined') return DEFAULT_ARTIFACT_WIDTH;
+      if (typeof window === 'undefined') return Cookies.DEFAULT_ARTIFACT_WIDTH;
 
       if (unit === 'rem') {
         // Convert window width to rem (assuming 1rem = 16px)
@@ -186,7 +180,7 @@ export function ArtifactStatesProvider({
     (isDragging: boolean) => {
       if (isDragging && isFullWindow) {
         setIsFullWindow(false);
-        document.cookie = `${ARTIFACT_FULL_WINDOW_COOKIE_NAME}=false; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+        document.cookie = `${Cookies.ARTIFACT_FULL_WINDOW_COOKIE_NAME}=false; path=/; max-age=${Cookies.ARTIFACT_COOKIE_MAX_AGE}`;
       }
       setIsDraggingRail(isDragging);
     },
@@ -195,12 +189,12 @@ export function ArtifactStatesProvider({
 
   // Sync visibility state with artifact & Save visibility state to cookie when it changes
   useEffect(() => {
-    document.cookie = `${ARTIFACT_VISIBILITY_COOKIE_NAME}=${isVisible}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+    document.cookie = `${Cookies.ARTIFACT_VISIBILITY_COOKIE_NAME}=${isVisible}; path=/; max-age=${Cookies.ARTIFACT_COOKIE_MAX_AGE}`;
   }, [isVisible]);
 
   // Sync width to cookie when it changes
   useEffect(() => {
-    document.cookie = `${ARTIFACT_WIDTH_COOKIE_NAME}=${encodeURIComponent(width)}; path=/; max-age=${ARTIFACT_COOKIE_MAX_AGE}`;
+    document.cookie = `${Cookies.ARTIFACT_WIDTH_COOKIE_NAME}=${encodeURIComponent(width)}; path=/; max-age=${Cookies.ARTIFACT_COOKIE_MAX_AGE}`;
   }, [width]);
 
   // Add keyboard shortcut listeners

@@ -5,11 +5,7 @@ import {
 } from '@llml/supabase/queries';
 import { Toaster } from 'sonner';
 
-import {
-  AUTH_OPT_IN_CARD_COOKIE_KEY,
-  CALL_TO_UPDATE_CARD_COOKIE_KEY,
-  COOKIE_EXPIRY_HOURS,
-} from '@/config/constans';
+import { Cookies } from '@/config';
 import { DEMOCHATHISTORY } from '@/config/initial-chat-history';
 import { BrowserTreeProvider } from '@/hooks/use-browser-tree';
 import {
@@ -132,11 +128,11 @@ export async function Providers({ children }: ProviderProps) {
             defaultWidth={sidebarWidth}
           >
             <OptInCardsProvider
-              authCardCookieKey={AUTH_OPT_IN_CARD_COOKIE_KEY}
+              authCardCookieKey={Cookies.AUTH_OPT_IN_CARD_COOKIE_KEY}
               authCardState={authOptInCardState}
-              callToUpdateCardCookieKey={CALL_TO_UPDATE_CARD_COOKIE_KEY}
+              callToUpdateCardCookieKey={Cookies.CALL_TO_UPDATE_CARD_COOKIE_KEY}
               callToUpdateCardState={callToUpdateCardState}
-              expiryHours={COOKIE_EXPIRY_HOURS}
+              expiryHours={Cookies.COOKIE_EXPIRY_HOURS}
             >
               <BrowserTreeProvider>
                 <PreferencesDialogProvider

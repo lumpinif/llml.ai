@@ -1,9 +1,6 @@
 'use server';
 
-import {
-  AUTH_OPT_IN_CARD_COOKIE_KEY,
-  CALL_TO_UPDATE_CARD_COOKIE_KEY,
-} from '@/config/constans';
+import { Cookies } from '@/config';
 import { cookies } from 'next/headers';
 
 /**
@@ -11,7 +8,9 @@ import { cookies } from 'next/headers';
  */
 export async function getAuthOptInCardState(): Promise<boolean> {
   const cookieStore = await cookies();
-  const authOptInCardCookie = cookieStore.get(AUTH_OPT_IN_CARD_COOKIE_KEY);
+  const authOptInCardCookie = cookieStore.get(
+    Cookies.AUTH_OPT_IN_CARD_COOKIE_KEY,
+  );
 
   if (!authOptInCardCookie) {
     return false; // Not closed by default
@@ -31,7 +30,7 @@ export async function getAuthOptInCardState(): Promise<boolean> {
 export async function getCallToUpdateCardState(): Promise<boolean> {
   const cookieStore = await cookies();
   const callToUpdateCardCookie = cookieStore.get(
-    CALL_TO_UPDATE_CARD_COOKIE_KEY,
+    Cookies.CALL_TO_UPDATE_CARD_COOKIE_KEY,
   );
 
   if (!callToUpdateCardCookie) {

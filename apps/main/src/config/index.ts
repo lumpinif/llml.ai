@@ -1,6 +1,18 @@
-export const AUTH_OPT_IN_CARD_COOKIE_KEY = 'auth_opt-in-card-closed';
-export const CALL_TO_UPDATE_CARD_COOKIE_KEY = 'call_to_update-card-closed';
-export const COOKIE_EXPIRY_HOURS = 24;
+export const Cookies = {
+  PREFERRED_SIGNIN_PROVIDER: 'preferred-signin-provider',
+  AUTH_OPT_IN_CARD_COOKIE_KEY: 'auth_opt-in-card-closed',
+  CALL_TO_UPDATE_CARD_COOKIE_KEY: 'call_to_update-card-closed',
+  COOKIE_EXPIRY_HOURS: 24,
+  MIN_ARTIFACT_WIDTH: '50rem',
+  MAX_ARTIFACT_WIDTH: '200rem',
+  ARTIFACT_VISIBILITY_COOKIE_NAME: 'artifacts:state',
+  ARTIFACT_WIDTH_COOKIE_NAME: 'artifacts:width',
+  ARTIFACT_FULL_WINDOW_COOKIE_NAME: 'artifacts:fullwindow',
+  ARTIFACT_PREVIOUS_WIDTH_COOKIE_NAME: 'artifacts:prevwidth',
+  ARTIFACT_COOKIE_MAX_AGE: 60 * 60 * 24 * 7, // 7 days
+  DEFAULT_ARTIFACT_WIDTH: '40rem',
+  //KEEP MIGRATE OTHER CUSTOM COOKIE CONSTANTS HERE
+};
 
 export const PLAN_CONFIG = {
   guest: {
