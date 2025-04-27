@@ -379,10 +379,22 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
+          daily_message_count: number | null
+          daily_pro_model_message_count: number | null
+          daily_pro_model_reset: string | null
+          daily_reset: string | null
           email: string
           full_name: string | null
           id: string
+          last_active_at: string
+          monthly_llml_links_count: number | null
+          monthly_llml_read_count: number | null
+          monthly_llml_rest: string | null
           plan: Database["public"]["Enums"]["plan_type"]
+          preferred_model: string | null
+          total_links_count: number | null
+          total_message_count: number | null
+          total_read_count: number | null
           updated_at: string
           username: string | null
           website: string | null
@@ -390,10 +402,22 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          daily_message_count?: number | null
+          daily_pro_model_message_count?: number | null
+          daily_pro_model_reset?: string | null
+          daily_reset?: string | null
           email: string
           full_name?: string | null
           id: string
+          last_active_at?: string
+          monthly_llml_links_count?: number | null
+          monthly_llml_read_count?: number | null
+          monthly_llml_rest?: string | null
           plan?: Database["public"]["Enums"]["plan_type"]
+          preferred_model?: string | null
+          total_links_count?: number | null
+          total_message_count?: number | null
+          total_read_count?: number | null
           updated_at?: string
           username?: string | null
           website?: string | null
@@ -401,10 +425,22 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           created_at?: string
+          daily_message_count?: number | null
+          daily_pro_model_message_count?: number | null
+          daily_pro_model_reset?: string | null
+          daily_reset?: string | null
           email?: string
           full_name?: string | null
           id?: string
+          last_active_at?: string
+          monthly_llml_links_count?: number | null
+          monthly_llml_read_count?: number | null
+          monthly_llml_rest?: string | null
           plan?: Database["public"]["Enums"]["plan_type"]
+          preferred_model?: string | null
+          total_links_count?: number | null
+          total_message_count?: number | null
+          total_read_count?: number | null
           updated_at?: string
           username?: string | null
           website?: string | null
@@ -674,10 +710,22 @@ export type Database = {
         Returns: {
           avatar_url: string | null
           created_at: string
+          daily_message_count: number | null
+          daily_pro_model_message_count: number | null
+          daily_pro_model_reset: string | null
+          daily_reset: string | null
           email: string
           full_name: string | null
           id: string
+          last_active_at: string
+          monthly_llml_links_count: number | null
+          monthly_llml_read_count: number | null
+          monthly_llml_rest: string | null
           plan: Database["public"]["Enums"]["plan_type"]
+          preferred_model: string | null
+          total_links_count: number | null
+          total_message_count: number | null
+          total_read_count: number | null
           updated_at: string
           username: string | null
           website: string | null
