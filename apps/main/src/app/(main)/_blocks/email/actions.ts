@@ -3,7 +3,7 @@
 import { TestEmail } from '@/components/emails/test-email';
 import { env } from '@/env.mjs';
 import { catchError } from '@/lib/errors';
-import { rateLimit } from '@/lib/rate-limit';
+import { rateLimit } from '@/lib/limiters/rate.limiter';
 import { unstable_noStore as noStore } from 'next/cache';
 import { headers } from 'next/headers';
 import { Resend } from 'resend';

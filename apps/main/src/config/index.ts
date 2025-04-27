@@ -16,41 +16,112 @@ export const Cookies = {
 
 export const PLAN_CONFIG = {
   guest: {
-    //10 requests per minute (accounting for multiple API calls per user action)
-    limitPerMin: 15,
-    rateLimitMessage: 'Login for higher rate limits.',
+    //15 requests per minute (accounting for multiple API calls per user action)
+    limit_per_min: 15,
+    rate_limit_message: 'Login for higher rate limits.',
+    // daily chat limits
+    daily_message_limit: 5,
+    daily_pro_model_message_limit: 0,
+    daily_file_upload_limit: 0,
+    // monthly llml limits
+    monthly_llml_links_limit: 5,
+    monthly_llml_read_limit: 5,
   },
   free: {
     //15 requests per minute
-    limitPerMin: 15,
-    rateLimitMessage:
+    limit_per_min: 15,
+    rate_limit_message:
       'You have reached the Free plan limit of {limit} requests per minute. Consider upgrading to our Hobby plan for higher rate limits.',
+    // daily chat limits
+    daily_message_limit: 100,
+    daily_pro_model_message_limit: 0,
+    daily_file_upload_limit: 5,
+    // monthly llml limits
+    monthly_llml_links_limit: 10,
+    monthly_llml_read_limit: 10,
   },
   hobby: {
     //100 requests per minute
-    limitPerMin: 100,
-    rateLimitMessage:
+    limit_per_min: 100,
+    rate_limit_message:
       'You have reached the Hobby plan limit of {limit} requests per minute. Consider upgrading to our Pro plan for higher rate limits.',
+    // daily chat limits
+    daily_message_limit: 500,
+    daily_pro_model_message_limit: 15,
+    daily_file_upload_limit: 10,
+    // monthly llml limits
+    monthly_llml_links_limit: 50,
+    monthly_llml_read_limit: 50,
   },
+  // 3x the hobby plan
   pro: {
     //500 requests per minute
-    limitPerMin: 500,
-    rateLimitMessage:
+    limit_per_min: 500,
+    rate_limit_message:
       "Whoa, chill out! You've reached the Pro plan limit of {limit} requests per minute.",
+    // daily chat limits
+    daily_message_limit: 1500,
+    daily_pro_model_message_limit: 45,
+    daily_file_upload_limit: 30,
+    // monthly llml limits
+    monthly_llml_links_limit: 150,
+    monthly_llml_read_limit: 150,
   },
 } as const;
 
-// Keep these for backward compatibility, but they reference the combined structure
+// Plan based rate limits
 export const PLAN_LIMITS_PER_MIN = {
-  guest: PLAN_CONFIG.guest.limitPerMin,
-  free: PLAN_CONFIG.free.limitPerMin,
-  hobby: PLAN_CONFIG.hobby.limitPerMin,
-  pro: PLAN_CONFIG.pro.limitPerMin,
+  guest: PLAN_CONFIG.guest.limit_per_min,
+  free: PLAN_CONFIG.free.limit_per_min,
+  hobby: PLAN_CONFIG.hobby.limit_per_min,
+  pro: PLAN_CONFIG.pro.limit_per_min,
 } as const;
 
 export const PLAN_RATE_LIMIT_MESSAGES = {
-  guest: PLAN_CONFIG.guest.rateLimitMessage,
-  free: PLAN_CONFIG.free.rateLimitMessage,
-  hobby: PLAN_CONFIG.hobby.rateLimitMessage,
-  pro: PLAN_CONFIG.pro.rateLimitMessage,
+  guest: PLAN_CONFIG.guest.rate_limit_message,
+  free: PLAN_CONFIG.free.rate_limit_message,
+  hobby: PLAN_CONFIG.hobby.rate_limit_message,
+  pro: PLAN_CONFIG.pro.rate_limit_message,
+} as const;
+
+// Plan based Usage limits
+export const DAILY_MESSAGE_LIMIT = {
+  guest: PLAN_CONFIG.guest.daily_message_limit,
+  free: PLAN_CONFIG.free.daily_message_limit,
+  hobby: PLAN_CONFIG.hobby.daily_message_limit,
+  pro: PLAN_CONFIG.pro.daily_message_limit,
+} as const;
+
+export const DAILY_PRO_MODEL_MESSAGE_LIMIT = {
+  guest: PLAN_CONFIG.guest.daily_pro_model_message_limit,
+  free: PLAN_CONFIG.free.daily_pro_model_message_limit,
+  hobby: PLAN_CONFIG.hobby.daily_pro_model_message_limit,
+  pro: PLAN_CONFIG.pro.daily_pro_model_message_limit,
+} as const;
+
+export const DAILY_FILE_UPLOAD_LIMIT = {
+  guest: PLAN_CONFIG.guest.daily_file_upload_limit,
+  free: PLAN_CONFIG.free.daily_file_upload_limit,
+  hobby: PLAN_CONFIG.hobby.daily_file_upload_limit,
+  pro: PLAN_CONFIG.pro.daily_file_upload_limit,
+} as const;
+
+export const MONTHLY_LLML_LINKS_LIMIT = {
+  guest: PLAN_CONFIG.guest.monthly_llml_links_limit,
+  free: PLAN_CONFIG.free.monthly_llml_links_limit,
+  hobby: PLAN_CONFIG.hobby.monthly_llml_links_limit,
+  pro: PLAN_CONFIG.pro.monthly_llml_links_limit,
+} as const;
+
+export const MONTHLY_LLML_READ_LIMIT = {
+  guest: PLAN_CONFIG.guest.monthly_llml_read_limit,
+  free: PLAN_CONFIG.free.monthly_llml_read_limit,
+  hobby: PLAN_CONFIG.hobby.monthly_llml_read_limit,
+  pro: PLAN_CONFIG.pro.monthly_llml_read_limit,
+} as const;
+
+// Chat config
+export const CHAT_CONFIG = {
+  REMAINING_QUERY_ALERT_THRESHOLD: 3,
+  MESSAGE_MAX_LENGTH: 4000,
 } as const;

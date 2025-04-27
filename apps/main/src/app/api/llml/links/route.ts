@@ -1,4 +1,4 @@
-import { planBasedRateLimit } from '@/lib/rate-limit';
+import { planBasedRateLimit } from '@/lib/limiters/rate.limiter';
 import {
   type LinksPostErrorResponse,
   type LinksPostResponse,

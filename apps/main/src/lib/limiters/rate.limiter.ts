@@ -32,11 +32,11 @@ export async function rateLimit({
 
   if (actionType === 'llml-read' || actionType === 'llml-links') {
     const planConfig = PLAN_CONFIG[plan] ?? PLAN_CONFIG.guest;
-    limit = planConfig.limitPerMin;
+    limit = planConfig.limit_per_min;
     window = '1m';
 
     // Get plan-specific error message
-    errorMessage = planConfig.rateLimitMessage.replace(
+    errorMessage = planConfig.rate_limit_message.replace(
       '{limit}',
       String(limit),
     );

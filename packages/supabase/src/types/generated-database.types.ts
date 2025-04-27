@@ -380,9 +380,9 @@ export type Database = {
           avatar_url: string | null
           created_at: string
           daily_message_count: number | null
+          daily_message_reset: string | null
           daily_pro_model_message_count: number | null
           daily_pro_model_reset: string | null
-          daily_reset: string | null
           email: string
           full_name: string | null
           id: string
@@ -403,9 +403,9 @@ export type Database = {
           avatar_url?: string | null
           created_at?: string
           daily_message_count?: number | null
+          daily_message_reset?: string | null
           daily_pro_model_message_count?: number | null
           daily_pro_model_reset?: string | null
-          daily_reset?: string | null
           email: string
           full_name?: string | null
           id: string
@@ -426,9 +426,9 @@ export type Database = {
           avatar_url?: string | null
           created_at?: string
           daily_message_count?: number | null
+          daily_message_reset?: string | null
           daily_pro_model_message_count?: number | null
           daily_pro_model_reset?: string | null
-          daily_reset?: string | null
           email?: string
           full_name?: string | null
           id?: string
@@ -711,9 +711,9 @@ export type Database = {
           avatar_url: string | null
           created_at: string
           daily_message_count: number | null
+          daily_message_reset: string | null
           daily_pro_model_message_count: number | null
           daily_pro_model_reset: string | null
-          daily_reset: string | null
           email: string
           full_name: string | null
           id: string
