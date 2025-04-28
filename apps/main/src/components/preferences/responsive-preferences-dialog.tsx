@@ -96,13 +96,8 @@ export function ResponsivePreferencesDialog({
   trigger,
 }: ResponsiveAccountDialogProps) {
   // Use the preferences context directly
-  const {
-    isOpen,
-    closeDialog,
-    activeSection,
-    setActiveSection,
-    userProfileWithActiveSub,
-  } = usePreferencesDialog();
+  const { isOpen, closeDialog, activeSection, setActiveSection } =
+    usePreferencesDialog();
 
   // Add a state to track if component is mounted
   const [isMounted, setIsMounted] = React.useState(false);
