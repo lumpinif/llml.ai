@@ -126,6 +126,7 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
               sidebarInsetProps?.className,
               isFullWindow &&
                 'md:peer-data-[variant=inset]:!ml-2 peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2',
+              'md:peer-data-[variant=inset]:!shadow-artifact dark:md:peer-data-[variant=inset]:!shadow-artifact-dark',
             )}
           >
             {children}

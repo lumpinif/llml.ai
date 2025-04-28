@@ -191,10 +191,10 @@ const config = {
           // "0px 1px 0.5px 0px rgba(255 , 255, 255,0.15) inset, 0px 1.551px 1.201px 0px rgba(255, 255, 255, 0.10) inset, 1.15px 0px 1.551px 0px rgba(255, 255, 255, 0.20) inset",
           'inset 0.5px 0.8px 1.25px rgba(255, 255, 255, 0.125), inset 0px 0.8px 1.2px rgba(255, 255, 255, 0.10), inset 0.8px 0px 0.8px rgba(255, 255, 255, 0.15);',
         top: 'inset 0px 1px 1px rgba(255, 255, 255, 0.10)',
+        'artifact-dark':
+          '-0.15px 0.5px 1px rgba(100, 100, 100, 0.25), -0.1px -0.4px 1px rgba(255, 255, 255, 0.2), 0px -0.85px 1.25px rgba(255, 255, 255, 0.16)',
         artifact:
-          '-0.35px 0.5px 1px rgba(100, 100, 100, 0.25), -0.1px -0.5px 1px rgba(255, 255, 255, 0.2), 0px -0.85px 1.25px rgba(255, 255, 255, 0.16)',
-        'outline-light':
-          '0px 1px 0.5px 0px rgba(0, 0, 0,0.15) inset, 0px 1.551px 1.201px 0px rgba(0, 0, 0, 0.10) inset, 1.15px 0px 1.551px 0px rgba(0, 0, 0, 0.20) inset',
+          '0px -1px 8px rgba(10, 10, 10, 0.12), -0.28px -0.25px 2px rgba(10, 10, 10, 0.1)',
         'inner-outline':
           'inset 0px -0.73px 0.73px rgba(255,255,255,0.59), inset 1.46px 2.92px 2.92px -0.73px rgba(0,0,0,0.4)',
       },
