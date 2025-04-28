@@ -92,6 +92,7 @@ function ChatInput({
     isShowCallToUpdate,
     userProfile,
   };
+  const { isCallToUpdateCardClosed } = useOptInCards();
 
   const showGlowEffect = isStreaming || isSubmitted;
 
@@ -125,6 +126,7 @@ function ChatInput({
                 'flex w-full flex-col items-end rounded-2xl border border-input bg-background-subtle/60 p-2 focus-within:outline-none focus-within:ring-1 focus-within:ring-ring/30 dark:bg-background-subtle/80',
               variant === 'unstyled' && 'flex w-full items-start gap-2',
               'dark:border-none dark:shadow-top',
+              isCallToUpdateCardClosed && 'dark:shadow-outline',
               className,
             )}
           >
@@ -144,11 +146,12 @@ interface ChatInputCallToUpdateProps {
 
 function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
   const { userProfile, isStreaming, isSubmitted } = useChatInput();
-  const [glowEffect, setglowEffect] = useState(false);
+  const [glowEffect, setGlowEffect] = useState(false);
   const { isCallToUpdateCardClosed, closeCallToUpdateCard } = useOptInCards();
 
   const closeCard = () => {
     closeCallToUpdateCard();
+    setGlowEffect(false);
   };
 
   const showGlowEffect = glowEffect || isStreaming || isSubmitted;
@@ -179,17 +182,17 @@ function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
       <div
         className={cn(
           '!z-50 relative h-fit w-full rounded-2xl border text-xs',
-          'bg-muted',
+          'bg-muted md:dark:shadow-outline',
           'transition-all duration-300 ease-out',
           showGlowEffect &&
-            'bg-muted/80 backdrop-blur-md md:shadow-lg dark:border-none dark:bg-muted/60 md:dark:shadow-outline',
+            'bg-muted/80 backdrop-blur-md md:shadow-lg dark:border-none dark:bg-muted/60',
         )}
       >
         {!isCallToUpdateCardClosed && userProfile?.plan === 'free' && (
           // biome-ignore lint/nursery/noStaticElementInteractions: <explanation>
           <div
-            onMouseEnter={() => setglowEffect(true)}
-            onMouseLeave={() => setglowEffect(false)}
+            onMouseEnter={() => setGlowEffect(true)}
+            onMouseLeave={() => setGlowEffect(false)}
             className="relative mb-1 flex items-center justify-between pt-2 pr-2 pl-4"
           >
             <p
