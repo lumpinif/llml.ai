@@ -34,7 +34,9 @@ type ProviderProps = {
 };
 
 export async function Providers({ children }: ProviderProps) {
+  // TODO: MIGRATE THIS TO getProfile() instead
   const { userProfileWithActiveSub } = await getUserProfileWithActiveSub();
+  // TODO: CONSIDER ADDING A GUEST TABLE FOR STORING GUEST USER DATA
 
   const cookieStore = await cookies();
   const sidebarState = cookieStore.get('sidebar:state')?.value;

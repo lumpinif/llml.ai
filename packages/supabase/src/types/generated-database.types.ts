@@ -394,6 +394,7 @@ export type Database = {
           preferred_model: string | null
           total_links_count: number | null
           total_message_count: number | null
+          total_pro_model_message_count: number | null
           total_read_count: number | null
           updated_at: string
           username: string | null
@@ -417,6 +418,7 @@ export type Database = {
           preferred_model?: string | null
           total_links_count?: number | null
           total_message_count?: number | null
+          total_pro_model_message_count?: number | null
           total_read_count?: number | null
           updated_at?: string
           username?: string | null
@@ -440,6 +442,7 @@ export type Database = {
           preferred_model?: string | null
           total_links_count?: number | null
           total_message_count?: number | null
+          total_pro_model_message_count?: number | null
           total_read_count?: number | null
           updated_at?: string
           username?: string | null
@@ -725,6 +728,7 @@ export type Database = {
           preferred_model: string | null
           total_links_count: number | null
           total_message_count: number | null
+          total_pro_model_message_count: number | null
           total_read_count: number | null
           updated_at: string
           username: string | null

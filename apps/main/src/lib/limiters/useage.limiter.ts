@@ -1,6 +1,6 @@
 'use server';
 
-import { DAILY_MESSAGE_LIMIT } from '@/config';
+import { DAILY_MESSAGE_LIMIT, DAILY_PRO_MODEL_MESSAGE_LIMIT } from '@/config';
 import { supabaseServerClient } from '@llml/supabase/server';
 import type { TypedSupabaseClient } from '@llml/supabase/types';
 
@@ -25,9 +25,14 @@ interface UsageLimiterParams {
   user_id: string;
 }
 
+interface UsageLimiterByModelParams extends UsageLimiterParams {
+  modelId: string;
+}
+
 // TODO: HANDLE GUEST USEAGE CHECK SEPARATELY
 // CONSIDER ADDING A GUEST TABLE FOR STORING GUEST USER DATA
 
+// Authenticated user basic models message usage limit
 export async function checkAuthUserMessageUsage({
   supabaseClient,
   user_id,
@@ -91,14 +96,10 @@ export async function checkAuthUserMessageUsage({
     throw new UsageLimitError('Daily message limit reached.');
   }
 
-  return {
-    profile,
-    dailyCount,
-    dailyMessageLimit,
-  };
+  return null;
 }
 
-export async function incrementUsage({
+export async function incrementAuthUserDailyMessageUsage({
   supabaseClient,
   user_id,
 }: UsageLimiterParams): Promise<void> {
@@ -139,112 +140,114 @@ export async function incrementUsage({
   }
 }
 
-// export async function checkProUsage(supabase: TypedSupabaseClient, userId: string) {
-//   const { data: userData, error: userDataError } = await supabase
-//     .from("users")
-//     .select("daily_pro_message_count, daily_pro_reset")
-//     .eq("id", userId)
-//     .maybeSingle()
+// Authenticated user Pro models useage limit
+export async function checkAuthUserProModelUsage({
+  supabaseClient,
+  user_id,
+}: UsageLimiterParams) {
+  const supabase = supabaseClient ?? (await supabaseServerClient());
 
-//   if (userDataError) {
-//     throw new Error("Error fetching user data: " + userDataError.message)
-//   }
-//   if (!userData) {
-//     throw new Error("User not found for ID: " + userId)
-//   }
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('plan, daily_pro_model_message_count, daily_pro_model_reset')
+    .eq('id', user_id)
+    .maybeSingle();
 
-//   let dailyProCount = userData.daily_pro_message_count || 0
-//   const now = new Date()
-//   const lastReset = userData.daily_pro_reset
-//     ? new Date(userData.daily_pro_reset)
-//     : null
+  if (profileError) {
+    throw new Error(
+      `[checkAuthUserMessageUsage] Error fetching user data: ${profileError.message}`,
+    );
+  }
+  if (!profile) {
+    throw new Error(
+      `[checkAuthUserMessageUsage] User record not found for id: ${user_id}`,
+    );
+  }
 
-//   const isNewDay =
-//     !lastReset ||
-//     now.getUTCFullYear() !== lastReset.getUTCFullYear() ||
-//     now.getUTCMonth() !== lastReset.getUTCMonth() ||
-//     now.getUTCDate() !== lastReset.getUTCDate()
+  // Decide which daily limit to use based on user plan.
+  const userPlan = profile.plan;
+  const dailyProModelMessageLimit = DAILY_PRO_MODEL_MESSAGE_LIMIT[userPlan];
 
-//   if (isNewDay) {
-//     dailyProCount = 0
-//     const { error: resetError } = await supabase
-//       .from("users")
-//       .update({
-//         daily_pro_message_count: 0,
-//         daily_pro_reset: now.toISOString(),
-//       })
-//       .eq("id", userId)
+  // Reset the daily counter if the day has changed (using UTC).
+  const now = new Date();
+  let dailyProModelMessageCount = profile.daily_pro_model_message_count || 0;
 
-//     if (resetError) {
-//       throw new Error("Failed to reset pro usage: " + resetError.message)
-//     }
-//   }
+  const lastProModelMessageReset = profile.daily_pro_model_reset
+    ? new Date(profile.daily_pro_model_reset)
+    : null;
 
-//   if (dailyProCount >= DAILY_LIMIT_PRO_MODELS) {
-//     throw new UsageLimitError("Daily Pro model limit reached.")
-//   }
+  const isNewDay =
+    !lastProModelMessageReset ||
+    now.getUTCFullYear() !== lastProModelMessageReset.getUTCFullYear() ||
+    now.getUTCMonth() !== lastProModelMessageReset.getUTCMonth() ||
+    now.getUTCDate() !== lastProModelMessageReset.getUTCDate();
 
-//   return {
-//     dailyProCount,
-//     limit: DAILY_LIMIT_PRO_MODELS,
-//   }
-// }
+  if (isNewDay) {
+    dailyProModelMessageCount = 0;
+    const { error: resetError } = await supabase
+      .from('profiles')
+      .update({
+        daily_pro_model_message_count: 0,
+        daily_pro_model_reset: now.toISOString(),
+      })
+      .eq('id', user_id);
 
-// export async function incrementProUsage(
-//   supabase: TypedSupabaseClient,
-//   userId: string
-// ) {
-//   const { data, error } = await supabase
-//     .from("users")
-//     .select("daily_pro_message_count")
-//     .eq("id", userId)
-//     .maybeSingle()
+    if (resetError) {
+      throw new Error(
+        `[checkAuthUserMessageUsage] Failed to reset daily count: ${resetError.message}`,
+      );
+    }
+  }
 
-//   if (error || !data) {
-//     throw new Error("Failed to fetch user usage for increment")
-//   }
+  // Check if the daily limit is reached.
+  if (dailyProModelMessageCount >= dailyProModelMessageLimit) {
+    throw new UsageLimitError('Daily Pro model message limit reached.');
+  }
 
-//   const count = data.daily_pro_message_count || 0
+  return null;
+}
 
-//   const { error: updateError } = await supabase
-//     .from("users")
-//     .update({
-//       daily_pro_message_count: count + 1,
-//       last_active_at: new Date().toISOString(),
-//     })
-//     .eq("id", userId)
+export async function incrementAuthUserProModelMessageUsage({
+  supabaseClient,
+  user_id,
+}: UsageLimiterParams): Promise<void> {
+  const supabase = supabaseClient ?? (await supabaseServerClient());
 
-//   if (updateError) {
-//     throw new Error("Failed to increment pro usage: " + updateError.message)
-//   }
-// }
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select(
+      'total_pro_model_message_count, daily_pro_model_message_count, daily_pro_model_reset',
+    )
+    .eq('id', user_id)
+    .maybeSingle();
 
-// export async function checkUsageByModel(
-//   supabase: TypedSupabaseClient,
-//   userId: string,
-//   modelId: string,
-//   isAuthenticated: boolean
-// ) {
-//   if (isProModel(modelId)) {
-//     if (!isAuthenticated) {
-//       throw new UsageLimitError("You must log in to use this model.")
-//     }
-//     return await checkProUsage(supabase, userId)
-//   }
+  if (profileError || !profile) {
+    throw new Error(
+      `[incrementUsage] Error fetching user profile: ${profileError?.message || 'User not found'}`,
+    );
+  }
 
-//   return await checkUsage(supabase, userId)
-// }
+  const totalProModelMessageCount = profile.total_pro_model_message_count || 0;
+  const dailyProModelMessageCount = profile.daily_pro_model_message_count || 0;
 
-// export async function incrementUsageByModel(
-//   supabase: TypedSupabaseClient,
-//   userId: string,
-//   modelId: string,
-//   isAuthenticated: boolean
-// ) {
-//   if (isProModel(modelId)) {
-//     if (!isAuthenticated) return
-//     return await incrementProUsage(supabase, userId)
-//   }
+  // Increment both overall and daily message counts.
+  const newOverallProCount = totalProModelMessageCount + 1;
+  const newDailyProCount = dailyProModelMessageCount + 1;
 
-//   return await incrementUsage(supabase, userId)
-// }
+  const { error: updateError } = await supabase
+    .from('profiles')
+    .update({
+      total_pro_model_message_count: newOverallProCount,
+      daily_pro_model_message_count: newDailyProCount,
+      last_active_at: new Date().toISOString(),
+    })
+    .eq('id', user_id);
+
+  if (updateError) {
+    throw new Error(
+      `[incrementUsage] Failed to update usage data: ${updateError.message}`,
+    );
+  }
+}
+
+// check and increment usage by model
