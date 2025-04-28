@@ -261,9 +261,9 @@ export function ArtifactBrowser({
   };
 
   return (
-    <div className="flex size-full">
+    <div className="flex size-full bg-background">
       {children}
-      <div className="relative flex size-full flex-col overflow-hidden bg-background">
+      <div className="relative flex size-full flex-col overflow-hidden">
         {/* Browser header */}
         <div className="flex h-12 items-center justify-between gap-x-1 border-b px-2">
           {/* Browser sidebar toggle */}
