@@ -11,7 +11,7 @@ import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer'
 import {
   getChatWithMessagesByChatId,
   getUserLinksTrees,
-  getUserProfileWithActiveSub,
+  getUserProfileCached,
 } from '@llml/supabase/queries';
 import { redirect } from 'next/navigation';
 
@@ -33,15 +33,15 @@ export default async function ChatPage({
   const demoChat = DEMOCHATHISTORY.find((chat) => chat.id === chatId);
   const selectedModelId = await getSelectedModel();
 
-  const { userProfileWithActiveSub } = await getUserProfileWithActiveSub();
-  const user_profile = userProfileWithActiveSub;
+  const userProfile = await getUserProfileCached();
+  const user_profile = userProfile;
   const chatWithMessages = await getChatWithMessagesByChatId({
     id: chatId,
   });
 
   const { linksTrees: initialUserLinksTrees, chatIdUrlsMap } =
     await getUserLinksTrees({
-      user_id: userProfileWithActiveSub?.id,
+      user_id: userProfile?.id,
       chat_id: chatId,
     });
 
@@ -53,7 +53,7 @@ export default async function ChatPage({
           chatId={chatId}
           user_id={user_profile?.id}
           selectedModelId={DEFAULT_MODEL_NAME}
-          userProfileWithActiveSub={userProfileWithActiveSub}
+          userProfile={userProfile}
           initialMessages={
             demoChat?.title === 'Why llml.ai?'
               ? WHY_LLML_MESSAGES
@@ -79,7 +79,7 @@ export default async function ChatPage({
         chatId={chatId}
         user_id={user_profile?.id}
         initialMessages={initialMessages}
-        userProfileWithActiveSub={userProfileWithActiveSub}
+        userProfile={userProfile}
         isReadonly={user_profile?.id !== chatWithMessages?.user_id}
         selectedModelId={
           !selectedModelId ? DEFAULT_MODEL_NAME : selectedModelId

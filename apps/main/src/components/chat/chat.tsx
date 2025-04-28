@@ -2,7 +2,7 @@
 
 import type {
   Chats as DBChats,
-  UserProfileWithActiveSub,
+  Profiles,
   VisibilityType,
 } from '@llml/supabase/types';
 
@@ -41,7 +41,7 @@ type ChatProps = {
   selectedModelId: string;
   initialMessages?: Array<UIMessage>;
   selectedVisibilityType?: VisibilityType;
-  userProfileWithActiveSub?: UserProfileWithActiveSub | null;
+  userProfile?: Profiles | null;
 };
 
 export function Chat({
@@ -54,7 +54,7 @@ export function Chat({
   selectedModelId,
   initialMessages = [],
   selectedVisibilityType = 'private',
-  userProfileWithActiveSub,
+  userProfile,
 }: ChatProps) {
   const {
     data: chatHistory,
@@ -198,7 +198,7 @@ export function Chat({
             onChange={handleInputChange}
             onSubmit={handleSubmitMessage}
             isShowCallToUpdate={pathname === '/'}
-            userProfileWithActiveSub={userProfileWithActiveSub}
+            userProfile={userProfile}
             className="shadow-md transition-all duration-200 ease-out focus-within:shadow-lg hover:shadow-lg"
           >
             <ChatInputTextArea placeholder={placeholder} />
@@ -258,7 +258,7 @@ export function Chat({
           isAttachment={isAttachment}
           onChange={handleInputChange}
           onSubmit={handleSubmitMessage}
-          userProfileWithActiveSub={userProfileWithActiveSub}
+          userProfile={userProfile}
         >
           <ChatInputTextArea />
           <ChatInputToolBar>

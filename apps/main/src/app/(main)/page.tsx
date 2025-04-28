@@ -5,7 +5,7 @@ import { generateUUID } from '@/lib/ai/id-generator';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import {
   getUserLinksTrees,
-  getUserProfileWithActiveSub,
+  getUserProfileCached,
 } from '@llml/supabase/queries';
 
 export const metadata = {
@@ -22,11 +22,11 @@ export default async function MainPage({
   const validatedUrl = validateAndTransformUrl(url);
 
   const selectedModelId = await getSelectedModel();
-  const { userProfileWithActiveSub } = await getUserProfileWithActiveSub();
+  const userProfile = await getUserProfileCached();
 
   const { linksTrees: initialUserLinksTrees, chatIdUrlsMap } =
     await getUserLinksTrees({
-      user_id: userProfileWithActiveSub?.id,
+      user_id: userProfile?.id,
       chat_id: chatId,
     });
 
@@ -34,14 +34,14 @@ export default async function MainPage({
     <>
       <HomeChat
         chatId={chatId}
+        userProfile={userProfile}
         selectedModelId={selectedModelId}
-        userProfileWithActiveSub={userProfileWithActiveSub}
       />
       <DataStreamHandler
         chatId={chatId}
-        urlRequest={validatedUrl.data}
+        user_id={userProfile?.id}
         chatIdUrlsMap={chatIdUrlsMap}
-        user_id={userProfileWithActiveSub?.id}
+        urlRequest={validatedUrl.data}
         initialLinksTrees={initialUserLinksTrees}
       />
     </>

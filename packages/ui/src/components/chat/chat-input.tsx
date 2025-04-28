@@ -4,7 +4,7 @@ import { Button } from '@llml/ui/components/ui/button';
 import { Textarea } from '@llml/ui/components/ui/textarea';
 import Link from 'next/link';
 
-import type { UserProfileWithActiveSub } from '@llml/supabase/types';
+import type { Profiles } from '@llml/supabase/types';
 import { useOptInCards } from '@llml/ui/hooks/opt-in-cards-provider';
 import { useTextareaResize } from '@llml/ui/hooks/use-textarea-resize';
 import { cn } from '@llml/ui/lib/utils';
@@ -43,7 +43,7 @@ interface ChatInputContextValue {
   rows?: number;
   isAttachment?: boolean;
   isShowCallToUpdate?: boolean;
-  userProfileWithActiveSub?: UserProfileWithActiveSub | null;
+  userProfile?: Profiles | null;
 }
 
 const ChatInputContext = createContext<ChatInputContextValue>({});
@@ -77,7 +77,7 @@ function ChatInput({
   isShowCallToUpdate,
   isAttachment,
   isSubmitted,
-  userProfileWithActiveSub,
+  userProfile,
 }: ChatInputProps) {
   const contextValue: ChatInputContextValue = {
     value,
@@ -90,17 +90,17 @@ function ChatInput({
     rows,
     isAttachment,
     isShowCallToUpdate,
-    userProfileWithActiveSub,
+    userProfile,
   };
 
   const showGlowEffect = isStreaming || isSubmitted;
 
   return (
     <ChatInputContext.Provider value={contextValue}>
-      <div className="relative">
+      <div className="relative rounded-2xl">
         {showGlowEffect && (
           <motion.div
-            className="pointer-events-none absolute inset-0"
+            className="!z-50 pointer-events-none absolute inset-0"
             animate={{
               opacity: 1,
             }}
@@ -120,10 +120,11 @@ function ChatInput({
         <ChatInputCallToUpdate>
           <div
             className={cn(
-              'relative z-50',
+              '!z-50 relative',
               variant === 'default' &&
-                'flex w-full flex-col items-end rounded-2xl border border-input bg-background-subtle p-2 focus-within:outline-none focus-within:ring-1 focus-within:ring-ring/30',
+                'flex w-full flex-col items-end rounded-2xl border border-input bg-background-subtle/60 p-2 focus-within:outline-none focus-within:ring-1 focus-within:ring-ring/30 dark:bg-background-subtle/80',
               variant === 'unstyled' && 'flex w-full items-start gap-2',
+              'dark:border-none dark:shadow-top',
               className,
             )}
           >
@@ -142,16 +143,18 @@ interface ChatInputCallToUpdateProps {
 }
 
 function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
-  const { userProfileWithActiveSub } = useChatInput();
-  const [showGlowEffect, setShowGlowEffect] = useState(false);
+  const { userProfile, isStreaming, isSubmitted } = useChatInput();
+  const [glowEffect, setglowEffect] = useState(false);
   const { isCallToUpdateCardClosed, closeCallToUpdateCard } = useOptInCards();
 
   const closeCard = () => {
     closeCallToUpdateCard();
   };
 
+  const showGlowEffect = glowEffect || isStreaming || isSubmitted;
+
   return (
-    <div className="!z-50 relative h-fit w-full rounded-2xl bg-muted">
+    <div className="!z-50 relative h-fit w-full select-none rounded-2xl">
       {showGlowEffect && (
         <motion.div
           className="pointer-events-none absolute inset-0"
@@ -173,35 +176,55 @@ function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
           />
         </motion.div>
       )}
-      <div className="!z-50 relative h-fit w-full rounded-2xl bg-muted text-xs">
-        {!isCallToUpdateCardClosed &&
-          !userProfileWithActiveSub?.subscriptions && (
-            <div className="relative mb-1 flex items-center justify-between pt-2 pr-2 pl-4">
-              <p className="text-muted-foreground">
-                Need more messages or web browsing jobs? Get higher limits with
-                Pro.
-              </p>
-              <div className="relative flex items-center gap-x-2">
-                <Link
-                  href={'/pricing'}
-                  className="peer inline-flex items-center rounded-full bg-transparent font-semibold text-foreground/70 text-xs leading-5 outline-none transition-all duration-300 ease-out hover:text-foreground"
-                  onMouseEnter={() => setShowGlowEffect(true)}
-                  onMouseLeave={() => setShowGlowEffect(false)}
-                >
-                  <Sparkles className="mr-1 size-4" />
-                  Upgrade
-                </Link>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="ml-1 size-4 text-muted-foreground hover:text-foreground [&_svg]:size-3"
-                  onClick={closeCard}
-                >
-                  <X />
-                </Button>
-              </div>
+      <div
+        className={cn(
+          '!z-50 relative h-fit w-full rounded-2xl border text-xs',
+          'bg-muted',
+          'transition-all duration-300 ease-out',
+          showGlowEffect &&
+            'bg-muted/80 backdrop-blur-md md:shadow-lg dark:border-none dark:bg-muted/60 md:dark:shadow-outline',
+        )}
+      >
+        {!isCallToUpdateCardClosed && userProfile?.plan === 'free' && (
+          // biome-ignore lint/nursery/noStaticElementInteractions: <explanation>
+          <div
+            onMouseEnter={() => setglowEffect(true)}
+            onMouseLeave={() => setglowEffect(false)}
+            className="relative mb-1 flex items-center justify-between pt-2 pr-2 pl-4"
+          >
+            <p
+              className={cn(
+                'text-muted-foreground',
+                showGlowEffect && 'text-primary',
+              )}
+            >
+              Need more messages or web browsing jobs? Get higher limits with
+              Pro.
+            </p>
+            <div className="relative flex items-center gap-x-2">
+              <Link
+                href={'/pricing'}
+                className="peer inline-flex items-center rounded-full bg-transparent font-semibold text-foreground/70 text-xs leading-5 outline-none transition-all duration-300 ease-out hover:text-foreground"
+              >
+                <Sparkles
+                  className={cn(
+                    'mr-1 size-4 text-muted-foreground/80',
+                    showGlowEffect && 'text-muted-foreground',
+                  )}
+                />
+                Upgrade
+              </Link>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={closeCard}
+                className="ml-1 size-4 text-muted-foreground hover:text-foreground [&_svg]:size-3"
+              >
+                <X />
+              </Button>
             </div>
-          )}
+          </div>
+        )}
         {children}
       </div>
     </div>

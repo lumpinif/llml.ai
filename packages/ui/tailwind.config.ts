@@ -184,6 +184,20 @@ const config = {
         'accordion-up': 'accordion-up 0.2s ease-out',
         rainbow: 'rainbow var(--speed, 2s) infinite linear',
       },
+      boxShadow: {
+        'card-light':
+          '0px 32px 40px -16px rgba(0, 0, 0, 0.12), 0px 2px 6px rgba(0, 0, 0, 0.06)',
+        outline:
+          // "0px 1px 0.5px 0px rgba(255 , 255, 255,0.15) inset, 0px 1.551px 1.201px 0px rgba(255, 255, 255, 0.10) inset, 1.15px 0px 1.551px 0px rgba(255, 255, 255, 0.20) inset",
+          'inset 0.5px 0.8px 1.25px rgba(255, 255, 255, 0.125), inset 0px 0.8px 1.2px rgba(255, 255, 255, 0.10), inset 0.8px 0px 0.8px rgba(255, 255, 255, 0.15);',
+        top: 'inset 0px 1px 1px rgba(255, 255, 255, 0.10)',
+        artifact:
+          '-0.35px 0.5px 1px rgba(100, 100, 100, 0.25), -0.1px -0.5px 1px rgba(255, 255, 255, 0.2), 0px -0.85px 1.25px rgba(255, 255, 255, 0.16)',
+        'outline-light':
+          '0px 1px 0.5px 0px rgba(0, 0, 0,0.15) inset, 0px 1.551px 1.201px 0px rgba(0, 0, 0, 0.10) inset, 1.15px 0px 1.551px 0px rgba(0, 0, 0, 0.20) inset',
+        'inner-outline':
+          'inset 0px -0.73px 0.73px rgba(255,255,255,0.59), inset 1.46px 2.92px 2.92px -0.73px rgba(0,0,0,0.4)',
+      },
     },
   },
   plugins: [

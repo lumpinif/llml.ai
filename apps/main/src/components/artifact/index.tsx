@@ -121,7 +121,7 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
             transition={transitionSettings}
             style={{ flex: 'initial', marginLeft: 0, position: 'relative' }}
             className={cn(
-              'overflow-hidden bg-muted peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border',
+              'overflow-hidden bg-muted peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:dark:border-none',
               isDraggingRail && 'transition-none',
               sidebarInsetProps?.className,
               isFullWindow &&

@@ -34,7 +34,6 @@ type ProviderProps = {
 };
 
 export async function Providers({ children }: ProviderProps) {
-  // TODO: MIGRATE THIS TO getProfile() instead
   const { userProfileWithActiveSub } = await getUserProfileWithActiveSub();
   // TODO: CONSIDER ADDING A GUEST TABLE FOR STORING GUEST USER DATA
 
@@ -107,8 +106,8 @@ export async function Providers({ children }: ProviderProps) {
   // }
 
   const defaultInsetClassname = cn(
-    '!overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:shadow-lg md:dark:border',
-    'peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-1 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow',
+    '!overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:dark:border',
+    'peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-1 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl',
   );
 
   return (
