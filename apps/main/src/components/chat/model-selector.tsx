@@ -3,7 +3,7 @@
 import { startTransition, useMemo, useOptimistic } from 'react';
 
 import { setModelIdCookie } from '@/lib/ai/cookies';
-import { models } from '@/lib/ai/models';
+import { MODELS_OPTIONS } from '@/lib/ai/models';
 import { Button } from '@llml/ui/components/ui/button';
 import {
   DropdownMenu,
@@ -24,7 +24,7 @@ export function ModelSelector({
     useOptimistic(selectedModelId);
 
   const selectedModel = useMemo(
-    () => models.find((model) => model.id === optimisticModelId),
+    () => MODELS_OPTIONS.find((model) => model.id === optimisticModelId),
     [optimisticModelId],
   );
 
@@ -41,12 +41,12 @@ export function ModelSelector({
           variant="ghost"
           className="px-2 text-muted-foreground text-sm outline-none transition-all duration-200 ease-out sm:focus-within:ring-0"
         >
-          {selectedModel?.label}
+          {selectedModel?.name}
           <ChevronDownIcon />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-[200px]">
-        {models.map((model) => (
+        {MODELS_OPTIONS.map((model) => (
           <DropdownMenuItem
             data-active={model.id === optimisticModelId}
             key={model.id}
@@ -59,7 +59,7 @@ export function ModelSelector({
             className="group/item flex cursor-pointer flex-row items-center justify-between gap-4"
           >
             <div className="flex flex-col items-start gap-1 text-primary/80 transition-all duration-300 ease-out group-hover/item:text-primary group-data-[active=true]/item:text-primary">
-              {model.label}
+              {model.name}
               {model.description && (
                 <div className="text-muted-foreground text-xs">
                   {model.description}

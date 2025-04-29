@@ -1,21 +1,27 @@
 'use server';
 
 import type { Messages as DBMessages } from '@llml/supabase/types';
-import { type Message, generateText } from 'ai';
+import {
+  type LanguageModel,
+  type LanguageModelV1,
+  type Message,
+  generateText,
+} from 'ai';
 
-import { DEFAULT_MODEL_NAME, type Model, customModel } from '@/lib/ai/models';
+import { DEFAULT_MODEL } from '@/lib/ai/models';
+import { openproviders } from '@/lib/ai/openproviders';
 import { deleteMessagesByChatIdAfterCreatedAt } from '@llml/supabase/mutations';
 import { getMessageById } from '@llml/supabase/queries';
 
 export async function generateTitleFromUserMessage({
   message,
-  model,
+  modelInstance,
 }: {
   message: Message;
-  model?: Model;
+  modelInstance: LanguageModel | LanguageModelV1;
 }) {
   const { text: title } = await generateText({
-    model: customModel(DEFAULT_MODEL_NAME),
+    model: openproviders(DEFAULT_MODEL) ?? modelInstance,
     system: `\n
     - you will generate a short title based on the first message a user begins a conversation with
     - ensure it is not more than 80 characters long

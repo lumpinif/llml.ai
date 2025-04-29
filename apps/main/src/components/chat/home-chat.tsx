@@ -1,4 +1,4 @@
-import { DEFAULT_MODEL_NAME } from '@/lib/ai/models';
+import { DEFAULT_MODEL } from '@/lib/ai/models';
 import type { Profiles } from '@llml/supabase/types';
 import { memo } from 'react';
 import { Chat } from './chat';
@@ -17,7 +17,7 @@ export function PureHomeChat({
       chatId={chatId}
       user_id={userProfile?.id}
       userProfile={userProfile}
-      selectedModelId={!selectedModelId ? DEFAULT_MODEL_NAME : selectedModelId}
+      selectedModelId={!selectedModelId ? DEFAULT_MODEL : selectedModelId}
     />
   );
 }

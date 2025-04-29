@@ -5,7 +5,7 @@ import { DEMOCHATHISTORY } from '@/config/initial-chat-history';
 import { FULL_MARKDOWN_SHOWCASE } from '@/config/markdown-test';
 
 import { getSelectedModel } from '@/lib/ai/cookies';
-import { DEFAULT_MODEL_NAME } from '@/lib/ai/models';
+import { DEFAULT_MODEL } from '@/lib/ai/models';
 import { convertToUIMessages } from '@/utils/ai';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import {
@@ -52,7 +52,7 @@ export default async function ChatPage({
           isDemoMode={true}
           chatId={chatId}
           user_id={user_profile?.id}
-          selectedModelId={DEFAULT_MODEL_NAME}
+          selectedModelId={DEFAULT_MODEL}
           userProfile={userProfile}
           initialMessages={
             demoChat?.title === 'Why llml.ai?'
@@ -81,9 +81,7 @@ export default async function ChatPage({
         initialMessages={initialMessages}
         userProfile={userProfile}
         isReadonly={user_profile?.id !== chatWithMessages?.user_id}
-        selectedModelId={
-          !selectedModelId ? DEFAULT_MODEL_NAME : selectedModelId
-        }
+        selectedModelId={!selectedModelId ? DEFAULT_MODEL : selectedModelId}
       />
       <DataStreamHandler
         chatId={chatId}

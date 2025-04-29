@@ -1,10 +1,11 @@
 import { generateTitleFromUserMessage } from '@/actions/ai';
 import { generateUUID } from '@/lib/ai/id-generator';
-import { customModel, isToolCallSupported, models } from '@/lib/ai/models';
+import { MODELS_OPTIONS, isToolCallSupported } from '@/lib/ai/models';
 import { systemPrompt } from '@/lib/ai/prompts';
 import { LLMLLinksTool } from '@/lib/ai/tools/llml-links';
 import { LLMLReadTool } from '@/lib/ai/tools/llml-read';
 import { weather } from '@/lib/ai/tools/weather';
+import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 
 import { getMostRecentUserMessage, getTrailingMessageId } from '@/utils/ai';
 import {
@@ -21,7 +22,7 @@ import {
   smoothStream,
   streamText,
 } from 'ai';
-import type { JSONValue, UIMessage } from 'ai';
+import type { JSONValue, LanguageModel, LanguageModelV1, UIMessage } from 'ai';
 
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30;
@@ -56,16 +57,25 @@ export async function POST(req: Request) {
   }
 
   // get selected model
-  const model = models.find((model) => model.id === modelId);
+  const model = MODELS_OPTIONS.find((model) => model.id === modelId);
   if (!model) {
-    return new Response('Model not found', { status: 404 });
+    return new Response(`Model ${modelId} not found`, { status: 404 });
+  }
+  let modelInstance: LanguageModel | LanguageModelV1;
+  if (model.provider === 'openrouter') {
+    const openRouter = createOpenRouter({
+      apiKey: process.env.OPENROUTER_API_KEY,
+    });
+    modelInstance = openRouter.chat(model.api_sdk as string); // this is a special case for openrouter.
+  } else {
+    modelInstance = model.api_sdk;
   }
 
   // get chat or create a new one
   const exsitingChat = await getChatById({ id: chatId });
   if (!exsitingChat && user) {
     const title = await generateTitleFromUserMessage({
-      model: model,
+      modelInstance,
       message: userLastMessage,
     });
     await saveNewChat({
@@ -98,7 +108,7 @@ export async function POST(req: Request) {
   return createDataStreamResponse({
     execute: (dataStream) => {
       const result = streamText({
-        model: customModel(model.apiIdentifier),
+        model: modelInstance as LanguageModelV1,
         system: systemPrompt({ selectedChatModel: model.id }),
         messages,
         maxSteps: supportsToolCalling ? 5 : 1,

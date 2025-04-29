@@ -1,7 +1,7 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { DEFAULT_MODEL_NAME, models } from './models';
+import { DEFAULT_MODEL, MODELS_OPTIONS } from './models';
 
 // export function setCookie(name: string, value: string, days = 30) {
 //   const date = new Date();
@@ -34,8 +34,8 @@ export async function getSelectedModel() {
   const modelIdFromCookie = cookieStore.get('model-id')?.value;
 
   const selectedModelId =
-    models.find((model) => model.id === modelIdFromCookie)?.id ||
-    DEFAULT_MODEL_NAME;
+    MODELS_OPTIONS.find((model) => model.id === modelIdFromCookie)?.id ||
+    DEFAULT_MODEL;
 
   return selectedModelId;
 }
