@@ -28,6 +28,17 @@ export async function ensureGuestId(
       maxAge: GUEST_COOKIE_MAX_AGE,
       path: '/',
     });
+
+    // Update last_active_at
+    const { error: updateError } = await supabase
+      .from('guests')
+      .update({ last_active_at: new Date().toISOString() })
+      .eq('id', guestId);
+
+    if (updateError) {
+      throw new Error('Failed to update guest last_active_at');
+    }
+
     return { guestId, response };
   }
 
