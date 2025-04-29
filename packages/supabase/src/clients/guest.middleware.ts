@@ -1,16 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from './admin';
 
-// Utility to get IP address from request headers (for analytics/abuse, not for lookup)
-function getIpAddress(request: NextRequest): string | undefined {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    // @ts-expect-error: ip may exist on custom NextRequest
-    request.ip ||
-    undefined
-  );
-}
-
 const supabase = supabaseAdmin;
 
 const GUEST_COOKIE_NAME = 'guest_id';
@@ -42,10 +32,12 @@ export async function ensureGuestId(
   }
 
   // No guest_id cookie: create a new guest record
-  const ip = getIpAddress(request);
   const { data, error } = await supabase
     .from('guests')
-    .insert([{ ip_address: ip }])
+    .insert({
+      id: crypto.randomUUID(),
+      last_active_at: new Date().toISOString(),
+    })
     .select('id')
     .single();
 
