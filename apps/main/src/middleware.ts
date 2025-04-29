@@ -1,4 +1,4 @@
-import { updateSession } from '@llml/supabase/middleware';
+import { updateSession } from '@llml/supabase/updateSession.middleware';
 import type { NextRequest, NextResponse } from 'next/server';
 import { redirectPathMiddleware } from './lib/redirect-path-middleware';
 

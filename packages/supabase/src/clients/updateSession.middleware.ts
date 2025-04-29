@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { type NextRequest, NextResponse } from 'next/server';
+import { ensureGuestId } from './guest.middleware';
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -38,6 +39,12 @@ export async function updateSession(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // If user is not logged in, ensure guest_id is set
+  if (!user) {
+    const { response } = await ensureGuestId(request, supabaseResponse);
+    supabaseResponse = response;
+  }
 
   if (
     user &&

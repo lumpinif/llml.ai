@@ -19,6 +19,8 @@
     "./client": "./src/clients/client.ts",
     "./mutations": "./src/mutations/index.ts",
     "./middleware": "./src/clients/middleware.ts",
+    "./guest.middleware": "./src/clients/guest.middleware.ts",
+    "./updateSession.middleware": "./src/clients/updateSession.middleware.ts",
     "./queries": "./src/queries/index.ts",
     "./types": "./src/types/index.ts",
     "./schemas": "./src/schemas/index.ts",
