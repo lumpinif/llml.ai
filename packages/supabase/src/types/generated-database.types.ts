@@ -179,6 +179,33 @@ export type Database = {
           },
         ]
       }
+      guests: {
+        Row: {
+          created_at: string | null
+          id: string
+          ip_address: unknown | null
+          last_active_at: string | null
+          metadata: Json | null
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          ip_address?: unknown | null
+          last_active_at?: string | null
+          metadata?: Json | null
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          ip_address?: unknown | null
+          last_active_at?: string | null
+          metadata?: Json | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       links_trees: {
         Row: {
           children: Json | null

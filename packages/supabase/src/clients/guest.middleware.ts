@@ -1,5 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
 import { type NextRequest, NextResponse } from 'next/server';
+import { supabaseAdmin } from './admin';
 
 // Utility to get IP address from request headers (for analytics/abuse, not for lookup)
 function getIpAddress(request: NextRequest): string | undefined {
@@ -11,10 +11,7 @@ function getIpAddress(request: NextRequest): string | undefined {
   );
 }
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL as string;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY as string;
-
-const supabase = createClient(supabaseUrl, supabaseServiceKey);
+const supabase = supabaseAdmin;
 
 const GUEST_COOKIE_NAME = 'guest_id';
 const GUEST_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
