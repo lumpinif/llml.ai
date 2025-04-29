@@ -18,6 +18,7 @@ export type ActionType =
   | 'loginEmail'
   | 'shareLink'
   | 'updateUser'
+  | 'ip-abuse'
   | 'llml-read'
   | 'llml-links';
 

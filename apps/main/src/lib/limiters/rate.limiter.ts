@@ -1,4 +1,4 @@
-import { PLAN_CONFIG, type PLAN_LIMITS_PER_MIN } from '@/config';
+import { IP_ABUSE, PLAN_CONFIG, type PLAN_LIMITS_PER_MIN } from '@/config';
 import { RateLimiter } from '@llml/kv';
 import type { RateLimitError, RateLimitProps } from '@llml/kv/types';
 import { getUserProfile } from '@llml/supabase/queries';
@@ -78,11 +78,28 @@ export async function planBasedRateLimit<T>(
     userId = profile.id;
     rateLimitKey = userId;
   } else {
-    const headersList = await headers();
-    const ip = headersList.get('x-real-ip') || '127.0.0.1';
-    // fallback: use IP address for guests
-    rateLimitKey = request.headers.get('x-forwarded-for') || ip;
+    // --- GUEST LOGIC ---
+    // 1. Use guest_id from cookies as the main rate limit key
+    const guestId = request.cookies.get('guest_id')?.value;
+    if (!guestId) {
+      throw new Error('[RateLimit] Guest ID not found');
+    }
+    rateLimitKey = guestId;
     plan = 'guest';
+
+    // 2. Optionally, also check IP-based rate limit for abuse prevention
+    const headersList = await headers();
+    const ip =
+      headersList.get('x-real-ip') ||
+      request.headers.get('x-forwarded-for') ||
+      '127.0.0.1';
+    await rateLimiter.limit({
+      identifier: `guest:${ip}`,
+      actionType,
+      limit: IP_ABUSE.guest.limit,
+      window: IP_ABUSE.guest.window,
+      errorMessage: IP_ABUSE.guest.errorMessage,
+    });
   }
 
   // Apply plan-based rate limiting

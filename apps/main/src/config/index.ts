@@ -14,11 +14,19 @@ export const Cookies = {
   //KEEP MIGRATE OTHER CUSTOM COOKIE CONSTANTS HERE
 };
 
+export const IP_ABUSE = {
+  guest: {
+    limit: 1000,
+    window: '1h',
+    errorMessage: 'IP-Abuse limit exceeded.',
+  },
+};
+
 export const PLAN_CONFIG = {
   guest: {
-    //15 requests per minute (accounting for multiple API calls per user action)
-    limit_per_min: 15,
-    rate_limit_message: 'Login for higher rate limits.',
+    //5 requests per minute ( 2 extra for accounting for multiple API calls per user action)
+    limit_per_min: 7,
+    rate_limit_message: 'Login for 3x higher rate limits.',
     // daily chat limits
     daily_message_limit: 5,
     daily_pro_model_message_limit: 0,
