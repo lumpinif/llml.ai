@@ -4,6 +4,7 @@ import { Button } from '@llml/ui/components/ui/button';
 import { Textarea } from '@llml/ui/components/ui/textarea';
 import Link from 'next/link';
 
+import type { UseChatHelpers } from '@ai-sdk/react';
 import type { Profiles } from '@llml/supabase/types';
 import { useOptInCards } from '@llml/ui/hooks/opt-in-cards-provider';
 import { useTextareaResize } from '@llml/ui/hooks/use-textarea-resize';
@@ -11,7 +12,8 @@ import { cn } from '@llml/ui/lib/utils';
 import { ArrowUpIcon, Paperclip, Sparkles, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import type React from 'react';
-import { createContext, useContext, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { useLocalStorage } from 'usehooks-ts';
 import { GlowEffect } from '../glow-effect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
@@ -241,6 +243,8 @@ interface ChatInputTextAreaProps extends React.ComponentProps<typeof Textarea> {
   onChange?: React.ChangeEventHandler<HTMLTextAreaElement>;
   onSubmit?: () => void;
   variant?: 'default' | 'unstyled';
+  setInput: UseChatHelpers['setInput'];
+  status?: UseChatHelpers['status'];
 }
 
 function ChatInputTextArea({
@@ -249,14 +253,52 @@ function ChatInputTextArea({
   onChange: onChangeProp,
   className,
   variant: variantProp,
+  setInput,
+  status,
   placeholder = 'How can I help?',
   ...props
 }: ChatInputTextAreaProps) {
   const context = useContext(ChatInputContext);
   const value = valueProp ?? context.value ?? '';
-  const onChange = onChangeProp ?? context.onChange;
+  // const onChange = onChangeProp ?? context.onChange;
   const onSubmit = onSubmitProp ?? context.onSubmit;
   const rows = context.rows ?? 1;
+
+  const [localStorageInput, setLocalStorageInput] = useLocalStorage(
+    'input',
+    '',
+  );
+
+  const lastInput = useRef(value);
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      const domValue = textareaRef.current.value;
+      // Prefer DOM value over localStorage to handle hydration
+      const finalValue = domValue || localStorageInput || '';
+      setInput(finalValue);
+    }
+    // Only run once after hydration
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (status === 'error') {
+      setInput(lastInput.current);
+    }
+  }, [status]);
+
+  useEffect(() => {
+    setLocalStorageInput(value);
+  }, [value, setLocalStorageInput]);
+
+  const handleOnChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    // onChange?.(e);
+    // use setInput instead of onChange
+
+    setInput(e.target.value);
+    lastInput.current = e.target.value;
+  };
 
   // Convert parent variant to textarea variant unless explicitly overridden
   const variant =
@@ -282,7 +324,7 @@ function ChatInputTextArea({
       ref={textareaRef}
       rows={rows}
       value={value}
-      onChange={onChange}
+      onChange={handleOnChange}
       onKeyDown={handleKeyDown}
       id={CHAT_INPUT_TEXTAREA_ID}
       className={cn(

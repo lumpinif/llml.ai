@@ -215,7 +215,11 @@ export function Chat({
             userProfile={userProfile}
             className="shadow-md transition-all duration-200 ease-out focus-within:shadow-lg hover:shadow-lg"
           >
-            <ChatInputTextArea placeholder={placeholder} />
+            <ChatInputTextArea
+              placeholder={placeholder}
+              setInput={setInput}
+              status={status}
+            />
             <ChatInputToolBar>
               <ModelSelector selectedModelId={selectedModelId} />
               {!isArtVisible && (
@@ -274,7 +278,7 @@ export function Chat({
           onSubmit={handleSubmitMessage}
           userProfile={userProfile}
         >
-          <ChatInputTextArea />
+          <ChatInputTextArea setInput={setInput} status={status} />
           <ChatInputToolBar>
             <ModelSelector selectedModelId={selectedModelId} />
             {!isArtVisible && (
