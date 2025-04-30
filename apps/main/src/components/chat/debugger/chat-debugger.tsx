@@ -29,7 +29,7 @@ const DEFAULT_DEBUGGER_HEIGHT = '20rem';
 
 interface ChatDebuggerProps {
   chatId?: string;
-  error?: Error;
+  error?: Error | string;
   className?: string;
   messages?: Array<UIMessage>;
   data?: JSONValue[];
@@ -468,7 +468,12 @@ export function ChatDebugger({
                 <pre className="whitespace-pre-wrap text-pretty p-4 text-xs">
                   {JSON.stringify(
                     {
-                      error: currentError,
+                      error:
+                        process.env.NODE_ENV === 'development'
+                          ? typeof currentError === 'string'
+                            ? currentError
+                            : currentError?.message
+                          : undefined,
                       chatId,
                       status,
                       data: currentData,
@@ -487,26 +492,40 @@ export function ChatDebugger({
               </TabsContent>
 
               <TabsContent value="data" className="mt-2">
-                <pre className="whitespace-pre-wrap text-pretty p-2 text-xs">
-                  {JSON.stringify(currentData, null, 2)}
+                <pre className="whitespace-pre-wrap text-pretty p-2 text-center text-xs">
+                  {currentData ? JSON.stringify(currentData, null, 2) : 'N/A'}
                 </pre>
               </TabsContent>
 
               <TabsContent value="status" className="mt-2">
-                <div className="p-2 text-xs">
-                  <p>
-                    <strong>Chat ID:</strong> {chatId || 'N/A'}
-                  </p>
+                <div className="p-2 text-center text-xs">
                   <p>
                     <strong>Status:</strong> {status || 'N/A'}
+                  </p>
+                  <p>
+                    <strong>Chat ID:</strong> {chatId || 'N/A'}
                   </p>
                 </div>
               </TabsContent>
 
               <TabsContent value="error" className="mt-2">
-                <pre className="whitespace-pre-wrap text-pretty p-2 text-destructive text-xs">
+                <pre className="whitespace-pre-wrap text-pretty p-2 font-bold text-destructive text-xs">
                   {currentError
-                    ? JSON.stringify(currentError, null, 2)
+                    ? typeof currentError === 'string'
+                      ? currentError
+                      : JSON.stringify(
+                          {
+                            ...currentError,
+                            message: currentError.message,
+                            name: currentError.name,
+                            stack:
+                              process.env.NODE_ENV === 'development'
+                                ? currentError.stack
+                                : undefined,
+                          },
+                          null,
+                          2,
+                        )
                     : 'No errors'}
                 </pre>
               </TabsContent>
