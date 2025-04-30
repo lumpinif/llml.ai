@@ -182,26 +182,59 @@ export type Database = {
       guests: {
         Row: {
           created_at: string | null
+          daily_message_count: number | null
+          daily_message_reset: string | null
+          daily_pro_model_message_count: number | null
+          daily_pro_model_reset: string | null
           id: string
           ip_address: unknown | null
           last_active_at: string | null
           metadata: Json | null
+          monthly_llml_links_count: number | null
+          monthly_llml_read_count: number | null
+          monthly_llml_rest: string | null
+          total_links_count: number | null
+          total_message_count: number | null
+          total_pro_model_message_count: number | null
+          total_read_count: number | null
           user_agent: string | null
         }
         Insert: {
           created_at?: string | null
+          daily_message_count?: number | null
+          daily_message_reset?: string | null
+          daily_pro_model_message_count?: number | null
+          daily_pro_model_reset?: string | null
           id?: string
           ip_address?: unknown | null
           last_active_at?: string | null
           metadata?: Json | null
+          monthly_llml_links_count?: number | null
+          monthly_llml_read_count?: number | null
+          monthly_llml_rest?: string | null
+          total_links_count?: number | null
+          total_message_count?: number | null
+          total_pro_model_message_count?: number | null
+          total_read_count?: number | null
           user_agent?: string | null
         }
         Update: {
           created_at?: string | null
+          daily_message_count?: number | null
+          daily_message_reset?: string | null
+          daily_pro_model_message_count?: number | null
+          daily_pro_model_reset?: string | null
           id?: string
           ip_address?: unknown | null
           last_active_at?: string | null
           metadata?: Json | null
+          monthly_llml_links_count?: number | null
+          monthly_llml_read_count?: number | null
+          monthly_llml_rest?: string | null
+          total_links_count?: number | null
+          total_message_count?: number | null
+          total_pro_model_message_count?: number | null
+          total_read_count?: number | null
           user_agent?: string | null
         }
         Relationships: []

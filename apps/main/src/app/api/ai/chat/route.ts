@@ -1,6 +1,10 @@
 import { generateTitleFromUserMessage } from '@/actions/ai';
 import { generateUUID } from '@/lib/ai/id-generator';
-import { MODELS_OPTIONS, isToolCallSupported } from '@/lib/ai/models';
+import {
+  MODELS_OPTIONS,
+  isProModel,
+  isToolCallSupported,
+} from '@/lib/ai/models';
 import { systemPrompt } from '@/lib/ai/prompts';
 import { LLMLLinksTool } from '@/lib/ai/tools/llml-links';
 import { LLMLReadTool } from '@/lib/ai/tools/llml-read';
@@ -15,14 +19,21 @@ import {
 } from '@llml/supabase/mutations';
 import { getChatById, getUserCached } from '@llml/supabase/queries';
 
+import type { SupportedModel } from '@/lib/ai/openproviders/types';
+import { isUsageLimitError } from '@/lib/errors';
+import {
+  checkUsageByModel,
+  incrementModelUsage,
+} from '@/lib/limiters/usage.limiter';
 import type { VisibilityType } from '@llml/supabase/types';
+import type { JSONValue, LanguageModel, LanguageModelV1, UIMessage } from 'ai';
 import {
   appendResponseMessages,
   createDataStreamResponse,
   smoothStream,
   streamText,
 } from 'ai';
-import type { JSONValue, LanguageModel, LanguageModelV1, UIMessage } from 'ai';
+import { cookies } from 'next/headers';
 
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30;
@@ -36,118 +47,164 @@ export async function POST(req: Request) {
   }: {
     messages: Array<UIMessage>;
     chatId: string;
-    modelId: string;
+    modelId: SupportedModel;
     visibilityType: VisibilityType;
   } = await req.json();
 
-  // get user
-  const {
-    data: { user },
-  } = await getUserCached();
-
-  // We will allow anonymous users to use llml.ai
-  // if (!user || !user.id) {
-  //   return new Response('You need to login to use llml.ai', { status: 401 });
-  // }
-
-  // get user's last message
-  const userLastMessage = getMostRecentUserMessage(messages);
-  if (!userLastMessage) {
-    return new Response('No user message found', { status: 400 });
+  if (!messages || !chatId || !modelId) {
+    throw new Error('[AI Chat API Route] Error, missing information');
   }
 
-  // get selected model
-  const model = MODELS_OPTIONS.find((model) => model.id === modelId);
-  if (!model) {
-    return new Response(`Model ${modelId} not found`, { status: 404 });
-  }
-  let modelInstance: LanguageModel | LanguageModelV1;
-  if (model.provider === 'openrouter') {
-    const openRouter = createOpenRouter({
-      apiKey: process.env.OPENROUTER_API_KEY,
-    });
-    modelInstance = openRouter.chat(model.api_sdk as string); // this is a special case for openrouter.
-  } else {
-    modelInstance = model.api_sdk;
-  }
+  try {
+    // get user
+    const {
+      data: { user: authUser },
+    } = await getUserCached();
 
-  // get chat or create a new one
-  const exsitingChat = await getChatById({ id: chatId });
-  if (!exsitingChat && user) {
-    const title = await generateTitleFromUserMessage({
-      modelInstance,
-      message: userLastMessage,
-    });
-    await saveNewChat({
-      title,
-      chat_id: chatId,
-      user_id: user.id,
-      visibility: visibilityType,
-    });
-  }
+    // We will allow anonymous users to use llml.ai
+    // if (!user || !user.id) {
+    //   return new Response('You need to login to use llml.ai', { status: 401 });
+    // }
 
-  // if user is authenticated, save user last message
-  if (user) {
-    await saveMessage({
-      chat_id: chatId,
-      user_id: user.id,
-      id: userLastMessage.id,
-      role: userLastMessage.role,
-      content: userLastMessage.content,
-      parts: userLastMessage.parts
-        ? (userLastMessage.parts as JSONValue)
-        : null,
-      usage: null,
-      finish_reason: null,
-    });
-  }
+    // Check if we have a user ID or need to use guest ID
+    let userId: string;
+    let isGuest = false;
 
-  const supportsToolCalling = isToolCallSupported(model);
+    if (authUser?.id) {
+      // Authenticated user
+      userId = authUser.id;
+    } else {
+      // Guest user - get guest ID from cookies
+      isGuest = true;
+      const cookieStore = await cookies();
+      const guestId = cookieStore.get('guest_id')?.value;
 
-  // immediately start streaming
-  return createDataStreamResponse({
-    execute: (dataStream) => {
-      const result = streamText({
-        model: modelInstance as LanguageModelV1,
-        system: systemPrompt({ selectedChatModel: model.id }),
-        messages,
-        maxSteps: supportsToolCalling ? 5 : 1,
-        toolCallStreaming: true,
-        experimental_activeTools: supportsToolCalling
-          ? [
-              // 'LLMLBrowseTool',
-              'LLMLReadTool',
-              'LLMLLinksTool',
-              'weather',
-            ]
-          : [],
-        tools: {
-          weather,
-          // LLMLBrowseTool: LLMLBrowseTool({ dataStream }),
-          LLMLLinksTool: LLMLLinksTool({ dataStream, chatId }),
-          LLMLReadTool: LLMLReadTool({ dataStream, chatId }),
-        },
-        experimental_generateMessageId: generateUUID,
-        experimental_transform: smoothStream({ chunking: 'word' }),
-        onFinish: async ({ finishReason, usage, response }) => {
-          try {
-            const assistantId = getTrailingMessageId({
-              messages: response.messages.filter(
-                (message) => message.role === 'assistant',
-              ),
-            });
+      if (!guestId) {
+        return new Response('Guest ID not found!', { status: 401 });
+      }
 
-            if (!assistantId) {
-              throw new Error('No assistant message found!');
-            }
+      userId = guestId;
+    }
 
-            const [, assistantMessage] = appendResponseMessages({
-              messages: [userLastMessage],
-              responseMessages: response.messages,
-            });
+    if (isGuest) {
+      await checkUsageByModel({
+        modelId,
+        isGuest: true,
+        guest_id: userId,
+      });
+    } else {
+      await checkUsageByModel({
+        modelId,
+        isGuest: false,
+        user_id: userId,
+      });
+    }
 
-            /* DEPRECATED APPROACH LEFT FOR REFERENCE */
-            /* const sanitizedResponseMessages = sanitizeResponseMessages({
+    // get user's last message
+    const userLastMessage = getMostRecentUserMessage(messages);
+    if (!userLastMessage) {
+      return new Response('No user message found!', {
+        status: 500,
+      });
+    }
+
+    // get selected model
+    const model = MODELS_OPTIONS.find((model) => model.id === modelId);
+    const _isProModel = isProModel(modelId);
+    if (!model) {
+      return new Response(`Model ${modelId} not found!`, {
+        status: 501,
+      });
+    }
+    let modelInstance: LanguageModel | LanguageModelV1;
+    if (model.provider === 'openrouter') {
+      const openRouter = createOpenRouter({
+        apiKey: process.env.OPENROUTER_API_KEY,
+      });
+      modelInstance = openRouter.chat(model.api_sdk as string); // this is a special case for openrouter.
+    } else {
+      modelInstance = model.api_sdk;
+    }
+
+    // get chat or create a new one
+    const exsitingChat = await getChatById({ id: chatId });
+    if (!exsitingChat && authUser) {
+      const title = await generateTitleFromUserMessage({
+        modelInstance,
+        message: userLastMessage,
+      });
+      await saveNewChat({
+        title,
+        chat_id: chatId,
+        user_id: authUser.id,
+        visibility: visibilityType,
+      });
+    }
+
+    // if user is authenticated, save user last message
+    if (authUser) {
+      await saveMessage({
+        chat_id: chatId,
+        user_id: authUser.id,
+        id: userLastMessage.id,
+        role: userLastMessage.role,
+        content: userLastMessage.content,
+        parts: userLastMessage.parts
+          ? (userLastMessage.parts as JSONValue)
+          : null,
+        usage: null,
+        finish_reason: null,
+      });
+    }
+
+    const supportsToolCalling = isToolCallSupported(model);
+
+    // immediately start streaming
+    return createDataStreamResponse({
+      execute: (dataStream) => {
+        const result = streamText({
+          model: modelInstance as LanguageModelV1,
+          system: systemPrompt({ selectedChatModel: model.id }),
+          messages,
+          maxSteps: supportsToolCalling ? 5 : 1,
+          toolCallStreaming: true,
+          experimental_activeTools: supportsToolCalling
+            ? [
+                // 'LLMLBrowseTool',
+                'LLMLReadTool',
+                'LLMLLinksTool',
+                'weather',
+              ]
+            : [],
+          tools: {
+            weather,
+            // LLMLBrowseTool: LLMLBrowseTool({ dataStream }),
+            LLMLLinksTool: LLMLLinksTool({ dataStream, chatId }),
+            LLMLReadTool: LLMLReadTool({ dataStream, chatId }),
+          },
+          experimental_generateMessageId: generateUUID,
+          experimental_transform: smoothStream({ chunking: 'word' }),
+          onFinish: async ({ finishReason, usage, response }) => {
+            try {
+              const assistantId = getTrailingMessageId({
+                messages: response.messages.filter(
+                  (message) => message.role === 'assistant',
+                ),
+              });
+
+              if (!assistantId) {
+                throw new Error(
+                  '[AI Chat API Route] Error, no assistant message found!',
+                );
+              }
+
+              const [, assistantMessage] = appendResponseMessages({
+                messages: [userLastMessage],
+                responseMessages: response.messages,
+              });
+
+              /* DEPRECATED APPROACH LEFT FOR REFERENCE */
+              /* const sanitizedResponseMessages = sanitizeResponseMessages({
               messages: response.messages,
               reasoning,
             });
@@ -162,57 +219,91 @@ export async function POST(req: Request) {
               await saveMessages({ DBmessages: responseMessages });
             } */
 
-            if (user && assistantMessage) {
-              await saveMessages({
-                DBmessages: [
-                  {
-                    usage,
-                    chat_id: chatId,
-                    id: assistantId,
-                    user_id: user.id,
-                    role: 'assistant',
-                    content: assistantMessage?.content,
-                    parts: assistantMessage?.parts as JSONValue,
-                    finish_reason: finishReason,
-                  },
-                ],
-              });
+              if (authUser && assistantMessage) {
+                await saveMessages({
+                  DBmessages: [
+                    {
+                      usage,
+                      chat_id: chatId,
+                      id: assistantId,
+                      user_id: authUser.id,
+                      role: 'assistant',
+                      content: assistantMessage?.content,
+                      parts: assistantMessage?.parts as JSONValue,
+                      finish_reason: finishReason,
+                    },
+                  ],
+                });
+              }
+
+              // increment usage for user or guest
+              if (isGuest) {
+                await incrementModelUsage({
+                  isGuest: true,
+                  guest_id: userId,
+                  isProModel: _isProModel,
+                  logPrefix: 'guest incrementModelUsage',
+                });
+              } else {
+                await incrementModelUsage({
+                  isGuest: false,
+                  user_id: userId,
+                  isProModel: _isProModel,
+                  logPrefix: 'auth incrementModelUsage',
+                });
+              }
+            } catch (error) {
+              console.error(
+                '[ERROR AI Chat Route] ~ route.ts:131 ~ error:',
+                error instanceof Error ? error.message : JSON.stringify(error),
+              );
+              if (error instanceof Error && isUsageLimitError(error)) {
+                throw new Error(error.message);
+              }
             }
-          } catch (error) {
-            console.error(
-              '[ERROR AI Chat Route] ~ route.ts:131 ~ error:',
-              error instanceof Error ? error.message : JSON.stringify(error),
-            );
+          },
+        });
+
+        // consume the stream to ensure it runs to completion & triggers onFinish
+        // even when the client response is aborted:
+        result.consumeStream();
+
+        result.mergeIntoDataStream(dataStream, {
+          sendReasoning: true,
+        });
+      },
+      onError: (error) => {
+        console.error(
+          '[ERROR AI Chat API Route] ~ route.ts:182 ~ error:',
+          error instanceof Error ? error.message : JSON.stringify(error),
+        );
+
+        // Handle specific error cases
+        if (error instanceof Error) {
+          if (isUsageLimitError(error)) {
+            return error.message;
           }
-        },
-      });
-
-      // consume the stream to ensure it runs to completion & triggers onFinish
-      // even when the client response is aborted:
-      result.consumeStream();
-
-      result.mergeIntoDataStream(dataStream, {
-        sendReasoning: true,
-      });
-    },
-    onError: (error) => {
-      console.error(
-        '[ERROR AI Route] ~ route.ts:182 ~ error:',
-        error instanceof Error ? error.message : JSON.stringify(error),
-      );
-
-      // Handle specific error cases
-      if (error instanceof Error) {
-        if (error.name === 'AbortError') {
-          return 'Request timed out. Please try again.';
+          if (error.name === 'AbortError') {
+            return 'Request timed out. Please try again.';
+          }
+          if (error.message.includes('Empty response')) {
+            return 'The AI service returned an empty response. Please try again.';
+          }
+          return error.message || String(error);
         }
-        if (error.message.includes('Empty response')) {
-          return 'The AI service returned an empty response. Please try again.';
-        }
-        return error.message || String(error);
-      }
-      // Return a user-friendly error message
-      return 'An error occurred while processing your request. Please try again.';
-    },
-  });
+        // Return a user-friendly error message
+        return 'An error occurred while processing your request. Please try again.';
+      },
+    });
+  } catch (error) {
+    if (error instanceof Error && isUsageLimitError(error)) {
+      return new Response(error.message, {
+        status: 429,
+      });
+    }
+
+    return new Response('An error occurred while processing your request!', {
+      status: 500,
+    });
+  }
 }

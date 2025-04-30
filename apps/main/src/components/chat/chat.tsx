@@ -19,9 +19,10 @@ import { toast } from 'sonner';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
 import { generateUUID } from '@/lib/ai/id-generator';
+import { isUsageLimitError } from '@/lib/errors';
 import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, AppWindow } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
@@ -88,14 +89,23 @@ export function Chat({
     sendExtraMessageFields: true,
     generateId: generateUUID,
     onError: (error) => {
-      toast.error('An error occurred during the chat');
-      console.log('[Error] Chat message:', error.message);
+      if (error instanceof Error && isUsageLimitError(error)) {
+        // set the last message to an error message
+        setMessages((messages) => {
+          const lastMessage = messages[messages.length - 1];
+          if (lastMessage) {
+            lastMessage.content = error.message;
+          }
+          return messages;
+        });
 
-      // set the last message to an error message
+        return;
+      }
+
       setMessages((messages) => {
         const lastMessage = messages[messages.length - 1];
         if (lastMessage) {
-          lastMessage.content = 'An error occurred during the chat';
+          lastMessage.content = 'Something went wrong. Please try again.';
         }
         return messages;
       });
@@ -149,6 +159,10 @@ export function Chat({
 
   const handleSubmitMessage = () => {
     if (isStreaming || !input.trim()) return;
+
+    if (error != null) {
+      setMessages(messages.slice(0, -1)); // remove last message
+    }
 
     const isNewChat = !chatHistory?.find((chat) => chat.id === chatId);
     if (isNewChat) {
@@ -211,7 +225,7 @@ export function Chat({
                   onClick={toggleVisibility}
                   className="ml-2"
                 >
-                  Open Browser
+                  <AppWindow className="size-4" /> Open Browser
                 </Button>
               )}
             </ChatInputToolBar>
@@ -265,7 +279,7 @@ export function Chat({
             <ModelSelector selectedModelId={selectedModelId} />
             {!isArtVisible && (
               <Button variant="outline" size="sm" onClick={toggleVisibility}>
-                Open Browser
+                <AppWindow className="size-4" /> Open Browser
               </Button>
             )}
           </ChatInputToolBar>

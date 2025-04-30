@@ -242,6 +242,14 @@ export function isToolCallSupported(model?: Model) {
   return !unsupportedModels.includes(model.id);
 }
 
+export function isProModel(modelId: SupportedModel): boolean {
+  return MODELS_PRO.some((m) => m.id === modelId);
+}
+
+export function isFreeModel(modelId: SupportedModel): boolean {
+  return MODELS_FREE.some((m) => m.id === modelId);
+}
+
 /* DEPRECATED LEGACY */
 /* const deepseek = createDeepSeek({
   apiKey: process.env.DEEPSEEK_API_KEY ?? '',
