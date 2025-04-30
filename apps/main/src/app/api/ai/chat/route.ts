@@ -38,6 +38,8 @@ import { cookies } from 'next/headers';
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30;
 
+//TODO: CONSIDER IMPLEMENTING THE RATE LIMITER FOR CHAT TOO
+
 export async function POST(req: Request) {
   const {
     messages,
