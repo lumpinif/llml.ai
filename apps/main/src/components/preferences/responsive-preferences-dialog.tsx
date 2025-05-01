@@ -140,7 +140,7 @@ export function ResponsivePreferencesDialog({
     return (
       <Dialog open={isOpen} onOpenChange={closeDialog}>
         <DialogTrigger asChild>{trigger}</DialogTrigger>
-        <DialogContent className="h-[calc(45svh)] overflow-hidden p-0 backdrop-blur-sm sm:max-w-xl md:max-h-[calc(45svh)] md:min-h-[calc(45svh)] md:max-w-xl lg:max-w-2xl xl:max-w-3xl 2xl:max-w-4xl dark:border-none dark:bg-sidebar/80 dark:shadow-top">
+        <DialogContent className="h-[calc(55svh)] overflow-hidden p-0 backdrop-blur-sm sm:max-w-xl md:max-w-xl lg:max-w-2xl xl:max-w-3xl 2xl:max-w-4xl dark:border-none dark:bg-sidebar/80 dark:shadow-top">
           <DialogTitle className="sr-only hidden">Account Settings</DialogTitle>
           <DialogDescription className="sr-only hidden">
             Make changes to your account here.
@@ -176,7 +176,7 @@ export function ResponsivePreferencesDialog({
             </Sidebar>
             <ScrollArea
               aria-labelledby="dialog-content"
-              className="flex max-h-[calc(45svh)] min-h-[calc(45svh)] flex-1 flex-col gap-4 overflow-hidden p-4"
+              className="flex max-h-[calc(55svh)] min-h-[calc(55svh)] flex-1 flex-col gap-4 overflow-hidden p-4"
             >
               {renderContent()}
             </ScrollArea>
@@ -280,6 +280,8 @@ function AccountContent() {
   const user_subscription = userProfileWithActiveSub?.subscriptions?.[0];
   const user_sub_price = user_subscription?.prices;
   const user_sub_product = user_sub_price?.products;
+
+  //todo: check usage with api route with swr
 
   return (
     <div className="space-y-6">
