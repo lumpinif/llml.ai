@@ -190,46 +190,46 @@ function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
             'bg-muted/80 backdrop-blur-md md:shadow-lg dark:border-none dark:bg-muted/60',
         )}
       >
-        {!isCallToUpdateCardClosed && userProfile?.plan === 'free' && (
-          // biome-ignore lint/nursery/noStaticElementInteractions: <explanation>
-          <div
-            onMouseEnter={() => setGlowEffect(true)}
-            onMouseLeave={() => setGlowEffect(false)}
-            className="relative mb-1 flex items-center justify-between pt-2 pr-2 pl-4"
-          >
-            <p
-              className={cn(
-                'text-muted-foreground',
-                showGlowEffect && 'text-primary',
-              )}
+        {!isCallToUpdateCardClosed &&
+          (!userProfile || userProfile?.plan === 'free') && (
+            // biome-ignore lint/nursery/noStaticElementInteractions: <explanation>
+            <div
+              onMouseEnter={() => setGlowEffect(true)}
+              onMouseLeave={() => setGlowEffect(false)}
+              className="relative mb-1 flex items-center justify-between pt-2 pr-2 pl-4"
             >
-              Need more messages or web browsing jobs? Get higher limits with
-              Pro.
-            </p>
-            <div className="relative flex items-center gap-x-2">
-              <Link
-                href={'/pricing'}
-                className="peer inline-flex items-center rounded-full bg-transparent font-semibold text-foreground/70 text-xs leading-5 outline-none transition-all duration-300 ease-out hover:text-foreground"
+              <p
+                className={cn(
+                  'text-muted-foreground',
+                  showGlowEffect && 'text-primary',
+                )}
               >
-                <Sparkles
-                  className={cn(
-                    'mr-1 size-4 text-muted-foreground/80',
-                    showGlowEffect && 'text-muted-foreground',
-                  )}
-                />
-                Upgrade
-              </Link>
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={closeCard}
-                className="ml-1 size-4 text-muted-foreground hover:text-foreground [&_svg]:size-3"
-              >
-                <X />
-              </Button>
+                Get more models and higher limits.
+              </p>
+              <div className="relative flex items-center gap-x-2">
+                <Link
+                  href={'/pricing'}
+                  className="peer inline-flex items-center rounded-full bg-transparent font-semibold text-foreground/70 text-xs leading-5 outline-none transition-all duration-300 ease-out hover:text-foreground"
+                >
+                  <Sparkles
+                    className={cn(
+                      'mr-1 size-4 text-muted-foreground/80',
+                      showGlowEffect && 'text-muted-foreground',
+                    )}
+                  />
+                  Upgrade
+                </Link>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={closeCard}
+                  className="ml-1 size-4 text-muted-foreground hover:text-foreground [&_svg]:size-3"
+                >
+                  <X />
+                </Button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
         {children}
       </div>
     </div>

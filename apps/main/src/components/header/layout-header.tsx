@@ -22,9 +22,17 @@ export function LayoutHeader() {
   const { isVisible, toggleVisibility } = useArtifactVisibility();
 
   return (
-    <header className="flex shrink-0 items-center justify-between gap-2 overflow-hidden py-2">
+    <header className="flex shrink-0 items-center justify-between gap-2 overflow-hidden py-4">
       <div className="flex items-center gap-2 px-4">
         {isMobile && <SidebarTrigger className="-ml-1 text-muted-foreground" />}
+        {/* {isHomePage && (
+          <Link
+            href="/pricing"
+            className="font-mono text-muted-foreground text-xs hover:text-primary"
+          >
+            Pricing
+          </Link>
+        )} */}
         {/* <Breadcrumb>
           <BreadcrumbList>
             {!isHomePage && (
