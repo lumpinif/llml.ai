@@ -22,6 +22,7 @@ import {
 } from '@llml/ui/components/ui/drawer';
 
 import { ThemeGroupToggle } from '@/components/theme/theme-toggle';
+import { DAILY_MESSAGE_LIMIT, DAILY_PRO_MODEL_MESSAGE_LIMIT } from '@/config';
 import {
   loginAction,
   loginWithGithubAction,
@@ -38,6 +39,7 @@ import {
 } from '@llml/ui/components/ui/avatar';
 import { Badge } from '@llml/ui/components/ui/badge';
 import { Input } from '@llml/ui/components/ui/input';
+import { ScrollArea } from '@llml/ui/components/ui/scroll-area';
 import { Separator } from '@llml/ui/components/ui/separator';
 import {
   Sidebar,
@@ -138,18 +140,21 @@ export function ResponsivePreferencesDialog({
     return (
       <Dialog open={isOpen} onOpenChange={closeDialog}>
         <DialogTrigger asChild>{trigger}</DialogTrigger>
-        <DialogContent className="overflow-hidden bg-background p-0 sm:max-w-xl md:max-h-[700px] md:max-w-2xl lg:max-w-3xl xl:max-w-4xl 2xl:max-w-5xl">
+        <DialogContent className="h-[calc(45svh)] overflow-hidden p-0 backdrop-blur-sm sm:max-w-xl md:max-h-[calc(45svh)] md:min-h-[calc(45svh)] md:max-w-xl lg:max-w-2xl xl:max-w-3xl 2xl:max-w-4xl dark:border-none dark:bg-sidebar/80 dark:shadow-top">
           <DialogTitle className="sr-only hidden">Account Settings</DialogTitle>
           <DialogDescription className="sr-only hidden">
             Make changes to your account here.
           </DialogDescription>
-          <SidebarProvider className="items-start">
-            <Sidebar collapsible="none" className="hidden md:flex">
-              <SidebarContent className="p-2">
+          <SidebarProvider>
+            <Sidebar
+              collapsible="none"
+              className="hidden h-full w-fit bg-transparent pr-2 md:flex"
+            >
+              <SidebarContent className="p-2 px-3">
                 <SidebarGroup>
                   <SidebarGroupLabel>Preferences</SidebarGroupLabel>
                   <SidebarGroupContent>
-                    <SidebarMenu>
+                    <SidebarMenu className="cursor-default gap-y-2">
                       {data.nav.map((item) => (
                         <SidebarMenuItem key={item.name}>
                           <SidebarMenuButton
@@ -169,14 +174,12 @@ export function ResponsivePreferencesDialog({
                 </SidebarGroup>
               </SidebarContent>
             </Sidebar>
-            <main
-              className="flex h-[700px] flex-1 flex-col overflow-hidden"
-              aria-labelledby="dialog-title"
+            <ScrollArea
+              aria-labelledby="dialog-content"
+              className="flex max-h-[calc(45svh)] min-h-[calc(45svh)] flex-1 flex-col gap-4 overflow-hidden p-4"
             >
-              <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
-                {renderContent()}
-              </div>
-            </main>
+              {renderContent()}
+            </ScrollArea>
           </SidebarProvider>
         </DialogContent>
         {children}
@@ -187,7 +190,7 @@ export function ResponsivePreferencesDialog({
   return (
     <Drawer open={isOpen} onOpenChange={closeDialog}>
       <DrawerTrigger asChild>{trigger}</DrawerTrigger>
-      <DrawerContent className="min-h-[calc(55svh)]">
+      <DrawerContent className="max-h-[calc(75svh)] min-h-[calc(55svh)]">
         <div className="flex-1 overflow-y-scroll">
           <DrawerHeader className="text-left">
             <DrawerTitle>Account Settings</DrawerTitle>
@@ -279,16 +282,17 @@ function AccountContent() {
   const user_sub_product = user_sub_price?.products;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="space-y-2">
         <div className="flex items-center gap-x-4">
           <h2 className="font-semibold text-xl">Account</h2>
-          <Badge className="mb-0.2">
+          {/* <Badge className="mb-0.2">
             {user_subscription?.id ? user_sub_product?.name : 'Free'}
-          </Badge>
+          </Badge> */}
         </div>
-        <Separator />
+        <div className="border-b" />
       </div>
+
       {!user_profile ? (
         <>
           <div className="mx-auto flex min-w-64 max-w-lg flex-1 flex-col p-2 sm:p-8">
@@ -394,42 +398,119 @@ function AccountContent() {
         </>
       ) : (
         <>
+          {/* User Info */}
           <div className="flex items-center gap-x-4">
             <Avatar className="size-16 rounded-full">
               <AvatarImage
                 src={user_profile?.avatar_url ?? undefined}
                 alt={user_profile?.username as string}
               />
-              <AvatarFallback className="rounded-full border bg-background-subtle">
+              <AvatarFallback className="rounded-full border bg-background">
                 {user_profile?.username?.slice(0, 2).toUpperCase() ||
                   user_profile?.email?.slice(0, 2).toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <span
-              className="font-normal text-primary text-xl"
-              id="user_profile_name"
-            >
-              {user_profile?.full_name ||
-                user_profile?.username ||
-                user_profile?.email?.split('@')[0]}
-            </span>
+            <div className="flex flex-col">
+              <span
+                className="font-normal text-primary text-xl"
+                id="user_profile_name"
+              >
+                {user_profile?.full_name ||
+                  user_profile?.username ||
+                  user_profile?.email?.split('@')[0]}
+              </span>
+              <span className="text-muted-foreground" id="email">
+                {user_profile?.email || 'your@email.com'}
+              </span>
+            </div>
             <div className="ml-auto md:mr-2">
               <LogOutButton buttonProps={{ variant: 'outline' }} />
             </div>
           </div>
+
+          {/* Usage */}
           <div className="space-y-2">
-            <h2 className="font-semibold text-xl">Account Information</h2>
-            <Separator />
+            <h2 className="font-semibold text-xl">Usage</h2>
+            <div className="border-b" />
           </div>
-          <div className="flex items-center justify-between">
-            <Label htmlFor="email">Email</Label>
-            <span className="text-muted-foreground" id="email">
-              {user_profile?.email || 'your@email.com'}
-            </span>
-          </div>
+
           <div className="space-y-2">
-            <h2 className="font-semibold text-xl">Account Sercurity</h2>
-            <Separator />
+            <div>
+              <h3 className="mb-3 font-medium text-sm">Model Usage</h3>
+              {/* Basic Model Usage */}
+              <div className="flex flex-col gap-y-4 rounded-lg bg-background py-6 md:p-4">
+                <div className="flex flex-col gap-y-2">
+                  <div className="flex justify-between">
+                    <div className="flex items-center gap-x-2">
+                      <span className="text-secondary-foreground text-sm">
+                        Basic Model
+                      </span>
+                      <p className="text-muted-foreground text-xs">
+                        {DAILY_MESSAGE_LIMIT[user_profile.plan]} messages per
+                        day
+                      </p>
+                    </div>
+                    <span className="font-medium text-sm">
+                      {user_profile?.daily_message_count} /{' '}
+                      {DAILY_MESSAGE_LIMIT[user_profile.plan]} messages
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-muted">
+                    <div
+                      className="h-1.5 rounded-full bg-primary"
+                      style={{
+                        width: `${
+                          ((user_profile?.daily_message_count || 0) /
+                            DAILY_MESSAGE_LIMIT[user_profile.plan]) *
+                          100
+                        }%`,
+                      }}
+                    />
+                  </div>
+                </div>
+                {/* Pro Model Usage */}
+                {user_profile.plan !== 'free' && (
+                  <div className="flex flex-col gap-y-2">
+                    <div className="flex justify-between">
+                      <div className="flex items-center gap-x-2">
+                        <span className="text-secondary-foreground text-sm">
+                          Pro Model
+                        </span>
+                        <p className="text-muted-foreground text-xs">
+                          {DAILY_PRO_MODEL_MESSAGE_LIMIT[user_profile.plan]}{' '}
+                          messages per day
+                        </p>
+                      </div>
+                      <span className="font-medium text-sm">
+                        {user_profile?.daily_pro_model_message_count} /{' '}
+                        {DAILY_PRO_MODEL_MESSAGE_LIMIT[user_profile.plan]}{' '}
+                        messages
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-muted">
+                      <div
+                        className="h-1.5 rounded-full bg-primary"
+                        style={{
+                          width: `${
+                            ((user_profile?.daily_pro_model_message_count ||
+                              0) /
+                              DAILY_PRO_MODEL_MESSAGE_LIMIT[
+                                user_profile.plan
+                              ]) *
+                            100
+                          }%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <h2 className="font-semibold text-xl">Security</h2>
+            <div className="border-b" />
           </div>
           <div className="flex items-center justify-between">
             <Label htmlFor="email">Reset Password</Label>
