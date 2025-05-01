@@ -7,6 +7,7 @@ import { FULL_MARKDOWN_SHOWCASE } from '@/config/markdown-test';
 import { getSelectedModel } from '@/lib/ai/cookies';
 import { DEFAULT_MODEL } from '@/lib/ai/models';
 import { convertToUIMessages } from '@/utils/ai';
+import { getGuestId } from '@/utils/guest';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import {
   getChatWithMessagesByChatId,
@@ -23,6 +24,7 @@ export default async function ChatPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { id } = await params;
+  const guest_id = await getGuestId();
   const chatId = id?.[0];
   const url = (await searchParams).url as string;
   const validatedUrl = validateAndTransformUrl(url);
@@ -30,6 +32,7 @@ export default async function ChatPage({
   if (!chatId) {
     return redirect('/');
   }
+
   const demoChat = DEMOCHATHISTORY.find((chat) => chat.id === chatId);
   const selectedModelId = await getSelectedModel();
 
@@ -52,6 +55,7 @@ export default async function ChatPage({
           isDemoMode={true}
           chatId={chatId}
           user_id={user_profile?.id}
+          guest_id={guest_id}
           selectedModelId={DEFAULT_MODEL}
           userProfile={userProfile}
           initialMessages={
@@ -78,6 +82,7 @@ export default async function ChatPage({
       <Chat
         chatId={chatId}
         user_id={user_profile?.id}
+        guest_id={guest_id}
         initialMessages={initialMessages}
         userProfile={userProfile}
         isReadonly={user_profile?.id !== chatWithMessages?.user_id}

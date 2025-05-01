@@ -17,6 +17,7 @@ export type Suggestions = Tables<'suggestions'>;
 export type Messages = Tables<'messages'>;
 export type Chats = Tables<'chats'>;
 export type Profiles = Tables<'profiles'>;
+export type Guests = Tables<'guests'>;
 export type Votes = Tables<'votes'>;
 export type Documents = Tables<'documents'>;
 export type Attachments = Tables<'chat_attachments'>;
@@ -40,6 +41,7 @@ export type MessageRole = Enums<'message_role'>;
 export type PricingPlanInterval = Enums<'pricing_plan_interval'>;
 export type PricingType = Enums<'pricing_type'>;
 export type SubscriptionStatus = Enums<'subscription_status'>;
+export type Plans = Enums<'plan_type'>;
 
 export type ChatWithUserFavorite = Chats & {
   user_favorite_chats: UserFavoriteChats[];

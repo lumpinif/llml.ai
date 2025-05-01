@@ -18,8 +18,10 @@ import {
 import { toast } from 'sonner';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
+import { type Usage, useUsage } from '@/hooks/use-usage';
 import { generateUUID } from '@/lib/ai/id-generator';
 import { isUsageLimitError } from '@/lib/errors';
+import { getUsageFieldsAtAlertThreshold } from '@/utils/usage';
 import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
 import { AlertTriangle, AppWindow } from 'lucide-react';
@@ -36,6 +38,7 @@ type ChatProps = {
   chatId: string;
   query?: string;
   user_id?: string;
+  guest_id?: string;
   className?: string;
   isDemoMode?: boolean;
   isReadonly?: boolean;
@@ -48,6 +51,7 @@ type ChatProps = {
 export function Chat({
   chatId,
   user_id,
+  guest_id,
   query,
   className,
   isDemoMode,
@@ -62,6 +66,22 @@ export function Chat({
     mutate,
     addNewChatMutate,
   } = useChatHistory(user_id);
+
+  let usage: Usage | undefined;
+  let mutateUsage: () => void;
+  if (user_id) {
+    const { usage: data, mutate } = useUsage({ userId: user_id });
+    if (data) {
+      usage = data;
+    }
+    mutateUsage = mutate;
+  } else if (guest_id) {
+    const { usage: data, mutate } = useUsage({ guestId: guest_id });
+    if (data) {
+      usage = data;
+    }
+    mutateUsage = mutate;
+  }
 
   const router = useRouter();
   const {
@@ -111,6 +131,8 @@ export function Chat({
       });
     },
     onFinish: (message) => {
+      mutateUsage();
+
       if (!message.content.trim()) {
         toast.error('Received an empty response. Please try again.', {
           duration: 10000,
@@ -249,6 +271,13 @@ export function Chat({
       isSubmitted={isSubmitted}
     >
       <div className="mx-auto w-full max-w-2xl px-2 pb-2 2xl:max-w-4xl">
+        {/* usage */}
+        {usage && getUsageFieldsAtAlertThreshold(usage).length > 0 && (
+          <div className="mb-4 flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 text-sm dark:border-amber-800/30 dark:bg-amber-900/20 dark:text-amber-200">
+            {getUsageFieldsAtAlertThreshold(usage)[0]?.message}
+          </div>
+        )}
+
         {!user_id && showAnonymousWarning && (
           <div className="mb-4 flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 text-sm dark:border-amber-800/30 dark:bg-amber-900/20 dark:text-amber-200">
             <div className="flex items-center gap-2">
@@ -289,7 +318,6 @@ export function Chat({
           </ChatInputToolBar>
         </ChatInput>
       </div>
-
       {/* Chat Debugger */}
       {isDeveloperMode && (
         <ChatDebugger

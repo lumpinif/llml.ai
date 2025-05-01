@@ -812,7 +812,7 @@ export type Database = {
       block_kind: "text" | "image" | "code"
       links_trees_view: "preview" | "markdown" | "metadata" | "raw"
       message_role: "system" | "user" | "assistant" | "data" | "tool"
-      plan_type: "free" | "hobby" | "pro"
+      plan_type: "free" | "hobby" | "pro" | "guest"
       pricing_plan_interval: "day" | "week" | "month" | "year"
       pricing_type: "one_time" | "recurring"
       subscription_status:
@@ -943,7 +943,7 @@ export const Constants = {
       block_kind: ["text", "image", "code"],
       links_trees_view: ["preview", "markdown", "metadata", "raw"],
       message_role: ["system", "user", "assistant", "data", "tool"],
-      plan_type: ["free", "hobby", "pro"],
+      plan_type: ["free", "hobby", "pro", "guest"],
       pricing_plan_interval: ["day", "week", "month", "year"],
       pricing_type: ["one_time", "recurring"],
       subscription_status: [

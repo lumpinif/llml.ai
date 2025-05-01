@@ -1,8 +1,9 @@
-'server-only';
+import { supabaseAdmin as supabaseAdminClient } from './../clients/admin';
+('server-only');
 
 import { logger } from '@llml/logger';
 import { supabaseServerClient } from '../clients/server';
-import type { Profiles, TypedSupabaseClient } from '../types';
+import type { Guests, Profiles, TypedSupabaseClient } from '../types';
 import { getUserCached } from './cached/profiles';
 
 export async function getUser(client?: TypedSupabaseClient) {
@@ -62,4 +63,71 @@ export async function getUserProfileWithActiveSub() {
     userProfileWithActiveSub,
     error,
   };
+}
+
+export async function getUserUsages({
+  guest_id,
+  user_id,
+}:
+  | { guest_id: Guests['id']; user_id: undefined }
+  | { user_id: Profiles['id']; guest_id: undefined }) {
+  const supabase = guest_id
+    ? supabaseAdminClient
+    : await supabaseServerClient();
+
+  let userId = user_id;
+
+  if (!user_id) {
+    if (!guest_id) {
+      throw new Error('User or guest id is required');
+    }
+
+    const {
+      data: { user },
+    } = await getUser(supabase);
+
+    userId = user?.id;
+  }
+
+  const usageColumns =
+    `daily_message_count, daily_message_reset, daily_pro_model_message_count, daily_pro_model_reset, monthly_llml_read_count, monthly_llml_links_count, monthly_llml_rest, total_message_count, total_pro_model_message_count, total_read_count, total_links_count` as const;
+
+  if (guest_id) {
+    // get guest usage
+    const { data: guest, error } = await supabase
+      .from('guests')
+      .select(usageColumns)
+      .eq('id', guest_id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!guest) {
+      throw new Error('Guest profile not found');
+    }
+
+    return {
+      ...guest,
+      plan: 'guest',
+    };
+  }
+
+  if (userId) {
+    const { data: profile, error } = await supabase
+      .from('profiles')
+      .select(`plan, ${usageColumns}`)
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!profile) {
+      throw new Error('Profile not found');
+    }
+
+    return {
+      ...profile,
+      plan: profile.plan,
+    };
+  }
 }

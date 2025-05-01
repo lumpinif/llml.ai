@@ -7,15 +7,18 @@ export function PureHomeChat({
   chatId,
   userProfile,
   selectedModelId,
+  guest_id,
 }: {
   chatId: string;
   selectedModelId: string;
   userProfile?: Profiles | null;
+  guest_id?: string;
 }) {
   return (
     <Chat
       chatId={chatId}
       user_id={userProfile?.id}
+      guest_id={guest_id}
       userProfile={userProfile}
       selectedModelId={!selectedModelId ? DEFAULT_MODEL : selectedModelId}
     />
@@ -32,7 +35,12 @@ export const HomeChat = memo(PureHomeChat, (prevProps, nextProps) => {
   // For userProfile, we only care about the user ID for rendering purposes
   const prevUserId = prevProps.userProfile?.id;
   const nextUserId = nextProps.userProfile?.id;
+
+  const prevGuestId = prevProps.guest_id;
+  const nextGuestId = nextProps.guest_id;
+
   if (prevUserId !== nextUserId) return false;
+  if (prevGuestId !== nextGuestId) return false;
 
   // If we reach here, we don't need to rerender
   return true;

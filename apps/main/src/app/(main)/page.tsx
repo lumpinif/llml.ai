@@ -2,6 +2,7 @@ import { DataStreamHandler } from '@/components/chat/data-stream-handler';
 import { HomeChat } from '@/components/chat/home-chat';
 import { getSelectedModel } from '@/lib/ai/cookies';
 import { generateUUID } from '@/lib/ai/id-generator';
+import { getGuestId } from '@/utils/guest';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import {
   getUserLinksTrees,
@@ -23,6 +24,7 @@ export default async function MainPage({
 
   const selectedModelId = await getSelectedModel();
   const userProfile = await getUserProfileCached();
+  const guest_id = await getGuestId();
 
   const { linksTrees: initialUserLinksTrees, chatIdUrlsMap } =
     await getUserLinksTrees({
@@ -34,6 +36,7 @@ export default async function MainPage({
     <>
       <HomeChat
         chatId={chatId}
+        guest_id={guest_id}
         userProfile={userProfile}
         selectedModelId={selectedModelId}
       />
