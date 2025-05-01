@@ -120,7 +120,7 @@ function ChatInput({
             />
           </motion.div>
         )}
-        <ChatInputCallToUpdate>
+        <ChatInputCallToUpgrade>
           <div
             className={cn(
               '!z-50 relative',
@@ -134,7 +134,7 @@ function ChatInput({
           >
             {children}
           </div>
-        </ChatInputCallToUpdate>
+        </ChatInputCallToUpgrade>
       </div>
     </ChatInputContext.Provider>
   );
@@ -146,7 +146,7 @@ interface ChatInputCallToUpdateProps {
   children?: React.ReactNode;
 }
 
-function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
+function ChatInputCallToUpgrade({ children }: ChatInputCallToUpdateProps) {
   const { userProfile, isStreaming, isSubmitted } = useChatInput();
   const [glowEffect, setGlowEffect] = useState(false);
   const { isCallToUpdateCardClosed, closeCallToUpdateCard } = useOptInCards();
@@ -236,7 +236,7 @@ function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
   );
 }
 
-ChatInputCallToUpdate.displayName = 'ChatInputCallToUpdate';
+ChatInputCallToUpgrade.displayName = 'ChatInputCallToUpgrade';
 
 interface ChatInputTextAreaProps extends React.ComponentProps<typeof Textarea> {
   value?: string;
