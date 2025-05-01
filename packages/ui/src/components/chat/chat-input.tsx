@@ -184,10 +184,10 @@ function ChatInputCallToUpdate({ children }: ChatInputCallToUpdateProps) {
       <div
         className={cn(
           '!z-50 relative h-fit w-full rounded-2xl border text-xs',
-          'bg-muted md:dark:shadow-outline',
+          'bg-muted dark:shadow-top',
           'transition-all duration-300 ease-out',
-          showGlowEffect &&
-            'bg-muted/80 backdrop-blur-md md:shadow-lg dark:border-none dark:bg-muted/60',
+          'bg-muted/80 backdrop-blur-md dark:border-none dark:bg-muted/45',
+          showGlowEffect && 'dark:shadow-outline',
         )}
       >
         {!isCallToUpdateCardClosed &&
