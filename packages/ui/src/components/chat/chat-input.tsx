@@ -123,7 +123,7 @@ function ChatInput({
         <ChatInputCallToUpgrade>
           <div
             className={cn(
-              '!z-50 relative',
+              '!z-50 relative overflow-hidden',
               variant === 'default' &&
                 'flex w-full flex-col items-end rounded-2xl border border-input bg-background-subtle/60 p-2 focus-within:outline-none focus-within:ring-1 focus-within:ring-ring/30 dark:bg-background-subtle/80',
               variant === 'unstyled' && 'flex w-full items-start gap-2',
@@ -183,7 +183,7 @@ function ChatInputCallToUpgrade({ children }: ChatInputCallToUpdateProps) {
       )}
       <div
         className={cn(
-          '!z-50 relative h-fit w-full rounded-2xl border text-xs',
+          '!z-50 relative h-fit w-full overflow-hidden rounded-2xl border text-xs',
           'bg-muted dark:shadow-top',
           'transition-all duration-300 ease-out',
           'bg-muted/80 backdrop-blur-md dark:border-none dark:bg-muted/45',

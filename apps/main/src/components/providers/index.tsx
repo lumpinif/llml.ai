@@ -156,7 +156,7 @@ export async function Providers({ children }: ProviderProps) {
                       <SidebarInset
                         className={cn(
                           defaultInsetClassname,
-                          '!shadow-none border-none bg-sidebar-background',
+                          '!shadow-none overflow-hidden border-none bg-sidebar-background',
                         )}
                       >
                         <LayoutHeader />
