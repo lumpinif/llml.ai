@@ -483,7 +483,7 @@ function AccountContent() {
                     {usageLoading ? (
                       <Spinner className="mr-1 size-3" />
                     ) : (
-                      usage?.daily_message_count
+                      (usage?.daily_message_count ?? 0)
                     )}{' '}
                     / {DAILY_MESSAGE_LIMIT[user_profile.plan]} messages
                   </span>
@@ -518,7 +518,7 @@ function AccountContent() {
                       {usageLoading ? (
                         <Spinner className="mr-1 size-3" />
                       ) : (
-                        usage?.daily_pro_model_message_count
+                        (usage?.daily_pro_model_message_count ?? 0)
                       )}{' '}
                       / {DAILY_PRO_MODEL_MESSAGE_LIMIT[user_profile.plan]}{' '}
                       messages
