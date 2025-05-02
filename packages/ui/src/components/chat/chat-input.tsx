@@ -11,8 +11,17 @@ import { useTextareaResize } from '@llml/ui/hooks/use-textarea-resize';
 import { cn } from '@llml/ui/lib/utils';
 import { ArrowUpIcon, Paperclip, Sparkles, X } from 'lucide-react';
 import { motion } from 'motion/react';
-import type React from 'react';
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import React from 'react';
 import { useLocalStorage } from 'usehooks-ts';
 import { GlowEffect } from '../glow-effect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
@@ -252,7 +261,28 @@ interface ChatInputTextAreaProps extends React.ComponentProps<typeof Textarea> {
   status?: UseChatHelpers['status'];
 }
 
-function ChatInputTextArea({
+// Debounce function to limit expensive operations
+function useDebounce<T>(
+  callback: (value: T) => void,
+  delay: number,
+): (value: T) => void {
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  return useCallback(
+    (value: T) => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+
+      timeoutRef.current = setTimeout(() => {
+        callback(value);
+      }, delay);
+    },
+    [callback, delay],
+  );
+}
+
+function ChatInputTextAreaComponent({
   onSubmit: onSubmitProp,
   value: valueProp,
   onChange: onChangeProp,
@@ -265,7 +295,6 @@ function ChatInputTextArea({
 }: ChatInputTextAreaProps) {
   const context = useContext(ChatInputContext);
   const value = valueProp ?? context.value ?? '';
-  // const onChange = onChangeProp ?? context.onChange;
   const onSubmit = onSubmitProp ?? context.onSubmit;
   const rows = context.rows ?? 1;
 
@@ -275,7 +304,14 @@ function ChatInputTextArea({
   );
 
   const lastInput = useRef(value);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  // Debounce the localStorage update to avoid performance issues
+  const debouncedSetLocalStorage = useDebounce((newValue: string) => {
+    setLocalStorageInput(newValue);
+  }, 300);
+
+  // Run once after hydration
   useEffect(() => {
     if (textareaRef.current) {
       const domValue = textareaRef.current.value;
@@ -287,62 +323,95 @@ function ChatInputTextArea({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Handle error state
   useEffect(() => {
     if (status === 'error') {
       setInput(lastInput.current);
     }
-  }, [status]);
+  }, [status, setInput]);
 
+  // Update localStorage when value changes, but debounced
   useEffect(() => {
-    setLocalStorageInput(value);
-  }, [value, setLocalStorageInput]);
+    debouncedSetLocalStorage(value);
+  }, [value, debouncedSetLocalStorage]);
 
-  const handleOnChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    // onChange?.(e);
-    // use setInput instead of onChange
-
-    setInput(e.target.value);
-    lastInput.current = e.target.value;
-  };
+  // Memoize the onChange handler to prevent recreating on each render
+  const handleOnChange = useCallback(
+    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+      setInput(e.target.value);
+      lastInput.current = e.target.value;
+    },
+    [setInput],
+  );
 
   // Convert parent variant to textarea variant unless explicitly overridden
   const variant =
     variantProp ?? (context.variant === 'default' ? 'unstyled' : 'default');
 
-  const textareaRef = useTextareaResize(value, rows);
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (!onSubmit) {
-      return;
-    }
-    if (e.key === 'Enter' && !e.shiftKey) {
-      if (typeof value !== 'string' || value.trim().length === 0) {
+  // Use the resize hook with memoized dependencies
+  const resizedTextareaRef = useTextareaResize(value, rows);
+
+  // Create a callback ref that handles the auto-resize functionality
+  const combinedRef = useCallback(
+    (node: HTMLTextAreaElement | null) => {
+      // Update our local ref
+      textareaRef.current = node;
+
+      // Update the resize ref
+      if (resizedTextareaRef && node) {
+        resizedTextareaRef.current = node;
+      }
+    },
+    [resizedTextareaRef],
+  );
+
+  // Memoize the keydown handler
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (!onSubmit) {
         return;
       }
-      e.preventDefault();
-      onSubmit();
-    }
-  };
+      if (e.key === 'Enter' && !e.shiftKey) {
+        if (typeof value !== 'string' || value.trim().length === 0) {
+          return;
+        }
+        e.preventDefault();
+        onSubmit();
+      }
+    },
+    [onSubmit, value],
+  );
+
+  // Memoize the className to prevent recalculation
+  const textareaClassName = useMemo(
+    () =>
+      cn(
+        'tracking-normal max-h-[450px] min-h-14 resize-none overflow-x-hidden px-2 py-1 max-md:min-h-20 md:text-lg xl:min-h-16',
+        variant === 'unstyled' &&
+          'border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0',
+        className,
+      ),
+    [variant, className],
+  );
 
   return (
     <Textarea
       autoFocus={true}
-      ref={textareaRef}
+      ref={combinedRef}
       rows={rows}
       value={value}
       onChange={handleOnChange}
       onKeyDown={handleKeyDown}
       id={CHAT_INPUT_TEXTAREA_ID}
-      className={cn(
-        'max-h-[450px] min-h-14 resize-none overflow-x-hidden px-2 py-1 max-md:min-h-20 md:text-lg xl:min-h-16',
-        variant === 'unstyled' &&
-          'border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0',
-        className,
-      )}
+      className={textareaClassName}
       placeholder={placeholder}
       {...props}
     />
   );
 }
+
+// Memoize the component to prevent unnecessary re-renders
+const ChatInputTextArea = memo(ChatInputTextAreaComponent);
 
 ChatInputTextArea.displayName = 'ChatInputTextArea';
 
