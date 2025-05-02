@@ -156,6 +156,11 @@ export async function checkProModelUsage({
 
   // Decide which daily limit to use based on user plan.
   const userPlan = profile.plan;
+
+  if (userPlan === 'free') {
+    throw new UsageLimitError('Free users cannot use Pro models.');
+  }
+
   const dailyProModelMessageLimit = DAILY_PRO_MODEL_MESSAGE_LIMIT[userPlan];
 
   // Reset the daily counter if the day has changed (using UTC).
@@ -165,19 +170,7 @@ export async function checkProModelUsage({
 
   if (isNewDay) {
     dailyProModelMessageCount = 0;
-    // const { error: resetError } = await supabase
-    //   .from('profiles')
-    //   .update({
-    //     daily_pro_model_message_count: 0,
-    //     daily_pro_model_reset: now.toISOString(),
-    //   })
-    //   .eq('id', user_id);
 
-    // if (resetError) {
-    //   throw new Error(
-    //     `[checkProModelUsage] Failed to reset daily count: ${resetError.message}`,
-    //   );
-    // }
     await resetDailyMessage({
       isNewDay,
       isProModel: true,

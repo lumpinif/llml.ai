@@ -42,6 +42,7 @@ export function isUsageLimitError(error: Error): boolean {
       error.code === 'DAILY_MESSAGE_LIMIT_REACHED') ||
     error.message.includes('You must log in to use this advanced model.') ||
     error.message.includes('Daily Pro model message limit reached.') ||
-    error.message.includes('Daily message limit reached.')
+    error.message.includes('Daily message limit reached.') ||
+    error.message.includes('Free users cannot use Pro models.')
   );
 }

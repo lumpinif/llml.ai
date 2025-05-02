@@ -287,11 +287,11 @@ export async function resetDailyMessage({
           'isProModel must be explicitly defined when using a single timestamp',
         );
       }
+    }
 
-      // If trying to reset pro model but plan is free, return early
-      if (isProModel === true && !canResetProModel) {
-        return;
-      }
+    // If trying to reset pro model but plan is free, return early
+    if (isProModel === true && !canResetProModel) {
+      return;
     }
 
     // Standard reset logic for Case 1 and Case 3
