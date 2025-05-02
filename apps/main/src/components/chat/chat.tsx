@@ -21,16 +21,15 @@ import { useChatHistory } from '@/hooks/use-chat-history';
 import { useUsage } from '@/hooks/use-usage';
 import { generateUUID } from '@/lib/ai/id-generator';
 import { isUsageLimitError } from '@/lib/errors';
-import { getUsageFieldsAtAlertThreshold } from '@/utils/usage';
 import type { Usages } from '@llml/supabase/queries';
 import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
-import { AlertTriangle, AppWindow } from 'lucide-react';
+import { AppWindow } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 import { IntroHero } from '../hero/intro-hero';
 import { useDeveloperMode } from '../preferences/developer-context';
+import { ChatAlertBanner } from './chat-alert-banner';
 import { ChatDebugger } from './debugger/chat-debugger';
 import { MessagesArea } from './messages-area';
 import { ModelSelector } from './model-selector';
@@ -174,9 +173,6 @@ export function Chat({
   });
 
   const pathname = usePathname();
-  const isDemoPages =
-    pathname === '/chat/why-llml' ||
-    pathname === '/chat/full-markdown-showcase';
 
   const isStreaming = status === 'streaming';
   const isSubmitted = status === 'submitted';
@@ -216,9 +212,6 @@ export function Chat({
   };
 
   const placeholder = 'What would you like me to do?';
-  const [showAnonymousWarning, setShowAnonymousWarning] = useState(
-    !isDemoPages,
-  );
 
   // Use the artifacts context for toggling visibilitys
   const { isVisible: isArtVisible, toggleVisibility } = useArtifactVisibility();
@@ -268,73 +261,52 @@ export function Chat({
   }
 
   return (
-    <MessagesArea
-      reload={reload}
-      messages={messages}
-      className={className}
-      isStreaming={isStreaming}
-      setMessages={setMessages}
-      isSubmitted={isSubmitted}
-    >
-      <div className="mx-auto w-full max-w-2xl px-2 pb-2 2xl:max-w-4xl">
-        {/* usage */}
-        {usage && getUsageFieldsAtAlertThreshold(usage).length > 0 && (
-          <div className="mb-4 flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 text-sm dark:border-amber-800/30 dark:bg-amber-900/20 dark:text-amber-200">
-            {getUsageFieldsAtAlertThreshold(usage)[0]?.message}
-          </div>
+    <>
+      <MessagesArea
+        reload={reload}
+        user_id={user_id}
+        messages={messages}
+        className={className}
+        isStreaming={isStreaming}
+        setMessages={setMessages}
+        isSubmitted={isSubmitted}
+      >
+        <div className="mx-auto w-full max-w-2xl px-2 pb-2 2xl:max-w-4xl">
+          {/* usage alert */}
+          {usage && <ChatAlertBanner usage={usage} />}
+          <ChatInput
+            onStop={stop}
+            value={input}
+            isStreaming={isStreaming}
+            isSubmitted={isSubmitted}
+            isAttachment={isAttachment}
+            onChange={handleInputChange}
+            onSubmit={handleSubmitMessage}
+            userProfile={userProfile}
+          >
+            <ChatInputTextArea setInput={setInput} status={status} />
+            <ChatInputToolBar>
+              <ModelSelector selectedModelId={selectedModelId} />
+              {!isArtVisible && (
+                <Button variant="outline" size="sm" onClick={toggleVisibility}>
+                  <AppWindow className="size-4" /> Open Browser
+                </Button>
+              )}
+            </ChatInputToolBar>
+          </ChatInput>
+        </div>
+        {/* Chat Debugger */}
+        {isDeveloperMode && (
+          <ChatDebugger
+            data={data}
+            error={error}
+            chatId={chatId}
+            status={status}
+            messages={messages}
+            usage={usage}
+          />
         )}
-
-        {!user_id && showAnonymousWarning && (
-          <div className="mb-4 flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 text-sm dark:border-amber-800/30 dark:bg-amber-900/20 dark:text-amber-200">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="size-4" />
-              <p>
-                You are in anonymous mode. Chat history will be lost if you
-                leave the page.
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              className=" text-amber-800 hover:text-amber-900 dark:text-amber-200 dark:hover:text-amber-100"
-              onClick={() => setShowAnonymousWarning(false)}
-            >
-              OK
-            </Button>
-          </div>
-        )}
-
-        <ChatInput
-          onStop={stop}
-          value={input}
-          isStreaming={isStreaming}
-          isSubmitted={isSubmitted}
-          isAttachment={isAttachment}
-          onChange={handleInputChange}
-          onSubmit={handleSubmitMessage}
-          userProfile={userProfile}
-        >
-          <ChatInputTextArea setInput={setInput} status={status} />
-          <ChatInputToolBar>
-            <ModelSelector selectedModelId={selectedModelId} />
-            {!isArtVisible && (
-              <Button variant="outline" size="sm" onClick={toggleVisibility}>
-                <AppWindow className="size-4" /> Open Browser
-              </Button>
-            )}
-          </ChatInputToolBar>
-        </ChatInput>
-      </div>
-      {/* Chat Debugger */}
-      {isDeveloperMode && (
-        <ChatDebugger
-          data={data}
-          error={error}
-          chatId={chatId}
-          status={status}
-          messages={messages}
-          usage={usage}
-        />
-      )}
-    </MessagesArea>
+      </MessagesArea>
+    </>
   );
 }

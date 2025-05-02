@@ -12,7 +12,9 @@ import equal from 'fast-deep-equal';
 import { memo } from 'react';
 
 import { Loader } from '@llml/ui/components/chat/loader';
+import { usePathname } from 'next/navigation';
 import type { ComponentPropsWithoutRef } from 'react';
+import { AnonymousWarning } from './chat-alert-banner';
 import { MessageActions } from './message-actions';
 
 interface MessagesAreaProps extends ComponentPropsWithoutRef<'div'> {
@@ -21,6 +23,7 @@ interface MessagesAreaProps extends ComponentPropsWithoutRef<'div'> {
   isSubmitted?: boolean;
   reload: UseChatHelpers['reload'];
   setMessages: UseChatHelpers['setMessages'];
+  user_id?: string;
 }
 
 export const PureMessagesArea = ({
@@ -31,8 +34,15 @@ export const PureMessagesArea = ({
   className,
   reload,
   setMessages,
+  user_id,
   ...props
 }: MessagesAreaProps) => {
+  const pathname = usePathname();
+
+  const isDemoPages =
+    pathname === '/chat/why-llml' ||
+    pathname === '/chat/full-markdown-showcase';
+
   return (
     <>
       <div
@@ -40,6 +50,12 @@ export const PureMessagesArea = ({
         {...props}
       >
         <ChatMessageArea scrollButtonAlignment="right">
+          {!user_id && (
+            <AnonymousWarning
+              isAuthenticated={!!user_id}
+              isDemoPage={isDemoPages}
+            />
+          )}
           {messages.map((message, index) => {
             if (message.role !== 'user') {
               const isLastAIMessage = index === messages.length - 1;
@@ -144,6 +160,8 @@ export const PureMessagesArea = ({
 export const MessagesArea = memo(PureMessagesArea, (prevProps, nextProps) => {
   // Never prevent re-render if children change
   if (prevProps.children !== nextProps.children) return false;
+
+  if (prevProps.user_id !== nextProps.user_id) return false;
 
   // Compare messages and loading state
   if (prevProps.isStreaming !== nextProps.isStreaming) return false;

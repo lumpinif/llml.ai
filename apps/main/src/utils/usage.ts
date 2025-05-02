@@ -12,6 +12,7 @@ export function getUsageFieldsAtAlertThreshold(usage: Usages | undefined): {
   field: string;
   remaining: number;
   message: string;
+  action?: 'login' | 'upgrade';
 }[] {
   if (!usage) return [];
 
@@ -44,7 +45,12 @@ export function getUsageFieldsAtAlertThreshold(usage: Usages | undefined): {
             ? 'Log in to continue with higher limits'
             : 'Upgrade your plan to get more'
           : `You have ${remainingMessage} regular messages remaining for today.`,
-      action: remainingMessage === 0 && plan === 'guest' ? 'login' : 'upgrade',
+      action:
+        remainingMessage === 0
+          ? plan === 'guest'
+            ? 'login'
+            : 'upgrade'
+          : undefined,
     });
   }
 
@@ -60,7 +66,12 @@ export function getUsageFieldsAtAlertThreshold(usage: Usages | undefined): {
           remainingPro === 0
             ? 'Upgrade your plan to get more'
             : `You have ${remainingPro} pro model messages remaining for today.`,
-        action: remainingPro === 0 && plan === 'hobby' ? 'upgrade' : undefined,
+        action:
+          remainingPro === 0
+            ? plan === 'hobby'
+              ? 'upgrade'
+              : undefined
+            : undefined,
       });
     }
   }
@@ -78,7 +89,12 @@ export function getUsageFieldsAtAlertThreshold(usage: Usages | undefined): {
             ? 'Log in to continue with higher limits'
             : 'Upgrade your plan to get more'
           : `You have ${remainingLinks} link reads remaining for this month.`,
-      action: remainingLinks === 0 && plan === 'guest' ? 'login' : 'upgrade',
+      action:
+        remainingLinks === 0
+          ? plan === 'guest'
+            ? 'login'
+            : 'upgrade'
+          : undefined,
     });
   }
 
@@ -95,7 +111,12 @@ export function getUsageFieldsAtAlertThreshold(usage: Usages | undefined): {
             ? 'Log in to continue with higher limits'
             : 'Upgrade your plan to get more'
           : `You have ${remainingReads} document reads remaining for this month.`,
-      action: remainingReads === 0 && plan === 'guest' ? 'login' : 'upgrade',
+      action:
+        remainingReads === 0
+          ? plan === 'guest'
+            ? 'login'
+            : 'upgrade'
+          : undefined,
     });
   }
 
