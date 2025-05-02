@@ -17,14 +17,39 @@ export type MarkdownProps = {
   components?: Partial<Components>;
 };
 
+// Memoize the remarkGfm plugin to prevent it from being recreated on every render
+const REMARK_PLUGINS = [remarkGfm];
+
+// Optimize markdown parsing by caching results
+const markdownBlockCache = new Map<string, string[]>();
+
 function parseMarkdownIntoBlocks(markdown: string): string[] {
+  // Check if we've already parsed this markdown
+  const cachedBlocks = markdownBlockCache.get(markdown);
+  if (cachedBlocks) {
+    return cachedBlocks;
+  }
+
+  // Parse the markdown and cache the result
   const tokens = marked.lexer(markdown);
-  return tokens.map((token) => token.raw);
+  const blocks = tokens.map((token) => token.raw);
+
+  // Store in cache (limit cache size to prevent memory leaks)
+  if (markdownBlockCache.size > 100) {
+    // Remove oldest entry if cache gets too large
+    const firstKey = markdownBlockCache.keys().next().value;
+    if (firstKey) {
+      markdownBlockCache.delete(firstKey);
+    }
+  }
+  markdownBlockCache.set(markdown, blocks);
+
+  return blocks;
 }
 
 function extractLanguage(className?: string): string {
   if (!className) return 'plaintext';
-  const match = className.match(/language-(\w+)/);
+  const match = className?.match(/language-(\w+)/);
   return match ? (match[1] as string) : 'plaintext';
 }
 
@@ -71,6 +96,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
   },
 };
 
+// Memoize the MarkdownBlock component with a strict equality check
 const MemoizedMarkdownBlock = memo(
   function MarkdownBlock({
     content,
@@ -79,14 +105,18 @@ const MemoizedMarkdownBlock = memo(
     content: string;
     components?: Partial<Components>;
   }) {
+    // Use the memoized remarkPlugins array
     return (
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={REMARK_PLUGINS} components={components}>
         {content}
       </ReactMarkdown>
     );
   },
   function propsAreEqual(prevProps, nextProps) {
-    return prevProps.content === nextProps.content;
+    return (
+      prevProps.content === nextProps.content &&
+      prevProps.components === nextProps.components
+    );
   },
 );
 
@@ -100,7 +130,15 @@ function MarkdownComponent({
 }: MarkdownProps) {
   const generatedId = useId();
   const blockId = id ?? generatedId;
+
+  // Memoize the parsed blocks to prevent re-parsing on every render
   const blocks = useMemo(() => parseMarkdownIntoBlocks(children), [children]);
+
+  // Memoize the components prop to maintain reference stability
+  const memoizedComponents = useMemo(
+    () => (components === INITIAL_COMPONENTS ? INITIAL_COMPONENTS : components),
+    [components],
+  );
 
   return (
     <div className={className}>
@@ -108,14 +146,23 @@ function MarkdownComponent({
         <MemoizedMarkdownBlock
           key={`${blockId}-block-${index}`}
           content={block}
-          components={components}
+          components={memoizedComponents}
         />
       ))}
     </div>
   );
 }
 
-const Markdown = memo(MarkdownComponent);
+// Memoize the entire Markdown component with a proper comparison function
+const Markdown = memo(
+  MarkdownComponent,
+  (prevProps, nextProps) =>
+    prevProps.children === nextProps.children &&
+    prevProps.className === nextProps.className &&
+    prevProps.id === nextProps.id &&
+    prevProps.components === nextProps.components,
+);
+
 Markdown.displayName = 'Markdown';
 
 export { Markdown };

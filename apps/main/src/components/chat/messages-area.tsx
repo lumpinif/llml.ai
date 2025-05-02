@@ -9,7 +9,7 @@ import { ChatMessageArea } from '@llml/ui/components/chat/chat-message-area';
 import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import equal from 'fast-deep-equal';
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 
 import { Loader } from '@llml/ui/components/chat/loader';
 import { usePathname } from 'next/navigation';
@@ -39,16 +39,37 @@ export const PureMessagesArea = ({
 }: MessagesAreaProps) => {
   const pathname = usePathname();
 
-  const isDemoPages =
-    pathname === '/chat/why-llml' ||
-    pathname === '/chat/full-markdown-showcase';
+  const isDemoPages = useMemo(
+    () =>
+      pathname === '/chat/why-llml' ||
+      pathname === '/chat/full-markdown-showcase',
+    [pathname],
+  );
+
+  const containerClassName = useMemo(
+    () =>
+      'relative z-50 flex h-full flex-1 flex-col overflow-y-auto overflow-x-hidden',
+    [],
+  );
+
+  const showLoadingIndicator = useMemo(() => {
+    return (
+      isSubmitted &&
+      ((messages.length === 1 && messages[0]?.role === 'user') ||
+        messages.filter((m) => m.role !== 'user').at(-1))
+    );
+  }, [isSubmitted, messages]);
+
+  const loaderClassNames = useMemo(() => {
+    return {
+      message: chatMessageVariants(),
+      content: chatMessageContentVariants(),
+    };
+  }, []);
 
   return (
     <>
-      <div
-        className="relative z-50 flex h-full flex-1 flex-col overflow-y-auto overflow-x-hidden"
-        {...props}
-      >
+      <div className={containerClassName} {...props}>
         <ChatMessageArea scrollButtonAlignment="right">
           {!user_id && (
             <AnonymousWarning
@@ -87,7 +108,6 @@ export const PureMessagesArea = ({
                       ) {
                         if (!part.toolInvocation?.result) return null;
 
-                        // Handle LLMLMapTool responses
                         if (part.toolInvocation.toolName === 'LLMLLinksTool') {
                           const result = part.toolInvocation.result;
                           if (!result) return null;
@@ -140,16 +160,13 @@ export const PureMessagesArea = ({
               </ChatMessage>
             );
           })}
-          {/* immediate default loading */}
-          {isSubmitted &&
-            ((messages.length === 1 && messages[0]?.role === 'user') ||
-              messages.filter((m) => m.role !== 'user').at(-1)) && (
-              <div className={cn(chatMessageVariants())}>
-                <div className={cn(chatMessageContentVariants())} {...props}>
-                  <Loader size="lg" variant="typing" />
-                </div>
+          {showLoadingIndicator && (
+            <div className={cn(loaderClassNames.message)}>
+              <div className={cn(loaderClassNames.content)} {...props}>
+                <Loader size="lg" variant="typing" />
               </div>
-            )}
+            </div>
+          )}
         </ChatMessageArea>
         {children}
       </div>
@@ -158,20 +175,16 @@ export const PureMessagesArea = ({
 };
 
 export const MessagesArea = memo(PureMessagesArea, (prevProps, nextProps) => {
-  // Never prevent re-render if children change
   if (prevProps.children !== nextProps.children) return false;
 
   if (prevProps.user_id !== nextProps.user_id) return false;
 
-  // Compare messages and loading state
   if (prevProps.isStreaming !== nextProps.isStreaming) return false;
   if (prevProps.isSubmitted !== nextProps.isSubmitted) return false;
 
   if (prevProps.messages.length !== nextProps.messages.length) return false;
-  if (!equal(prevProps.messages, nextProps.messages)) return false;
 
-  // Skip comparing reload function since it's now memoized in the parent component
-  // and will have stable identity between renders
+  if (!equal(prevProps.messages, nextProps.messages)) return false;
 
   return true;
 });

@@ -2,7 +2,7 @@ import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import { type VariantProps, cva } from 'class-variance-authority';
 import { SparklesIcon, UserIcon } from 'lucide-react';
-import React, { type ReactNode, memo } from 'react';
+import React, { type ReactNode, memo, useMemo } from 'react';
 import { Markdown } from './markdown';
 import { ReasoningMessage } from './reasoning-message';
 
@@ -221,18 +221,20 @@ const ChatMessageContent = memo(
 
       if (emptyContent) return children;
 
-      const markdownClassNames =
-        'prose dark:prose-invert relative min-w-full whitespace-normal break-words rounded-lg bg-transparent p-0 text-foreground';
+      const markdownClassNames = useMemo(
+        () =>
+          'prose dark:prose-invert relative min-w-full whitespace-normal break-words rounded-lg bg-transparent p-0 text-foreground',
+        [],
+      );
+
+      const contentVariantClassNames = useMemo(
+        () => chatMessageContentVariants({ variant, type, className }),
+        [variant, type, className],
+      );
 
       return (
         <>
-          <div
-            ref={ref}
-            className={cn(
-              chatMessageContentVariants({ variant, type, className }),
-            )}
-            {...props}
-          >
+          <div ref={ref} className={contentVariantClassNames} {...props}>
             {reasoning && reasoning.length > 0 && (
               <ReasoningMessage id={id} reasoning={reasoning} />
             )}
@@ -251,6 +253,16 @@ const ChatMessageContent = memo(
       );
     },
   ),
+  (prevProps, nextProps) => {
+    return (
+      prevProps.content === nextProps.content &&
+      prevProps.reasoning === nextProps.reasoning &&
+      prevProps.isStreaming === nextProps.isStreaming &&
+      prevProps.id === nextProps.id &&
+      prevProps.className === nextProps.className &&
+      prevProps.children === nextProps.children
+    );
+  },
 );
 ChatMessageContent.displayName = 'ChatMessageContent';
 
