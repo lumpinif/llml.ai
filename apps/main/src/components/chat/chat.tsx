@@ -9,6 +9,7 @@ import type {
 import type { UIMessage } from 'ai';
 
 import { useChat } from '@ai-sdk/react';
+import { useCallback } from 'react';
 
 import {
   ChatInput,
@@ -181,7 +182,33 @@ export function Chat({
 
   const isAttachment = true;
 
-  const handleSubmitMessage = () => {
+  // Memoize callback functions to prevent unnecessary re-renders
+  const memoizedStop = useCallback(() => {
+    stop();
+  }, [stop]);
+
+  const memoizedReload = useCallback(
+    (chatRequestOptions?: Parameters<typeof reload>[0]) => {
+      return reload(chatRequestOptions);
+    },
+    [reload],
+  );
+
+  const memoizedHandleInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+      handleInputChange(e);
+    },
+    [handleInputChange],
+  );
+
+  const memoizedSetInput = useCallback(
+    (value: React.SetStateAction<string>) => {
+      setInput(value);
+    },
+    [setInput],
+  );
+
+  const handleSubmitMessage = useCallback(() => {
     if (isStreaming || !input.trim()) return;
 
     if (error != null) {
@@ -209,7 +236,22 @@ export function Chat({
 
     // clear input
     setInput('');
-  };
+  }, [
+    isStreaming,
+    input,
+    error,
+    messages,
+    setMessages,
+    chatHistory,
+    chatId,
+    addNewChatMutate,
+    selectedModelId,
+    selectedVisibilityType,
+    isReady,
+    isError,
+    append,
+    setInput,
+  ]);
 
   const placeholder = 'What would you like me to do?';
 
@@ -219,18 +261,23 @@ export function Chat({
   // Use developer mode context for debugger visibility
   const { isDeveloperMode } = useDeveloperMode();
 
+  // Memoize the toggleVisibility function
+  const memoizedToggleVisibility = useCallback(() => {
+    toggleVisibility();
+  }, [toggleVisibility]);
+
   if (messages.length === 0) {
     return (
       <IntroHero>
         <div className={cn('z-50 w-full max-w-2xl 2xl:max-w-4xl', className)}>
           <ChatInput
             variant="default"
-            onStop={stop}
+            onStop={memoizedStop}
             value={input}
             isStreaming={isStreaming}
             isSubmitted={isSubmitted}
             isAttachment={isAttachment}
-            onChange={handleInputChange}
+            onChange={memoizedHandleInputChange}
             onSubmit={handleSubmitMessage}
             isShowCallToUpdate={pathname === '/'}
             userProfile={userProfile}
@@ -238,7 +285,7 @@ export function Chat({
           >
             <ChatInputTextArea
               placeholder={placeholder}
-              setInput={setInput}
+              setInput={memoizedSetInput}
               status={status}
             />
             <ChatInputToolBar>
@@ -247,7 +294,7 @@ export function Chat({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={toggleVisibility}
+                  onClick={memoizedToggleVisibility}
                   className="ml-2"
                 >
                   <AppWindow className="size-4" /> Open Browser
@@ -263,7 +310,7 @@ export function Chat({
   return (
     <>
       <MessagesArea
-        reload={reload}
+        reload={memoizedReload}
         user_id={user_id}
         messages={messages}
         className={className}
@@ -275,20 +322,24 @@ export function Chat({
           {/* usage alert */}
           {usage && <ChatAlertBanner usage={usage} />}
           <ChatInput
-            onStop={stop}
+            onStop={memoizedStop}
             value={input}
             isStreaming={isStreaming}
             isSubmitted={isSubmitted}
             isAttachment={isAttachment}
-            onChange={handleInputChange}
+            onChange={memoizedHandleInputChange}
             onSubmit={handleSubmitMessage}
             userProfile={userProfile}
           >
-            <ChatInputTextArea setInput={setInput} status={status} />
+            <ChatInputTextArea setInput={memoizedSetInput} status={status} />
             <ChatInputToolBar>
               <ModelSelector selectedModelId={selectedModelId} />
               {!isArtVisible && (
-                <Button variant="outline" size="sm" onClick={toggleVisibility}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={memoizedToggleVisibility}
+                >
                   <AppWindow className="size-4" /> Open Browser
                 </Button>
               )}

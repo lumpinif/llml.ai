@@ -170,5 +170,8 @@ export const MessagesArea = memo(PureMessagesArea, (prevProps, nextProps) => {
   if (prevProps.messages.length !== nextProps.messages.length) return false;
   if (!equal(prevProps.messages, nextProps.messages)) return false;
 
+  // Skip comparing reload function since it's now memoized in the parent component
+  // and will have stable identity between renders
+
   return true;
 });

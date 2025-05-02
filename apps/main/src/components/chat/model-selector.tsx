@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useMemo, useOptimistic } from 'react';
+import { memo, startTransition, useMemo, useOptimistic } from 'react';
 
 import { setModelIdCookie } from '@/lib/ai/cookies';
 import { MODELS_OPTIONS } from '@/lib/ai/models';
@@ -14,7 +14,7 @@ import {
 import { cn } from '@llml/ui/lib/utils';
 import { ChevronDownIcon, CircleCheck } from 'lucide-react';
 
-export function ModelSelector({
+function ModelSelectorComponent({
   selectedModelId,
   className,
 }: {
@@ -75,3 +75,7 @@ export function ModelSelector({
     </DropdownMenu>
   );
 }
+
+export const ModelSelector = memo(ModelSelectorComponent, (prevProps, nextProps) => {
+  return prevProps.selectedModelId === nextProps.selectedModelId;
+});
