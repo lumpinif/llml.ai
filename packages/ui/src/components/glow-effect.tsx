@@ -30,7 +30,7 @@ export type GlowEffectProps = {
 export function GlowEffect({
   className,
   style,
-  colors = ['#FF5733', '#33FF57', '#3357FF', '#F1C40F'],
+  colors = ['#0894FF', '#33FF57', '#FF5733', '#0894FF', '#3357FF', '#F1C40F'],
   mode = 'rotate',
   blur = 'medium',
   transition,

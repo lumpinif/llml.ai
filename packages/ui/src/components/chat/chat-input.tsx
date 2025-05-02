@@ -114,9 +114,12 @@ function ChatInput({
           >
             <GlowEffect
               colors={['#0894FF', '#C959DD', '#FF2E54', '#FF9004']}
-              mode="colorShift"
+              // mode="colorShift"
+              mode="breathe"
               blur="medium"
               duration={10}
+              scale={1.01}
+              className="-translate-y-8"
             />
           </motion.div>
         )}
@@ -156,7 +159,7 @@ function ChatInputCallToUpgrade({ children }: ChatInputCallToUpdateProps) {
     setGlowEffect(false);
   };
 
-  const showGlowEffect = glowEffect || isStreaming || isSubmitted;
+  const showGlowEffect = glowEffect;
 
   return (
     <div className="!z-50 relative h-fit w-full select-none rounded-2xl">
@@ -174,16 +177,18 @@ function ChatInputCallToUpgrade({ children }: ChatInputCallToUpdateProps) {
           }}
         >
           <GlowEffect
-            colors={['#0894FF', '#C959DD', '#FF2E54', '#FF9004']}
-            mode="colorShift"
+            // colors={['#0894FF', '#C959DD', '#FF2E54', '#FF9004']}
+            mode="flowHorizontal"
             blur="medium"
-            duration={4}
+            duration={10}
+            scale={0.985}
+            className="-translate-y-1"
           />
         </motion.div>
       )}
       <div
         className={cn(
-          '!z-50 relative h-fit w-full overflow-hidden rounded-2xl border text-xs',
+          '!z-50 relative h-fit w-full overflow-hidden rounded-2xl border text-xs ',
           'bg-muted dark:shadow-top',
           'transition-all duration-300 ease-out',
           'bg-muted/80 backdrop-blur-md dark:border-none dark:bg-muted/45',
