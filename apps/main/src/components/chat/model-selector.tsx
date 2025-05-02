@@ -76,6 +76,9 @@ function ModelSelectorComponent({
   );
 }
 
-export const ModelSelector = memo(ModelSelectorComponent, (prevProps, nextProps) => {
-  return prevProps.selectedModelId === nextProps.selectedModelId;
-});
+export const ModelSelector = memo(
+  ModelSelectorComponent,
+  (prevProps, nextProps) => {
+    return prevProps.selectedModelId === nextProps.selectedModelId;
+  },
+);

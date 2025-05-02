@@ -37,12 +37,12 @@ function ChatAlertBannerComponent({
         'flex cursor-default items-center gap-2 text-amber-600 transition-all duration-300 ease-out dark:text-amber-300',
         usageAlertAction && 'dark:text-amber-200',
       ),
-    [usageAlertAction]
+    [usageAlertAction],
   );
 
   const buttonClassName = useMemo(
-    () => "!text-amber-600 dark:!text-amber-300 text-nowrap",
-    []
+    () => '!text-amber-600 dark:!text-amber-300 text-nowrap',
+    [],
   );
 
   if (!usage || !usageAlertMessage) {
@@ -52,9 +52,7 @@ function ChatAlertBannerComponent({
   return (
     <div className="z-50 flex w-full items-center justify-center">
       <div className="group/alert max-auto my-1 flex w-fit cursor-default items-center justify-center gap-x-2 rounded-md border-none bg-sidebar/70 px-4 py-3 text-xs transition-all duration-300 ease-out dark:text-muted-foreground">
-        <div className={messageClassName}>
-          {usageAlertMessage}
-        </div>
+        <div className={messageClassName}>{usageAlertMessage}</div>
         {usageAlertAction === 'login' ? (
           <Button
             size={'sm'}
@@ -141,23 +139,26 @@ function AnonymousWarningComponent({
 
   // Memoize the class names
   const containerClassName = useMemo(
-    () => "group/warning sticky top-8 z-50 mb-4 flex items-center justify-between gap-x-2 rounded-md border-none bg-accent/80 px-4 py-3 text-xs shadow-sm backdrop-blur-sm transition-all duration-300 ease-out hover:shadow-md dark:text-muted-foreground dark:shadow-top",
-    []
+    () =>
+      'group/warning sticky top-8 z-50 mb-4 flex items-center justify-between gap-x-2 rounded-md border-none bg-accent/80 px-4 py-3 text-xs shadow-sm backdrop-blur-sm transition-all duration-300 ease-out hover:shadow-md dark:text-muted-foreground dark:shadow-top',
+    [],
   );
 
   const contentClassName = useMemo(
-    () => "flex cursor-default items-center gap-2 transition-all duration-300 ease-out group-hover/warning:text-amber-600 dark:group-hover/warning:text-amber-300",
-    []
+    () =>
+      'flex cursor-default items-center gap-2 transition-all duration-300 ease-out group-hover/warning:text-amber-600 dark:group-hover/warning:text-amber-300',
+    [],
   );
 
   const linkClassName = useMemo(
-    () => "text-nowrap text-amber-600 underline dark:text-amber-300",
-    []
+    () => 'text-nowrap text-amber-600 underline dark:text-amber-300',
+    [],
   );
 
   const buttonClassName = useMemo(
-    () => "opacity-10 transition-all duration-300 ease-out hover:text-amber-600 group-hover/warning:opacity-100 dark:hover:text-amber-200",
-    []
+    () =>
+      'opacity-10 transition-all duration-300 ease-out hover:text-amber-600 group-hover/warning:opacity-100 dark:hover:text-amber-200',
+    [],
   );
 
   if (isAuthenticated || !isVisible) {
@@ -173,10 +174,7 @@ function AnonymousWarningComponent({
             You are in anonymous mode. Chat history will be lost if you leave
             the page.
           </span>
-          <Link
-            href="/login"
-            className={linkClassName}
-          >
+          <Link href="/login" className={linkClassName}>
             Login here
           </Link>
         </div>
