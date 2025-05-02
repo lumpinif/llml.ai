@@ -33,6 +33,8 @@ export class RateLimiter {
         return { limit: 2, duration: '30m' };
       case 'loginEmail':
         return { limit: 3, duration: '1h' };
+      case 'resetUsage':
+        return { limit: 5, duration: '1m' };
       default:
         return { limit: 1, duration: '10s' };
     }

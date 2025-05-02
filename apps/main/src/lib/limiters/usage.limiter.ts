@@ -1,6 +1,10 @@
 'use server';
 
 import { DAILY_MESSAGE_LIMIT, DAILY_PRO_MODEL_MESSAGE_LIMIT } from '@/config';
+import {
+  getTimeResetStatus,
+  resetDailyMessage,
+} from '@llml/supabase/mutations';
 import { supabaseServerClient } from '@llml/supabase/server';
 import type { TypedSupabaseClient } from '@llml/supabase/types';
 import type { QueryData } from '@supabase/supabase-js';
@@ -78,44 +82,44 @@ export async function checkModelUsage({
   const dailyMessageLimit = DAILY_MESSAGE_LIMIT[userPlan];
 
   // Reset the daily counter if the day has changed (using UTC).
-  const now = new Date();
   let dailyCount = profile.daily_message_count || 0;
 
-  const lastMessageReset = profile.daily_message_reset
-    ? new Date(profile.daily_message_reset)
-    : null;
-
-  const isNewDay =
-    !lastMessageReset ||
-    now.getUTCFullYear() !== lastMessageReset.getUTCFullYear() ||
-    now.getUTCMonth() !== lastMessageReset.getUTCMonth() ||
-    now.getUTCDate() !== lastMessageReset.getUTCDate();
+  const { isNewDay } = await getTimeResetStatus(profile.daily_message_reset);
 
   if (isNewDay) {
     dailyCount = 0;
     const tables = isGuest ? 'guests' : 'profiles';
-    const columnsToUpdate = isGuest
-      ? {
-          daily_message_count: 0,
-          daily_message_reset: now.toISOString(),
-        }
-      : {
-          daily_message_count: 0,
-          daily_message_reset: now.toISOString(),
-        };
+    // const columnsToUpdate = isGuest
+    //   ? {
+    //       daily_message_count: 0,
+    //       daily_message_reset: now.toISOString(),
+    //     }
+    //   : {
+    //       daily_message_count: 0,
+    //       daily_message_reset: now.toISOString(),
+    //     };
 
-    const dailyCountQuery = supabase
-      .from(tables)
-      .update(columnsToUpdate)
-      .eq('id', id);
+    // const dailyCountQuery = supabase
+    //   .from(tables)
+    //   .update(columnsToUpdate)
+    //   .eq('id', id);
 
-    const { error: resetError } = await dailyCountQuery;
+    // const { error: resetError } = await dailyCountQuery;
 
-    if (resetError) {
-      throw new Error(
-        `[${logPrefix}] Failed to reset daily count: ${resetError.message}`,
-      );
-    }
+    // if (resetError) {
+    //   throw new Error(
+    //     `[${logPrefix}] Failed to reset daily count: ${resetError.message}`,
+    //   );
+    // }
+
+    await resetDailyMessage({
+      isNewDay,
+      idProp: id,
+      table: tables,
+      logPrefix,
+      isProModel: false,
+      supabaseClient: supabase,
+    });
   }
 
   // Check if the daily limit is reached.
@@ -155,34 +159,34 @@ export async function checkProModelUsage({
   const dailyProModelMessageLimit = DAILY_PRO_MODEL_MESSAGE_LIMIT[userPlan];
 
   // Reset the daily counter if the day has changed (using UTC).
-  const now = new Date();
   let dailyProModelMessageCount = profile.daily_pro_model_message_count || 0;
 
-  const lastProModelMessageReset = profile.daily_pro_model_reset
-    ? new Date(profile.daily_pro_model_reset)
-    : null;
-
-  const isNewDay =
-    !lastProModelMessageReset ||
-    now.getUTCFullYear() !== lastProModelMessageReset.getUTCFullYear() ||
-    now.getUTCMonth() !== lastProModelMessageReset.getUTCMonth() ||
-    now.getUTCDate() !== lastProModelMessageReset.getUTCDate();
+  const { isNewDay } = await getTimeResetStatus(profile.daily_pro_model_reset);
 
   if (isNewDay) {
     dailyProModelMessageCount = 0;
-    const { error: resetError } = await supabase
-      .from('profiles')
-      .update({
-        daily_pro_model_message_count: 0,
-        daily_pro_model_reset: now.toISOString(),
-      })
-      .eq('id', user_id);
+    // const { error: resetError } = await supabase
+    //   .from('profiles')
+    //   .update({
+    //     daily_pro_model_message_count: 0,
+    //     daily_pro_model_reset: now.toISOString(),
+    //   })
+    //   .eq('id', user_id);
 
-    if (resetError) {
-      throw new Error(
-        `[checkProModelUsage] Failed to reset daily count: ${resetError.message}`,
-      );
-    }
+    // if (resetError) {
+    //   throw new Error(
+    //     `[checkProModelUsage] Failed to reset daily count: ${resetError.message}`,
+    //   );
+    // }
+    await resetDailyMessage({
+      isNewDay,
+      isProModel: true,
+      plan: userPlan,
+      idProp: user_id,
+      table: 'profiles',
+      logPrefix: 'checkProModelUsage',
+      supabaseClient: supabase,
+    });
   }
 
   // Check if the daily limit is reached.
@@ -328,3 +332,9 @@ export async function checkUsageByModel({
     logPrefix: 'auth checkUsageByModel',
   });
 }
+
+// TODO: checkLLMLUsage()
+// TODO: incrementLLMLUsage()
+// TODO: checkUsageByLLML()
+
+// TODO: redesign the model selector dialog

@@ -5,12 +5,14 @@ import {
   MONTHLY_LLML_LINKS_LIMIT,
   MONTHLY_LLML_READ_LIMIT,
 } from '@/config';
-import type { Usage } from '@/hooks/use-usage';
+import type { Usages } from '@llml/supabase/queries';
 
 // Returns an array of { field, remaining, message } objects for fields at or below the alert threshold
-export function getUsageFieldsAtAlertThreshold(
-  usage: Usage | undefined,
-): { field: string; remaining: number; message: string }[] {
+export function getUsageFieldsAtAlertThreshold(usage: Usages | undefined): {
+  field: string;
+  remaining: number;
+  message: string;
+}[] {
   if (!usage) return [];
 
   const { REMAINING_QUERY_ALERT_THRESHOLD } = CHAT_CONFIG;
@@ -22,7 +24,12 @@ export function getUsageFieldsAtAlertThreshold(
     monthly_llml_read_count,
   } = usage;
 
-  const result: { field: string; remaining: number; message: string }[] = [];
+  const result: {
+    field: string;
+    remaining: number;
+    message: string;
+    action?: 'login' | 'upgrade';
+  }[] = [];
 
   // Daily message
   const messageLimit = DAILY_MESSAGE_LIMIT[plan] ?? 0;
@@ -37,6 +44,7 @@ export function getUsageFieldsAtAlertThreshold(
             ? 'Log in to continue with higher limits'
             : 'Upgrade your plan to get more'
           : `You have ${remainingMessage} regular messages remaining for today.`,
+      action: remainingMessage === 0 && plan === 'guest' ? 'login' : 'upgrade',
     });
   }
 
@@ -52,6 +60,7 @@ export function getUsageFieldsAtAlertThreshold(
           remainingPro === 0
             ? 'Upgrade your plan to get more'
             : `You have ${remainingPro} pro model messages remaining for today.`,
+        action: remainingPro === 0 && plan === 'hobby' ? 'upgrade' : undefined,
       });
     }
   }
@@ -69,6 +78,7 @@ export function getUsageFieldsAtAlertThreshold(
             ? 'Log in to continue with higher limits'
             : 'Upgrade your plan to get more'
           : `You have ${remainingLinks} link reads remaining for this month.`,
+      action: remainingLinks === 0 && plan === 'guest' ? 'login' : 'upgrade',
     });
   }
 
@@ -85,6 +95,7 @@ export function getUsageFieldsAtAlertThreshold(
             ? 'Log in to continue with higher limits'
             : 'Upgrade your plan to get more'
           : `You have ${remainingReads} document reads remaining for this month.`,
+      action: remainingReads === 0 && plan === 'guest' ? 'login' : 'upgrade',
     });
   }
 

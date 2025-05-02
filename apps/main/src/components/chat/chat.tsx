@@ -18,10 +18,11 @@ import {
 import { toast } from 'sonner';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
-import { type Usage, useUsage } from '@/hooks/use-usage';
+import { useUsage } from '@/hooks/use-usage';
 import { generateUUID } from '@/lib/ai/id-generator';
 import { isUsageLimitError } from '@/lib/errors';
 import { getUsageFieldsAtAlertThreshold } from '@/utils/usage';
+import type { Usages } from '@llml/supabase/queries';
 import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
 import { AlertTriangle, AppWindow } from 'lucide-react';
@@ -67,7 +68,7 @@ export function Chat({
     addNewChatMutate,
   } = useChatHistory(user_id);
 
-  let usage: Usage | undefined;
+  let usage: Usages | undefined;
   let mutateUsage: () => void;
   if (user_id) {
     const { usage: data, mutate } = useUsage({ userId: user_id });

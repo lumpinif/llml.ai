@@ -19,6 +19,7 @@ export type ActionType =
   | 'shareLink'
   | 'updateUser'
   | 'ip-abuse'
+  | 'resetUsage'
   | 'llml-read'
   | 'llml-links';
 

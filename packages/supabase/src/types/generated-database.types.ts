@@ -192,7 +192,7 @@ export type Database = {
           metadata: Json | null
           monthly_llml_links_count: number | null
           monthly_llml_read_count: number | null
-          monthly_llml_rest: string | null
+          monthly_llml_reset: string | null
           total_links_count: number | null
           total_message_count: number | null
           total_pro_model_message_count: number | null
@@ -211,7 +211,7 @@ export type Database = {
           metadata?: Json | null
           monthly_llml_links_count?: number | null
           monthly_llml_read_count?: number | null
-          monthly_llml_rest?: string | null
+          monthly_llml_reset?: string | null
           total_links_count?: number | null
           total_message_count?: number | null
           total_pro_model_message_count?: number | null
@@ -230,7 +230,7 @@ export type Database = {
           metadata?: Json | null
           monthly_llml_links_count?: number | null
           monthly_llml_read_count?: number | null
-          monthly_llml_rest?: string | null
+          monthly_llml_reset?: string | null
           total_links_count?: number | null
           total_message_count?: number | null
           total_pro_model_message_count?: number | null
@@ -449,7 +449,7 @@ export type Database = {
           last_active_at: string
           monthly_llml_links_count: number | null
           monthly_llml_read_count: number | null
-          monthly_llml_rest: string | null
+          monthly_llml_reset: string | null
           plan: Database["public"]["Enums"]["plan_type"]
           preferred_model: string | null
           total_links_count: number | null
@@ -473,7 +473,7 @@ export type Database = {
           last_active_at?: string
           monthly_llml_links_count?: number | null
           monthly_llml_read_count?: number | null
-          monthly_llml_rest?: string | null
+          monthly_llml_reset?: string | null
           plan?: Database["public"]["Enums"]["plan_type"]
           preferred_model?: string | null
           total_links_count?: number | null
@@ -497,7 +497,7 @@ export type Database = {
           last_active_at?: string
           monthly_llml_links_count?: number | null
           monthly_llml_read_count?: number | null
-          monthly_llml_rest?: string | null
+          monthly_llml_reset?: string | null
           plan?: Database["public"]["Enums"]["plan_type"]
           preferred_model?: string | null
           total_links_count?: number | null
@@ -783,7 +783,7 @@ export type Database = {
           last_active_at: string
           monthly_llml_links_count: number | null
           monthly_llml_read_count: number | null
-          monthly_llml_rest: string | null
+          monthly_llml_reset: string | null
           plan: Database["public"]["Enums"]["plan_type"]
           preferred_model: string | null
           total_links_count: number | null

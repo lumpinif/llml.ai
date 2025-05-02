@@ -23,6 +23,7 @@ import {
 
 import { ThemeGroupToggle } from '@/components/theme/theme-toggle';
 import { DAILY_MESSAGE_LIMIT, DAILY_PRO_MODEL_MESSAGE_LIMIT } from '@/config';
+import { useUsage } from '@/hooks/use-usage';
 import {
   loginAction,
   loginWithGithubAction,
@@ -62,6 +63,8 @@ import {
   Mail,
   MessageCircle,
   Paintbrush,
+  RefreshCw,
+  RotateCcwKey,
   Shield,
   UserRound,
 } from 'lucide-react';
@@ -71,6 +74,7 @@ import * as React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LogOutButton } from '../auth/log-out-button';
 import { SubmitButton } from '../buttons/submit-button';
+import { Spinner } from '../icons/spinner';
 import { useDeveloperMode } from './developer-context';
 import { usePreferencesDialog } from './preferences-dialog-provider';
 
@@ -229,6 +233,20 @@ export function ResponsivePreferencesDialog({
 // Content components for each section
 function AccountContent() {
   const { userProfileWithActiveSub, closeDialog } = usePreferencesDialog();
+
+  // Always call hooks at the top level, regardless of conditions
+  const {
+    usage: data,
+    isLoading: usageLoading,
+    resetModelUsage,
+  } = useUsage({
+    userId: userProfileWithActiveSub?.id || '',
+    // The hook will handle the empty string internally
+  });
+
+  // Then use the data conditionally
+  const usage = userProfileWithActiveSub?.id ? data : undefined;
+
   const router = useRouter();
   const pathname = usePathname();
   const isNavigatingRef = useRef(false);
@@ -437,24 +455,73 @@ function AccountContent() {
           </div>
 
           <div className="space-y-2">
-            <div>
+            <div className="flex w-full items-center justify-between">
               <h3 className="mb-3 font-medium text-sm">Model Usage</h3>
-              {/* Basic Model Usage */}
-              <div className="flex flex-col gap-y-4 rounded-lg bg-background py-6 md:p-4">
+              <Button
+                variant={'outline'}
+                size={'sm'}
+                onClick={resetModelUsage}
+                className="group/resetUsage"
+              >
+                <RefreshCw className="size-4 transition-all duration-300 ease-out group-active/resetUsage:rotate-90" />
+                Refresh
+              </Button>
+            </div>
+            {/* Basic Model Usage */}
+            <div className="flex flex-col gap-y-4 rounded-lg bg-background py-6 md:p-4">
+              <div className="flex flex-col gap-y-2">
+                <div className="flex justify-between">
+                  <div className="flex items-center gap-x-2">
+                    <span className="text-secondary-foreground text-sm">
+                      Basic Model
+                    </span>
+                    <p className="text-muted-foreground text-xs">
+                      {DAILY_MESSAGE_LIMIT[user_profile.plan]} messages per day
+                    </p>
+                  </div>
+                  <span className="flex items-center gap-x-0 font-medium text-sm">
+                    {usageLoading ? (
+                      <Spinner className="mr-1 size-3" />
+                    ) : (
+                      usage?.daily_message_count
+                    )}{' '}
+                    / {DAILY_MESSAGE_LIMIT[user_profile.plan]} messages
+                  </span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-muted">
+                  <div
+                    className="h-1.5 rounded-full bg-primary"
+                    style={{
+                      width: `${
+                        ((usage?.daily_message_count || 0) /
+                          DAILY_MESSAGE_LIMIT[user_profile.plan]) *
+                        100
+                      }%`,
+                    }}
+                  />
+                </div>
+              </div>
+              {/* Pro Model Usage */}
+              {user_profile.plan !== 'free' && (
                 <div className="flex flex-col gap-y-2">
                   <div className="flex justify-between">
                     <div className="flex items-center gap-x-2">
                       <span className="text-secondary-foreground text-sm">
-                        Basic Model
+                        Pro Model
                       </span>
                       <p className="text-muted-foreground text-xs">
-                        {DAILY_MESSAGE_LIMIT[user_profile.plan]} messages per
-                        day
+                        {DAILY_PRO_MODEL_MESSAGE_LIMIT[user_profile.plan]}{' '}
+                        messages per day
                       </p>
                     </div>
                     <span className="font-medium text-sm">
-                      {user_profile?.daily_message_count} /{' '}
-                      {DAILY_MESSAGE_LIMIT[user_profile.plan]} messages
+                      {usageLoading ? (
+                        <Spinner className="mr-1 size-3" />
+                      ) : (
+                        usage?.daily_pro_model_message_count
+                      )}{' '}
+                      / {DAILY_PRO_MODEL_MESSAGE_LIMIT[user_profile.plan]}{' '}
+                      messages
                     </span>
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-muted">
@@ -462,51 +529,15 @@ function AccountContent() {
                       className="h-1.5 rounded-full bg-primary"
                       style={{
                         width: `${
-                          ((user_profile?.daily_message_count || 0) /
-                            DAILY_MESSAGE_LIMIT[user_profile.plan]) *
+                          ((usage?.daily_pro_model_message_count || 0) /
+                            DAILY_PRO_MODEL_MESSAGE_LIMIT[user_profile.plan]) *
                           100
                         }%`,
                       }}
                     />
                   </div>
                 </div>
-                {/* Pro Model Usage */}
-                {user_profile.plan !== 'free' && (
-                  <div className="flex flex-col gap-y-2">
-                    <div className="flex justify-between">
-                      <div className="flex items-center gap-x-2">
-                        <span className="text-secondary-foreground text-sm">
-                          Pro Model
-                        </span>
-                        <p className="text-muted-foreground text-xs">
-                          {DAILY_PRO_MODEL_MESSAGE_LIMIT[user_profile.plan]}{' '}
-                          messages per day
-                        </p>
-                      </div>
-                      <span className="font-medium text-sm">
-                        {user_profile?.daily_pro_model_message_count} /{' '}
-                        {DAILY_PRO_MODEL_MESSAGE_LIMIT[user_profile.plan]}{' '}
-                        messages
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full rounded-full bg-muted">
-                      <div
-                        className="h-1.5 rounded-full bg-primary"
-                        style={{
-                          width: `${
-                            ((user_profile?.daily_pro_model_message_count ||
-                              0) /
-                              DAILY_PRO_MODEL_MESSAGE_LIMIT[
-                                user_profile.plan
-                              ]) *
-                            100
-                          }%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
+              )}
             </div>
           </div>
 
@@ -519,8 +550,10 @@ function AccountContent() {
             <Button
               variant="outline"
               id="reset_password"
+              className="group/resetPassword"
               onClick={handleResetPassword}
             >
+              <RotateCcwKey className="size-4 transition-all duration-300 ease-out group-active/resetPassword:rotate-90" />
               Reset
             </Button>
           </div>

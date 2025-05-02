@@ -7,6 +7,8 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 const rateLimiter = new RateLimiter();
 
+//TODO: CONSIDER APPLY RATE LIMITING TO BROWSER.ART.SERVER
+
 export interface PlanBasedRateLimitProps
   extends Omit<RateLimitProps, 'limit' | 'window' | 'errorMessage'> {
   plan?: keyof typeof PLAN_CONFIG;
