@@ -157,7 +157,7 @@ export async function checkProModelUsage({
   // Decide which daily limit to use based on user plan.
   const userPlan = profile.plan;
 
-  if (userPlan === 'free') {
+  if (userPlan === 'free' || userPlan === 'guest') {
     throw new UsageLimitError('Free users cannot use Pro models.');
   }
 
