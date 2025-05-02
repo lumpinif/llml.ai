@@ -69,19 +69,24 @@ export function Chat({
   } = useChatHistory(user_id);
 
   let usage: Usages | undefined;
-  let mutateUsage: () => void;
-  if (user_id) {
-    const { usage: data, mutate } = useUsage({ userId: user_id });
-    if (data) {
-      usage = data;
-    }
-    mutateUsage = mutate;
-  } else if (guest_id) {
-    const { usage: data, mutate } = useUsage({ guestId: guest_id });
-    if (data) {
-      usage = data;
-    }
-    mutateUsage = mutate;
+  let mutateUsage: () => void = () => {}; // Default no-op function
+
+  // Call hooks unconditionally with the appropriate parameters
+  const { usage: userUsage, mutate: userMutate } = useUsage(
+    user_id ? { userId: user_id } : { userId: '' },
+  );
+
+  const { usage: guestUsage, mutate: guestMutate } = useUsage(
+    guest_id ? { guestId: guest_id } : { guestId: '' },
+  );
+
+  // Then conditionally use the results
+  if (user_id && userUsage) {
+    usage = userUsage;
+    mutateUsage = userMutate;
+  } else if (guest_id && guestUsage) {
+    usage = guestUsage;
+    mutateUsage = guestMutate;
   }
 
   const router = useRouter();
