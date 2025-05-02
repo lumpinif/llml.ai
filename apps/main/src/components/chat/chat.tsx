@@ -332,6 +332,7 @@ export function Chat({
           chatId={chatId}
           status={status}
           messages={messages}
+          usage={usage}
         />
       )}
     </MessagesArea>

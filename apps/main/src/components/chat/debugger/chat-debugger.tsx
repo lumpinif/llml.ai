@@ -1,6 +1,7 @@
 'use client';
 
 import { useDeveloperMode } from '@/components/preferences/developer-context';
+import type { Usages } from '@llml/supabase/queries';
 import { Button } from '@llml/ui/components/ui/button';
 import {
   Tabs,
@@ -34,6 +35,7 @@ interface ChatDebuggerProps {
   messages?: Array<UIMessage>;
   data?: JSONValue[];
   status?: string;
+  usage?: Usages;
   onClose?: () => void;
   onClear?: () => void;
 }
@@ -54,6 +56,7 @@ export function ChatDebugger({
   error,
   data,
   status,
+  usage,
   onClose,
   onClear,
 }: ChatDebuggerProps) {
@@ -375,7 +378,7 @@ export function ChatDebugger({
   return (
     <div
       className={cn(
-        'fixed z-50 flex flex-col overflow-hidden rounded-md border bg-background/30 shadow-md backdrop-blur-md',
+        'fixed z-50 flex flex-col overflow-hidden rounded-md border bg-background/30 shadow-inner-outline backdrop-blur-md',
         state.isMinimized ? 'h-10' : '',
         className,
       )}
@@ -388,7 +391,7 @@ export function ChatDebugger({
     >
       {/* Header/Drag Handle */}
       <div
-        className="flex h-10 cursor-move items-center justify-between border-b bg-muted px-3"
+        className="flex h-10 cursor-move items-center justify-between border-b px-3"
         onMouseDown={handleDragStart}
         role="button"
         tabIndex={0}
@@ -402,6 +405,7 @@ export function ChatDebugger({
               className={cn(
                 'text-green-500 text-xs capitalize transition-all ease-in-out',
                 status !== 'ready' && 'animate-pulse text-blue-500',
+                status === 'error' && 'text-red-500',
               )}
             >
               • Chat {status}
@@ -446,23 +450,32 @@ export function ChatDebugger({
         <>
           <div className="flex-1 overflow-auto p-2">
             <Tabs defaultValue="all" className="my-4">
-              <TabsList className="sticky top-6 mx-auto mb-4 grid w-fit grid-cols-5 rounded-full">
-                <TabsTrigger className="rounded-full" value="all">
-                  All
-                </TabsTrigger>
-                <TabsTrigger className="rounded-full" value="messages">
-                  Messages
-                </TabsTrigger>
-                <TabsTrigger className="rounded-full" value="data">
-                  Data
-                </TabsTrigger>
-                <TabsTrigger className="rounded-full" value="status">
-                  Status
-                </TabsTrigger>
-                <TabsTrigger className="rounded-full" value="error">
-                  Error
-                </TabsTrigger>
-              </TabsList>
+              <div className="sticky top-6 mx-auto flex w-fit items-center justify-center rounded-full backdrop-blur-lg dark:bg-muted/90 dark:shadow-outline">
+                <TabsList className="w-full rounded-full dark:bg-transparent">
+                  {process.env.NODE_ENV === 'development' && (
+                    <TabsTrigger className="rounded-full" value="all">
+                      All
+                    </TabsTrigger>
+                  )}
+                  <TabsTrigger className="rounded-full" value="messages">
+                    Messages
+                  </TabsTrigger>
+                  <TabsTrigger className="rounded-full" value="data">
+                    Data
+                  </TabsTrigger>
+                  <TabsTrigger className="rounded-full" value="status">
+                    Status
+                  </TabsTrigger>
+                  {process.env.NODE_ENV === 'development' && (
+                    <TabsTrigger className="rounded-full" value="error">
+                      Error
+                    </TabsTrigger>
+                  )}
+                  <TabsTrigger className="rounded-full" value="usage">
+                    Usage
+                  </TabsTrigger>
+                </TabsList>
+              </div>
 
               <TabsContent value="all" className="mt-2">
                 <pre className="whitespace-pre-wrap text-pretty p-4 text-xs">
@@ -516,8 +529,11 @@ export function ChatDebugger({
                       : JSON.stringify(
                           {
                             ...currentError,
-                            message: currentError.message,
                             name: currentError.name,
+                            message:
+                              process.env.NODE_ENV === 'development'
+                                ? currentError.message
+                                : undefined,
                             stack:
                               process.env.NODE_ENV === 'development'
                                 ? currentError.stack
@@ -527,6 +543,12 @@ export function ChatDebugger({
                           2,
                         )
                     : 'No errors'}
+                </pre>
+              </TabsContent>
+
+              <TabsContent value="usage" className="mt-2">
+                <pre className="whitespace-pre-wrap text-pretty p-2 text-xs">
+                  {JSON.stringify(usage, null, 2)}
                 </pre>
               </TabsContent>
             </Tabs>
