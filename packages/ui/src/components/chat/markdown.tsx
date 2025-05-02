@@ -4,6 +4,7 @@ import {
   CodeBlockCode,
   CodeBlockGroup,
 } from '@llml/ui/components/chat/code-block';
+import { WrapCode } from '@llml/ui/components/chat/wrap-code';
 import { cn } from '@llml/ui/lib/utils';
 import { Check } from 'lucide-react';
 import { marked } from 'marked';
@@ -82,58 +83,62 @@ function extractLanguage(className?: string): string {
   return match ? (match[1] as string) : 'plaintext';
 }
 
-// Create components object once and reuse it
-const INITIAL_COMPONENTS: Partial<Components> = {
-  code: ({ node, className, children, ...props }) => {
-    const isInline =
-      !node?.position?.start.line ||
-      node?.position?.start.line === node?.position?.end.line;
+// Create components factory function
+function createMarkdownComponents(): Partial<Components> {
+  return {
+    code: ({ node, className, children, ...props }) => {
+      const isInline =
+        !node?.position?.start.line ||
+        node?.position?.start.line === node?.position?.end.line;
 
-    if (isInline) {
+      if (isInline) {
+        return (
+          <span
+            className={cn(
+              'rounded-sm bg-primary-foreground px-1 font-mono text-sm',
+              className,
+            )}
+            {...props}
+          >
+            {children}
+          </span>
+        );
+      }
+
+      const language = extractLanguage(className);
+      const childrenStr = children ? String(children) : '';
+
       return (
-        <span
-          className={cn(
-            'rounded-sm bg-primary-foreground px-1 font-mono text-sm',
-            className,
-          )}
-          {...props}
-        >
-          {children}
-        </span>
+        <CodeBlock className={className}>
+          <CodeBlockGroup className="flex h-9 items-center justify-between px-4">
+            <div className="py-1 pr-2 font-mono text-muted-foreground text-xs">
+              {language}
+            </div>
+          </CodeBlockGroup>
+          <div className="sticky top-16">
+            <div className="absolute right-0 bottom-0 flex h-9 items-center pr-1.5">
+              <WrapCode buttonText="Wrap" />
+              <ButtonCopy
+                text={childrenStr}
+                copiedIndicator={<Check className="size-4 text-teal-600" />}
+              />
+            </div>
+          </div>
+          <CodeBlockCode code={childrenStr} language={language} />
+        </CodeBlock>
       );
-    }
-
-    const language = extractLanguage(className);
-    const childrenStr = children ? String(children) : '';
-
-    return (
-      <CodeBlock className={className}>
-        <CodeBlockGroup className="flex h-9 items-center justify-between px-4">
-          <div className="py-1 pr-2 font-mono text-muted-foreground text-xs">
-            {language}
-          </div>
-        </CodeBlockGroup>
-        <div className="sticky top-16">
-          <div className="absolute right-0 bottom-0 flex h-9 items-center pr-1.5">
-            <ButtonCopy
-              text={childrenStr}
-              copiedIndicator={<Check className="size-4 text-teal-600" />}
-            />
-          </div>
-        </div>
-        <CodeBlockCode code={childrenStr} language={language} />
-      </CodeBlock>
-    );
-  },
-  pre: ({ children }) => {
-    return <>{children}</>;
-  },
-};
+    },
+    pre: ({ children }) => {
+      return <>{children}</>;
+    },
+  };
+}
 
 // Memoize the entire ReactMarkdown output for each block
 function useMemoizedMarkdown(content: string, components: Partial<Components>) {
+  // Simple way to detect if these are our default components
   const hash = hashString(
-    content + (components === INITIAL_COMPONENTS ? 'initial' : 'custom'),
+    content + (Object.keys(components).length === 2 ? 'initial' : 'custom'),
   );
 
   return useMemo(() => {
@@ -210,8 +215,14 @@ const MarkdownRenderer = memo(function MarkdownRenderer({
   children,
   id,
   className,
-  components = INITIAL_COMPONENTS,
+  components,
 }: MarkdownProps) {
+  // Create components
+  const memoizedComponents = useMemo(
+    () => components || createMarkdownComponents(),
+    [components],
+  );
+
   const generatedId = useId();
   const blockId = id ?? generatedId;
 
@@ -225,12 +236,6 @@ const MarkdownRenderer = memo(function MarkdownRenderer({
 
   // Get blocks from ref (first item is the original children for comparison)
   const blocks = blocksRef.current.slice(1);
-
-  // Memoize the components prop to maintain reference stability
-  const memoizedComponents = useMemo(
-    () => (components === INITIAL_COMPONENTS ? INITIAL_COMPONENTS : components),
-    [components],
-  );
 
   // Memoize the entire blocks rendering to prevent unnecessary work
   const renderedBlocks = useMemo(() => {
