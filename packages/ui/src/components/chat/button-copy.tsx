@@ -1,6 +1,6 @@
 'use client';
 
-import { TextMorph } from '@llml/ui/components/ui/text-morph';
+// import { TextMorph } from '@llml/ui/components/ui/text-morph';
 import { cn } from '@llml/ui/lib/utils';
 import { Check, Copy } from 'lucide-react';
 import { memo, useState } from 'react';
@@ -12,6 +12,7 @@ type ButtonCopyProps = {
   children?: React.ReactNode;
   withCheck?: boolean;
   textMorphClassName?: string;
+  copiedIndicator?: React.ReactNode | string;
 };
 
 function ButtonCopyComponent({
@@ -21,6 +22,7 @@ function ButtonCopyComponent({
   children,
   withCheck = false,
   textMorphClassName,
+  copiedIndicator = 'Copied',
 }: ButtonCopyProps) {
   const [hasCopyLabel, setHasCopyLabel] = useState(false);
 
@@ -56,12 +58,17 @@ function ButtonCopyComponent({
         ) : (
           <Copy className={cn('size-4', checkClassName)} />
         ))}
-      <TextMorph
+      {/* <TextMorph
         className={cn(withCheck && checkClassName, textMorphClassName)}
         as="span"
       >
         {hasCopyLabel ? 'Copied' : buttonText}
-      </TextMorph>
+      </TextMorph> */}
+      {hasCopyLabel
+        ? typeof copiedIndicator === 'string'
+          ? copiedIndicator
+          : copiedIndicator
+        : buttonText}
     </button>
   );
 }
