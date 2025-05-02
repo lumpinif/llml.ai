@@ -99,7 +99,12 @@ export const PureMessagesArea = ({
                     reasoning={reasoning}
                     isStreaming={showLoading}
                     content={message.content}
-                    className="w-full"
+                    className={cn(
+                      'w-full',
+                      isStreaming && isLastAIMessage
+                        ? 'min-h-scroll-anchor'
+                        : '',
+                    )}
                   >
                     {message.parts?.map((part) => {
                       if (
@@ -145,6 +150,14 @@ export const PureMessagesArea = ({
                 </ChatMessage>
               );
             }
+
+            // const isLastUserMessage =
+            //   index === messages.length - 1 ||
+            //   (index === messages.length - 2 &&
+            //     messages[messages.length - 1]?.role !== 'user');
+
+            // const applyScrollAnchor = isLastUserMessage && isSubmitted;
+
             return (
               <ChatMessage
                 key={message.id}
@@ -154,7 +167,7 @@ export const PureMessagesArea = ({
                 messageRole={message.role}
               >
                 <ChatMessageContent
-                  className="px-4 py-3"
+                  className={cn('h-fit px-4 py-3')}
                   content={message.content}
                 />
               </ChatMessage>
@@ -162,7 +175,10 @@ export const PureMessagesArea = ({
           })}
           {showLoadingIndicator && (
             <div className={cn(loaderClassNames.message)}>
-              <div className={cn(loaderClassNames.content)} {...props}>
+              <div
+                className={cn(loaderClassNames.content, 'min-h-scroll-anchor')}
+                {...props}
+              >
                 <Loader size="lg" variant="typing" />
               </div>
             </div>

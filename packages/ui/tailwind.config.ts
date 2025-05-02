@@ -25,6 +25,9 @@ const config = {
         '3xl': '1600px',
         '4xl': '1800px',
       },
+      spacing: {
+        'scroll-anchor': 'var(--spacing-scroll-anchor)',
+      },
       colors: {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',

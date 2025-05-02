@@ -57,6 +57,8 @@
     --color-3: 210 100% 63%;
     --color-4: 195 100% 63%;
     --color-5: 90 100% 63%;
+
+    --spacing-scroll-anchor: 70vh;
   }
 
   .dark {
@@ -112,6 +114,8 @@
     --color-3: 210 100% 63%;
     --color-4: 195 100% 63%;
     --color-5: 90 100% 63%;
+
+    --spacing-scroll-anchor: 40vh;
   }
 }
 
@@ -293,4 +297,10 @@ body::-webkit-scrollbar {
   100% {
     opacity: 1;
   }
+}
+
+code {
+  font-family: var(--font-geist-mono);
+  font-feature-settings: var(--default-mono-font-feature-settings);
+  font-variation-settings: var(--default-mono-font-variation-settings);
 }
