@@ -425,7 +425,7 @@ export async function checkLLMLUsage({
 
   // Check if the monthly limit is reached.
   if (monthlyCount >= monthlyLLMLLimit) {
-    throw new UsageLimitError('Monthly message limit reached.');
+    throw new UsageLimitError(`Monthly ${llmlType} limit reached.`);
   }
 
   return null;
@@ -507,7 +507,7 @@ export async function incrementLLMLUsage({
 
   if (updateError) {
     throw new Error(
-      `[${logPrefix}] Failed to update usage data: ${updateError.message}`,
+      `[${logPrefix}] Failed to update ${userTable} : ${llmlType}: ${updateError.message}`,
     );
   }
 }

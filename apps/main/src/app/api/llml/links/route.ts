@@ -1,12 +1,62 @@
 import { planBasedRateLimit } from '@/lib/limiters/rate.limiter';
 import {
+  checkLLMLUsage,
+  incrementLLMLUsage,
+} from '@/lib/limiters/usage.limiter';
+import {
   type LinksPostErrorResponse,
   type LinksPostResponse,
   linksOptionsSchema,
 } from '@llml-browser/types';
+import { getUserCached } from '@llml/supabase/queries';
+import { cookies } from 'next/headers';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+
+async function checkLLMLLinksUsage() {
+  // get user
+  const {
+    data: { user: authUser },
+  } = await getUserCached();
+
+  // Check if we have a user ID or need to use guest ID
+  let userId: string;
+  let isGuest = false;
+
+  if (authUser?.id) {
+    // Authenticated user
+    userId = authUser.id;
+  } else {
+    // Guest user - get guest ID from cookies
+    isGuest = true;
+    const cookieStore = await cookies();
+    const guestId = cookieStore.get('guest_id')?.value;
+
+    if (!guestId) {
+      return { userId: undefined, isGuest, success: false };
+    }
+
+    userId = guestId;
+  }
+
+  // check llml-links usage
+  if (isGuest) {
+    await checkLLMLUsage({
+      llmlType: 'llml-links',
+      isGuest: true,
+      guest_id: userId,
+    });
+  } else {
+    await checkLLMLUsage({
+      llmlType: 'llml-links',
+      isGuest: false,
+      user_id: userId,
+    });
+  }
+
+  return { userId, isGuest, success: true };
+}
 
 /**
  * POST handler for the links endpoint
@@ -26,6 +76,19 @@ export async function POST(request: NextRequest) {
           timestamp: new Date().toISOString(),
         } as LinksPostErrorResponse,
         { status: 400 },
+      );
+    }
+
+    // check llml usage
+    const { userId, isGuest, success } = await checkLLMLLinksUsage();
+    if (!success) {
+      return NextResponse.json(
+        {
+          success: false,
+          targetUrl: url,
+          error: 'User ID not found!',
+        },
+        { status: 401 },
       );
     }
 
@@ -53,6 +116,23 @@ export async function POST(request: NextRequest) {
 
     if (!response.ok) {
       throw new Error(`Links POST request failed: ${response.statusText}`);
+    }
+
+    // increment usage for user or guest
+    if (isGuest && userId) {
+      await incrementLLMLUsage({
+        llmlType: 'llml-links',
+        isGuest: true,
+        guest_id: userId,
+        logPrefix: 'guest incrementLLMLUsage',
+      });
+    } else if (userId) {
+      await incrementLLMLUsage({
+        llmlType: 'llml-links',
+        isGuest: false,
+        user_id: userId,
+        logPrefix: 'auth incrementLLMLUsage',
+      });
     }
 
     const data: LinksPostResponse = await response.json();

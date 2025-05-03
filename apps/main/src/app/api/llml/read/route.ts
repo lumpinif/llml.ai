@@ -1,10 +1,16 @@
 import { planBasedRateLimit } from '@/lib/limiters/rate.limiter';
+import {
+  checkLLMLUsage,
+  incrementLLMLUsage,
+} from '@/lib/limiters/usage.limiter';
 import type {
   ReadErrorResponse,
   ReadOptions,
   ReadResponse,
 } from '@llml-browser/types';
 import { readOptionsSchema } from '@llml-browser/types';
+import { getUserCached } from '@llml/supabase/queries';
+import { cookies } from 'next/headers';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
@@ -34,6 +40,50 @@ async function fetchReadData(options: ReadOptions): Promise<ReadResponse> {
   return data;
 }
 
+async function checkLLMLReadUsage() {
+  // get user
+  const {
+    data: { user: authUser },
+  } = await getUserCached();
+
+  // Check if we have a user ID or need to use guest ID
+  let userId: string;
+  let isGuest = false;
+
+  if (authUser?.id) {
+    // Authenticated user
+    userId = authUser.id;
+  } else {
+    // Guest user - get guest ID from cookies
+    isGuest = true;
+    const cookieStore = await cookies();
+    const guestId = cookieStore.get('guest_id')?.value;
+
+    if (!guestId) {
+      return { userId: undefined, isGuest, success: false };
+    }
+
+    userId = guestId;
+  }
+
+  // check llml-read usage
+  if (isGuest) {
+    await checkLLMLUsage({
+      llmlType: 'llml-read',
+      isGuest: true,
+      guest_id: userId,
+    });
+  } else {
+    await checkLLMLUsage({
+      llmlType: 'llml-read',
+      isGuest: false,
+      user_id: userId,
+    });
+  }
+
+  return { userId, isGuest, success: true };
+}
+
 /**
  * GET handler for the read endpoint
  * Compatible with useSWR for client-side data fetching
@@ -52,6 +102,19 @@ export async function GET(
         error: 'URL parameter is required',
       },
       { status: 400 },
+    );
+  }
+
+  // check llml usage
+  const { userId, isGuest, success } = await checkLLMLReadUsage();
+  if (!success) {
+    return NextResponse.json(
+      {
+        success: false,
+        targetUrl: url,
+        error: 'User ID not found!',
+      },
+      { status: 401 },
     );
   }
 
@@ -84,6 +147,23 @@ export async function GET(
     const validatedOptions = readOptionsSchema.parse(options);
     const data = await fetchReadData(validatedOptions);
 
+    // increment usage for user or guest
+    if (isGuest && userId) {
+      await incrementLLMLUsage({
+        llmlType: 'llml-read',
+        isGuest: true,
+        guest_id: userId,
+        logPrefix: 'guest incrementLLMLUsage',
+      });
+    } else if (userId) {
+      await incrementLLMLUsage({
+        llmlType: 'llml-read',
+        isGuest: false,
+        user_id: userId,
+        logPrefix: 'auth incrementLLMLUsage',
+      });
+    }
+
     return NextResponse.json(data);
   } catch (error) {
     return NextResponse.json(
@@ -109,6 +189,19 @@ export async function POST(
     const body = await request.json();
     const validatedOptions = readOptionsSchema.parse(body);
 
+    // check llml usage
+    const { userId, isGuest, success } = await checkLLMLReadUsage();
+    if (!success) {
+      return NextResponse.json(
+        {
+          success: false,
+          targetUrl: validatedOptions.url,
+          error: 'POST User ID not found!',
+        },
+        { status: 401 },
+      );
+    }
+
     // Apply rate limiting using the generic function with ReadResponse
     const rateLimitResponse = await planBasedRateLimit<ReadErrorResponse>(
       request,
@@ -120,6 +213,24 @@ export async function POST(
     }
 
     const data = await fetchReadData(validatedOptions);
+
+    // increment usage for user or guest
+    if (isGuest && userId) {
+      await incrementLLMLUsage({
+        llmlType: 'llml-read',
+        isGuest: true,
+        guest_id: userId,
+        logPrefix: 'guest incrementLLMLUsage',
+      });
+    } else if (userId) {
+      await incrementLLMLUsage({
+        llmlType: 'llml-read',
+        isGuest: false,
+        user_id: userId,
+        logPrefix: 'auth incrementLLMLUsage',
+      });
+    }
+
     return NextResponse.json(data);
   } catch (error) {
     // Try to extract the URL from the request body if possible
