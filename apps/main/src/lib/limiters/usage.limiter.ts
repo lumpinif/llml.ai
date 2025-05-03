@@ -1,9 +1,15 @@
 'use server';
 
-import { DAILY_MESSAGE_LIMIT, DAILY_PRO_MODEL_MESSAGE_LIMIT } from '@/config';
+import {
+  DAILY_MESSAGE_LIMIT,
+  DAILY_PRO_MODEL_MESSAGE_LIMIT,
+  MONTHLY_LLML_LINKS_LIMIT,
+  MONTHLY_LLML_READ_LIMIT,
+} from '@/config';
 import {
   getTimeResetStatus,
   resetDailyMessage,
+  resetLLMLUsage,
 } from '@llml/supabase/mutations';
 import { supabaseServerClient } from '@llml/supabase/server';
 import type { TypedSupabaseClient } from '@llml/supabase/types';
@@ -12,27 +18,30 @@ import { isProModel } from '../ai/models';
 import type { SupportedModel } from '../ai/openproviders/types';
 import { UsageLimitError } from '../errors';
 
-interface BaseUsageLimiter {
+interface UsageLimiterBase {
   isGuest?: boolean;
   user_id?: string;
   guest_id?: string;
-  isProModel?: boolean;
   logPrefix?: string;
-  modelId?: SupportedModel;
   supabaseClient?: TypedSupabaseClient;
 }
 
-interface AuthUsageLimiter extends BaseUsageLimiter {
+interface ModelUsageLimiterBase extends UsageLimiterBase {
+  isProModel?: boolean;
+  modelId?: SupportedModel;
+}
+
+interface AuthModelUsageLimiter extends ModelUsageLimiterBase {
   isGuest: false;
   user_id: string;
 }
 
-interface GuestUsageLimiter extends BaseUsageLimiter {
+interface GuestModelUsageLimiter extends ModelUsageLimiterBase {
   isGuest: true;
   guest_id: string;
 }
 
-type ModelUsageLimiter = AuthUsageLimiter | GuestUsageLimiter;
+type ModelUsageLimiter = AuthModelUsageLimiter | GuestModelUsageLimiter;
 
 export async function checkModelUsage({
   logPrefix = 'checkModelUsage',
@@ -62,7 +71,7 @@ export async function checkModelUsage({
 
   type AuthUserProfile = QueryData<typeof authUserQuery>;
 
-  const { data: profile, error: profileError } =
+  const { data: user, error: profileError } =
     isGuest === true ? await guestUserQuery : await authUserQuery;
 
   if (profileError) {
@@ -71,51 +80,29 @@ export async function checkModelUsage({
     );
   }
 
-  if (!profile) {
+  if (!user) {
     throw new Error(`[${logPrefix}] User record not found for id: ${id}`);
   }
 
-  const authProfile = profile as AuthUserProfile;
+  const authProfile = user as AuthUserProfile;
 
   // Decide which daily limit to use based on user plan.
   const userPlan = isGuest === true ? 'guest' : authProfile.plan;
   const dailyMessageLimit = DAILY_MESSAGE_LIMIT[userPlan];
 
   // Reset the daily counter if the day has changed (using UTC).
-  let dailyCount = profile.daily_message_count || 0;
+  let dailyCount = user.daily_message_count || 0;
 
-  const { isNewDay } = await getTimeResetStatus(profile.daily_message_reset);
+  const { isNewDay } = await getTimeResetStatus(user.daily_message_reset);
 
   if (isNewDay) {
     dailyCount = 0;
-    const tables = isGuest ? 'guests' : 'profiles';
-    // const columnsToUpdate = isGuest
-    //   ? {
-    //       daily_message_count: 0,
-    //       daily_message_reset: now.toISOString(),
-    //     }
-    //   : {
-    //       daily_message_count: 0,
-    //       daily_message_reset: now.toISOString(),
-    //     };
-
-    // const dailyCountQuery = supabase
-    //   .from(tables)
-    //   .update(columnsToUpdate)
-    //   .eq('id', id);
-
-    // const { error: resetError } = await dailyCountQuery;
-
-    // if (resetError) {
-    //   throw new Error(
-    //     `[${logPrefix}] Failed to reset daily count: ${resetError.message}`,
-    //   );
-    // }
+    const table = isGuest ? 'guests' : 'profiles';
 
     await resetDailyMessage({
+      id,
+      table,
       isNewDay,
-      idProp: id,
-      table: tables,
       logPrefix,
       isProModel: false,
       supabaseClient: supabase,
@@ -134,7 +121,7 @@ export async function checkModelUsage({
 export async function checkProModelUsage({
   supabaseClient,
   user_id,
-}: AuthUsageLimiter) {
+}: AuthModelUsageLimiter) {
   const supabase = supabaseClient ?? (await supabaseServerClient());
 
   const { data: profile, error: profileError } = await supabase
@@ -173,9 +160,9 @@ export async function checkProModelUsage({
 
     await resetDailyMessage({
       isNewDay,
+      id: user_id,
       isProModel: true,
       plan: userPlan,
-      idProp: user_id,
       table: 'profiles',
       logPrefix: 'checkProModelUsage',
       supabaseClient: supabase,
@@ -235,23 +222,23 @@ export async function incrementModelUsage({
 
   const query = isProModel ? proModelQuery : basicModelQuery;
 
-  const { data: profileData, error: profileError } = await query;
+  const { data: user, error: userError } = await query;
 
-  if (profileError || !profileData) {
+  if (userError || !user) {
     throw new Error(
-      `[${logPrefix}] Error fetching user profile: ${profileError?.message || 'User not found'}`,
+      `[${logPrefix}] Error fetching user data: ${userError?.message || 'User not found'}`,
     );
   }
 
   const totalMessageCount =
     isProModel === true
-      ? (profileData as ProModelProfile).total_pro_model_message_count || 0
-      : (profileData as BasicModelProfile).total_message_count || 0;
+      ? (user as ProModelProfile).total_pro_model_message_count || 0
+      : (user as BasicModelProfile).total_message_count || 0;
 
   const dailyMessageCount =
     isProModel === true
-      ? (profileData as ProModelProfile).daily_pro_model_message_count || 0
-      : (profileData as BasicModelProfile).daily_message_count || 0;
+      ? (user as ProModelProfile).daily_pro_model_message_count || 0
+      : (user as BasicModelProfile).daily_message_count || 0;
 
   // Increment both overall and daily message counts.
   const newOverallCount = totalMessageCount + 1;
@@ -326,8 +313,201 @@ export async function checkUsageByModel({
   });
 }
 
-// TODO: checkLLMLUsage()
-// TODO: incrementLLMLUsage()
-// TODO: checkUsageByLLML()
+interface LLMLUsageBase extends UsageLimiterBase {
+  llmlType: 'llml-read' | 'llml-links';
+}
 
-// TODO: redesign the model selector dialog
+interface AuthLLMLUsageLimiter extends LLMLUsageBase {
+  isGuest: false;
+  user_id: string;
+}
+
+interface GuestLLMLUsageLimiter extends LLMLUsageBase {
+  isGuest: true;
+  guest_id: string;
+}
+
+type LLMLUsageLimiter = AuthLLMLUsageLimiter | GuestLLMLUsageLimiter;
+
+type UserWithReadCount = {
+  monthly_llml_reset: string | null;
+  monthly_llml_read_count: number | null;
+  total_read_count?: number | null;
+};
+type UserWithLinksCount = {
+  monthly_llml_reset: string | null;
+  monthly_llml_links_count: number | null;
+  total_links_count?: number | null;
+};
+
+export async function checkLLMLUsage({
+  user_id,
+  guest_id,
+  isGuest,
+  llmlType,
+  logPrefix = 'checkLLMLUsage',
+  supabaseClient,
+}: LLMLUsageLimiter) {
+  const supabase = supabaseClient ?? (await supabaseServerClient());
+
+  const id = isGuest === true ? guest_id : user_id;
+
+  if (!id) {
+    throw new Error(`[${logPrefix}] User ID or guest ID is required`);
+  }
+
+  const llmlRead = llmlType === 'llml-read';
+  const llmlLinks = llmlType === 'llml-links';
+
+  if (!llmlRead && !llmlLinks) {
+    throw new Error(`[${logPrefix}] Invalid LLML action type: ${llmlType}`);
+  }
+
+  const llmlColumns = llmlRead
+    ? `monthly_llml_read_count`
+    : `monthly_llml_links_count`;
+
+  const authUserQuery = supabase
+    .from('profiles')
+    .select(`plan, monthly_llml_reset, ${llmlColumns}`)
+    .eq('id', id)
+    .maybeSingle();
+
+  const guestUserQuery = supabase
+    .from('guests')
+    .select(`monthly_llml_reset, ${llmlColumns}`)
+    .eq('id', id)
+    .maybeSingle();
+
+  type AuthUserProfile = QueryData<typeof authUserQuery>;
+
+  const { data: user, error: profileError } =
+    isGuest === true ? await guestUserQuery : await authUserQuery;
+
+  if (profileError) {
+    throw new Error(
+      `[${logPrefix}] Error fetching user data: ${profileError.message}`,
+    );
+  }
+
+  if (!user) {
+    throw new Error(`[${logPrefix}] User record not found for id: ${id}`);
+  }
+
+  const authProfile = user as AuthUserProfile;
+
+  // Decide which daily limit to use based on user plan.
+  const userPlan = isGuest === true ? 'guest' : authProfile.plan;
+  const monthlyLLMLLimit = llmlRead
+    ? MONTHLY_LLML_READ_LIMIT[userPlan]
+    : MONTHLY_LLML_LINKS_LIMIT[userPlan];
+
+  // Reset the monthly counter if the month has changed (using UTC).
+  let monthlyCount = llmlRead
+    ? (user as UserWithReadCount).monthly_llml_read_count || 0
+    : (user as UserWithLinksCount).monthly_llml_links_count || 0;
+
+  const { isNewMonth } = await getTimeResetStatus(user.monthly_llml_reset);
+
+  if (isNewMonth) {
+    monthlyCount = 0;
+    const table = isGuest ? 'guests' : 'profiles';
+
+    await resetLLMLUsage({
+      id,
+      table,
+      llmlType,
+      logPrefix,
+      isNewMonth,
+      supabaseClient: supabase,
+    });
+  }
+
+  // Check if the monthly limit is reached.
+  if (monthlyCount >= monthlyLLMLLimit) {
+    throw new UsageLimitError('Monthly message limit reached.');
+  }
+
+  return null;
+}
+
+export async function incrementLLMLUsage({
+  llmlType,
+  user_id,
+  guest_id,
+  isGuest,
+  supabaseClient,
+  logPrefix = 'incrementLLMLUsage',
+}: LLMLUsageLimiter) {
+  const supabase = supabaseClient ?? (await supabaseServerClient());
+  const id = isGuest === true ? guest_id : user_id;
+
+  if (!id) {
+    throw new Error(`[${logPrefix}] User ID or guest ID is required`);
+  }
+
+  const llmlRead = llmlType === 'llml-read';
+  const llmlLinks = llmlType === 'llml-links';
+
+  if (!llmlRead && !llmlLinks) {
+    throw new Error(`[${logPrefix}] Invalid LLML action type: ${llmlType}`);
+  }
+
+  const llmlColumns = llmlRead
+    ? `total_read_count, monthly_llml_read_count`
+    : `total_links_count, monthly_llml_links_count`;
+
+  const userTable: 'guests' | 'profiles' =
+    isGuest === true ? 'guests' : 'profiles';
+
+  const LLMLUsageUserQuery = supabase
+    .from(userTable)
+    .select(llmlColumns)
+    .eq('id', id)
+    .maybeSingle();
+
+  const { data: user, error: userError } = await LLMLUsageUserQuery;
+
+  if (userError || !user) {
+    throw new Error(
+      `[${logPrefix}] Error fetching user data: ${userError?.message || 'User not found'}`,
+    );
+  }
+
+  const totalLLMLUsageCount =
+    llmlRead === true
+      ? (user as UserWithReadCount).total_read_count || 0
+      : (user as UserWithLinksCount).total_links_count || 0;
+
+  const monthlyLLMLUsageCount =
+    llmlRead === true
+      ? (user as UserWithReadCount).monthly_llml_read_count || 0
+      : (user as UserWithLinksCount).monthly_llml_links_count || 0;
+
+  // Increment both overall and daily message counts.
+  const newOverallCount = totalLLMLUsageCount + 1;
+  const newMonthlyCount = monthlyLLMLUsageCount + 1;
+
+  const { error: updateError } = await supabase
+    .from(userTable)
+    .update(
+      llmlRead === true
+        ? {
+            total_read_count: newOverallCount,
+            monthly_llml_read_count: newMonthlyCount,
+            last_active_at: new Date().toISOString(),
+          }
+        : {
+            total_links_count: newOverallCount,
+            monthly_llml_links_count: newMonthlyCount,
+            last_active_at: new Date().toISOString(),
+          },
+    )
+    .eq('id', id);
+
+  if (updateError) {
+    throw new Error(
+      `[${logPrefix}] Failed to update usage data: ${updateError.message}`,
+    );
+  }
+}

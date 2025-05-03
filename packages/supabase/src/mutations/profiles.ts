@@ -90,12 +90,13 @@ interface ColumnsToReset {
 interface ResetBasic {
   plan?: Plans;
   isNewDay?: boolean;
+  isNewMonth?: boolean;
   logPrefix?: string;
   supabaseClient?: TypedSupabaseClient;
   table: 'profiles' | 'guests';
   userId?: string;
   guestId?: string;
-  idProp?: string;
+  id?: string;
 }
 
 /**
@@ -189,7 +190,7 @@ export async function resetDailyMessage({
   plan,
   isNewDay: isNewDayProp,
   logPrefix,
-  idProp,
+  id: idProp,
   table,
   guestId,
   userId,
@@ -321,6 +322,103 @@ export async function resetDailyMessage({
     if (resetError) {
       throw new Error(
         `[${logPrefix ?? 'resetDailyMessage'}] Failed to reset daily count: ${resetError.message}`,
+      );
+    }
+  } catch (error) {
+    logger.error(error);
+    throw error;
+  }
+}
+
+type resetMonthlyLLMLFlags =
+  | {
+      // Pattern 1: Explicit boolean flag, no timestamps
+      isNewMonth: boolean;
+      monthly_llml_reset?: undefined;
+    }
+  | {
+      // Pattern 2a: No flag, only timestamp
+      isNewMonth?: undefined;
+      monthly_llml_reset: string | null;
+    };
+
+type ResetLLMLUsage = ResetBasic &
+  resetMonthlyLLMLFlags & {
+    plan?: Plans;
+    llmlType: 'llml-links' | 'llml-read';
+  };
+
+export async function resetLLMLUsage({
+  isNewMonth: isNewMonthProp,
+  monthly_llml_reset,
+  llmlType,
+  id: idProp,
+  table,
+  logPrefix,
+  guestId,
+  userId,
+  supabaseClient,
+}: ResetLLMLUsage) {
+  try {
+    const isGuest = table === 'guests';
+    const supabase =
+      supabaseClient ??
+      (isGuest ? supabaseAdmin : await supabaseServerClient());
+
+    const llmlRead = llmlType === 'llml-read';
+    const llmlLinks = llmlType === 'llml-links';
+
+    if (!llmlRead && !llmlLinks) {
+      throw new Error(`[${logPrefix}] Invalid LLML action type: ${llmlType}`);
+    }
+
+    // Case 1: Handle explicit isNewMonth flag
+    if (typeof isNewMonthProp === 'boolean') {
+      if (!isNewMonthProp) {
+        return; // Early return if explicitly set to false
+      }
+    }
+    // Case 2: Single timestamp provided
+    else {
+      // Get the timestamp to check
+      if (!monthly_llml_reset) {
+        throw new Error(
+          'Invalid parameters: Either isNewMonth or reset timestamp must be provided',
+        );
+      }
+
+      const { isNewMonth } = await getTimeResetStatus(monthly_llml_reset);
+      if (!isNewMonth) {
+        return; // No reset needed
+      }
+    }
+
+    // Standard reset logic
+    const now = new Date();
+    const id = idProp ?? guestId ?? userId;
+
+    if (!id) {
+      throw new Error('User ID or guest ID is required');
+    }
+
+    const columnsToUpdate = llmlRead
+      ? {
+          monthly_llml_read_count: 0,
+          monthly_llml_reset: now.toISOString(),
+        }
+      : {
+          monthly_llml_links_count: 0,
+          monthly_llml_reset: now.toISOString(),
+        };
+
+    const { error: resetError } = await supabase
+      .from(table)
+      .update(columnsToUpdate)
+      .eq('id', id);
+
+    if (resetError) {
+      throw new Error(
+        `[${logPrefix ?? 'resetLLMLUsage'}] Failed to reset monthly count: ${resetError.message}`,
       );
     }
   } catch (error) {
