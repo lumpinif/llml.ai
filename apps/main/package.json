@@ -35,7 +35,7 @@
     "@types/jsdom": "^21.1.7",
     "@types/turndown": "^5.0.5",
     "@vercel/functions": "^2.0.0",
-    "ai": "^4.3.10",
+    "ai": "^4.3.13",
     "date-fns": "^4.1.0",
     "dub": "^0.57.0",
     "eslint-config-next": "^15.2.0",

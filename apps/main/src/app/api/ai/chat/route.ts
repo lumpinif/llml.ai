@@ -1,4 +1,7 @@
-import { generateTitleFromUserMessage } from '@/actions/ai';
+import {
+  deleteTrailingMessages,
+  generateTitleFromUserMessage,
+} from '@/actions/ai';
 import { generateUUID } from '@/lib/ai/id-generator';
 import {
   MODELS_OPTIONS,
@@ -58,6 +61,14 @@ export async function POST(req: Request) {
     throw new Error('[AI Chat API Route] Error, missing information');
   }
 
+  // get user's last message
+  const userLastMessage = getMostRecentUserMessage(messages);
+  if (!userLastMessage) {
+    return new Response('No user message found!', {
+      status: 500,
+    });
+  }
+
   try {
     // get user
     const {
@@ -100,14 +111,6 @@ export async function POST(req: Request) {
         modelId,
         isGuest: false,
         user_id: userId,
-      });
-    }
-
-    // get user's last message
-    const userLastMessage = getMostRecentUserMessage(messages);
-    if (!userLastMessage) {
-      return new Response('No user message found!', {
-        status: 500,
       });
     }
 
@@ -270,6 +273,14 @@ export async function POST(req: Request) {
               }
             }
           },
+          onError: async (error) => {
+            console.error(
+              '[❌ ERROR AI Chat API streamText] ~ route.ts:278 ~ error:',
+              error instanceof Error ? error.message : JSON.stringify(error),
+            );
+            // remove the last user message from db if there is an error
+            await deleteTrailingMessages({ message_id: userLastMessage.id });
+          },
         });
 
         // consume the stream to ensure it runs to completion & triggers onFinish
@@ -281,10 +292,9 @@ export async function POST(req: Request) {
         });
       },
       onError: (error) => {
-        // TODO: remove the last user message from db
         console.error(
           '[❌ ERROR AI Chat API Route] ~ route.ts:182 ~ error:',
-          error instanceof Error ? error : JSON.stringify(error),
+          error instanceof Error ? error.message : JSON.stringify(error),
         );
 
         if (error instanceof APICallError || APICallError.isInstance(error)) {
@@ -309,11 +319,16 @@ export async function POST(req: Request) {
       },
     });
   } catch (error) {
+    // TODO: remove the last user message from db
+    const lastUserMessageId = userLastMessage.id;
+    await deleteTrailingMessages({ message_id: lastUserMessageId });
+
     if (error instanceof Error && isUsageLimitError(error)) {
       return new Response(error.message, {
         status: 429,
       });
     }
+
     return new Response('An error occurred while processing your request!', {
       status: 500,
     });
