@@ -9,7 +9,7 @@ import { ChatMessageArea } from '@llml/ui/components/chat/chat-message-area';
 import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import equal from 'fast-deep-equal';
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo } from 'react';
 
 import { Loader } from '@llml/ui/components/chat/loader';
 import { usePathname } from 'next/navigation';
@@ -168,7 +168,7 @@ export const PureMessagesArea = ({
                     'h-fit px-4 py-2',
                     isLastUserMessage &&
                       status === 'error' &&
-                      'dark:!bg-destructive !text-destructive dark:!text-primary dark:shadow-top',
+                      'dark:!bg-destructive !text-destructive dark:!text-primary dark:shadow-outline',
                   )}
                   content={message.content}
                 />
@@ -184,7 +184,7 @@ export const PureMessagesArea = ({
             </div>
           )}
 
-          <div className={cn('min-h-scroll-anchor')} />
+          <div className={'md:min-h-scroll-anchor'} />
         </ChatMessageArea>
         {children}
       </div>
