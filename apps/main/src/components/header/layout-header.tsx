@@ -8,6 +8,7 @@ import {
   TooltipTrigger,
 } from '@llml/ui/components/ui/tooltip';
 import { useIsMobile } from '@llml/ui/hooks/use-mobile';
+import { cn } from '@llml/ui/lib/utils';
 import { AppWindow } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
@@ -49,7 +50,7 @@ export function LayoutHeader() {
           </BreadcrumbList>
         </Breadcrumb> */}
       </div>
-      <div className="mr-2 flex items-center">
+      <div className="mr-2 flex h-full min-h-8 items-center">
         {/* <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -74,7 +75,10 @@ export function LayoutHeader() {
                 variant="ghost"
                 size="icon"
                 onClick={toggleVisibility}
-                className="group size-8 text-muted-foreground hover:text-foreground"
+                className={cn(
+                  'group size-8 text-muted-foreground hover:text-foreground',
+                  'transition-all duration-300 ease-out',
+                )}
               >
                 <AppWindow className="size-4" />
               </Button>
