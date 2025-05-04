@@ -21,7 +21,6 @@ import { toast } from 'sonner';
 import { useChatHistory } from '@/hooks/use-chat-history';
 import { useUsage } from '@/hooks/use-usage';
 import { generateUUID } from '@/lib/ai/id-generator';
-import { isUsageLimitError } from '@/lib/errors';
 import type { Usages } from '@llml/supabase/queries';
 import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
