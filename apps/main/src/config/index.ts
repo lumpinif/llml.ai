@@ -26,6 +26,7 @@ export const IP_ABUSE = {
 
 export const PLAN_CONFIG = {
   guest: {
+    chat_per_min: 5,
     //5 requests per minute ( 2 extra for accounting for multiple API calls per user action)
     limit_per_min: 7,
     rate_limit_message: 'Login for 3x higher rate limits.',
@@ -38,6 +39,7 @@ export const PLAN_CONFIG = {
     monthly_llml_read_limit: 5,
   },
   free: {
+    chat_per_min: 10,
     //15 requests per minute
     limit_per_min: 15,
     rate_limit_message:
@@ -51,6 +53,7 @@ export const PLAN_CONFIG = {
     monthly_llml_read_limit: 10,
   },
   hobby: {
+    chat_per_min: 10,
     //100 requests per minute
     limit_per_min: 100,
     rate_limit_message:
@@ -65,6 +68,7 @@ export const PLAN_CONFIG = {
   },
   // 3x the hobby plan
   pro: {
+    chat_per_min: 10,
     //500 requests per minute
     limit_per_min: 500,
     rate_limit_message:

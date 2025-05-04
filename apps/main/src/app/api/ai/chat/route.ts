@@ -22,7 +22,8 @@ import { getChatById, getUserCached } from '@llml/supabase/queries';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 
 import type { SupportedModel } from '@/lib/ai/openproviders/types';
-import { isUsageLimitError } from '@/lib/errors';
+import { isRateLimitError, isUsageLimitError } from '@/lib/errors';
+import { planBasedRateLimit } from '@/lib/limiters/rate.limiter';
 import {
   checkUsageByModel,
   incrementModelUsage,
@@ -38,38 +39,40 @@ import {
   streamText,
 } from 'ai';
 import { cookies } from 'next/headers';
+import type { NextRequest } from 'next/server';
 
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30;
 
-//TODO: CONSIDER IMPLEMENTING THE RATE LIMITER FOR CHAT TOO
-
-export async function POST(req: Request) {
-  const {
-    messages,
-    modelId,
-    chatId,
-    visibilityType,
-  }: {
-    messages: Array<UIMessage>;
-    chatId: string;
-    modelId: SupportedModel;
-    visibilityType: VisibilityType;
-  } = await req.json();
-
-  if (!messages || !chatId || !modelId) {
-    throw new Error('[AI Chat API Route] Error, missing information');
-  }
-
-  // get user's last message
-  const userLastMessage = getMostRecentUserMessage(messages);
-  if (!userLastMessage) {
-    return new Response('No user message found!', {
-      status: 500,
-    });
-  }
-
+export async function POST(request: NextRequest) {
   try {
+    const {
+      messages,
+      modelId,
+      chatId,
+      visibilityType,
+    }: {
+      messages: Array<UIMessage>;
+      chatId: string;
+      modelId: SupportedModel;
+      visibilityType: VisibilityType;
+    } = await request.json();
+
+    if (!messages || !chatId || !modelId) {
+      throw new Error('[AI Chat API Route] Error, missing information');
+    }
+
+    // rate limit ai-chat based on plan
+    await planBasedRateLimit(request, '', 'ai-chat', false);
+
+    // get user's last message
+    const userLastMessage = getMostRecentUserMessage(messages);
+    if (!userLastMessage) {
+      return new Response('No user message found!', {
+        status: 500,
+      });
+    }
+
     // get user
     const {
       data: { user: authUser },
@@ -319,11 +322,13 @@ export async function POST(req: Request) {
       },
     });
   } catch (error) {
-    // TODO: remove the last user message from db
-    const lastUserMessageId = userLastMessage.id;
-    await deleteTrailingMessages({ message_id: lastUserMessageId });
-
     if (error instanceof Error && isUsageLimitError(error)) {
+      return new Response(error.message, {
+        status: 429,
+      });
+    }
+
+    if (error instanceof Error && isRateLimitError(error)) {
       return new Response(error.message, {
         status: 429,
       });

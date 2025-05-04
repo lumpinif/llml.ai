@@ -50,6 +50,18 @@ export async function rateLimit({
     );
   }
 
+  if (actionType === 'ai-chat') {
+    const planConfig = PLAN_CONFIG[plan] ?? PLAN_CONFIG.guest;
+    limit = planConfig.chat_per_min;
+    window = '1m';
+
+    // Get plan-specific error message
+    errorMessage = planConfig.rate_limit_message.replace(
+      '{limit}',
+      String(limit),
+    );
+  }
+
   await rateLimiter.limit({
     actionType,
     identifier: identifier ?? ip,
@@ -72,6 +84,7 @@ export async function planBasedRateLimit<T>(
   request: NextRequest,
   targetUrl: string,
   actionType: RateLimitProps['actionType'],
+  shouldReturnResponse = true,
 ): Promise<NextResponse<T> | null> {
   // --- Plan-based Rate Limiting ---
   let plan: keyof typeof PLAN_LIMITS_PER_MIN = 'guest';
@@ -95,7 +108,7 @@ export async function planBasedRateLimit<T>(
     rateLimitKey = guestId;
     plan = 'guest';
 
-    // 2. Optionally, also check IP-based rate limit for abuse prevention
+    // 2. also check IP-based rate limit for abuse prevention (Optionally)
     const headersList = await headers();
     const ip =
       headersList.get('x-real-ip') ||
@@ -150,6 +163,10 @@ export async function planBasedRateLimit<T>(
         error: errorMessage,
         code: errorCode,
       } as unknown as T;
+
+      if (!shouldReturnResponse) {
+        throw error;
+      }
 
       // Handle rate limit exceeded error
       return NextResponse.json(errorResponse, {
