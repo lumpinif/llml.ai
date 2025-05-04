@@ -264,9 +264,9 @@ export function BrowserSidebar({
 
   return (
     <ArtifactsSidebar {...props}>
-      <ArtifactsSidebarContent className="bg-background">
+      <ArtifactsSidebarContent className="rounded-l-xl bg-background">
         <ArtifactsSidebarGroup className="overflow-hidden px-0 pt-0">
-          <ArtifactsSidebarGroupLabel className="z-50 flex h-12 items-center justify-between rounded-none border-b bg-background/50 pr-0 backdrop-blur-md">
+          <ArtifactsSidebarGroupLabel className="z-50 flex h-12 items-center justify-between rounded-none border-b pr-0 backdrop-blur-md">
             <button
               type="button"
               title="Reset Browser"
@@ -345,7 +345,7 @@ export function BrowserSidebar({
               />
             </div>
           )}
-          <ArtifactsSidebarGroupContent className="h-[calc(100vh-5rem)] overflow-hidden px-2 pt-1">
+          <ArtifactsSidebarGroupContent className="h-[calc(100vh-10rem)] overflow-hidden px-2 pt-1 pb-8">
             {sidebarData && sidebarData?.length > 0 ? (
               !currentChatId ? (
                 <ArtifactsSidebarGroupLabel className="mt-1 select-none text-muted-foreground">
@@ -369,7 +369,7 @@ export function BrowserSidebar({
             <FillFlexParent
               defaultHeight={1225}
               defaultWidth={widthInPixels}
-              className="size-full overflow-hidden"
+              className="size-full overflow-hidden pb-4"
             >
               {({ width, height }) => (
                 <MemoizedTree
@@ -768,7 +768,7 @@ const MemoizedTree = memo(
         renderCursor={Cursor}
         childrenAccessor={'children'}
         renderDragPreview={() => null}
-        rowClassName="rounded-md group/row !ring-0 focus:outline-none focus:outline-0 focus:bg-muted focus:dark:bg-muted/50"
+        rowClassName="rounded-md group/row !ring-0 focus:outline-none focus:outline-0 focus:bg-muted focus:dark:bg-muted/50 my-1"
         searchTerm={searchTerm}
         initialOpenState={initialOpenState}
         openByDefault={false}

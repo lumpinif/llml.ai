@@ -54,7 +54,7 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
         ease: [0.26, 1, 0.5, 1],
       };
 
-  const withResizingHandler = true;
+  const withResizingHandler = !isFullWindow;
 
   return (
     <AnimatePresence initial={false}>
@@ -63,31 +63,39 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
           {/* Resizing handler */}
           {withResizingHandler && (
             <div
-              style={{
-                opacity: isVisible ? 1 : 0,
-                transition: shouldReduceMotion
-                  ? 'none'
-                  : 'width 0.25s ease, opacity 0.25s ease',
-              }}
-              className="group hidden h-full items-center justify-center md:flex"
+              style={
+                {
+                  // opacity: isVisible ? 1 : 0,
+                  // transition: shouldReduceMotion
+                  //   ? 'none'
+                  //   : 'width 0.25s ease, opacity 0.25s ease',
+                }
+              }
+              className={cn(
+                'relative hidden h-full items-center justify-center',
+                '-translate-x-1/2 pr-1',
+                isVisible ? 'md:inline-flex' : 'hidden',
+              )}
             >
-              <div
-                className={cn(
-                  isDraggingRail &&
-                    'z-50 w-2 cursor-e-resize bg-primary/50 transition-none',
-                  'h-12 w-1 translate-x-1 cursor-e-resize rounded-full bg-primary/10 transition-all duration-200 ease-out',
-                  'group-hover:h-20 group-hover:w-2 group-hover:cursor-e-resize group-hover:bg-primary/50',
-                )}
-              />
+              {/* handler */}
               <button
                 type="button"
                 ref={dragRef}
                 onMouseDown={handleMouseDown}
                 className={cn(
+                  'peer rounded-r-xl',
                   'cursor-w-resize',
-                  'absolute inset-y-0 z-50 hidden w-8 translate-x-[4.5px] transition-all ease-out after:absolute after:inset-y-0 after:left-1/2 after:w-[1px] sm:flex',
+                  'hover:-right-[6px] -right-[4px] !z-50 absolute inset-y-2 hidden w-6 sm:flex',
                 )}
                 title="Resize Artifacts Panel"
+              />
+              <div
+                className={cn(
+                  'h-12 w-1 cursor-e-resize rounded-full bg-primary/10 transition-all duration-200 ease-out',
+                  isDraggingRail &&
+                    '!h-20 !w-2 z-50 cursor-e-resize bg-primary/50 transition-none',
+                  'peer-hover:h-20 peer-hover:w-2 peer-hover:cursor-e-resize peer-hover:bg-primary/50',
+                )}
               />
             </div>
           )}
@@ -113,7 +121,7 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
               marginRight: 0,
               border: 0,
               opacity: 0,
-              scale: 0.75,
+              scale: 0,
               display: 'none',
               filter: 'blur(10px)',
               transition: transitionSettings,
@@ -121,15 +129,19 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
             transition={transitionSettings}
             style={{ flex: 'initial', marginLeft: 0, position: 'relative' }}
             className={cn(
-              '!overflow-hidden peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))]',
-              isDraggingRail && 'transition-none',
-              sidebarInsetProps?.className,
-              isFullWindow &&
-                'md:peer-data-[variant=inset]:!ml-2 peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2',
-              'md:peer-data-[variant=inset]:!shadow-artifact dark:md:peer-data-[variant=inset]:!shadow-artifact-dark',
+              'md:pr-2',
+              'flex items-center justify-center',
+              '!shadow-none bg-sidebar',
             )}
           >
-            {children}
+            <div
+              className={cn(
+                'size-full overflow-hidden rounded-xl md:max-h-[calc(100svh-theme(spacing.28))] md:min-h-[calc(100svh-theme(spacing.28))]',
+                'md:!shadow-artifact dark:md:!shadow-artifact-dark',
+              )}
+            >
+              <div className={cn('relative size-full')}>{children}</div>
+            </div>
           </MotionSidebarInset>
         </>
       )}

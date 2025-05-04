@@ -106,8 +106,11 @@ export async function Providers({ children }: ProviderProps) {
   // }
 
   const defaultInsetClassname = cn(
-    'peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] max-md:max-h-[calc(100svh-theme(spacing.4))] md:dark:border-none',
-    'peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-1 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl',
+    '!overflow-hidden !shadow-none bg-sidebar border-none',
+    /* desktop */
+    'peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.4))] peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))]',
+    /* mobile */
+    'max-md:max-h-svh',
   );
 
   return (
@@ -153,30 +156,18 @@ export async function Providers({ children }: ProviderProps) {
                         initialChatHistory={userChatHistory}
                         userProfileWithActiveSub={userProfileWithActiveSub}
                       />
-                      <SidebarInset
-                        className={cn(
-                          defaultInsetClassname,
-                          '!shadow-none overflow-hidden border-none bg-sidebar-background',
-                        )}
-                      >
+                      <SidebarInset className={cn(defaultInsetClassname)}>
                         <LayoutHeader />
                         {children}
                       </SidebarInset>
-                      <Artifact
-                        sidebarInsetProps={{
-                          className: cn(
-                            defaultInsetClassname,
-                            'peer-data-[variant=inset]:max-h-[calc(100svh-theme(spacing.28))] max-md:max-h-[calc(100svh-theme(spacing.28))]',
-                            'peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.28))] md:peer-data-[variant=inset]:mt-14 md:peer-data-[variant=inset]:mr-4 md:peer-data-[variant=inset]:!ml-4',
-                          ),
-                        }}
-                      >
+                      <Artifact>
                         <ArtifactBrowser
                           chatIdUrlsMap={chatIdUrlsMap}
                           user_id={userProfileWithActiveSub?.id}
                           initialUserLinksTrees={initialUserLinksTrees}
                         >
                           <BrowserSidebar
+                            className="!rounded-l-xl !overflow-hidden bg-transparent md:absolute"
                             chatIdUrlMap={chatIdUrlsMap}
                             defaultWidth={artifactsWidth}
                             user_id={userProfileWithActiveSub?.id}
