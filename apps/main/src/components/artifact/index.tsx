@@ -100,7 +100,13 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
             </div>
           )}
           <MotionSidebarInset
-            layout={shouldReduceMotion ? false : 'size'}
+            layout={
+              shouldReduceMotion
+                ? false
+                : isFullWindow
+                  ? 'preserve-aspect'
+                  : 'size'
+            }
             key="artifacts"
             initial={{
               width: 0,
@@ -113,7 +119,7 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
               opacity: 1,
               filter: 'blur(0px)',
               scale: 1,
-              transition: { duration: 0 },
+              transition: { ...transitionSettings, duration: 0.15 },
             }}
             exit={{
               width: 0,
@@ -121,7 +127,7 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
               marginRight: 0,
               border: 0,
               opacity: 0,
-              scale: 0,
+              scale: 1,
               display: 'none',
               filter: 'blur(10px)',
               transition: transitionSettings,
@@ -129,15 +135,17 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
             transition={transitionSettings}
             style={{ flex: 'initial', marginLeft: 0, position: 'relative' }}
             className={cn(
-              'md:pr-2',
-              'flex items-center justify-center',
+              'md:pr-1',
               '!shadow-none bg-sidebar',
+              'flex items-center justify-center',
             )}
           >
             <div
               className={cn(
                 'size-full overflow-hidden rounded-xl md:max-h-[calc(100svh-theme(spacing.28))] md:min-h-[calc(100svh-theme(spacing.28))]',
                 'md:!shadow-artifact dark:md:!shadow-artifact-dark',
+                isFullWindow &&
+                  'md:!shadow-none dark:md:!shadow-none border md:h-[calc(100svh-theme(spacing.4))] md:max-h-[calc(100svh-theme(spacing.4))] md:min-h-[calc(100svh-theme(spacing.4))]',
               )}
             >
               <div className={cn('relative size-full')}>{children}</div>
