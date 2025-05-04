@@ -119,7 +119,10 @@ export function Artifact({ children, sidebarInsetProps }: ArtifactProps) {
               opacity: 1,
               filter: 'blur(0px)',
               scale: 1,
-              transition: { ...transitionSettings, duration: 0.15 },
+              transition: {
+                ...transitionSettings,
+                ...(shouldReduceMotion ? { duration: 0 } : { duration: 0.15 }),
+              },
             }}
             exit={{
               width: 0,
