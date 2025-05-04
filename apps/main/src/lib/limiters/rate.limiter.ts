@@ -1,9 +1,15 @@
-import { IP_ABUSE, PLAN_CONFIG, type PLAN_LIMITS_PER_MIN } from '@/config';
+import {
+  Cookies,
+  IP_ABUSE,
+  PLAN_CONFIG,
+  type PLAN_LIMITS_PER_MIN,
+} from '@/config';
 import { RateLimiter } from '@llml/kv';
 import type { RateLimitError, RateLimitProps } from '@llml/kv/types';
 import { getUserProfile } from '@llml/supabase/queries';
 import { headers } from 'next/headers';
 import { type NextRequest, NextResponse } from 'next/server';
+import { isRateLimitError } from '../errors';
 
 const rateLimiter = new RateLimiter();
 
@@ -115,42 +121,45 @@ export async function planBasedRateLimit<T>(
     // Rate limit not exceeded, return null
     return null;
   } catch (error) {
-    // Check if it's a RateLimitError from our custom class using code property
-    const isRateLimitError =
-      error instanceof Error &&
-      'code' in error &&
-      (error as RateLimitError).code === 'RATE_LIMIT_EXCEEDED';
+    if (error instanceof Error) {
+      // Check if it's a RateLimitError from our custom class using code property
 
-    // Get retry seconds if available
-    const retryAfter = isRateLimitError
-      ? String((error as RateLimitError).retryAfterSeconds || 60)
-      : '60';
+      const rateLimitError = isRateLimitError(error);
 
-    // Include the error code if it's a RateLimitError
-    const errorCode = isRateLimitError
-      ? (error as RateLimitError).code
-      : 'RATE_LIMIT_EXCEEDED';
+      // Get retry seconds if available
+      const retryAfter = rateLimitError
+        ? String((error as RateLimitError).retryAfterSeconds || 60)
+        : '60';
 
-    // Get the custom error message if available, otherwise use a default
-    const errorMessage =
-      error instanceof Error ? error.message : 'This URL may not be accessible';
+      // Include the error code if it's a RateLimitError
+      const errorCode = rateLimitError
+        ? (error as RateLimitError).code
+        : Cookies.RATE_LIMIT_ERROR;
 
-    // Create a generic error response that matches the ApiErrorResponse interface
-    // Use type assertion with unknown first to avoid TypeScript errors
-    const errorResponse = {
-      success: false,
-      targetUrl,
-      error: errorMessage,
-      code: errorCode,
-    } as unknown as T;
+      // Get the custom error message if available, otherwise use a default
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'This URL may not be accessible';
 
-    // Handle rate limit exceeded error
-    return NextResponse.json(errorResponse, {
-      status: 429,
-      headers: {
-        'Retry-After': retryAfter,
-        'Content-Type': 'application/json',
-      },
-    });
+      // Create a generic error response that matches the ApiErrorResponse interface
+      // Use type assertion with unknown first to avoid TypeScript errors
+      const errorResponse = {
+        success: false,
+        targetUrl,
+        error: errorMessage,
+        code: errorCode,
+      } as unknown as T;
+
+      // Handle rate limit exceeded error
+      return NextResponse.json(errorResponse, {
+        status: 429,
+        headers: {
+          'Retry-After': retryAfter,
+          'Content-Type': 'application/json',
+        },
+      });
+    }
+    throw error;
   }
 }

@@ -9,8 +9,6 @@ import { systemPrompt } from '@/lib/ai/prompts';
 import { LLMLLinksTool } from '@/lib/ai/tools/llml-links';
 import { LLMLReadTool } from '@/lib/ai/tools/llml-read';
 import { weather } from '@/lib/ai/tools/weather';
-import { createOpenRouter } from '@openrouter/ai-sdk-provider';
-
 import { getMostRecentUserMessage, getTrailingMessageId } from '@/utils/ai';
 import {
   saveMessage,
@@ -18,6 +16,7 @@ import {
   saveNewChat,
 } from '@llml/supabase/mutations';
 import { getChatById, getUserCached } from '@llml/supabase/queries';
+import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 
 import type { SupportedModel } from '@/lib/ai/openproviders/types';
 import { isUsageLimitError } from '@/lib/errors';
@@ -28,6 +27,8 @@ import {
 import type { VisibilityType } from '@llml/supabase/types';
 import type { JSONValue, LanguageModel, LanguageModelV1, UIMessage } from 'ai';
 import {
+  APICallError,
+  ToolExecutionError,
   appendResponseMessages,
   createDataStreamResponse,
   smoothStream,
@@ -181,8 +182,13 @@ export async function POST(req: Request) {
           tools: {
             weather,
             // LLMLBrowseTool: LLMLBrowseTool({ dataStream }),
-            LLMLLinksTool: LLMLLinksTool({ dataStream, chatId }),
-            LLMLReadTool: LLMLReadTool({ dataStream, chatId }),
+            LLMLLinksTool: LLMLLinksTool({
+              dataStream,
+              chatId,
+              isGuest,
+              userId,
+            }),
+            LLMLReadTool: LLMLReadTool({ dataStream, chatId, isGuest, userId }),
           },
           experimental_generateMessageId: generateUUID,
           experimental_transform: smoothStream({ chunking: 'word' }),
@@ -275,26 +281,31 @@ export async function POST(req: Request) {
         });
       },
       onError: (error) => {
+        // TODO: remove the last user message from db
         console.error(
-          '[ERROR AI Chat API Route] ~ route.ts:182 ~ error:',
-          error instanceof Error ? error.message : JSON.stringify(error),
+          '[❌ ERROR AI Chat API Route] ~ route.ts:182 ~ error:',
+          error instanceof Error ? error : JSON.stringify(error),
         );
 
-        // Handle specific error cases
-        if (error instanceof Error) {
-          if (isUsageLimitError(error)) {
-            return error.message;
+        if (error instanceof APICallError || APICallError.isInstance(error)) {
+          if (error.isRetryable) {
+            return `[APICallError] The model request has failed. Please try again.`;
           }
-          if (error.name === 'AbortError') {
-            return 'Request timed out. Please try again.';
-          }
-          if (error.message.includes('Empty response')) {
-            return 'The AI service returned an empty response. Please try again.';
-          }
-          return error.message || String(error);
+          //TODO: ADD SOME ALERT TO INFORM MAINTAINER IMMEDIATELY
+          return `[APICallError] Sorry, this model is currently unavailable. Please switch to a different model and try again later.`;
         }
+
+        if (
+          error instanceof ToolExecutionError ||
+          ToolExecutionError.isInstance(error)
+        ) {
+          if (isUsageLimitError(error.cause as Error)) {
+            return `[ToolExecutionError] ${(error.cause as Error).message}`;
+          }
+        }
+
         // Return a user-friendly error message
-        return 'An error occurred while processing your request. Please try again.';
+        return 'Something went wrong. Please try again.';
       },
     });
   } catch (error) {
@@ -303,7 +314,6 @@ export async function POST(req: Request) {
         status: 429,
       });
     }
-
     return new Response('An error occurred while processing your request!', {
       status: 500,
     });

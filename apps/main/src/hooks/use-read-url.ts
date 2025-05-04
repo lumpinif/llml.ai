@@ -1,5 +1,7 @@
 'use client';
 
+import { Cookies } from '@/config';
+import { UsageLimitError, isRateLimitError } from '@/lib/errors';
 import {
   createLinksTree,
   findUrlInLinksTrees,
@@ -58,9 +60,13 @@ async function readFetcher(url: string): Promise<ReadResponse> {
       if (!response.ok) {
         // Special handling for rate limit (429) errors
         if (response.status === 429) {
-          const errorData = await response.json().catch(() => null);
+          const clonedResponse = response.clone();
+          const errorData = await clonedResponse.json().catch(() => null);
           // Check for the standardized error code instead of message content
-          if (errorData?.code === 'RATE_LIMIT_EXCEEDED') {
+          if (
+            errorData?.code === Cookies.RATE_LIMIT_ERROR ||
+            errorData instanceof RateLimitError
+          ) {
             // Use the RateLimitError class from @llml/kv/types
             throw new RateLimitError(
               errorData.error,
@@ -69,23 +75,69 @@ async function readFetcher(url: string): Promise<ReadResponse> {
               errorData.limit,
             );
           }
-          throw new Error('Too many requests. Please try again later.');
+
+          if (
+            errorData?.code === Cookies.USAGE_LIMIT_ERROR ||
+            errorData instanceof UsageLimitError
+          ) {
+            const usageLimitError = new UsageLimitError(
+              errorData.error || 'Usage limit error',
+            );
+            usageLimitError.code = Cookies.USAGE_LIMIT_ERROR;
+            throw usageLimitError;
+          }
+
+          throw new Error(errorData.error);
         }
 
-        // Handle other errors
-        const errorText = await response.text();
+        // Special handling for usage limit (401) errors
+        if (response.status === 401) {
+          try {
+            const clonedResponse = response.clone();
+            const errorData = await clonedResponse.json();
+
+            if (
+              errorData?.code === Cookies.USAGE_LIMIT_ERROR ||
+              errorData instanceof UsageLimitError
+            ) {
+              const usageLimitError = new UsageLimitError(
+                errorData.error || 'Usage limit error',
+              );
+              usageLimitError.code = Cookies.USAGE_LIMIT_ERROR;
+              throw usageLimitError;
+            }
+
+            throw new Error(errorData.error || 'Unauthorized access');
+          } catch (e) {
+            if (e instanceof UsageLimitError) {
+              throw e;
+            }
+            throw new Error('Unauthorized access');
+          }
+        }
+
+        // For all other errors, try to parse as JSON first
         try {
-          // Try to parse as JSON
-          const errorJson = JSON.parse(errorText);
+          const clonedResponse = response.clone();
+          const errorJson = await clonedResponse.json();
+
+          // For structured errors, throw with the error message
           if (errorJson.error) {
             throw new Error(errorJson.error);
           }
+
+          // If we got here, throw the full JSON for debugging
+          throw new Error(JSON.stringify(errorJson));
         } catch (e) {
-          // If not JSON or no error field, use the raw text
-          throw new Error(
-            errorText ||
-              `Failed to fetch: ${response.status} ${response.statusText}`,
-          );
+          // For other errors or if JSON parsing failed, get the text
+          const errorText = await response
+            .text()
+            .catch(
+              () =>
+                `Failed to fetch: ${response.status} ${response.statusText}`,
+            );
+
+          throw new Error(errorText);
         }
       }
 
@@ -111,7 +163,7 @@ interface UseReadUrlOptions {
 interface NavigateToUrlOptions {
   newUrl: string;
   user_id?: string;
-  is_guest?: boolean;
+  isGuest?: boolean;
   chat_id: string;
   getLinksTreesForCurrentChat: () => LinksTreesDB[];
   updateSidebarWithLinksTree: (args: { linksTree: LinksTreesDB }) => void;
@@ -131,7 +183,7 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
 
   const { data, error, isLoading, mutate, ...rest } = useSWR<
     ReadResponse,
-    Error
+    Error | UsageLimitError | RateLimitError
   >(url, readFetcher, {
     revalidateOnFocus: false,
     revalidateIfStale: true,
@@ -143,7 +195,7 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
       newUrl,
       getLinksTreesForCurrentChat,
       user_id,
-      is_guest = false,
+      isGuest = false,
       updateSidebarWithLinksTree,
       chat_id,
     }: NavigateToUrlOptions) => {
@@ -204,7 +256,7 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
                     });
 
                     // Only save to database if user is logged in and not a guest
-                    if (user_id && !is_guest) {
+                    if (user_id && !isGuest) {
                       await saveLinksTree({
                         user_id,
                         chat_id,
@@ -223,7 +275,7 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
                   }
                 } else {
                   // For new trees (not merging)
-                  if (!user_id || is_guest) {
+                  if (!user_id || isGuest) {
                     updateSidebarWithLinksTree({
                       linksTree: linksTreeForDB,
                     });
@@ -254,14 +306,14 @@ export function useReadUrl({ options, enabled = true }: UseReadUrlOptions) {
             }
           } catch (error) {
             // Handle rate limit error gracefully
-            const isRateLimitError =
-              error instanceof Error &&
-              'code' in error &&
-              (error as RateLimitError).code === 'RATE_LIMIT_EXCEEDED';
-            if (isRateLimitError) {
-              // Option 1: Ignore silently
-              return;
+            if (error instanceof Error) {
+              const rateLimitError = isRateLimitError(error);
+              if (rateLimitError) {
+                // Option 1: Ignore silently
+                return;
+              }
             }
+            throw error;
           }
         }
       }

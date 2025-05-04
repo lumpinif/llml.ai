@@ -1,3 +1,4 @@
+import { UsageLimitError } from '@/lib/errors';
 import {
   checkLLMLUsage,
   incrementLLMLUsage,
@@ -11,7 +12,6 @@ import type {
   ReadPostResponse,
 } from '@llml-browser/types';
 import { RateLimitError } from '@llml/kv/types';
-import { cookies } from 'next/headers';
 import { createContentHandler } from '../handler/content-handler';
 
 //TODO: ERROR HANDLING
@@ -19,58 +19,44 @@ import { createContentHandler } from '../handler/content-handler';
 const API_LINKS_URL = 'https://api.llml.ai/links';
 const API_READ_URL = 'https://api.llml.ai/read';
 
-async function checkUsage({
-  action,
-  user_id,
-}: {
-  action: 'llml-read' | 'llml-links';
-  user_id?: string;
-}) {
-  if (action !== 'llml-read' && action !== 'llml-links') {
-    return { userId: undefined, isGuest: false, success: false };
-  }
-
-  // Check if we have a user ID or need to use guest ID
-  let userId: string;
-  let isGuest = false;
-
-  if (user_id) {
-    // Authenticated user
-    userId = user_id;
-  } else {
-    // Guest user - get guest ID from cookies
-    isGuest = true;
-    const cookieStore = await cookies();
-    const guestId = cookieStore.get('guest_id')?.value;
-
-    if (!guestId) {
-      return { userId: undefined, isGuest, success: false };
+async function checkUsage(userId: string, isGuest: boolean) {
+  try {
+    // check llml-read usage
+    if (isGuest) {
+      await checkLLMLUsage({
+        llmlType: 'llml-read',
+        isGuest: true,
+        guest_id: userId,
+      });
+    } else {
+      await checkLLMLUsage({
+        llmlType: 'llml-read',
+        isGuest: false,
+        user_id: userId,
+      });
     }
 
-    userId = guestId;
-  }
-
-  // check llml-read usage
-  if (isGuest) {
-    await checkLLMLUsage({
-      llmlType: action,
-      isGuest: true,
-      guest_id: userId,
-    });
-  } else {
-    await checkLLMLUsage({
-      llmlType: action,
+    return { userId, isGuest, success: true };
+  } catch (error) {
+    return {
+      userId: undefined,
       isGuest: false,
-      user_id: userId,
-    });
+      error:
+        error instanceof Error ? error.message : 'Check llml read usage failed',
+      success: false,
+    };
   }
-
-  return { userId, isGuest, success: true };
 }
 
 export const browserContentHandler = createContentHandler<'browser'>({
   kind: 'browser',
-  onLinksPostResponse: async ({ user_id, url, dataStream, toolOptions }) => {
+  onLinksPostResponse: async ({
+    user_id,
+    url,
+    dataStream,
+    toolOptions,
+    isGuest,
+  }) => {
     dataStream.writeData({
       type: 'browser-delta',
       content: 'streaming',
@@ -84,18 +70,15 @@ export const browserContentHandler = createContentHandler<'browser'>({
       folderFirst: true,
     };
 
-    // check links usage
-    const { userId, isGuest, success } = await checkUsage({
-      action: 'llml-links',
-      user_id,
-    });
+    // check usage
+    const { success, error: errorString } = await checkUsage(user_id, isGuest);
     if (!success) {
       dataStream.writeData({
         type: 'error',
-        content: 'Usage check failed!',
+        content: errorString ?? 'Check usage failed',
       });
 
-      return;
+      throw new UsageLimitError(errorString ?? 'Check usage failed');
     }
 
     const { data: response, error } = await tryCatch(
@@ -124,18 +107,18 @@ export const browserContentHandler = createContentHandler<'browser'>({
     }
 
     // increment usage for user or guest
-    if (isGuest && userId) {
+    if (isGuest && user_id) {
       await incrementLLMLUsage({
         llmlType: 'llml-links',
         isGuest: true,
-        guest_id: userId,
+        guest_id: user_id,
         logPrefix: 'guest incrementLLMLUsage',
       });
-    } else if (userId) {
+    } else if (user_id) {
       await incrementLLMLUsage({
         llmlType: 'llml-links',
         isGuest: false,
-        user_id: userId,
+        user_id: user_id,
         logPrefix: 'auth incrementLLMLUsage',
       });
     }
@@ -152,7 +135,13 @@ export const browserContentHandler = createContentHandler<'browser'>({
     // return to content handler wrapper to handle the tree saving
     return result;
   },
-  onReadPostResponse: async ({ user_id, url, dataStream, toolOptions }) => {
+  onReadPostResponse: async ({
+    user_id,
+    url,
+    dataStream,
+    toolOptions,
+    isGuest,
+  }) => {
     dataStream.writeData({
       type: 'browser-delta',
       content: 'streaming',
@@ -163,18 +152,14 @@ export const browserContentHandler = createContentHandler<'browser'>({
       ...toolOptions,
     };
 
-    // check llml-read usage
-    const { userId, isGuest, success } = await checkUsage({
-      action: 'llml-read',
-      user_id,
-    });
+    // check usage
+    const { success, error: errorString } = await checkUsage(user_id, isGuest);
     if (!success) {
       dataStream.writeData({
         type: 'error',
-        content: 'Usage check failed!',
+        content: errorString ?? 'Check usage failed',
       });
-
-      return;
+      throw new UsageLimitError(errorString ?? 'Check usage failed');
     }
 
     const { data: response, error } = await tryCatch(
@@ -203,18 +188,18 @@ export const browserContentHandler = createContentHandler<'browser'>({
     }
 
     // increment usage for user or guest
-    if (isGuest && userId) {
+    if (isGuest && user_id) {
       await incrementLLMLUsage({
         llmlType: 'llml-read',
         isGuest: true,
-        guest_id: userId,
+        guest_id: user_id,
         logPrefix: 'guest incrementLLMLUsage',
       });
-    } else if (userId) {
+    } else if (user_id) {
       await incrementLLMLUsage({
         llmlType: 'llml-read',
         isGuest: false,
-        user_id: userId,
+        user_id: user_id,
         logPrefix: 'auth incrementLLMLUsage',
       });
     }

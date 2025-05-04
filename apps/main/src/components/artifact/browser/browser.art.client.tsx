@@ -1,5 +1,10 @@
 import { turnIntoMarkdown } from '@/actions/browser';
 import { Artifact } from '@/components/artifact/artifact.class';
+import {
+  UsageLimitError,
+  isRateLimitError,
+  isUsageLimitError,
+} from '@/lib/errors';
 import { isFileUrl } from '@/utils/urls/url-utils';
 import { withTimeout } from '@/utils/with-timeout';
 import type { LinksTree, MetaFiles, PageMetadata } from '@llml-browser/types';
@@ -86,12 +91,17 @@ export const browserArtifact = new Artifact<
             (typeof readResponse === 'object' && !readResponse.success)
           ) {
             // Improved detection of rate limit errors
-            const isRateLimitError = readError instanceof RateLimitError;
+            const rateLimitError =
+              readError instanceof RateLimitError ||
+              isRateLimitError(readError);
+            const usageLimitError =
+              readError instanceof UsageLimitError ||
+              isUsageLimitError(readError);
 
             // Extract specific error message if available
             const errorMessage =
               readError instanceof Error
-                ? isRateLimitError
+                ? rateLimitError || usageLimitError
                   ? readError.message
                   : `This URL may not be accessible`
                 : `Failed to fetch: ${targetUrl}`;
@@ -112,8 +122,8 @@ export const browserArtifact = new Artifact<
             // Use the specific error message in the toast
             setMetadata((draftMetadata) => ({
               ...draftMetadata,
-              isRateLimitError,
-              toast: isRateLimitError
+              isRateLimitError: rateLimitError,
+              toast: rateLimitError
                 ? 'Rate limit exceeded, please try again later'
                 : `This URL may not be accessible`,
             }));

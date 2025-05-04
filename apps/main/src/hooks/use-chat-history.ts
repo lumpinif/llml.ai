@@ -12,13 +12,13 @@ import { fetcher } from '../utils/fetcher';
 export function useChatHistory(
   user_id?: string,
   initialData: Array<Chats> | null = null,
-  is_guest?: boolean,
+  isGuest?: boolean,
 ) {
   const key = user_id ? ('/api/ai/chat/history' as const) : 'chat-history';
 
   const { data, isValidating, mutate, ...rest } = useSWR<Array<Chats>>(
     key,
-    user_id && !is_guest ? fetcher : null,
+    user_id && !isGuest ? fetcher : null,
     {
       fallbackData: initialData ?? [],
     },
@@ -27,7 +27,7 @@ export function useChatHistory(
   const deleteChatMutate = (chatId: Chats['id']) =>
     mutate(
       async (currentChats: Chats[] = []) => {
-        if (user_id && !is_guest) {
+        if (user_id && !isGuest) {
           await deleteChatById({ id: chatId });
         }
         return currentChats.filter((chat) => chat.id !== chatId);
@@ -46,7 +46,7 @@ export function useChatHistory(
   const deleteAllChatMutate = () =>
     mutate(
       async () => {
-        if (user_id && !is_guest) {
+        if (user_id && !isGuest) {
           await deleteAllChatsById();
         }
         return [];
@@ -67,7 +67,7 @@ export function useChatHistory(
   ) =>
     mutate(
       async (currentChats: Chats[] = []) => {
-        if (user_id && !is_guest) {
+        if (user_id && !isGuest) {
           await toggleChatFavorite({
             chat_id: chatId,
             isFavorited,
@@ -119,7 +119,7 @@ export function useChatHistory(
           visibility: selectedVisibilityType ?? 'private',
           description: null,
           user_id: user_id ?? '',
-          isUpdatingTitle: user_id && !is_guest,
+          isUpdatingTitle: user_id && !isGuest,
         };
 
         // Return optimistic chat without clearing isUpdatingTitle
@@ -138,7 +138,7 @@ export function useChatHistory(
             visibility: selectedVisibilityType ?? 'private',
             description: null,
             user_id: user_id ?? '',
-            isUpdatingTitle: user_id && !is_guest,
+            isUpdatingTitle: user_id && !isGuest,
           };
           return [optimisticChat, ...currentChats];
         },

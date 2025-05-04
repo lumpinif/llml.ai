@@ -41,7 +41,7 @@ export class RateLimitError extends Error {
   isRateLimitError = true;
 
   /** Standardized error code for rate limiting errors */
-  code = 'RATE_LIMIT_EXCEEDED';
+  code = 'RATE_LIMIT_ERROR';
 
   /**
    * Creates a new RateLimitError

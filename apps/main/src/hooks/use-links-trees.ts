@@ -9,7 +9,7 @@ interface UseLinksTreesOptions {
   initialData?: LinksTreesDB[];
   linksTreesKeyProps?: string | string[];
   // gettingAllUserLinksTrees?: boolean;
-  is_guest?: boolean;
+  isGuest?: boolean;
 }
 
 interface ApplicationError extends Error {
@@ -72,7 +72,7 @@ export function useLinksTrees(options: UseLinksTreesOptions) {
     linksTreesKeyProps,
     /* if uses this option, it will lost the ssr rendering */
     // gettingAllUserLinksTrees = true,
-    is_guest = false,
+    isGuest = false,
   } = options;
 
   // Use array keys for better caching and dependency tracking
@@ -94,7 +94,7 @@ export function useLinksTrees(options: UseLinksTreesOptions) {
 
   const { data, isValidating, isLoading, mutate, error } = useSWR<
     LinksTreesDB[]
-  >(linksTreesKey(), user_id && !is_guest ? fetcher : null, {
+  >(linksTreesKey(), user_id && !isGuest ? fetcher : null, {
     fallbackData: initialData || [],
     revalidateOnFocus: true,
     revalidateOnReconnect: true,
@@ -163,7 +163,7 @@ export function useLinksTrees(options: UseLinksTreesOptions) {
       return mutate(
         async (currentTrees: LinksTreesDB[] = []) => {
           try {
-            if (user_id && !is_guest) {
+            if (user_id && !isGuest) {
               // Use the server-side mutation function
               await deleteUserLinksTree({
                 user_id,
@@ -190,7 +190,7 @@ export function useLinksTrees(options: UseLinksTreesOptions) {
         },
       );
     },
-    [user_id, chat_id, mutate, is_guest],
+    [user_id, chat_id, mutate, isGuest],
   );
 
   return {

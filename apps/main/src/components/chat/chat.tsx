@@ -115,23 +115,23 @@ export function Chat({
     sendExtraMessageFields: true,
     generateId: generateUUID,
     onError: (error) => {
-      if (error instanceof Error && isUsageLimitError(error)) {
-        // set the last message to an error message
-        setMessages((messages) => {
-          const lastMessage = messages[messages.length - 1];
-          if (lastMessage) {
-            lastMessage.content = error.message;
-          }
-          return messages;
-        });
+      // if (error instanceof Error && isUsageLimitError(error)) {
+      //   // set the last message to an error message
+      //   setMessages((messages) => {
+      //     const lastMessage = messages[messages.length - 1];
+      //     if (lastMessage) {
+      //       lastMessage.content = error.message;
+      //     }
+      //     return messages;
+      //   });
 
-        return;
-      }
+      //   return;
+      // }
 
       setMessages((messages) => {
         const lastMessage = messages[messages.length - 1];
         if (lastMessage) {
-          lastMessage.content = 'Something went wrong. Please try again.';
+          lastMessage.content = error.message;
         }
         return messages;
       });

@@ -425,7 +425,9 @@ export async function checkLLMLUsage({
 
   // Check if the monthly limit is reached.
   if (monthlyCount >= monthlyLLMLLimit) {
-    throw new UsageLimitError(`Monthly ${llmlType} limit reached.`);
+    throw new UsageLimitError(
+      `Your Monthly ${llmlRead ? 'LLML /read' : 'LLML /links'} limit reached.`,
+    );
   }
 
   return null;

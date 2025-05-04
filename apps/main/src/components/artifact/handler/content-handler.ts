@@ -36,9 +36,9 @@ export interface UpdateBrowserSidebarCallbackProps {
   title?: string;
   dataStream: DataStreamWriter;
   toolOptions?: LinksOptions | ReadOptions | Record<string, unknown>;
-  user_id?: string;
+  user_id: string;
   chat_id: string;
-  is_guest?: boolean;
+  isGuest: boolean;
 }
 
 export type ContentHandler<T = ArtifactKind> = {
@@ -87,7 +87,7 @@ export function createContentHandler<T extends ArtifactKind>(
         chat_id,
         dataStream,
         toolOptions,
-        is_guest,
+        isGuest,
       } = args;
 
       const result = await config.onLinksPostResponse?.({
@@ -98,6 +98,7 @@ export function createContentHandler<T extends ArtifactKind>(
         chat_id,
         dataStream,
         toolOptions,
+        isGuest,
       });
 
       try {
@@ -110,7 +111,7 @@ export function createContentHandler<T extends ArtifactKind>(
           });
 
           // save linksTree to the db
-          if (linksTreeForDB && !is_guest) {
+          if (linksTreeForDB && !isGuest) {
             await saveLinksTree({
               chat_id,
               user_id,
@@ -126,7 +127,7 @@ export function createContentHandler<T extends ArtifactKind>(
             id,
             chat_id,
             user_id,
-            is_guest: is_guest || false,
+            isGuest,
             url: result.targetUrl,
             type: 'browser-sidebar',
             links_trees: linksTreeForDB as unknown as JSONValue,
@@ -148,7 +149,7 @@ export function createContentHandler<T extends ArtifactKind>(
         chat_id,
         dataStream,
         toolOptions,
-        is_guest,
+        isGuest,
       } = args;
 
       const result = await config.onReadPostResponse?.({
@@ -159,6 +160,7 @@ export function createContentHandler<T extends ArtifactKind>(
         chat_id,
         dataStream,
         toolOptions,
+        isGuest,
       });
 
       try {
@@ -174,13 +176,13 @@ export function createContentHandler<T extends ArtifactKind>(
             user_id,
           }) as LinksTreesDB;
 
-          if (is_guest) {
+          if (isGuest) {
             // no user_id overwrite existing tree
             dataStream.writeData({
               id,
               chat_id,
               user_id,
-              is_guest: true,
+              isGuest: true,
               url: url,
               type: 'browser-sidebar',
               links_trees: linksTreeForDB as unknown as JSONValue,
@@ -205,7 +207,7 @@ export function createContentHandler<T extends ArtifactKind>(
                 id,
                 chat_id,
                 user_id,
-                is_guest: false,
+                isGuest: false,
                 url: url,
                 type: 'browser-sidebar',
                 links_trees: mergedTree as unknown as JSONValue,

@@ -1,3 +1,5 @@
+import { Cookies } from '@/config';
+import { UsageLimitError } from '@/lib/errors';
 import { planBasedRateLimit } from '@/lib/limiters/rate.limiter';
 import {
   checkLLMLUsage,
@@ -41,47 +43,62 @@ async function fetchReadData(options: ReadOptions): Promise<ReadResponse> {
 }
 
 async function checkLLMLReadUsage() {
-  // get user
-  const {
-    data: { user: authUser },
-  } = await getUserCached();
+  try {
+    // get user
+    const {
+      data: { user: authUser },
+    } = await getUserCached();
 
-  // Check if we have a user ID or need to use guest ID
-  let userId: string;
-  let isGuest = false;
+    // Check if we have a user ID or need to use guest ID
+    let userId: string;
+    let isGuest = false;
 
-  if (authUser?.id) {
-    // Authenticated user
-    userId = authUser.id;
-  } else {
-    // Guest user - get guest ID from cookies
-    isGuest = true;
-    const cookieStore = await cookies();
-    const guestId = cookieStore.get('guest_id')?.value;
+    if (authUser?.id) {
+      // Authenticated user
+      userId = authUser.id;
+    } else {
+      // Guest user - get guest ID from cookies
+      isGuest = true;
+      const cookieStore = await cookies();
+      const guestId = cookieStore.get('guest_id')?.value;
 
-    if (!guestId) {
-      return { userId: undefined, isGuest, success: false };
+      if (!guestId) {
+        return {
+          userId: undefined,
+          isGuest,
+          error: 'Guest ID not found',
+          success: false,
+        };
+      }
+
+      userId = guestId;
     }
 
-    userId = guestId;
-  }
+    // check llml-read usage
+    if (isGuest) {
+      await checkLLMLUsage({
+        llmlType: 'llml-read',
+        isGuest: true,
+        guest_id: userId,
+      });
+    } else {
+      await checkLLMLUsage({
+        llmlType: 'llml-read',
+        isGuest: false,
+        user_id: userId,
+      });
+    }
 
-  // check llml-read usage
-  if (isGuest) {
-    await checkLLMLUsage({
-      llmlType: 'llml-read',
-      isGuest: true,
-      guest_id: userId,
-    });
-  } else {
-    await checkLLMLUsage({
-      llmlType: 'llml-read',
+    return { userId, isGuest, success: true };
+  } catch (error) {
+    return {
+      userId: undefined,
       isGuest: false,
-      user_id: userId,
-    });
+      error:
+        error instanceof Error ? error.message : 'Check llml read usage failed',
+      success: false,
+    };
   }
-
-  return { userId, isGuest, success: true };
 }
 
 /**
@@ -105,45 +122,46 @@ export async function GET(
     );
   }
 
-  // check llml usage
-  const { userId, isGuest, success } = await checkLLMLReadUsage();
-  if (!success) {
-    return NextResponse.json(
-      {
-        success: false,
-        targetUrl: url,
-        error: 'User ID not found!',
-      },
-      { status: 401 },
-    );
-  }
-
-  // Apply rate limiting using the generic function with ReadResponse
-  const rateLimitResponse = await planBasedRateLimit<ReadErrorResponse>(
-    request,
-    url,
-    'llml-read',
-  );
-  if (rateLimitResponse) {
-    return rateLimitResponse;
-  }
-
-  // Parse other optional parameters
-  const metadata = searchParams.get('metadata') !== 'false';
-  const markdown = searchParams.get('markdown') !== 'false';
-  const cleanedHtml = searchParams.get('cleanedHtml') !== 'false';
-  const robots = searchParams.get('robots') === 'true';
-
-  // Construct options object
-  const options: ReadOptions = {
-    url,
-    metadata,
-    markdown,
-    cleanedHtml,
-    robots,
-  };
-
   try {
+    // check llml usage
+    const { userId, isGuest, success, error } = await checkLLMLReadUsage();
+    if (!success) {
+      return NextResponse.json(
+        {
+          success: false,
+          targetUrl: url,
+          error: error || 'Check llml read usage failed',
+          code: Cookies.USAGE_LIMIT_ERROR,
+        },
+        { status: 401 },
+      );
+    }
+
+    // Apply rate limiting using the generic function with ReadResponse
+    const rateLimitResponse = await planBasedRateLimit<ReadErrorResponse>(
+      request,
+      url,
+      'llml-read',
+    );
+    if (rateLimitResponse) {
+      return rateLimitResponse;
+    }
+
+    // Parse other optional parameters
+    const metadata = searchParams.get('metadata') !== 'false';
+    const markdown = searchParams.get('markdown') !== 'false';
+    const cleanedHtml = searchParams.get('cleanedHtml') !== 'false';
+    const robots = searchParams.get('robots') === 'true';
+
+    // Construct options object
+    const options: ReadOptions = {
+      url,
+      metadata,
+      markdown,
+      cleanedHtml,
+      robots,
+    };
+
     const validatedOptions = readOptionsSchema.parse(options);
     const data = await fetchReadData(validatedOptions);
 
@@ -166,14 +184,18 @@ export async function GET(
 
     return NextResponse.json(data);
   } catch (error) {
+    // Check if it's a UsageLimitError and preserve the error code
+    const errorCode = error instanceof UsageLimitError ? error.code : undefined;
+
     return NextResponse.json(
       {
         success: false,
         targetUrl: url,
         error:
           error instanceof Error ? error.message : 'Invalid request parameters',
+        code: errorCode,
       },
-      { status: 400 },
+      { status: errorCode ? 429 : 400 },
     );
   }
 }
@@ -197,6 +219,7 @@ export async function POST(
           success: false,
           targetUrl: validatedOptions.url,
           error: 'POST User ID not found!',
+          code: Cookies.USAGE_LIMIT_ERROR,
         },
         { status: 401 },
       );
@@ -242,13 +265,17 @@ export async function POST(
       // If we can't parse the body, use an empty string
     }
 
+    // Check if it's a UsageLimitError and preserve the error code
+    const errorCode = error instanceof UsageLimitError ? error.code : undefined;
+
     return NextResponse.json(
       {
         success: false,
         targetUrl: requestUrl,
         error: error instanceof Error ? error.message : 'Invalid request body',
+        code: errorCode,
       },
-      { status: 400 },
+      { status: 429 },
     );
   }
 }

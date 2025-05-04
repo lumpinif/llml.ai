@@ -180,29 +180,49 @@ export const MODELS_PRO: readonly Model[] = [
   {
     id: 'claude-3-7-sonnet-20250219',
     name: 'Claude 3.7 Sonnet',
-    provider: 'anthropic',
+    provider: 'openrouter',
     features: [
       {
         id: 'file-upload',
         enabled: true,
       },
     ],
-    api_sdk: openproviders('claude-3-7-sonnet-20250219'),
+    api_sdk: 'anthropic/claude-3.7-sonnet',
+    // api_sdk: openproviders('claude-3-7-sonnet-20250219'),
     description:
       'Anthropic’s most intelligent model. Excels at step-by-step reasoning and complex tasks.',
     icon: Claude,
   },
   {
-    id: 'claude-3-5-haiku-20241022',
-    name: 'Claude 3.5 Haiku',
-    provider: 'anthropic',
+    id: 'claude-3-5-sonnet-20241022',
+    name: 'Claude 3.5 Sonnet',
+    // provider: 'anthropic',
+    provider: 'openrouter',
     features: [
       {
         id: 'file-upload',
         enabled: true,
       },
     ],
-    api_sdk: openproviders('claude-3-5-haiku-20241022'),
+    api_sdk: 'anthropic/claude-3.5-sonnet',
+    // api_sdk: openproviders('claude-3-5-haiku-20241022'),
+    description:
+      'The previous Anthropic’s most intelligent model. Excels at complex tasks.',
+    icon: Claude,
+  },
+  {
+    id: 'claude-3-5-haiku-20241022',
+    name: 'Claude 3.5 Haiku',
+    // provider: 'anthropic',
+    provider: 'openrouter',
+    features: [
+      {
+        id: 'file-upload',
+        enabled: true,
+      },
+    ],
+    api_sdk: 'anthropic/claude-3.5-haiku',
+    // api_sdk: openproviders('claude-3-5-haiku-20241022'),
     description:
       'Fastest and most cost-effective Claude model. Ideal for quick, everyday tasks.',
     icon: Claude,
@@ -210,14 +230,16 @@ export const MODELS_PRO: readonly Model[] = [
   {
     id: 'claude-3-opus-20240229',
     name: 'Claude 3 Opus',
-    provider: 'anthropic',
+    // provider: 'anthropic',
+    provider: 'openrouter',
     features: [
       {
         id: 'file-upload',
         enabled: true,
       },
     ],
-    api_sdk: openproviders('claude-3-opus-20240229'),
+    api_sdk: 'anthropic/claude-3-opus',
+    // api_sdk: openproviders('claude-3-opus-20240229'),
     description:
       'Anthropic’s most powerful model for highly complex reasoning and generation tasks.',
     icon: Claude,

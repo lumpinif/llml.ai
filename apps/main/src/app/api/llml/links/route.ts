@@ -1,3 +1,5 @@
+import { Cookies } from '@/config';
+import { UsageLimitError } from '@/lib/errors';
 import { planBasedRateLimit } from '@/lib/limiters/rate.limiter';
 import {
   checkLLMLUsage,
@@ -15,47 +17,64 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 async function checkLLMLLinksUsage() {
-  // get user
-  const {
-    data: { user: authUser },
-  } = await getUserCached();
+  try {
+    // get user
+    const {
+      data: { user: authUser },
+    } = await getUserCached();
 
-  // Check if we have a user ID or need to use guest ID
-  let userId: string;
-  let isGuest = false;
+    // Check if we have a user ID or need to use guest ID
+    let userId: string;
+    let isGuest = false;
 
-  if (authUser?.id) {
-    // Authenticated user
-    userId = authUser.id;
-  } else {
-    // Guest user - get guest ID from cookies
-    isGuest = true;
-    const cookieStore = await cookies();
-    const guestId = cookieStore.get('guest_id')?.value;
+    if (authUser?.id) {
+      // Authenticated user
+      userId = authUser.id;
+    } else {
+      // Guest user - get guest ID from cookies
+      isGuest = true;
+      const cookieStore = await cookies();
+      const guestId = cookieStore.get('guest_id')?.value;
 
-    if (!guestId) {
-      return { userId: undefined, isGuest, success: false };
+      if (!guestId) {
+        return {
+          userId: undefined,
+          isGuest,
+          success: false,
+          error: 'Guest ID not found',
+        };
+      }
+
+      userId = guestId;
     }
 
-    userId = guestId;
-  }
+    // check llml-links usage
+    if (isGuest) {
+      await checkLLMLUsage({
+        llmlType: 'llml-links',
+        isGuest: true,
+        guest_id: userId,
+      });
+    } else {
+      await checkLLMLUsage({
+        llmlType: 'llml-links',
+        isGuest: false,
+        user_id: userId,
+      });
+    }
 
-  // check llml-links usage
-  if (isGuest) {
-    await checkLLMLUsage({
-      llmlType: 'llml-links',
-      isGuest: true,
-      guest_id: userId,
-    });
-  } else {
-    await checkLLMLUsage({
-      llmlType: 'llml-links',
+    return { userId, isGuest, success: true };
+  } catch (error) {
+    return {
+      userId: undefined,
       isGuest: false,
-      user_id: userId,
-    });
+      error:
+        error instanceof Error
+          ? error.message
+          : 'Check llml links usage failed',
+      success: false,
+    };
   }
-
-  return { userId, isGuest, success: true };
 }
 
 /**
@@ -80,13 +99,14 @@ export async function POST(request: NextRequest) {
     }
 
     // check llml usage
-    const { userId, isGuest, success } = await checkLLMLLinksUsage();
+    const { userId, isGuest, success, error } = await checkLLMLLinksUsage();
     if (!success) {
       return NextResponse.json(
         {
           success: false,
           targetUrl: url,
-          error: 'User ID not found!',
+          error: error || 'Check llml links usage failed',
+          code: Cookies.USAGE_LIMIT_ERROR,
         },
         { status: 401 },
       );
@@ -146,6 +166,15 @@ export async function POST(request: NextRequest) {
       requestBody = { url: '' };
     }
 
+    // Check if it's a UsageLimitError
+    const errorCode = error instanceof UsageLimitError ? error.code : undefined;
+    const statusCode =
+      error instanceof UsageLimitError
+        ? 429
+        : error instanceof z.ZodError
+          ? 400
+          : 500;
+
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
@@ -168,9 +197,10 @@ export async function POST(request: NextRequest) {
         targetUrl: requestBody?.url || '',
         error:
           error instanceof Error ? error.message : 'Unknown error occurred',
+        code: errorCode,
         timestamp: new Date().toISOString(),
       } as LinksPostErrorResponse,
-      { status: 500 },
+      { status: statusCode },
     );
   }
 }

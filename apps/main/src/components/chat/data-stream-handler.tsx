@@ -28,7 +28,7 @@ type BrowserSidebarDelta = {
   links_trees: LinksTreesDB;
   response: LinksPostSuccessResponse;
   markdown?: string;
-  is_guest?: boolean;
+  isGuest?: boolean;
 };
 
 // All other delta types
@@ -43,6 +43,7 @@ type OtherDataStreamDelta = {
     | 'id'
     | 'finish'
     | 'kind'
+    | 'tool-name'
     | 'clear'
     | 'url'
     | 'error';
