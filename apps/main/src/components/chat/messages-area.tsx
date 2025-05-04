@@ -9,7 +9,7 @@ import { ChatMessageArea } from '@llml/ui/components/chat/chat-message-area';
 import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import equal from 'fast-deep-equal';
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 
 import { Loader } from '@llml/ui/components/chat/loader';
 import { usePathname } from 'next/navigation';
@@ -24,6 +24,7 @@ interface MessagesAreaProps extends ComponentPropsWithoutRef<'div'> {
   reload: UseChatHelpers['reload'];
   setMessages: UseChatHelpers['setMessages'];
   user_id?: string;
+  status: UseChatHelpers['status'];
 }
 
 export const PureMessagesArea = ({
@@ -35,6 +36,7 @@ export const PureMessagesArea = ({
   reload,
   setMessages,
   user_id,
+  status,
   ...props
 }: MessagesAreaProps) => {
   const pathname = usePathname();
@@ -77,34 +79,37 @@ export const PureMessagesArea = ({
               isDemoPage={isDemoPages}
             />
           )}
+
           {messages.map((message, index) => {
+            const isLastUserMessage =
+              index === messages.length - 1 ||
+              (index === messages.length - 2 &&
+                messages[messages.length - 1]?.role !== 'user');
+
             if (message.role !== 'user') {
               const isLastAIMessage = index === messages.length - 1;
-              const showLoading = isStreaming && isLastAIMessage;
+
               const reasoning = message?.parts?.find(
                 (part) => part.type === 'reasoning',
               )?.reasoning;
+
               const isToolCall = message?.parts?.some(
                 (part) => part.type === 'tool-invocation',
               );
+
               return (
                 <ChatMessage
                   key={message.id}
                   id={message.id}
+                  status={status}
                   content={message.content}
                   messageRole={message.role}
                   className="flex-col gap-y-2"
                 >
                   <ChatMessageContent
                     reasoning={reasoning}
-                    isStreaming={showLoading}
                     content={message.content}
-                    className={cn(
-                      'w-full',
-                      isStreaming && isLastAIMessage
-                        ? 'min-h-scroll-anchor'
-                        : '',
-                    )}
+                    className={cn('w-full')}
                   >
                     {message.parts?.map((part) => {
                       if (
@@ -134,15 +139,13 @@ export const PureMessagesArea = ({
                       !isToolCall &&
                       message.content.length === 0 && (
                         <div className="select-none text-muted-foreground">
-                          Something went wrong, please try again later or switch
-                          a model.
+                          Something went wrong, please try again later.
                         </div>
                       )}
                   </ChatMessageContent>
                   <MessageActions
                     reload={reload}
                     message={message}
-                    isLoading={showLoading}
                     content={message.content}
                     messageRole={message.role}
                     setMessages={setMessages}
@@ -151,15 +154,9 @@ export const PureMessagesArea = ({
               );
             }
 
-            // const isLastUserMessage =
-            //   index === messages.length - 1 ||
-            //   (index === messages.length - 2 &&
-            //     messages[messages.length - 1]?.role !== 'user');
-
-            // const applyScrollAnchor = isLastUserMessage && isSubmitted;
-
             return (
               <ChatMessage
+                status={status}
                 key={message.id}
                 id={message.id}
                 variant="bubble"
@@ -167,22 +164,27 @@ export const PureMessagesArea = ({
                 messageRole={message.role}
               >
                 <ChatMessageContent
-                  className={cn('h-fit px-4 py-3')}
+                  className={cn(
+                    'h-fit px-4 py-2',
+                    isLastUserMessage &&
+                      status === 'error' &&
+                      'dark:!bg-destructive !text-destructive dark:!text-primary dark:shadow-top',
+                  )}
                   content={message.content}
                 />
               </ChatMessage>
             );
           })}
+
           {showLoadingIndicator && (
             <div className={cn(loaderClassNames.message)}>
-              <div
-                className={cn(loaderClassNames.content, 'min-h-scroll-anchor')}
-                {...props}
-              >
+              <div className={cn(loaderClassNames.content)} {...props}>
                 <Loader size="lg" variant="typing" />
               </div>
             </div>
           )}
+
+          <div className={cn('min-h-scroll-anchor')} />
         </ChatMessageArea>
         {children}
       </div>
@@ -192,6 +194,8 @@ export const PureMessagesArea = ({
 
 export const MessagesArea = memo(PureMessagesArea, (prevProps, nextProps) => {
   if (prevProps.children !== nextProps.children) return false;
+
+  if (prevProps.status !== nextProps.status) return false;
 
   if (prevProps.user_id !== nextProps.user_id) return false;
 

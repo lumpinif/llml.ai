@@ -309,10 +309,11 @@ export function Chat({
   return (
     <>
       <MessagesArea
-        reload={memoizedReload}
+        status={status}
         user_id={user_id}
         messages={messages}
         className={className}
+        reload={memoizedReload}
         isStreaming={isStreaming}
         setMessages={setMessages}
         isSubmitted={isSubmitted}
@@ -349,11 +350,11 @@ export function Chat({
         {isDeveloperMode && (
           <ChatDebugger
             data={data}
+            usage={usage}
             error={error}
             chatId={chatId}
             status={status}
             messages={messages}
-            usage={usage}
           />
         )}
       </MessagesArea>

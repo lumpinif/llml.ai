@@ -1,3 +1,4 @@
+import type { UseChatHelpers } from '@ai-sdk/react';
 import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import { type VariantProps, cva } from 'class-variance-authority';
@@ -39,6 +40,7 @@ export const chatMessageVariants = cva('group/message flex gap-4 w-full', {
 interface MessageContextValue extends VariantProps<typeof chatMessageVariants> {
   id: string;
   messageRole: UIMessage['role'];
+  status: UseChatHelpers['status'];
 }
 
 const ChatMessageContext = React.createContext<MessageContextValue | null>(
@@ -57,6 +59,7 @@ interface ChatMessageProps
   children?: React.ReactNode;
   id: string;
   messageRole: UIMessage['role'];
+  status: UseChatHelpers['status'];
 }
 
 const ChatMessage = memo(
@@ -70,6 +73,7 @@ const ChatMessage = memo(
         children,
         messageRole,
         content,
+        status,
         ...props
       },
       ref,
@@ -79,7 +83,7 @@ const ChatMessage = memo(
       if (emptyContent) {
         return (
           <ChatMessageContext.Provider
-            value={{ variant, type, id, messageRole }}
+            value={{ variant, type, id, messageRole, status }}
           >
             {children}
           </ChatMessageContext.Provider>
@@ -87,7 +91,9 @@ const ChatMessage = memo(
       }
 
       return (
-        <ChatMessageContext.Provider value={{ variant, type, id, messageRole }}>
+        <ChatMessageContext.Provider
+          value={{ variant, type, id, messageRole, status }}
+        >
           <div
             ref={ref}
             className={cn(chatMessageVariants({ variant, type, className }))}
@@ -194,25 +200,17 @@ interface ChatMessageContentProps extends React.HTMLAttributes<HTMLDivElement> {
   id?: string;
   content: string;
   reasoning?: string;
-  isStreaming?: boolean;
 }
 
 const ChatMessageContent = memo(
   React.forwardRef<HTMLDivElement, ChatMessageContentProps>(
     (
-      {
-        className,
-        content,
-        reasoning,
-        isStreaming,
-        id: idProp,
-        children,
-        ...props
-      },
+      { className, content, reasoning, id: idProp, children, ...props },
       ref,
     ) => {
       const context = useChatMessage();
 
+      const status = context?.status ?? 'ready';
       const variant = context?.variant ?? 'default';
       const type = context?.type ?? 'incoming';
       const id = idProp ?? context?.id ?? '';
@@ -257,7 +255,6 @@ const ChatMessageContent = memo(
     return (
       prevProps.content === nextProps.content &&
       prevProps.reasoning === nextProps.reasoning &&
-      prevProps.isStreaming === nextProps.isStreaming &&
       prevProps.id === nextProps.id &&
       prevProps.className === nextProps.className &&
       prevProps.children === nextProps.children
