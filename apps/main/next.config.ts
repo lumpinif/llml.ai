@@ -6,7 +6,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   skipMiddlewareUrlNormalize: true,
   skipTrailingSlashRedirect: true,
-  experimental: {},
+  experimental: {
+    optimizePackageImports: ["@phosphor-icons/react"],
+  },
   images: {
     remotePatterns: [
       {
