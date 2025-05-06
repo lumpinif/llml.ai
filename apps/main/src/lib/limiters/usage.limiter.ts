@@ -1,6 +1,7 @@
 'use server';
 
 import {
+  DAILY_FILE_UPLOAD_LIMIT,
   DAILY_MESSAGE_LIMIT,
   DAILY_PRO_MODEL_MESSAGE_LIMIT,
   MONTHLY_LLML_LINKS_LIMIT,
@@ -12,11 +13,11 @@ import {
   resetLLMLUsage,
 } from '@llml/supabase/mutations';
 import { supabaseServerClient } from '@llml/supabase/server';
-import type { TypedSupabaseClient } from '@llml/supabase/types';
+import type { Plans, TypedSupabaseClient } from '@llml/supabase/types';
 import type { QueryData } from '@supabase/supabase-js';
 import { isProModel } from '../ai/models';
 import type { SupportedModel } from '../ai/openproviders/types';
-import { UsageLimitError } from '../errors';
+import { FileUploadLimitError, UsageLimitError } from '../errors';
 
 interface UsageLimiterBase {
   isGuest?: boolean;
@@ -512,4 +513,50 @@ export async function incrementLLMLUsage({
       `[${logPrefix}] Failed to update ${userTable} : ${llmlType}: ${updateError.message}`,
     );
   }
+}
+
+interface fileUploadLimiter
+  extends Omit<UsageLimiterBase, 'isGuest' | 'guest_id'> {
+  plan: Plans;
+}
+
+export async function checkFileUploadLimit({
+  plan,
+  user_id,
+  supabaseClient,
+  logPrefix = 'checkFileUploadLimit',
+}: fileUploadLimiter) {
+  if (!user_id) {
+    throw new Error(`[${logPrefix}] User ID or guest ID is required`);
+  }
+
+  if (plan === 'guest') {
+    throw new Error(`[${logPrefix}] You must log in to use this feature.`);
+  }
+
+  const supabase = supabaseClient ?? (await supabaseServerClient());
+
+  const now = new Date();
+  const startOfToday = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
+  const startOfTodayISO = startOfToday.toISOString();
+
+  const { count, error } = await supabase
+    .from('chat_attachments')
+    .select('*', { count: 'exact', head: true })
+    .eq('user_id', user_id)
+    .gte('created_at', startOfTodayISO);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  if (count && count >= DAILY_FILE_UPLOAD_LIMIT[plan]) {
+    throw new FileUploadLimitError(
+      `Only ${DAILY_FILE_UPLOAD_LIMIT[plan]} files uploads allowed per day for your plan.`,
+    );
+  }
+
+  return count;
 }

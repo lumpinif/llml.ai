@@ -56,6 +56,7 @@ export async function saveMessage({
   role,
   content,
   parts,
+  attachments,
 }: Omit<DBMessage, 'created_at' | 'updated_at'>) {
   try {
     const supabase = await supabaseServerClient();
@@ -72,11 +73,12 @@ export async function saveMessage({
 
     const { error } = await supabase.from('messages').upsert({
       id,
+      role,
+      parts,
+      content,
       chat_id,
       user_id,
-      role,
-      content,
-      parts,
+      attachments,
     });
     if (error) throw error;
   } catch (error) {

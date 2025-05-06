@@ -68,6 +68,14 @@ export class UsageLimitError extends Error {
   }
 }
 
+export class FileUploadLimitError extends Error {
+  code: string;
+  constructor(message: string) {
+    super(message);
+    this.code = Cookies.FILE_UPLOAD_LIMIT_ERROR;
+  }
+}
+
 export function isUsageLimitError(error?: Error): boolean {
   if (!error) {
     return false;
@@ -88,6 +96,28 @@ export function isUsageLimitError(error?: Error): boolean {
     try {
       const parsedError = JSON.parse(error.message);
       if (parsedError.code === Cookies.USAGE_LIMIT_ERROR) {
+        return true;
+      }
+    } catch (e) {
+      // If parsing fails, continue with other checks
+    }
+  }
+
+  // Check if it's a direct instance of FileUploadLimitError
+  if (
+    error instanceof FileUploadLimitError ||
+    (error instanceof Error &&
+      'code' in error &&
+      error.code === Cookies.FILE_UPLOAD_LIMIT_ERROR)
+  ) {
+    return true;
+  }
+
+  // Check if the error message contains a stringified JSON with code: 'FILE_UPLOAD_LIMIT_ERROR'
+  if (error.message?.includes(Cookies.FILE_UPLOAD_LIMIT_ERROR)) {
+    try {
+      const parsedError = JSON.parse(error.message);
+      if (parsedError.code === Cookies.FILE_UPLOAD_LIMIT_ERROR) {
         return true;
       }
     } catch (e) {

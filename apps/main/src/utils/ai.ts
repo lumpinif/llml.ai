@@ -1,20 +1,10 @@
-import type { LanguageModelV1FinishReason } from '@ai-sdk/provider';
 import type {
   ReasoningUIPart,
   SourceUIPart,
   TextUIPart,
   ToolInvocationUIPart,
 } from '@ai-sdk/ui-utils';
-import type {
-  CoreAssistantMessage,
-  CoreToolMessage,
-  JSONValue,
-  LanguageModelUsage,
-  Message,
-  ToolInvocation,
-  ToolResultPart,
-  UIMessage,
-} from 'ai';
+import type { CoreAssistantMessage, CoreToolMessage, UIMessage } from 'ai';
 
 import type { Messages as DBMessages } from '@llml/supabase/types';
 
@@ -122,7 +112,20 @@ type ResponseMessage = ResponseMessageWithoutId & {
   id: string;
 };
 
-export function prepareResponseMessagesForDB({
+export function getTrailingMessageId({
+  messages,
+}: {
+  messages: Array<ResponseMessage>;
+}): string | null {
+  const trailingMessage = messages.at(-1);
+
+  if (!trailingMessage) return null;
+
+  return trailingMessage.id;
+}
+
+/* DEPRECATED FOR REFERENCE */
+/* export function prepareResponseMessagesForDB({
   messages,
   chatId,
   finishReason,
@@ -145,6 +148,9 @@ export function prepareResponseMessagesForDB({
     parts: message.parts ? (message.parts as JSONValue) : null,
     usage: usage ?? null,
     finish_reason: finishReason ?? null,
+    attachments:
+      (message.experimental_attachments as unknown as DBMessages['attachments']) ??
+      [],
   }));
 }
 
@@ -222,7 +228,7 @@ export function sanitizeResponseMessages({
       // ReasoningUIPart
       // TODO: unsure what the heck is details for reasoning
       parts.push({ type: 'reasoning', reasoning, details: [] });
-    }
+          }
 
     // Only return messages with content
     if (parts.length === 0 && !textContent) return null;
@@ -237,16 +243,4 @@ export function sanitizeResponseMessages({
   });
 
   return sanitizedMessages.filter((msg): msg is Message => msg !== null);
-}
-
-export function getTrailingMessageId({
-  messages,
-}: {
-  messages: Array<ResponseMessage>;
-}): string | null {
-  const trailingMessage = messages.at(-1);
-
-  if (!trailingMessage) return null;
-
-  return trailingMessage.id;
-}
+} */

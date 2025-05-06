@@ -11,54 +11,51 @@ export type Database = {
     Tables: {
       chat_attachments: {
         Row: {
-          access_path: string
-          bucket_name: string
+          access_path: string | null
+          bucket_name: string | null
           chat_id: string
-          content_type: string
           created_at: string
-          filename: string
+          file_name: string
+          file_size: number
+          file_type: string
+          file_url: string
           id: string
-          original_name: string
-          public_url: string | null
-          size: number
-          storage_path: string
+          original_name: string | null
           updated_at: string
           user_id: string
-          version: number
+          version: number | null
           visibility: Database["public"]["Enums"]["visibility_type"]
         }
         Insert: {
-          access_path: string
-          bucket_name?: string
+          access_path?: string | null
+          bucket_name?: string | null
           chat_id: string
-          content_type: string
           created_at?: string
-          filename: string
+          file_name: string
+          file_size: number
+          file_type: string
+          file_url: string
           id?: string
-          original_name: string
-          public_url?: string | null
-          size: number
-          storage_path: string
+          original_name?: string | null
           updated_at?: string
           user_id: string
-          version?: number
+          version?: number | null
           visibility?: Database["public"]["Enums"]["visibility_type"]
         }
         Update: {
-          access_path?: string
-          bucket_name?: string
+          access_path?: string | null
+          bucket_name?: string | null
           chat_id?: string
-          content_type?: string
           created_at?: string
-          filename?: string
+          file_name?: string
+          file_size?: number
+          file_type?: string
+          file_url?: string
           id?: string
-          original_name?: string
-          public_url?: string | null
-          size?: number
-          storage_path?: string
+          original_name?: string | null
           updated_at?: string
           user_id?: string
-          version?: number
+          version?: number | null
           visibility?: Database["public"]["Enums"]["visibility_type"]
         }
         Relationships: [
@@ -306,6 +303,7 @@ export type Database = {
       }
       messages: {
         Row: {
+          attachments: Json[] | null
           chat_id: string
           content: string
           created_at: string
@@ -318,6 +316,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          attachments?: Json[] | null
           chat_id: string
           content: string
           created_at?: string
@@ -330,6 +329,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          attachments?: Json[] | null
           chat_id?: string
           content?: string
           created_at?: string

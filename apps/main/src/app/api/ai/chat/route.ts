@@ -12,13 +12,16 @@ import { systemPrompt } from '@/lib/ai/prompts';
 import { LLMLLinksTool } from '@/lib/ai/tools/llml-links';
 import { LLMLReadTool } from '@/lib/ai/tools/llml-read';
 import { weather } from '@/lib/ai/tools/weather';
-import { getMostRecentUserMessage, getTrailingMessageId } from '@/utils/ai';
+import { getTrailingMessageId } from '@/utils/ai';
 import {
   saveMessage,
   saveMessages,
   saveNewChat,
 } from '@llml/supabase/mutations';
-import { getChatById, getUserCached } from '@llml/supabase/queries';
+import {
+  getChatWithMessagesByChatId,
+  getUserCached,
+} from '@llml/supabase/queries';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 
 import type { SupportedModel } from '@/lib/ai/openproviders/types';
@@ -28,11 +31,15 @@ import {
   checkUsageByModel,
   incrementModelUsage,
 } from '@/lib/limiters/usage.limiter';
-import type { VisibilityType } from '@llml/supabase/types';
+import {
+  type ChatPostRequestBody,
+  chatPostRequestBodySchema,
+} from '@/schemas/chat';
 import type { JSONValue, LanguageModel, LanguageModelV1, UIMessage } from 'ai';
 import {
   APICallError,
   ToolExecutionError,
+  appendClientMessage,
   appendResponseMessages,
   createDataStreamResponse,
   smoothStream,
@@ -45,43 +52,33 @@ import type { NextRequest } from 'next/server';
 export const maxDuration = 30;
 
 export async function POST(request: NextRequest) {
+  let requestBody: ChatPostRequestBody;
+
+  try {
+    const json = await request.json();
+    requestBody = chatPostRequestBodySchema.parse(json);
+  } catch (error) {
+    console.error(
+      error instanceof Error ? error.message : JSON.stringify(error),
+    );
+    return new Response('Invalid request body', { status: 400 });
+  }
+
   try {
     const {
-      messages,
-      modelId,
       chatId,
       visibilityType,
-    }: {
-      messages: Array<UIMessage>;
-      chatId: string;
-      modelId: SupportedModel;
-      visibilityType: VisibilityType;
-    } = await request.json();
-
-    if (!messages || !chatId || !modelId) {
-      throw new Error('[AI Chat API Route] Error, missing information');
-    }
+      selectedModelId,
+      message: lastUserMessage,
+    } = requestBody;
 
     // rate limit ai-chat based on plan
     await planBasedRateLimit(request, '', 'ai-chat', false);
-
-    // get user's last message
-    const userLastMessage = getMostRecentUserMessage(messages);
-    if (!userLastMessage) {
-      return new Response('No user message found!', {
-        status: 500,
-      });
-    }
 
     // get user
     const {
       data: { user: authUser },
     } = await getUserCached();
-
-    // We will allow anonymous users to use llml.ai
-    // if (!user || !user.id) {
-    //   return new Response('You need to login to use llml.ai', { status: 401 });
-    // }
 
     // Check if we have a user ID or need to use guest ID
     let userId: string;
@@ -105,23 +102,23 @@ export async function POST(request: NextRequest) {
 
     if (isGuest) {
       await checkUsageByModel({
-        modelId,
+        modelId: selectedModelId as SupportedModel,
         isGuest: true,
         guest_id: userId,
       });
     } else {
       await checkUsageByModel({
-        modelId,
+        modelId: selectedModelId as SupportedModel,
         isGuest: false,
         user_id: userId,
       });
     }
 
     // get selected model
-    const model = MODELS_OPTIONS.find((model) => model.id === modelId);
-    const _isProModel = isProModel(modelId);
+    const model = MODELS_OPTIONS.find((model) => model.id === selectedModelId);
+    const _isProModel = isProModel(selectedModelId as SupportedModel);
     if (!model) {
-      return new Response(`Model ${modelId} not found!`, {
+      return new Response(`Model ${selectedModelId} not found!`, {
         status: 501,
       });
     }
@@ -136,11 +133,14 @@ export async function POST(request: NextRequest) {
     }
 
     // get chat or create a new one
-    const exsitingChat = await getChatById({ id: chatId });
-    if (!exsitingChat && authUser) {
+    const existingChatWithMessages = await getChatWithMessagesByChatId({
+      id: chatId,
+    });
+
+    if (!existingChatWithMessages && authUser) {
       const title = await generateTitleFromUserMessage({
+        message: lastUserMessage,
         modelInstance,
-        message: userLastMessage,
       });
       await saveNewChat({
         title,
@@ -148,19 +148,44 @@ export async function POST(request: NextRequest) {
         user_id: authUser.id,
         visibility: visibilityType,
       });
+    } else {
+      if (existingChatWithMessages?.user_id !== authUser?.id) {
+        return new Response('You do not have access to this chat', {
+          status: 403,
+        });
+      }
     }
+
+    const messages = appendClientMessage({
+      //todo: add type conversion from DBMessage[] to UIMessage[]
+      messages: existingChatWithMessages?.messages
+        ? (existingChatWithMessages.messages as unknown as UIMessage[])
+        : [],
+      message: lastUserMessage,
+    });
+
+    // const { longitude, latitude, city, country } = geolocation(request);
+
+    // const requestHints: RequestHints = {
+    //   longitude,
+    //   latitude,
+    //   city,
+    //   country,
+    // };
 
     // if user is authenticated, save user last message
     if (authUser) {
       await saveMessage({
+        role: 'user',
+        id: lastUserMessage.id,
         chat_id: chatId,
         user_id: authUser.id,
-        id: userLastMessage.id,
-        role: userLastMessage.role,
-        content: userLastMessage.content,
-        parts: userLastMessage.parts
-          ? (userLastMessage.parts as JSONValue)
+        //!! todo: content will be deprecated soon
+        content: lastUserMessage.content,
+        parts: lastUserMessage.parts
+          ? (lastUserMessage.parts as JSONValue)
           : null,
+        attachments: lastUserMessage.experimental_attachments ?? [],
         usage: null,
         finish_reason: null,
       });
@@ -213,7 +238,7 @@ export async function POST(request: NextRequest) {
               }
 
               const [, assistantMessage] = appendResponseMessages({
-                messages: [userLastMessage],
+                messages: [lastUserMessage],
                 responseMessages: response.messages,
               });
 
@@ -234,17 +259,22 @@ export async function POST(request: NextRequest) {
             } */
 
               if (authUser && assistantMessage) {
+                const attachments = assistantMessage?.experimental_attachments
+                  ? (assistantMessage.experimental_attachments as unknown as JSONValue[])
+                  : [];
+
                 await saveMessages({
                   DBmessages: [
                     {
                       usage,
-                      chat_id: chatId,
+                      attachments,
                       id: assistantId,
-                      user_id: authUser.id,
+                      chat_id: chatId,
                       role: 'assistant',
+                      user_id: authUser.id,
+                      finish_reason: finishReason,
                       content: assistantMessage?.content,
                       parts: assistantMessage?.parts as JSONValue,
-                      finish_reason: finishReason,
                     },
                   ],
                 });
@@ -282,7 +312,7 @@ export async function POST(request: NextRequest) {
               error instanceof Error ? error.message : JSON.stringify(error),
             );
             // remove the last user message from db if there is an error
-            await deleteTrailingMessages({ message_id: userLastMessage.id });
+            await deleteTrailingMessages({ message_id: lastUserMessage.id });
           },
         });
 
@@ -322,6 +352,11 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
+    console.log(
+      '❌ ~ [chat api route catch error] :',
+      error instanceof Error ? error : JSON.stringify(error),
+    );
+
     if (error instanceof Error && isUsageLimitError(error)) {
       return new Response(error.message, {
         status: 429,

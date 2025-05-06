@@ -9,9 +9,9 @@ import type { Profiles } from '@llml/supabase/types';
 import { useOptInCards } from '@llml/ui/hooks/opt-in-cards-provider';
 import { useTextareaResize } from '@llml/ui/hooks/use-textarea-resize';
 import { cn } from '@llml/ui/lib/utils';
-import { ArrowUpIcon, Paperclip, Sparkles, X } from 'lucide-react';
+import { ArrowUpIcon, FileUp, Paperclip, Sparkles, X } from 'lucide-react';
 import { motion } from 'motion/react';
-import {
+import React, {
   createContext,
   memo,
   useCallback,
@@ -21,9 +21,10 @@ import {
   useRef,
   useState,
 } from 'react';
-import React from 'react';
+import { createPortal } from 'react-dom';
 import { useLocalStorage } from 'usehooks-ts';
 import { GlowEffect } from '../glow-effect';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
 // Unique ID for the ChatInputTextArea
@@ -44,17 +45,21 @@ function focusChatInputTextArea(): void {
 }
 
 interface ChatInputContextValue {
+  rows?: number;
   value?: string;
-  onChange?: React.ChangeEventHandler<HTMLTextAreaElement>;
+  files?: File[];
+  onStop?: () => void;
   onSubmit?: () => void;
   isStreaming?: boolean;
   isSubmitted?: boolean;
-  onStop?: () => void;
-  variant?: 'default' | 'unstyled';
-  rows?: number;
-  isAttachment?: boolean;
+  multipleUpload?: boolean;
   isShowCallToUpdate?: boolean;
   userProfile?: Profiles | null;
+  variant?: 'default' | 'unstyled';
+  onFileRemove?: (file: File) => void;
+  enableAttachment?: Map<string, boolean>;
+  onFileUpload?: (files: File[]) => void;
+  onChange?: React.ChangeEventHandler<HTMLTextAreaElement>;
 }
 
 const ChatInputContext = createContext<ChatInputContextValue>({});
@@ -76,32 +81,40 @@ interface ChatInputProps extends Omit<ChatInputContextValue, 'variant'> {
 }
 
 function ChatInput({
+  value,
+  files,
+  onStop,
   children,
   className,
-  variant = 'default',
-  value,
   onChange,
   onSubmit,
-  isStreaming,
-  onStop,
   rows = 1,
-  isShowCallToUpdate,
-  isAttachment,
   isSubmitted,
   userProfile,
+  isStreaming,
+  onFileRemove,
+  onFileUpload,
+  multipleUpload,
+  enableAttachment,
+  variant = 'default',
+  isShowCallToUpdate,
 }: ChatInputProps) {
   const contextValue: ChatInputContextValue = {
+    rows,
+    files,
     value,
+    onStop,
+    variant,
     onChange,
     onSubmit,
     isStreaming,
     isSubmitted,
-    onStop,
-    variant,
-    rows,
-    isAttachment,
-    isShowCallToUpdate,
     userProfile,
+    onFileRemove,
+    onFileUpload,
+    multipleUpload,
+    enableAttachment,
+    isShowCallToUpdate,
   };
   const { isCallToUpdateCardClosed } = useOptInCards();
 
@@ -144,6 +157,7 @@ function ChatInput({
               className,
             )}
           >
+            <FileCarousel files={files} onFileRemove={onFileRemove} />
             {children}
           </div>
         </ChatInputCallToUpgrade>
@@ -159,7 +173,7 @@ interface ChatInputCallToUpdateProps {
 }
 
 function ChatInputCallToUpgrade({ children }: ChatInputCallToUpdateProps) {
-  const { userProfile, isStreaming, isSubmitted } = useChatInput();
+  const { userProfile } = useChatInput();
   const [glowEffect, setGlowEffect] = useState(false);
   const { isCallToUpdateCardClosed, closeCallToUpdateCard } = useOptInCards();
 
@@ -169,6 +183,9 @@ function ChatInputCallToUpgrade({ children }: ChatInputCallToUpdateProps) {
   };
 
   const showGlowEffect = glowEffect;
+
+  const showCallToUpdateCard =
+    !isCallToUpdateCardClosed && (!userProfile || userProfile?.plan === 'free');
 
   return (
     <div className="!z-50 relative h-fit w-full select-none rounded-2xl">
@@ -204,46 +221,45 @@ function ChatInputCallToUpgrade({ children }: ChatInputCallToUpdateProps) {
           showGlowEffect && 'dark:shadow-outline',
         )}
       >
-        {!isCallToUpdateCardClosed &&
-          (!userProfile || userProfile?.plan === 'free') && (
-            // biome-ignore lint/nursery/noStaticElementInteractions: <explanation>
-            <div
-              onMouseEnter={() => setGlowEffect(true)}
-              onMouseLeave={() => setGlowEffect(false)}
-              className="relative mb-1 flex items-center justify-between pt-2 pr-2 pl-4"
+        {showCallToUpdateCard && (
+          // biome-ignore lint/nursery/noStaticElementInteractions: <explanation>
+          <div
+            onMouseEnter={() => setGlowEffect(true)}
+            onMouseLeave={() => setGlowEffect(false)}
+            className="relative mb-1 flex items-center justify-between pt-2 pr-2 pl-4"
+          >
+            <p
+              className={cn(
+                'text-muted-foreground',
+                showGlowEffect && 'text-primary',
+              )}
             >
-              <p
-                className={cn(
-                  'text-muted-foreground',
-                  showGlowEffect && 'text-primary',
-                )}
+              Get more models and higher limits.
+            </p>
+            <div className="relative flex items-center gap-x-2">
+              <Link
+                href={'/pricing'}
+                className="peer inline-flex items-center rounded-full bg-transparent font-semibold text-foreground/70 text-xs leading-5 outline-none transition-all duration-300 ease-out hover:text-foreground"
               >
-                Get more models and higher limits.
-              </p>
-              <div className="relative flex items-center gap-x-2">
-                <Link
-                  href={'/pricing'}
-                  className="peer inline-flex items-center rounded-full bg-transparent font-semibold text-foreground/70 text-xs leading-5 outline-none transition-all duration-300 ease-out hover:text-foreground"
-                >
-                  <Sparkles
-                    className={cn(
-                      'mr-1 size-4 text-muted-foreground/80',
-                      showGlowEffect && 'text-muted-foreground',
-                    )}
-                  />
-                  Upgrade
-                </Link>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={closeCard}
-                  className="ml-1 size-4 text-muted-foreground hover:text-foreground [&_svg]:size-3"
-                >
-                  <X />
-                </Button>
-              </div>
+                <Sparkles
+                  className={cn(
+                    'mr-1 size-4 text-muted-foreground/80',
+                    showGlowEffect && 'text-muted-foreground',
+                  )}
+                />
+                Upgrade
+              </Link>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={closeCard}
+                className="ml-1 size-4 text-muted-foreground hover:text-foreground [&_svg]:size-3"
+              >
+                <X />
+              </Button>
             </div>
-          )}
+          </div>
+        )}
         {children}
       </div>
     </div>
@@ -254,11 +270,11 @@ ChatInputCallToUpgrade.displayName = 'ChatInputCallToUpgrade';
 
 interface ChatInputTextAreaProps extends React.ComponentProps<typeof Textarea> {
   value?: string;
-  onChange?: React.ChangeEventHandler<HTMLTextAreaElement>;
-  onSubmit?: () => void;
   variant?: 'default' | 'unstyled';
-  setInput: UseChatHelpers['setInput'];
   status?: UseChatHelpers['status'];
+  onSubmit?: () => void;
+  setInput: UseChatHelpers['setInput'];
+  onChange?: React.ChangeEventHandler<HTMLTextAreaElement>;
 }
 
 // Debounce function to limit expensive operations
@@ -283,17 +299,17 @@ function useDebounce<T>(
 }
 
 function ChatInputTextAreaComponent({
-  onSubmit: onSubmitProp,
-  value: valueProp,
-  onChange: onChangeProp,
-  className,
-  variant: variantProp,
-  setInput,
   status,
+  className,
+  setInput,
+  value: valueProp,
+  variant: variantProp,
+  onSubmit: onSubmitProp,
+  onChange: onChangeProp,
   placeholder = 'How can I help?',
   ...props
 }: ChatInputTextAreaProps) {
-  const context = useContext(ChatInputContext);
+  const context = useChatInput();
   const value = valueProp ?? context.value ?? '';
   const onSubmit = onSubmitProp ?? context.onSubmit;
   const rows = context.rows ?? 1;
@@ -396,15 +412,15 @@ function ChatInputTextAreaComponent({
 
   return (
     <Textarea
-      autoFocus={true}
-      ref={combinedRef}
       rows={rows}
       value={value}
+      autoFocus={true}
+      ref={combinedRef}
+      placeholder={placeholder}
       onChange={handleOnChange}
       onKeyDown={handleKeyDown}
       id={CHAT_INPUT_TEXTAREA_ID}
       className={textareaClassName}
-      placeholder={placeholder}
       {...props}
     />
   );
@@ -430,10 +446,11 @@ function ChatInputSubmit({
   children,
   ...props
 }: ChatInputSubmitProps) {
-  const context = useContext(ChatInputContext);
-  const isStreaming = loadingProp ?? context.isStreaming;
+  const context = useChatInput();
   const onStop = onStopProp ?? context.onStop;
   const onSubmit = onSubmitProp ?? context.onSubmit;
+  const isStreaming =
+    loadingProp ?? (context.isStreaming || context.isSubmitted);
 
   if (isStreaming && onStop) {
     return (
@@ -500,12 +517,17 @@ interface ChatInputToolBarProps extends ChatInputContextValue {
 }
 
 function ChatInputToolBar({ className, children }: ChatInputToolBarProps) {
-  const { isAttachment } = useContext(ChatInputContext);
+  const { files, onFileRemove, onFileUpload, multipleUpload } = useChatInput();
 
   return (
     <div className={cn('flex w-full items-center justify-between', className)}>
       <div className="flex items-center gap-x-1">
-        {isAttachment && <ChatInputAttachment />}
+        <ChatInputAttachment
+          files={files}
+          onFileRemove={onFileRemove}
+          onFileUpload={onFileUpload}
+          multipleUpload={multipleUpload}
+        />
         {children}
       </div>
       <ChatInputSubmit />
@@ -517,43 +539,199 @@ ChatInputToolBar.displayName = 'ChatInputToolBar';
 
 interface ChatInputAttachmentProps extends ChatInputContextValue {
   className?: string;
+  accept?: string;
+  multipleUpload?: boolean;
 }
 
 function ChatInputAttachment({
+  files,
   className,
+  onFileRemove,
+  onFileUpload,
+  multipleUpload,
+  accept = '.txt,.md,image/jpeg,image/png,image/gif,image/webp,image/svg,image/heic,image/heif',
   ...props
 }: ChatInputAttachmentProps) {
-  const context = useContext(ChatInputContext);
+  const context = useChatInput();
+  const dragCounter = useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const isDisabled = props.isStreaming || context.isStreaming;
+  const [isDragging, setIsDragging] = useState(false);
 
-  // TODO: IMPLEMENT FILE UPLOADER
-  const handleClick = () => {
+  const userProfile = context.userProfile;
+  const isDisabled =
+    props.isStreaming || context.isStreaming || context.isSubmitted;
+
+  const enableAttachment = context.enableAttachment;
+  const isSupportedByModel = enableAttachment?.get('isSupportedByModel');
+  // const isPremiumUser = enableAttachment?.get('isPremiumUser');
+  const isUserLoggedIn = enableAttachment?.get('isUserLoggedIn');
+
+  // files pasting handling
+  const handlePaste = useCallback(
+    async (e: ClipboardEvent) => {
+      if (!userProfile) {
+        e.preventDefault();
+        return;
+      }
+
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      const imageFiles: File[] = [];
+
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            const newFile = new File(
+              [file],
+              `pasted-image-${Date.now()}.${file.type.split('/')[1]}`,
+              { type: file.type },
+            );
+            imageFiles.push(newFile);
+          }
+        }
+      }
+
+      if (imageFiles.length > 0) {
+        onFileUpload?.(imageFiles);
+      }
+    },
+    [userProfile, onFileUpload],
+  );
+
+  useEffect(() => {
+    const el = fileInputRef.current;
+    if (!el) return;
+    el.addEventListener('paste', handlePaste);
+    return () => el.removeEventListener('paste', handlePaste);
+  }, [handlePaste]);
+
+  const handleUpButtonClick = () => {
     fileInputRef.current?.click();
   };
+
+  const handleFiles = (files: FileList) => {
+    const newFiles = Array.from(files);
+    if (multipleUpload) {
+      onFileUpload?.(newFiles);
+    } else {
+      onFileUpload?.(newFiles.slice(0, 1));
+    }
+  };
+
+  useEffect(() => {
+    const handleDrag = (e: DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    const handleDragIn = (e: DragEvent) => {
+      handleDrag(e);
+      dragCounter.current++;
+      if (e.dataTransfer?.items.length) setIsDragging(true);
+    };
+
+    const handleDragOut = (e: DragEvent) => {
+      handleDrag(e);
+      dragCounter.current--;
+      if (dragCounter.current === 0) setIsDragging(false);
+    };
+
+    const handleDrop = (e: DragEvent) => {
+      handleDrag(e);
+      setIsDragging(false);
+      dragCounter.current = 0;
+      if (e.dataTransfer?.files.length) {
+        handleFiles(e.dataTransfer.files);
+      }
+    };
+
+    window.addEventListener('dragenter', handleDragIn);
+    window.addEventListener('dragleave', handleDragOut);
+    window.addEventListener('dragover', handleDrag);
+    window.addEventListener('drop', handleDrop);
+
+    return () => {
+      window.removeEventListener('dragenter', handleDragIn);
+      window.removeEventListener('dragleave', handleDragOut);
+      window.removeEventListener('dragover', handleDrag);
+      window.removeEventListener('drop', handleDrop);
+    };
+  }, [handleFiles, onFileUpload, multipleUpload]);
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files?.length) {
+      handleFiles(e.target.files);
+      e.target.value = '';
+    }
+  };
+
+  if (!isSupportedByModel || !isUserLoggedIn) {
+    return (
+      <Popover>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <PopoverTrigger asChild>
+              <Button
+                size="sm"
+                type="button"
+                variant="secondary"
+                className="size-9 rounded-full border border-border bg-transparent dark:bg-secondary"
+                aria-label="Add files"
+              >
+                <Paperclip className="size-4" />
+              </Button>
+            </PopoverTrigger>
+          </TooltipTrigger>
+          <TooltipContent>Add files</TooltipContent>
+        </Tooltip>
+        <PopoverContent className="p-2">
+          {!isSupportedByModel ? (
+            <div className="text-secondary-foreground text-sm">
+              This model does not support file uploads.
+              <br />
+              Please select another model.
+            </div>
+          ) : // !isPremiumUser ? (
+          //   <div className="text-secondary-foreground text-sm">
+          //     You need a subscription plan to upload files.
+          //     <br />
+          //     Please upgrade your plan.
+          //   </div>
+          // ) :
+          !isUserLoggedIn ? (
+            <div className="text-secondary-foreground text-sm">
+              You need to be logged in to upload files.
+              <br />
+              Please log in.
+            </div>
+          ) : null}
+        </PopoverContent>
+      </Popover>
+    );
+  }
 
   return (
     <>
       <input
         type="file"
+        aria-hidden
+        accept={accept}
         ref={fileInputRef}
         className="hidden"
-        onChange={(e) => {
-          // Handle file selection here
-          const files = e.target.files;
-          if (files && files.length > 0) {
-            console.log('Files selected:', files);
-          }
-        }}
+        disabled={isDisabled}
+        multiple={multipleUpload}
+        onChange={handleFileSelect}
       />
       <Tooltip delayDuration={50}>
         <TooltipTrigger asChild>
           <Button
-            variant={'ghost'}
             size={'icon'}
+            variant={'ghost'}
             disabled={isDisabled}
-            onClick={handleClick}
+            onClick={handleUpButtonClick}
             className={cn(
               'size-8 text-muted-foreground transition-all duration-200 ease-out hover:text-foreground',
               className,
@@ -566,11 +744,145 @@ function ChatInputAttachment({
           <span className="text-xs">Attach files</span>
         </TooltipContent>
       </Tooltip>
+      <FileUploadContent isDragging={isDragging} isDisabled={isDisabled}>
+        <div className="flex flex-col items-center rounded-lg border border-input border-dashed bg-background p-8">
+          <FileUp className="size-8 text-muted-foreground" />
+          <span className="mt-4 mb-1 font-medium text-lg">Drop files here</span>
+          <span className="text-muted-foreground text-sm">
+            Drop any files here to add it to the conversation
+          </span>
+        </div>
+      </FileUploadContent>
     </>
   );
 }
 
 ChatInputAttachment.displayName = 'ChatInputAttachment';
+
+interface FileCarouselProps extends ChatInputContextValue {}
+
+function FileCarousel({ files, onFileRemove }: FileCarouselProps) {
+  if (!files) {
+    return null;
+  }
+
+  return (
+    <>
+      {files.length > 0 && (
+        <div key="files-list" className="w-full overflow-hidden">
+          <div className="scrollbar-none flex flex-row overflow-x-auto px-2">
+            {files.map((file) => (
+              <div
+                className="relative shrink-0 overflow-hidden pt-2"
+                key={`${file.name}-${file.size}-${file.lastModified}`}
+              >
+                <FileItem
+                  file={file}
+                  onFileRemove={onFileRemove}
+                  key={`${file.name}-${file.size}-${file.lastModified}`}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+FileCarousel.displayName = 'FileCarousel';
+
+type FileItemProps = {
+  file: File;
+  onFileRemove?: (file: File) => void;
+};
+
+function FileItem({ file, onFileRemove }: FileItemProps) {
+  const [isRemoving, setIsRemoving] = useState(false);
+
+  const handleRemove = () => {
+    setIsRemoving(true);
+    onFileRemove?.(file);
+  };
+
+  return (
+    <div className="relative mr-2 mb-1 flex items-center">
+      <div className="flex w-full items-center gap-3 rounded-2xl bg-background p-2 pr-3 transition-colors hover:bg-background-subtle">
+        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden">
+          {file.type.includes('image') ? (
+            <img
+              alt={file.name}
+              src={URL.createObjectURL(file)}
+              className="h-full w-full overflow-hidden rounded-lg object-cover"
+            />
+          ) : (
+            <div className="text-center text-primary text-xs">
+              {file.name.split('.').pop()?.toUpperCase()}
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col overflow-hidden">
+          <span className="truncate font-medium text-xs">{file.name}</span>
+          <span className="text-muted-foreground text-xs">
+            {(file.size / 1024).toFixed(2)}kB
+          </span>
+        </div>
+      </div>
+
+      {!isRemoving ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              onClick={handleRemove}
+              className="-translate-y-1/2 absolute top-1 right-1 z-10 inline-flex size-6 translate-x-1/2 items-center justify-center rounded-full border-[3px] border-background bg-black text-white shadow-none transition-colors"
+              aria-label="Remove file"
+            >
+              <X className="size-3" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>Remove file</TooltipContent>
+        </Tooltip>
+      ) : null}
+    </div>
+  );
+}
+
+type FileUploadContentProps = React.HTMLAttributes<HTMLDivElement> & {
+  isDragging?: boolean;
+  isDisabled?: boolean;
+};
+
+function FileUploadContent({
+  className,
+  isDragging,
+  isDisabled,
+  ...props
+}: FileUploadContentProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    return () => setMounted(false);
+  }, []);
+
+  if (!isDragging || !mounted || isDisabled) {
+    return null;
+  }
+
+  const content = (
+    <div
+      className={cn(
+        'fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm',
+        'fade-in-0 slide-in-from-bottom-10 zoom-in-90 animate-in duration-150',
+        className,
+      )}
+      {...props}
+    />
+  );
+
+  return createPortal(content, document.body);
+}
 
 export {
   ChatInput,
@@ -578,5 +890,6 @@ export {
   ChatInputSubmit,
   ChatInputTextArea,
   ChatInputToolBar,
+  FileCarousel,
   focusChatInputTextArea,
 };

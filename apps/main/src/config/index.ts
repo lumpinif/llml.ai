@@ -14,6 +14,7 @@ export const Cookies = {
   //KEEP MIGRATE OTHER CUSTOM COOKIE CONSTANTS HERE
   USAGE_LIMIT_ERROR: 'USAGE_LIMIT_ERROR',
   RATE_LIMIT_ERROR: 'RATE_LIMIT_ERROR',
+  FILE_UPLOAD_LIMIT_ERROR: 'FILE_UPLOAD_LIMIT_ERROR',
 };
 
 export const IP_ABUSE = {
@@ -136,6 +137,21 @@ export const MONTHLY_LLML_READ_LIMIT = {
 
 // Chat config
 export const CHAT_CONFIG = {
-  REMAINING_QUERY_ALERT_THRESHOLD: 3,
   MESSAGE_MAX_LENGTH: 4000,
+  REMAINING_QUERY_ALERT_THRESHOLD: 3,
 } as const;
+
+// Attachment config
+export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+export const ALLOWED_FILE_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'application/pdf',
+  'text/plain',
+  'text/markdown',
+  'application/json',
+  'text/csv',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+];

@@ -19,8 +19,10 @@ import {
 import { toast } from 'sonner';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
+import useFileUpload from '@/hooks/use-file-upload';
 import { useUsage } from '@/hooks/use-usage';
 import { generateUUID } from '@/lib/ai/id-generator';
+import { MODELS_OPTIONS } from '@/lib/ai/models';
 import type { Usages } from '@llml/supabase/queries';
 import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
@@ -44,22 +46,22 @@ type ChatProps = {
   isReadonly?: boolean;
   selectedModelId: string;
   initialMessages?: Array<UIMessage>;
-  selectedVisibilityType?: VisibilityType;
+  visibilityType?: VisibilityType;
   userProfile?: Profiles | null;
 };
 
 export function Chat({
+  query,
   chatId,
   user_id,
   guest_id,
-  query,
   className,
   isDemoMode,
   isReadonly,
+  userProfile,
   selectedModelId,
   initialMessages = [],
-  selectedVisibilityType = 'private',
-  userProfile,
+  visibilityType = 'private',
 }: ChatProps) {
   const {
     data: chatHistory,
@@ -100,33 +102,21 @@ export function Chat({
     setInput,
     messages,
     setMessages,
+    handleSubmit,
     handleInputChange,
   } = useChat({
     id: chatId,
     api: '/api/ai/chat',
     initialMessages,
-    body: {
-      chatId,
-      modelId: selectedModelId,
-      visibilityType: selectedVisibilityType,
-    },
-    // experimental_throttle: 100,
     sendExtraMessageFields: true,
     generateId: generateUUID,
+    experimental_prepareRequestBody: (body) => ({
+      chatId,
+      selectedModelId,
+      message: body.messages.at(-1),
+      visibilityType: visibilityType,
+    }),
     onError: (error) => {
-      // if (error instanceof Error && isUsageLimitError(error)) {
-      //   // set the last message to an error message
-      //   setMessages((messages) => {
-      //     const lastMessage = messages[messages.length - 1];
-      //     if (lastMessage) {
-      //       lastMessage.content = error.message;
-      //     }
-      //     return messages;
-      //   });
-
-      //   return;
-      // }
-
       setMessages((messages) => {
         const lastMessage = messages[messages.length - 1];
         if (lastMessage) {
@@ -172,6 +162,11 @@ export function Chat({
     },
   });
 
+  const { files, setFiles, onFileUpload, onFileRemove } = useFileUpload({
+    chatId,
+    userProfile,
+  });
+
   const pathname = usePathname();
 
   const isStreaming = status === 'streaming';
@@ -179,7 +174,17 @@ export function Chat({
   const isReady = status === 'ready';
   const isError = status === 'error';
 
-  const isAttachment = true;
+  const enableAttachment: Map<string, boolean> = new Map([
+    ['isGuest', !!guest_id],
+    ['isUserLoggedIn', !!userProfile],
+    ['isPremiumUser', userProfile?.plan !== 'free'],
+    [
+      'isSupportedByModel',
+      MODELS_OPTIONS.find((m) => m.id === selectedModelId)?.features?.find(
+        (f) => f.id === 'file-upload',
+      )?.enabled ?? false,
+    ],
+  ]);
 
   // Memoize callback functions to prevent unnecessary re-renders
   const memoizedStop = useCallback(() => {
@@ -207,7 +212,7 @@ export function Chat({
     [setInput],
   );
 
-  const handleSubmitMessage = useCallback(() => {
+  const handleSubmitMessage = useCallback(async () => {
     if (isStreaming || !input.trim()) return;
 
     if (error != null) {
@@ -221,18 +226,23 @@ export function Chat({
         chatId,
         input,
         selectedModelId,
-        selectedVisibilityType,
+        selectedVisibilityType: visibilityType,
       });
     }
 
     // append user message or body if needed
-    if (isReady || isError) void append({ content: input, role: 'user' });
+    if (isReady || isError)
+      void handleSubmit(undefined, {
+        experimental_attachments: undefined,
+      });
 
     const url = new URL(window.location.href);
     url.pathname = `/chat/${chatId}`;
     // Do not touch url.search — preserves all nuqs/browser/query states
     window.history.replaceState({}, '', url.toString());
 
+    // clear the files
+    setFiles([]);
     // clear input
     setInput('');
   }, [
@@ -245,7 +255,7 @@ export function Chat({
     chatId,
     addNewChatMutate,
     selectedModelId,
-    selectedVisibilityType,
+    visibilityType,
     isReady,
     isError,
     append,
@@ -270,22 +280,26 @@ export function Chat({
       <IntroHero>
         <div className={cn('z-50 w-full max-w-2xl 2xl:max-w-4xl', className)}>
           <ChatInput
-            variant="default"
-            onStop={memoizedStop}
+            files={files}
             value={input}
+            variant="default"
+            multipleUpload={true}
+            onStop={memoizedStop}
             isStreaming={isStreaming}
             isSubmitted={isSubmitted}
-            isAttachment={isAttachment}
-            onChange={memoizedHandleInputChange}
-            onSubmit={handleSubmitMessage}
-            isShowCallToUpdate={pathname === '/'}
             userProfile={userProfile}
+            onFileRemove={onFileRemove}
+            onFileUpload={onFileUpload}
+            onSubmit={handleSubmitMessage}
+            enableAttachment={enableAttachment}
+            onChange={memoizedHandleInputChange}
+            isShowCallToUpdate={pathname === '/'}
             className="shadow-md transition-all duration-200 ease-out focus-within:shadow-lg hover:shadow-lg"
           >
             <ChatInputTextArea
+              status={status}
               placeholder={placeholder}
               setInput={memoizedSetInput}
-              status={status}
             />
             <ChatInputToolBar>
               <ModelSelector selectedModelId={selectedModelId} />
@@ -322,16 +336,20 @@ export function Chat({
           {/* usage alert */}
           {usage && <ChatAlertBanner usage={usage} />}
           <ChatInput
-            onStop={memoizedStop}
+            files={files}
             value={input}
+            multipleUpload={true}
+            onStop={memoizedStop}
+            userProfile={userProfile}
             isStreaming={isStreaming}
             isSubmitted={isSubmitted}
-            isAttachment={isAttachment}
-            onChange={memoizedHandleInputChange}
+            onFileRemove={onFileRemove}
+            onFileUpload={onFileUpload}
             onSubmit={handleSubmitMessage}
-            userProfile={userProfile}
+            enableAttachment={enableAttachment}
+            onChange={memoizedHandleInputChange}
           >
-            <ChatInputTextArea setInput={memoizedSetInput} status={status} />
+            <ChatInputTextArea status={status} setInput={memoizedSetInput} />
             <ChatInputToolBar>
               <ModelSelector selectedModelId={selectedModelId} />
               {!isArtVisible && (

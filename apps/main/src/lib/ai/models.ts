@@ -264,6 +264,10 @@ export function isToolCallSupported(model?: Model) {
   return !unsupportedModels.includes(model.id);
 }
 
+export function isSupportedModel(modelId: string): boolean {
+  return MODELS_OPTIONS.some((m) => m.id === modelId);
+}
+
 export function isProModel(modelId: SupportedModel): boolean {
   return MODELS_PRO.some((m) => m.id === modelId);
 }
