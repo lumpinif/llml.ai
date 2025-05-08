@@ -1,14 +1,13 @@
-import { objectExistsInR2 } from '@/lib/attachment/r2-helper';
+import { objectExistsInR2 } from '@/lib/attachment/r2.helper';
+import { s3Client } from '@/lib/attachment/s3.client';
 import { uploadRequestSchema } from '@/schemas/uploads';
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { getUserCached } from '@llml/supabase/queries';
 import { type NextRequest, NextResponse } from 'next/server';
 
 const endpoint = process.env.NEXT_PUBLIC_R2_ENDPOINT as string;
 const bucket = process.env.NEXT_PUBLIC_R2_BUCKET_NAME as string;
-const accessKeyId = process.env.NEXT_PUBLIC_R2_ACCESS_KEY_ID as string;
-const secretAccessKey = process.env.NEXT_PUBLIC_R2_SECRET_ACCESS_KEY as string;
 
 export async function POST(req: NextRequest) {
   // 1. Authenticate user
@@ -34,17 +33,11 @@ export async function POST(req: NextRequest) {
 
     const { filePath, contentType, fileSize } = result.data;
 
-    // Compose your object key (should match upload logic)
-    const key = filePath;
-
     // Call the helper to check for existence
     const r2Meta = await objectExistsInR2({
+      key: filePath,
       bucket,
-      key,
-      region: 'auto',
       endpoint,
-      accessKeyId,
-      secretAccessKey,
     });
 
     if (
@@ -52,7 +45,7 @@ export async function POST(req: NextRequest) {
       r2Meta.size === fileSize &&
       r2Meta.type === contentType
     ) {
-      const publicUrl = `https://${process.env.NEXT_PUBLIC_R2_CUSTOM_DOMAIN}/${key}`;
+      const publicUrl = `https://${process.env.NEXT_PUBLIC_R2_CUSTOM_DOMAIN}/${filePath}`;
       return NextResponse.json(
         {
           exists: true,
@@ -65,13 +58,10 @@ export async function POST(req: NextRequest) {
     }
 
     // 3. Create S3 client for R2
-    const s3 = new S3Client({
+    const s3 = s3Client({
       region: 'auto',
       endpoint,
-      credentials: {
-        accessKeyId,
-        secretAccessKey,
-      },
+      forcePathStyle: true,
     });
 
     // 4. Create presigned PUT URL

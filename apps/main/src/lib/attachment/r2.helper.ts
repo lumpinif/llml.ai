@@ -1,28 +1,24 @@
-import { HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
+'server-only';
+
+import { HeadObjectCommand } from '@aws-sdk/client-s3';
+import { s3Client } from './s3.client';
 
 export async function objectExistsInR2({
   bucket,
   key,
-  region,
   endpoint,
-  accessKeyId,
-  secretAccessKey,
 }: {
   bucket: string;
   key: string;
-  region: string;
   endpoint: string;
-  accessKeyId: string;
-  secretAccessKey: string;
 }): Promise<{
   exists: boolean;
   size?: number;
   type?: string;
 }> {
-  const client = new S3Client({
-    region,
+  const client = s3Client({
+    region: 'auto',
     endpoint,
-    credentials: { accessKeyId, secretAccessKey },
     forcePathStyle: true,
   });
   try {
