@@ -9,6 +9,7 @@ import type { Profiles } from '@llml/supabase/types';
 import { useOptInCards } from '@llml/ui/hooks/opt-in-cards-provider';
 import { useTextareaResize } from '@llml/ui/hooks/use-textarea-resize';
 import { cn } from '@llml/ui/lib/utils';
+import type { Attachment } from 'ai';
 import { ArrowUpIcon, FileUp, Paperclip, Sparkles, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import React, {
@@ -44,10 +45,17 @@ function focusChatInputTextArea(): void {
   }
 }
 
+export interface UploadableAttachment {
+  file: File;
+  progress: number;
+  errorMessage?: string;
+  attachmentAISDK?: Attachment;
+  status: 'pending' | 'uploading' | 'done' | 'error';
+}
+
 interface ChatInputContextValue {
   rows?: number;
   value?: string;
-  files?: File[];
   onStop?: () => void;
   onSubmit?: () => void;
   isStreaming?: boolean;
@@ -56,10 +64,15 @@ interface ChatInputContextValue {
   isShowCallToUpdate?: boolean;
   userProfile?: Profiles | null;
   variant?: 'default' | 'unstyled';
-  onFileRemove?: (file: File) => void;
   enableAttachment?: Map<string, boolean>;
-  onFileUpload?: (files: File[]) => void;
   onChange?: React.ChangeEventHandler<HTMLTextAreaElement>;
+  /* attachments */
+  onFileRemove?: (file: File) => void;
+  onFileUpload?: (files: File[]) => void;
+  isUploading?: boolean;
+  attachments?: UploadableAttachment[];
+  setIsUploading?: (isUploading: boolean) => void;
+  setAttachments?: (attachments: UploadableAttachment[]) => void;
 }
 
 const ChatInputContext = createContext<ChatInputContextValue>({});
@@ -82,7 +95,6 @@ interface ChatInputProps extends Omit<ChatInputContextValue, 'variant'> {
 
 function ChatInput({
   value,
-  files,
   onStop,
   children,
   className,
@@ -92,16 +104,20 @@ function ChatInput({
   isSubmitted,
   userProfile,
   isStreaming,
-  onFileRemove,
-  onFileUpload,
   multipleUpload,
   enableAttachment,
   variant = 'default',
   isShowCallToUpdate,
+  /* attachments */
+  attachments,
+  isUploading,
+  onFileRemove,
+  onFileUpload,
+  setIsUploading,
+  setAttachments,
 }: ChatInputProps) {
   const contextValue: ChatInputContextValue = {
     rows,
-    files,
     value,
     onStop,
     variant,
@@ -110,11 +126,16 @@ function ChatInput({
     isStreaming,
     isSubmitted,
     userProfile,
-    onFileRemove,
-    onFileUpload,
     multipleUpload,
     enableAttachment,
     isShowCallToUpdate,
+    /* attachments */
+    attachments,
+    isUploading,
+    onFileRemove,
+    onFileUpload,
+    setIsUploading,
+    setAttachments,
   };
   const { isCallToUpdateCardClosed } = useOptInCards();
 
@@ -157,7 +178,10 @@ function ChatInput({
               className,
             )}
           >
-            <FileCarousel files={files} onFileRemove={onFileRemove} />
+            <ChatInputFileCarousel
+              attachments={attachments}
+              onFileRemove={onFileRemove}
+            />
             {children}
           </div>
         </ChatInputCallToUpgrade>
@@ -388,9 +412,14 @@ function ChatInputTextAreaComponent({
         return;
       }
       if (e.key === 'Enter' && !e.shiftKey) {
-        if (typeof value !== 'string' || value.trim().length === 0) {
+        if (
+          typeof value !== 'string' ||
+          value.trim().length === 0 ||
+          context.isUploading
+        ) {
           return;
         }
+
         e.preventDefault();
         onSubmit();
       }
@@ -483,7 +512,9 @@ function ChatInputSubmit({
   }
 
   const isDisabled =
-    typeof context.value !== 'string' || context.value.trim().length === 0;
+    context.isUploading ||
+    typeof context.value !== 'string' ||
+    context.value.trim().length === 0;
 
   return (
     <div className="flex items-center justify-between">
@@ -517,13 +548,14 @@ interface ChatInputToolBarProps extends ChatInputContextValue {
 }
 
 function ChatInputToolBar({ className, children }: ChatInputToolBarProps) {
-  const { files, onFileRemove, onFileUpload, multipleUpload } = useChatInput();
+  const { attachments, onFileRemove, onFileUpload, multipleUpload } =
+    useChatInput();
 
   return (
     <div className={cn('flex w-full items-center justify-between', className)}>
       <div className="flex items-center gap-x-1">
         <ChatInputAttachment
-          files={files}
+          attachments={attachments}
           onFileRemove={onFileRemove}
           onFileUpload={onFileUpload}
           multipleUpload={multipleUpload}
@@ -544,7 +576,6 @@ interface ChatInputAttachmentProps extends ChatInputContextValue {
 }
 
 function ChatInputAttachment({
-  files,
   className,
   onFileRemove,
   onFileUpload,
@@ -601,6 +632,7 @@ function ChatInputAttachment({
     [userProfile, onFileUpload],
   );
 
+  // paste event listener
   useEffect(() => {
     const el = fileInputRef.current;
     if (!el) return;
@@ -621,6 +653,7 @@ function ChatInputAttachment({
     }
   };
 
+  // drag and drop event listeners
   useEffect(() => {
     const handleDrag = (e: DragEvent) => {
       e.preventDefault();
@@ -661,7 +694,7 @@ function ChatInputAttachment({
     };
   }, [handleFiles, onFileUpload, multipleUpload]);
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.length) {
       handleFiles(e.target.files);
       e.target.value = '';
@@ -723,7 +756,7 @@ function ChatInputAttachment({
         className="hidden"
         disabled={isDisabled}
         multiple={multipleUpload}
-        onChange={handleFileSelect}
+        onChange={handleFileChange}
       />
       <Tooltip delayDuration={50}>
         <TooltipTrigger asChild>
@@ -744,7 +777,10 @@ function ChatInputAttachment({
           <span className="text-xs">Attach files</span>
         </TooltipContent>
       </Tooltip>
-      <FileUploadContent isDragging={isDragging} isDisabled={isDisabled}>
+      <ChatInputFileUploadDropzone
+        isDragging={isDragging}
+        isDisabled={isDisabled}
+      >
         <div className="flex flex-col items-center rounded-lg border border-input border-dashed bg-background p-8">
           <FileUp className="size-8 text-muted-foreground" />
           <span className="mt-4 mb-1 font-medium text-lg">Drop files here</span>
@@ -752,7 +788,7 @@ function ChatInputAttachment({
             Drop any files here to add it to the conversation
           </span>
         </div>
-      </FileUploadContent>
+      </ChatInputFileUploadDropzone>
     </>
   );
 }
@@ -761,25 +797,27 @@ ChatInputAttachment.displayName = 'ChatInputAttachment';
 
 interface FileCarouselProps extends ChatInputContextValue {}
 
-function FileCarousel({ files, onFileRemove }: FileCarouselProps) {
-  if (!files) {
+function ChatInputFileCarousel({
+  attachments,
+  onFileRemove,
+}: FileCarouselProps) {
+  if (!attachments) {
     return null;
   }
 
   return (
     <>
-      {files.length > 0 && (
+      {attachments.length > 0 && (
         <div key="files-list" className="w-full overflow-hidden">
           <div className="scrollbar-none flex flex-row overflow-x-auto px-2">
-            {files.map((file) => (
+            {attachments.map((atta) => (
               <div
                 className="relative shrink-0 overflow-hidden pt-2"
-                key={`${file.name}-${file.size}-${file.lastModified}`}
+                key={`${atta.file.name}-${atta.file.size}-${atta.file.lastModified}`}
               >
-                <FileItem
-                  file={file}
+                <ChatInputFileItem
+                  attachment={atta}
                   onFileRemove={onFileRemove}
-                  key={`${file.name}-${file.size}-${file.lastModified}`}
                 />
               </div>
             ))}
@@ -790,24 +828,38 @@ function FileCarousel({ files, onFileRemove }: FileCarouselProps) {
   );
 }
 
-FileCarousel.displayName = 'FileCarousel';
+ChatInputFileCarousel.displayName = 'ChatInputFileCarousel';
 
-type FileItemProps = {
-  file: File;
-  onFileRemove?: (file: File) => void;
+type ChatInputFileItemProps = ChatInputContextValue & {
+  attachment: UploadableAttachment;
 };
 
-function FileItem({ file, onFileRemove }: FileItemProps) {
-  const [isRemoving, setIsRemoving] = useState(false);
-
+function ChatInputFileItem({
+  attachment,
+  onFileRemove,
+}: ChatInputFileItemProps) {
   const handleRemove = () => {
-    setIsRemoving(true);
-    onFileRemove?.(file);
+    onFileRemove?.(attachment.file);
   };
+
+  const file = attachment.file;
+  const status = attachment.status;
+  const progress = attachment.progress;
+
+  const pending = status === 'pending';
+  const uploading = status === 'uploading';
+  const done = status === 'done';
+  const error = status === 'error';
 
   return (
     <div className="relative mr-2 mb-1 flex items-center">
-      <div className="flex w-full items-center gap-3 rounded-2xl bg-background p-2 pr-3 transition-colors hover:bg-background-subtle">
+      <div
+        title={`${done ? 'Uploaded' : uploading ? 'Uploading' : pending ? 'Pending' : error ? attachment.errorMessage : 'Unknown Error'}`}
+        className={cn(
+          'flex w-full items-center gap-3 rounded-2xl bg-background p-2 pr-3 transition-colors hover:bg-background-subtle',
+          (uploading || pending) && 'animate-pulse',
+        )}
+      >
         <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden">
           {file.type.includes('image') ? (
             <img
@@ -816,49 +868,63 @@ function FileItem({ file, onFileRemove }: FileItemProps) {
               className="h-full w-full overflow-hidden rounded-lg object-cover"
             />
           ) : (
-            <div className="text-center text-primary text-xs">
+            <div className="text-center text-primary text-xs transition-colors duration-300 ease-out">
               {file.name.split('.').pop()?.toUpperCase()}
             </div>
           )}
         </div>
         <div className="flex flex-col overflow-hidden">
-          <span className="truncate font-medium text-xs">{file.name}</span>
-          <span className="text-muted-foreground text-xs">
-            {(file.size / 1024).toFixed(2)}kB
+          <span
+            className={cn(
+              'truncate font-medium text-xs',
+              error && '!text-red-500',
+            )}
+          >
+            {file.name}
+          </span>
+          <span
+            className={cn(
+              'text-muted-foreground text-xs transition-colors duration-300 ease-out',
+              (uploading || pending) && '!text-yellow-500',
+              done && '!text-green-500',
+              error && '!text-red-500',
+            )}
+          >
+            {uploading || pending
+              ? `${progress}%`
+              : `${(file.size / 1024).toFixed(2)} kB`}
           </span>
         </div>
       </div>
 
-      {!isRemoving ? (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              onClick={handleRemove}
-              className="-translate-y-1/2 absolute top-1 right-1 z-10 inline-flex size-6 translate-x-1/2 items-center justify-center rounded-full border-[3px] border-background bg-black text-white shadow-none transition-colors"
-              aria-label="Remove file"
-            >
-              <X className="size-3" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent>Remove file</TooltipContent>
-        </Tooltip>
-      ) : null}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            onClick={handleRemove}
+            className="-translate-y-1/2 absolute top-1 right-1 z-10 inline-flex size-6 translate-x-1/2 items-center justify-center rounded-full border-[3px] border-background bg-black text-white shadow-none transition-colors"
+            aria-label="Remove file"
+          >
+            <X className="size-3" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent>Remove file</TooltipContent>
+      </Tooltip>
     </div>
   );
 }
 
-type FileUploadContentProps = React.HTMLAttributes<HTMLDivElement> & {
+type ChatInputFileUploadDropzoneProps = React.HTMLAttributes<HTMLDivElement> & {
   isDragging?: boolean;
   isDisabled?: boolean;
 };
 
-function FileUploadContent({
+function ChatInputFileUploadDropzone({
   className,
   isDragging,
   isDisabled,
   ...props
-}: FileUploadContentProps) {
+}: ChatInputFileUploadDropzoneProps) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -874,7 +940,7 @@ function FileUploadContent({
     <div
       className={cn(
         'fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm',
-        'fade-in-0 slide-in-from-bottom-10 zoom-in-90 animate-in duration-150',
+        'fade-in-0 slide-in-from-bottom-10 zoom-in-90 animate-in rounded-2xl duration-150',
         className,
       )}
       {...props}
@@ -890,6 +956,6 @@ export {
   ChatInputSubmit,
   ChatInputTextArea,
   ChatInputToolBar,
-  FileCarousel,
+  ChatInputFileCarousel as FileCarousel,
   focusChatInputTextArea,
 };

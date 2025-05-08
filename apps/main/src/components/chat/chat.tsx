@@ -162,7 +162,14 @@ export function Chat({
     },
   });
 
-  const { files, setFiles, onFileUpload, onFileRemove } = useFileUpload({
+  const {
+    attachments,
+    isUploading,
+    onFileUpload,
+    onFileRemove,
+    setAttachments,
+    setIsUploading,
+  } = useFileUpload({
     chatId,
     userProfile,
   });
@@ -213,7 +220,7 @@ export function Chat({
   );
 
   const handleSubmitMessage = useCallback(async () => {
-    if (isStreaming || !input.trim()) return;
+    if (isStreaming || !input.trim() || isUploading) return;
 
     if (error != null) {
       setMessages(messages.slice(0, -1)); // remove last message
@@ -233,7 +240,9 @@ export function Chat({
     // append user message or body if needed
     if (isReady || isError)
       void handleSubmit(undefined, {
-        experimental_attachments: undefined,
+        experimental_attachments: attachments
+          .map((attachment) => attachment.attachmentAISDK)
+          .filter((attachment) => attachment !== undefined),
       });
 
     const url = new URL(window.location.href);
@@ -242,7 +251,7 @@ export function Chat({
     window.history.replaceState({}, '', url.toString());
 
     // clear the files
-    setFiles([]);
+    setAttachments([]);
     // clear input
     setInput('');
   }, [
@@ -260,6 +269,9 @@ export function Chat({
     isError,
     append,
     setInput,
+    isUploading,
+    attachments,
+    setAttachments,
   ]);
 
   const placeholder = 'What would you like me to do?';
@@ -280,7 +292,6 @@ export function Chat({
       <IntroHero>
         <div className={cn('z-50 w-full max-w-2xl 2xl:max-w-4xl', className)}>
           <ChatInput
-            files={files}
             value={input}
             variant="default"
             multipleUpload={true}
@@ -288,13 +299,18 @@ export function Chat({
             isStreaming={isStreaming}
             isSubmitted={isSubmitted}
             userProfile={userProfile}
-            onFileRemove={onFileRemove}
-            onFileUpload={onFileUpload}
             onSubmit={handleSubmitMessage}
             enableAttachment={enableAttachment}
             onChange={memoizedHandleInputChange}
             isShowCallToUpdate={pathname === '/'}
             className="shadow-md transition-all duration-200 ease-out focus-within:shadow-lg hover:shadow-lg"
+            /* attachments */
+            attachments={attachments}
+            isUploading={isUploading}
+            onFileRemove={onFileRemove}
+            onFileUpload={onFileUpload}
+            setAttachments={setAttachments}
+            setIsUploading={setIsUploading}
           >
             <ChatInputTextArea
               status={status}
@@ -336,18 +352,22 @@ export function Chat({
           {/* usage alert */}
           {usage && <ChatAlertBanner usage={usage} />}
           <ChatInput
-            files={files}
             value={input}
             multipleUpload={true}
             onStop={memoizedStop}
             userProfile={userProfile}
             isStreaming={isStreaming}
             isSubmitted={isSubmitted}
-            onFileRemove={onFileRemove}
-            onFileUpload={onFileUpload}
             onSubmit={handleSubmitMessage}
             enableAttachment={enableAttachment}
             onChange={memoizedHandleInputChange}
+            /* attachments */
+            attachments={attachments}
+            isUploading={isUploading}
+            onFileRemove={onFileRemove}
+            onFileUpload={onFileUpload}
+            setAttachments={setAttachments}
+            setIsUploading={setIsUploading}
           >
             <ChatInputTextArea status={status} setInput={memoizedSetInput} />
             <ChatInputToolBar>
@@ -373,6 +393,8 @@ export function Chat({
             chatId={chatId}
             status={status}
             messages={messages}
+            isUploading={isUploading}
+            attachments={attachments}
           />
         )}
       </MessagesArea>

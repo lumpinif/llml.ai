@@ -1,13 +1,11 @@
 import { ALLOWED_FILE_TYPES } from '@/config';
 import { fileSchema } from '@/schemas/uploads';
-import { supabaseBrowserClient } from '@llml/supabase/client';
-import { toast } from '@llml/ui/components/toast';
 import type { Attachment } from 'ai';
 import axios from 'axios';
 import * as fileType from 'file-type';
 
-const NEXT_PUBLIC_R2_CUSTOM_DOMAIN = process.env.NEXT_PUBLIC_R2_CUSTOM_DOMAIN;
 const NEXT_PUBLIC_R2_BUCKET_NAME = process.env.NEXT_PUBLIC_R2_BUCKET_NAME;
+const NEXT_PUBLIC_R2_CUSTOM_DOMAIN = process.env.NEXT_PUBLIC_R2_CUSTOM_DOMAIN;
 
 export async function validateFile(
   file: File,
@@ -52,74 +50,34 @@ export async function validateFile(
 async function getPresignedUrl(
   filePath: string,
   contentType: string,
-): Promise<string> {
+  fileSize: number,
+): Promise<{ exists: boolean; presignedUrl: string }> {
   try {
     const res = await fetch('/api/upload/presign', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filePath, contentType }),
+      body: JSON.stringify({ filePath, contentType, fileSize }),
     });
 
-    if (!res.ok) {
-      const errorData = await res
-        .json()
-        .catch(() => ({ error: 'Unknown error' }));
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
       throw new Error(
-        `Failed to get presigned URL: ${errorData.error || res.statusText}`,
+        `Failed to get presigned URL: ${data.error || res.statusText}`,
       );
     }
 
-    const data = await res.json();
-    return data.url as string;
+    if (data.exists && data.publicUrl) {
+      return { exists: true, presignedUrl: data.publicUrl };
+    }
+    if (!data.exists && data.presignedUrl) {
+      return { exists: false, presignedUrl: data.presignedUrl };
+    }
+
+    throw new Error('Unexpected response from presign API');
   } catch (error) {
     console.error('Error getting presigned URL:', error);
     throw error;
-  }
-}
-
-export async function uploadFile({
-  file,
-  userId,
-  onProgress,
-}: {
-  file: File;
-  userId: string;
-  onProgress?: (progress: number) => void;
-}): Promise<string> {
-  if (!NEXT_PUBLIC_R2_CUSTOM_DOMAIN || !NEXT_PUBLIC_R2_BUCKET_NAME) {
-    throw new Error(
-      'NEXT_PUBLIC_R2_CUSTOM_DOMAIN or NEXT_PUBLIC_R2_BUCKET_NAME is not set in environment variables',
-    );
-  }
-
-  const fileExt = file.name.split('.').pop();
-  const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
-  const filePath = `${NEXT_PUBLIC_R2_BUCKET_NAME}/${userId}/${fileName}`;
-
-  // 1. Get presigned URL
-  const presignedUrl = await getPresignedUrl(filePath, file.type);
-
-  // 2. Upload file to R2 with progress tracking
-  try {
-    await axios.put(presignedUrl, file, {
-      headers: { 'Content-Type': file.type },
-      onUploadProgress: (progressEvent) => {
-        const percentCompleted = Math.round(
-          (progressEvent.loaded * 100) / (progressEvent.total || 1),
-        );
-        if (onProgress) onProgress(percentCompleted);
-      },
-    });
-
-    const publicUrl = `https://${NEXT_PUBLIC_R2_CUSTOM_DOMAIN}/${filePath}`;
-
-    // 3. Return the public URL using the custom domain
-    return publicUrl;
-  } catch (error) {
-    console.error('Error uploading file:', error);
-    throw new Error(
-      `Upload failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
-    );
   }
 }
 
@@ -131,60 +89,57 @@ export function createAttachment(file: File, url: string): Attachment {
   };
 }
 
-export async function processFiles({
-  files,
-  chatId,
+export async function uploadFile({
+  file,
   userId,
   onProgress,
 }: {
-  files: File[];
-  chatId: string;
+  file: File;
   userId: string;
   onProgress?: (file: File, progress: number) => void;
-}): Promise<Attachment[]> {
-  const supabase = supabaseBrowserClient();
-  const attachments: Attachment[] = [];
-
-  for (const file of files) {
-    const validation = await validateFile(file);
-    if (!validation.isValid) {
-      console.warn(`File ${file.name} validation failed:`, validation.error);
-      toast({
-        title: 'File validation failed',
-        description: validation.error,
-        status: 'error',
-      });
-      continue;
-    }
-
-    try {
-      const url = await uploadFile({
-        file,
-        userId,
-        onProgress: (progress) => onProgress?.(file, progress),
-      });
-
-      const { error } = await supabase.from('chat_attachments').insert({
-        file_url: url,
-        chat_id: chatId,
-        user_id: userId,
-        file_name: file.name,
-        file_type: file.type,
-        file_size: file.size,
-        bucket_name: NEXT_PUBLIC_R2_BUCKET_NAME,
-      });
-
-      if (error) {
-        console.log('❌ ~ Database insertion failed:', error.message);
-        throw new Error(`❌ Database insertion failed: ${error.message}`);
-      }
-
-      const attachment = createAttachment(file, url);
-      attachments.push(attachment);
-    } catch (error) {
-      console.error(`Error processing file ${file.name}:`, error);
-    }
+}): Promise<{ exists: boolean; publicUrl: string }> {
+  if (!NEXT_PUBLIC_R2_CUSTOM_DOMAIN || !NEXT_PUBLIC_R2_BUCKET_NAME) {
+    throw new Error(
+      'NEXT_PUBLIC_R2_CUSTOM_DOMAIN or NEXT_PUBLIC_R2_BUCKET_NAME is not set in environment variables',
+    );
   }
 
-  return attachments;
+  const filePath = `${userId}/${file.name}`;
+
+  // 1. Get presigned URL
+  const { exists, presignedUrl } = await getPresignedUrl(
+    filePath,
+    file.type,
+    file.size,
+  );
+
+  if (exists) {
+    if (onProgress) onProgress(file, 100);
+
+    // File already exists in R2, skip upload and return the public URL
+    return { exists: true, publicUrl: presignedUrl };
+  }
+
+  // 2. Upload file to R2 with progress tracking
+  try {
+    await axios.put(presignedUrl, file, {
+      headers: { 'Content-Type': file.type },
+      onUploadProgress: (progressEvent) => {
+        const percentCompleted = Math.round(
+          (progressEvent.loaded * 100) / (progressEvent.total || 1),
+        );
+        if (onProgress) onProgress(file, percentCompleted);
+      },
+    });
+
+    const publicUrl = `https://${NEXT_PUBLIC_R2_CUSTOM_DOMAIN}/${filePath}`;
+
+    // 3. Return the public URL using the custom domain
+    return { exists: false, publicUrl };
+  } catch (error) {
+    console.error('Error uploading file:', error);
+    throw new Error(
+      `Upload failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+    );
+  }
 }

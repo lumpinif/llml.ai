@@ -1,3 +1,4 @@
+import { objectExistsInR2 } from '@/lib/attachment/r2-helper';
 import { uploadRequestSchema } from '@/schemas/uploads';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
@@ -31,7 +32,37 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { filePath, contentType } = result.data;
+    const { filePath, contentType, fileSize } = result.data;
+
+    // Compose your object key (should match upload logic)
+    const key = filePath;
+
+    // Call the helper to check for existence
+    const r2Meta = await objectExistsInR2({
+      bucket,
+      key,
+      region: 'auto',
+      endpoint,
+      accessKeyId,
+      secretAccessKey,
+    });
+
+    if (
+      r2Meta.exists &&
+      r2Meta.size === fileSize &&
+      r2Meta.type === contentType
+    ) {
+      const publicUrl = `https://${process.env.NEXT_PUBLIC_R2_CUSTOM_DOMAIN}/${key}`;
+      return NextResponse.json(
+        {
+          exists: true,
+          publicUrl,
+          size: r2Meta.size,
+          type: r2Meta.type,
+        },
+        { status: 200 },
+      );
+    }
 
     // 3. Create S3 client for R2
     const s3 = new S3Client({
@@ -51,8 +82,11 @@ export async function POST(req: NextRequest) {
     });
 
     try {
-      const url = await getSignedUrl(s3, command, { expiresIn: 300 }); // 5 minutes
-      return NextResponse.json({ url }, { status: 200 });
+      const presignedUrl = await getSignedUrl(s3, command, { expiresIn: 300 }); // 5 minutes
+      return NextResponse.json(
+        { exists: false, presignedUrl },
+        { status: 200 },
+      );
     } catch (error) {
       console.error('❌ Error generating presigned URL:', error);
       return NextResponse.json(
@@ -63,8 +97,11 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error('❌ Error processing upload request:', error);
     return NextResponse.json(
-      { error: 'Invalid request body' },
-      { status: 400 },
+      {
+        error: '[presign route] Internal server error',
+        // details: error instanceof Error ? error.message : 'Unknown error',
+      },
+      { status: 500 },
     );
   }
 }

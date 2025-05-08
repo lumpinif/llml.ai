@@ -1,9 +1,21 @@
-import { processFiles } from '@/lib/attachment/file-handling';
+import {
+  createAttachment,
+  uploadFile,
+  validateFile,
+} from '@/lib/attachment/file-handling';
 import { isUsageLimitError } from '@/lib/errors';
 import { checkFileUploadLimit } from '@/lib/limiters/usage.limiter';
+import { supabaseBrowserClient } from '@llml/supabase/client';
 import type { Profiles } from '@llml/supabase/types';
+import type { UploadableAttachment } from '@llml/ui/components/chat/chat-input';
 import { toast } from '@llml/ui/components/toast';
 import { useCallback, useState } from 'react';
+
+const NEXT_PUBLIC_R2_BUCKET_NAME = process.env.NEXT_PUBLIC_R2_BUCKET_NAME;
+
+export function getFileKey(file: File): string {
+  return `${file.name}-${file.size}-${file.lastModified}`;
+}
 
 interface UseFileUploadProps {
   chatId: string;
@@ -11,9 +23,10 @@ interface UseFileUploadProps {
 }
 
 function useFileUpload({ chatId, userProfile }: UseFileUploadProps) {
-  const [files, setFiles] = useState<File[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+  const [attachments, setAttachments] = useState<UploadableAttachment[]>([]);
 
-  const handleFileUploads = useCallback(
+  const handleAttachmentsUpload = useCallback(
     async (files: File[]) => {
       if (!files.length) return null;
 
@@ -28,39 +41,177 @@ function useFileUpload({ chatId, userProfile }: UseFileUploadProps) {
       }
 
       try {
-        //todo: reconsider how to handle file upload limit checking
-        await checkFileUploadLimit({
-          user_id: userProfile?.id,
-          plan: userProfile?.plan ?? 'free',
-        });
-      } catch (error) {
-        if (error instanceof Error) {
-          const isUploadLimitError = isUsageLimitError(error);
-          if (isUploadLimitError) {
-            toast({ title: error.message, status: 'error' });
-            return null;
+        const supabase = supabaseBrowserClient();
+
+        for (const file of uniqueFiles) {
+          const validation = await validateFile(file);
+          if (!validation.isValid) {
+            console.warn(
+              `File ${file.name} validation failed:`,
+              validation.error,
+            );
+            toast({
+              title: 'File validation failed',
+              description: validation.error,
+              status: 'error',
+            });
+            setAttachments?.((attachments) => {
+              return attachments.map((atta) => {
+                if (atta.file.name === file.name) {
+                  return {
+                    ...atta,
+                    progress: 0,
+                    status: 'error',
+                    attachmentAISDK: undefined,
+                    errorMessage: validation.error,
+                  };
+                }
+                return atta;
+              });
+            });
+            // Skip this file, move to the next one
+            continue;
+          }
+
+          try {
+            await checkFileUploadLimit({
+              user_id: userProfile?.id,
+              plan: userProfile?.plan ?? 'free',
+            });
+
+            setIsUploading(true);
+            setAttachments((attachments) => {
+              return attachments.map((attachment) => {
+                if (attachment.file.name === file.name) {
+                  return {
+                    ...attachment,
+                    status: 'uploading',
+                  };
+                }
+                return attachment;
+              });
+            });
+
+            const { exists, publicUrl } = await uploadFile({
+              file,
+              userId: userProfile.id,
+              onProgress: (file, progress) => {
+                setAttachments((attachments) => {
+                  return attachments.map((attachment) => {
+                    if (attachment.file.name === file.name) {
+                      return {
+                        ...attachment,
+                        progress,
+                        status: progress === 100 ? 'done' : 'uploading',
+                      };
+                    }
+                    return attachment;
+                  });
+                });
+              },
+            });
+
+            // save file into db for records tracking purpose
+            //? todo: consider migrating to how we handle other usage in profiles table like other usage limiters
+            if (!exists) {
+              const { error } = await supabase.from('chat_attachments').insert({
+                file_url: publicUrl,
+                user_id: userProfile.id,
+                file_name: file.name,
+                file_type: file.type,
+                file_size: file.size,
+                bucket_name: NEXT_PUBLIC_R2_BUCKET_NAME,
+              });
+
+              if (error) {
+                console.log('❌ ~ Database insertion failed:', error.message);
+                throw new Error(`Database insertion failed`);
+              }
+            }
+
+            const attachment = createAttachment(file, publicUrl);
+            setAttachments?.((attachments) => {
+              return attachments.map((atta) => {
+                if (atta.file.name === file.name) {
+                  return {
+                    ...atta,
+                    progress: 100,
+                    status: 'done',
+                    attachmentAISDK: attachment,
+                  };
+                }
+                return atta;
+              });
+            });
+          } catch (error) {
+            let errorMSG: string;
+
+            /* usage limit error, break the loop */
+            if (error instanceof Error) {
+              const isUploadLimitError = isUsageLimitError(error);
+              if (isUploadLimitError) {
+                errorMSG = error.message;
+                setIsUploading(false);
+                toast({ title: error.message, status: 'error' });
+
+                setAttachments?.((attachments) => {
+                  return attachments.map((atta) => {
+                    if (atta.file.name === file.name) {
+                      return {
+                        ...atta,
+                        progress: 0,
+                        status: 'error',
+                        errorMessage: errorMSG,
+                        attachmentAISDK: undefined,
+                      };
+                    }
+                    return atta;
+                  });
+                });
+
+                return null;
+              }
+            }
+
+            console.error(
+              `❌ Error processing the file - ${file.name}:`,
+              error,
+            );
+
+            /* other errors */
+            errorMSG = 'File upload failed';
+
+            toast({
+              title: `${errorMSG} - ${file.name}`,
+              status: 'error',
+            });
+
+            setAttachments?.((attachments) => {
+              return attachments.map((atta) => {
+                if (atta.file.name === file.name) {
+                  return {
+                    ...atta,
+                    progress: 0,
+                    status: 'error',
+                    errorMessage: errorMSG,
+                    attachmentAISDK: undefined,
+                  };
+                }
+                return atta;
+              });
+            });
           }
         }
-        console.error('❌ ~ handleFileUploads error:', error);
-      }
 
-      try {
-        const uploadedFiles = await processFiles({
-          files: uniqueFiles,
-          chatId,
-          userId: userProfile.id,
-          onProgress: (file, progress) => {
-            //todo: reconsider how to hanlde progress updates
-            console.log('🚀 ~ progress:', progress);
-          },
-        });
-        return uploadedFiles;
+        // reset uploading state
+        setIsUploading(false);
       } catch (err) {
-        toast({ title: 'Failed to process files', status: 'error' });
+        setIsUploading(false);
+        toast({ title: 'Attachments upload failed!', status: 'error' });
         return null;
       }
     },
-    [files, chatId, userProfile],
+    [chatId, userProfile, setAttachments, setIsUploading],
   );
 
   const onFileUpload = useCallback(
@@ -70,66 +221,66 @@ function useFileUpload({ chatId, userProfile }: UseFileUploadProps) {
         return;
       }
 
-      let filesToUpload: File[] = [];
+      setIsUploading(true);
 
-      setFiles((prevFiles) => {
+      const filesToUpload = newFiles.filter(
+        (file) =>
+          !attachments.some(
+            (existing) => getFileKey(existing.file) === getFileKey(file),
+          ),
+      );
+
+      if (filesToUpload.length === 0) {
+        setIsUploading(false);
+        return;
+      }
+
+      setAttachments((prev) => {
         // Combine and deduplicate
-        const allFiles = [...prevFiles, ...newFiles];
+        const allFiles = [...prev.map((f) => f.file), ...newFiles];
         const fileMap = new Map<string, File>();
         for (const file of allFiles) {
           fileMap.set(getFileKey(file), file);
         }
-        const deduped = Array.from(fileMap.values());
+        const dedupedFiles = Array.from(fileMap.values());
 
-        // Compute which files are truly new (not in prevFiles)
-        filesToUpload = newFiles.filter(
-          (file) =>
-            !prevFiles.some(
-              (existing) => getFileKey(existing) === getFileKey(file),
-            ),
-        );
-
-        return deduped;
+        return dedupedFiles.map((file) => {
+          const existing = prev.find(
+            (a) => getFileKey(a.file) === getFileKey(file),
+          );
+          return existing
+            ? existing
+            : {
+                file,
+                progress: 0,
+                status: 'pending',
+              };
+        });
       });
 
-      // Wait for the state update to complete before uploading
-      if (filesToUpload.length === 0) return;
-
-      try {
-        // upload files right away
-        const uploadedFiles = await handleFileUploads(filesToUpload);
-        if (uploadedFiles === null) {
-          return;
-        }
-      } catch (error) {
-        console.error('❌ ~ onFileUpload error:', error);
-        // Optionally, roll back files added in this batch
-        setFiles((prev) =>
-          prev.filter(
-            (f) =>
-              !filesToUpload.some((nf) => getFileKey(nf) === getFileKey(f)),
-          ),
-        );
-      }
+      // upload files right away
+      await handleAttachmentsUpload(filesToUpload);
     },
-    [userProfile, handleFileUploads],
+    [userProfile, handleAttachmentsUpload],
   );
 
   const onFileRemove = useCallback((file: File) => {
-    setFiles((prev) => prev.filter((f) => getFileKey(f) !== getFileKey(file)));
+    setAttachments((prev) =>
+      prev.filter(
+        (attachment) => getFileKey(attachment.file) !== getFileKey(file),
+      ),
+    );
   }, []);
 
   return {
-    files,
-    setFiles,
+    isUploading,
+    attachments,
     onFileUpload,
     onFileRemove,
-    handleFileUploads,
+    setIsUploading,
+    setAttachments,
+    handleAttachmentsUpload,
   };
-}
-
-export function getFileKey(file: File): string {
-  return `${file.name}-${file.size}-${file.lastModified}`;
 }
 
 export default useFileUpload;

@@ -28,6 +28,8 @@ const MAX_DEBUGGER_HEIGHT = '80rem';
 const DEFAULT_DEBUGGER_WIDTH = '30rem';
 const DEFAULT_DEBUGGER_HEIGHT = '20rem';
 
+import type { UploadableAttachment } from '@llml/ui/components/chat/chat-input';
+
 interface ChatDebuggerProps {
   chatId?: string;
   error?: Error | string;
@@ -36,6 +38,8 @@ interface ChatDebuggerProps {
   data?: JSONValue[];
   status?: string;
   usage?: Usages;
+  attachments?: UploadableAttachment[];
+  isUploading?: boolean;
   onClose?: () => void;
   onClear?: () => void;
 }
@@ -57,6 +61,8 @@ export function ChatDebugger({
   data,
   status,
   usage,
+  attachments,
+  isUploading,
   onClose,
   onClear,
 }: ChatDebuggerProps) {
@@ -378,7 +384,7 @@ export function ChatDebugger({
   return (
     <div
       className={cn(
-        'fixed z-50 flex flex-col overflow-hidden rounded-md border bg-background/30 shadow-inner-outline backdrop-blur-md',
+        'fixed z-50 flex flex-col overflow-hidden rounded-2xl border bg-background/30 shadow-inner-outline backdrop-blur-md dark:border-none dark:bg-background-subtle/30 dark:shadow-outline',
         state.isMinimized ? 'h-10' : '',
         className,
       )}
@@ -450,29 +456,22 @@ export function ChatDebugger({
         <>
           <div className="flex-1 overflow-auto p-2">
             <Tabs defaultValue="all" className="my-4">
-              <div className="sticky top-6 mx-auto flex w-fit items-center justify-center rounded-full backdrop-blur-lg dark:bg-muted/90 dark:shadow-outline">
+              <div className="sticky top-6 mx-auto flex w-fit items-center justify-center rounded-full backdrop-blur-lg dark:bg-muted/90">
                 <TabsList className="w-full rounded-full dark:bg-transparent">
-                  {process.env.NODE_ENV === 'development' && (
-                    <TabsTrigger className="rounded-full" value="all">
-                      All
-                    </TabsTrigger>
-                  )}
-                  <TabsTrigger className="rounded-full" value="messages">
+                  <TabsTrigger value="messages" className="rounded-full">
                     Messages
                   </TabsTrigger>
-                  <TabsTrigger className="rounded-full" value="data">
+                  <TabsTrigger value="data" className="rounded-full">
                     Data
                   </TabsTrigger>
-                  <TabsTrigger className="rounded-full" value="status">
-                    Status
+                  <TabsTrigger value="error" className="rounded-full">
+                    Error
                   </TabsTrigger>
-                  {process.env.NODE_ENV === 'development' && (
-                    <TabsTrigger className="rounded-full" value="error">
-                      Error
-                    </TabsTrigger>
-                  )}
-                  <TabsTrigger className="rounded-full" value="usage">
+                  <TabsTrigger value="usage" className="rounded-full">
                     Usage
+                  </TabsTrigger>
+                  <TabsTrigger value="attachments" className="rounded-full">
+                    Attachments
                   </TabsTrigger>
                 </TabsList>
               </div>
@@ -547,9 +546,84 @@ export function ChatDebugger({
               </TabsContent>
 
               <TabsContent value="usage" className="mt-2">
+                {/* Usage tab content here */}
                 <pre className="whitespace-pre-wrap text-pretty p-2 text-xs">
                   {JSON.stringify(usage, null, 2)}
                 </pre>
+              </TabsContent>
+
+              <TabsContent
+                value="attachments"
+                className="overflow-auto p-4 text-xs"
+              >
+                {isUploading ? (
+                  <p className="w-full animate-pulse p-4 text-center text-xs">
+                    Uploading attachments...
+                  </p>
+                ) : (
+                  <div className="w-full p-4 text-center text-muted-foreground">
+                    Ready to upload more attachments
+                  </div>
+                )}
+                {attachments && attachments.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full text-sm">
+                      <thead>
+                        <tr className="bg-muted">
+                          <th className="px-2 py-1 text-left">File Name</th>
+                          <th className="px-2 py-1 text-left">Type</th>
+                          <th className="px-2 py-1 text-left">Size</th>
+                          <th className="px-2 py-1 text-left">Status</th>
+                          <th className="px-2 py-1 text-left">Progress</th>
+                          <th className="px-2 py-1 text-left">Link</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {attachments.map((att, i) => (
+                          <tr
+                            key={`${att.file.name}-${att.file.size}-${att.file.lastModified}-${i}`}
+                            className={cn(
+                              'border-b',
+                              att.status === 'error'
+                                ? 'text-red-500'
+                                : att.status === 'uploading'
+                                  ? 'animate-pulse text-yellow-500'
+                                  : att.status === 'pending'
+                                    ? 'animate-pulse text-blue-600'
+                                    : 'text-primary',
+                            )}
+                          >
+                            <td className="px-2 py-1">{att.file.name}</td>
+                            <td className="px-2 py-1">{att.file.type}</td>
+                            <td className="px-2 py-1">
+                              {(att.file.size / 1024).toFixed(1)} KB
+                            </td>
+                            <td className="px-2 py-1">{att.status}</td>
+                            <td className="px-2 py-1">{att.progress ?? 0}%</td>
+                            <td className="px-2 py-1">
+                              {att.attachmentAISDK?.url ? (
+                                <a
+                                  className="text-blue-600 underline"
+                                  href={att.attachmentAISDK.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  View
+                                </a>
+                              ) : (
+                                <span className="text-muted-foreground">-</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="w-full p-4 text-center text-muted-foreground">
+                    No attachments.
+                  </div>
+                )}
               </TabsContent>
             </Tabs>
           </div>

@@ -17,6 +17,7 @@ export const fileSchema = z.object({
 // Define schema for file upload request
 export const uploadRequestSchema = z.object({
   filePath: z.string().min(1, 'File path is required'),
+  fileSize: z.number().min(1, 'File size is required'),
   contentType: z
     .string()
     .min(1, 'Content type is required')
