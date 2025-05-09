@@ -52,12 +52,12 @@ export default async function ChatPage({
     return (
       <>
         <Chat
-          isDemoMode={true}
           chatId={chatId}
-          user_id={user_profile?.id}
+          isDemoMode={true}
           guest_id={guest_id}
-          selectedModelId={DEFAULT_MODEL}
           userProfile={userProfile}
+          user_id={user_profile?.id}
+          selectedModelId={DEFAULT_MODEL}
           initialMessages={
             demoChat?.title === 'Why llml.ai?'
               ? WHY_LLML_MESSAGES

@@ -217,9 +217,48 @@ export async function toggleChatFavorite({
 export async function deleteMessagesByChatIdAfterCreatedAt({
   chat_id,
   message_created_at,
+  including_current_message = true,
 }: {
   chat_id: Chats['id'];
+  including_current_message?: boolean;
   message_created_at: DBMessage['created_at'];
+}) {
+  try {
+    const supabase = await supabaseServerClient();
+    const {
+      data: { user },
+      error,
+    } = await getUserCached(supabase);
+
+    if (!user || !user.id) {
+      return new Error('Unauthorized!');
+    }
+
+    if (error) throw error;
+
+    let query = supabase.from('messages').delete().eq('chat_id', chat_id);
+
+    if (including_current_message) {
+      query = query.gte('created_at', message_created_at);
+    }
+
+    if (!including_current_message) {
+      query = query.gt('created_at', message_created_at);
+    }
+
+    const { error: deleteError } = await query;
+
+    if (deleteError) throw deleteError;
+  } catch (error) {
+    console.error('Failed to delete messages by chat id from database');
+    throw error;
+  }
+}
+
+export async function deleteMessagesById({
+  id,
+}: {
+  id: DBMessage['id'];
 }) {
   try {
     const supabase = await supabaseServerClient();
@@ -237,12 +276,11 @@ export async function deleteMessagesByChatIdAfterCreatedAt({
     const { error: deleteError } = await supabase
       .from('messages')
       .delete()
-      .eq('chat_id', chat_id)
-      .gte('created_at', message_created_at);
+      .eq('id', id);
 
     if (deleteError) throw deleteError;
   } catch (error) {
-    console.error('Failed to delete messages by chat id from database');
+    console.error('Failed to delete messages by id from database');
     throw error;
   }
 }

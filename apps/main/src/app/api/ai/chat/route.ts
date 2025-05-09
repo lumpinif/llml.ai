@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
         id: lastUserMessage.id,
         chat_id: chatId,
         user_id: authUser.id,
-        //!! todo: content will be deprecated soon
+        //!! content will be deprecated soon, don't use it
         content: lastUserMessage.content,
         parts: lastUserMessage.parts
           ? (lastUserMessage.parts as JSONValue)
@@ -273,6 +273,7 @@ export async function POST(request: NextRequest) {
                       role: 'assistant',
                       user_id: authUser.id,
                       finish_reason: finishReason,
+                      //!! content will be deprecated soon
                       content: assistantMessage?.content,
                       parts: assistantMessage?.parts as JSONValue,
                     },

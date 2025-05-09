@@ -10,7 +10,10 @@ import {
 
 import { DEFAULT_MODEL } from '@/lib/ai/models';
 import { openproviders } from '@/lib/ai/openproviders';
-import { deleteMessagesByChatIdAfterCreatedAt } from '@llml/supabase/mutations';
+import {
+  deleteMessagesByChatIdAfterCreatedAt,
+  deleteMessagesById,
+} from '@llml/supabase/mutations';
 import { getMessageById } from '@llml/supabase/queries';
 
 export async function generateTitleFromUserMessage({
@@ -35,12 +38,27 @@ export async function generateTitleFromUserMessage({
 
 export async function deleteTrailingMessages({
   message_id,
-}: { message_id: DBMessages['id'] }) {
+  including_current_message,
+}: {
+  message_id: DBMessages['id'];
+  including_current_message?: boolean;
+}) {
   const message = await getMessageById({ id: message_id });
   if (!message) return;
   await deleteMessagesByChatIdAfterCreatedAt({
+    including_current_message,
     chat_id: message.chat_id,
     message_created_at: message.created_at,
+  });
+}
+
+export async function deleteMessage({
+  message_id,
+}: {
+  message_id: DBMessages['id'];
+}) {
+  await deleteMessagesById({
+    id: message_id,
   });
 }
 

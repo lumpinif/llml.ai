@@ -299,7 +299,7 @@ export type Database = {
         Row: {
           attachments: Json[] | null
           chat_id: string
-          content: string
+          content: string | null
           created_at: string
           finish_reason: string | null
           id: string
@@ -312,7 +312,7 @@ export type Database = {
         Insert: {
           attachments?: Json[] | null
           chat_id: string
-          content: string
+          content?: string | null
           created_at?: string
           finish_reason?: string | null
           id?: string
@@ -325,7 +325,7 @@ export type Database = {
         Update: {
           attachments?: Json[] | null
           chat_id?: string
-          content?: string
+          content?: string | null
           created_at?: string
           finish_reason?: string | null
           id?: string

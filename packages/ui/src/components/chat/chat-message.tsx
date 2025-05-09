@@ -190,14 +190,23 @@ export const chatMessageContentVariants = cva('flex flex-col gap-2', {
 });
 
 interface ChatMessageContentProps extends React.HTMLAttributes<HTMLDivElement> {
+  containerClassName?: string;
   experimental_attachments?: UIMessage['experimental_attachments'];
 }
 
 const ChatMessageContent = memo(
   React.forwardRef<HTMLDivElement, ChatMessageContentProps>(
-    ({ className, children, experimental_attachments, ...props }, ref) => {
+    (
+      {
+        children,
+        className,
+        containerClassName,
+        experimental_attachments,
+        ...props
+      },
+      ref,
+    ) => {
       const context = useChatMessage();
-      const id = props.id ?? context?.id;
       const variant = context?.variant ?? 'default';
       const type = context?.type ?? 'incoming';
 
@@ -207,7 +216,13 @@ const ChatMessageContent = memo(
       );
 
       return (
-        <div className={cn('flex flex-col gap-y-2', className)}>
+        <div
+          className={cn(
+            'flex flex-col gap-y-2',
+            containerClassName,
+            context?.message.role === 'assistant' ? 'w-full' : 'items-end',
+          )}
+        >
           {/* Attachments */}
           {experimental_attachments &&
             experimental_attachments.length > 0 &&

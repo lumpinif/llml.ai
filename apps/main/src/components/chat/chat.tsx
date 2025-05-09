@@ -120,7 +120,7 @@ export function Chat({
       setMessages((messages) => {
         const lastMessage = messages[messages.length - 1];
         if (lastMessage) {
-          lastMessage.content = error.message;
+          lastMessage.parts = [{ type: 'text', text: error.message }];
         }
         return messages;
       });
@@ -128,7 +128,7 @@ export function Chat({
     onFinish: (message) => {
       mutateUsage();
 
-      if (!message.content.trim()) {
+      if (!message.parts?.length) {
         toast.error('Received an empty response. Please try again.', {
           duration: 10000,
         });

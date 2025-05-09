@@ -1,4 +1,4 @@
-import { deleteTrailingMessages } from '@/actions/ai';
+import { deleteMessage, deleteTrailingMessages } from '@/actions/ai';
 import type { UseChatHelpers } from '@ai-sdk/react';
 import {
   ChatMessageAction,
@@ -9,8 +9,8 @@ import { useCopyToClipboard } from '@llml/ui/hooks/use-copy-to-clipboard';
 import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import equal from 'fast-deep-equal';
-import { Check, Copy, RefreshCw } from 'lucide-react';
-import { memo } from 'react';
+import { Check, Copy, RefreshCw, Trash } from 'lucide-react';
+import { memo, useCallback } from 'react';
 
 interface MessageActionsProps {
   message: UIMessage;
@@ -28,14 +28,30 @@ export function PureMessageActions({
   const { isCopied, copyToClipboard } = useCopyToClipboard();
   if (isLoading) return null;
 
+  const messageRole = message.role;
+
   const content = message.parts
     ?.map((part) => (part.type === 'text' ? part.text : ''))
     .join('');
 
-  if (!content) return null;
-  if (message.role === 'user') return null;
-
   const handleRetry = async () => {
+    if (messageRole === 'user') {
+      setMessages((messages) => {
+        const index = messages.findIndex((m) => m.id === message.id);
+        if (index !== -1) {
+          return [...messages.slice(0, index + 1)];
+        }
+        return messages;
+      });
+
+      await deleteTrailingMessages({
+        message_id: message.id,
+        including_current_message: false,
+      });
+      reload();
+      return;
+    }
+
     setMessages((messages) => {
       const index = messages.findIndex((m) => m.id === message.id);
       if (index !== -1) {
@@ -43,21 +59,38 @@ export function PureMessageActions({
       }
       return messages;
     });
-    await deleteTrailingMessages({ message_id: message.id });
+    await deleteTrailingMessages({
+      message_id: message.id,
+      including_current_message: true,
+    });
     reload();
   };
+
+  const handleDelete = useCallback(
+    async (id: string) => {
+      setMessages((messages) =>
+        messages.filter((message) => message.id !== id),
+      );
+
+      await deleteMessage({ message_id: id });
+    },
+    [setMessages],
+  );
+
+  if (!content) return null;
 
   return (
     <ChatMessageActions
       className={cn(
-        '-ml-1 w-fit opacity-0 transition-all duration-400 ease-in group-hover/message:opacity-100',
+        'rounded-full dark:bg-background dark:shadow-top',
+        '-ml-2 w-fit opacity-0 transition-all duration-200 ease-out group-hover/message:opacity-100',
         isCopied && 'opacity-100',
       )}
     >
       <ChatMessageAction tooltip="Copy to clipboard">
         <Button
-          variant="ghost"
           size="icon"
+          variant="ghost"
           className="size-8 rounded-full"
           onClick={() => copyToClipboard(content)}
         >
@@ -68,6 +101,7 @@ export function PureMessageActions({
           )}
         </Button>
       </ChatMessageAction>
+
       <ChatMessageAction tooltip="Retry">
         <Button
           size="icon"
@@ -78,6 +112,18 @@ export function PureMessageActions({
           <RefreshCw className="size-4" />
         </Button>
       </ChatMessageAction>
+
+      <ChatMessageAction tooltip="Delete">
+        <Button
+          size="icon"
+          variant="ghost"
+          className="size-8 rounded-full transition-all duration-200 ease-out"
+          onClick={() => handleDelete(message.id)}
+        >
+          <Trash className="size-4" />
+        </Button>
+      </ChatMessageAction>
+
       {/* <ChatMessageAction tooltip="Good response">
         <Button
           variant="ghost"

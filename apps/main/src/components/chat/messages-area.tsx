@@ -77,16 +77,6 @@ export const PureMessagesArea = ({
     }
   }, [status]);
 
-  if (!messages || messages.length === 0) {
-    return (
-      !isStreaming && (
-        <div className="w-full text-center text-muted-foreground">
-          There are no messages to display.
-        </div>
-      )
-    );
-  }
-
   const containerClassName = useMemo(
     () =>
       'relative z-50 flex h-full flex-1 flex-col overflow-y-auto overflow-x-hidden',
@@ -98,6 +88,21 @@ export const PureMessagesArea = ({
       'prose dark:prose-invert relative min-w-full whitespace-normal break-words rounded-lg bg-transparent p-0 text-foreground',
     [],
   );
+
+  if (!messages || messages.length === 0) {
+    return (
+      !isStreaming && (
+        <div className={cn(containerClassName)} {...props}>
+          <ChatMessageArea scrollButtonAlignment="right">
+            <div className="w-full text-center text-muted-foreground">
+              There is no message to display
+            </div>
+          </ChatMessageArea>
+          {children}
+        </div>
+      )
+    );
+  }
 
   return (
     <>
@@ -138,6 +143,7 @@ export const PureMessagesArea = ({
                 message={message}
                 className={cn(
                   'flex-col gap-y-2',
+                  message.role === 'user' && 'mr-0 items-end',
                   hasScrollAnchor && 'min-h-scroll-anchor',
                 )}
                 variant={message.role === 'assistant' ? 'default' : 'bubble'}
@@ -148,8 +154,10 @@ export const PureMessagesArea = ({
                     isLastUserMessage &&
                       status === 'error' &&
                       'dark:!bg-destructive !text-destructive dark:!text-primary dark:shadow-outline',
-                    message.role === 'assistant' ? 'w-full' : 'items-end',
                   )}
+                  containerClassName={
+                    message.role === 'assistant' ? 'w-full' : 'items-end'
+                  }
                   experimental_attachments={message.experimental_attachments}
                 >
                   {message.parts?.map((part, index) => {
