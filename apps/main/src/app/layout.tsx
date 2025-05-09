@@ -1,10 +1,10 @@
 import '@llml/ui/globals.css';
-import { GeistMono } from 'geist/font/mono';
-import { GeistSans } from 'geist/font/sans';
-
 import { Providers } from '@/components/providers';
 import { cn } from '@llml/ui/lib/utils';
+import { GeistMono } from 'geist/font/mono';
+import { GeistSans } from 'geist/font/sans';
 import type { Metadata } from 'next';
+import Script from 'next/script';
 
 export const metadata: Metadata = {
   title: 'llml',
@@ -23,14 +23,23 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const isDev = process.env.NODE_ENV === 'development';
+
   return (
     <html lang="en" suppressHydrationWarning>
-      {/* TODO:REMOVE THIS */}
-      {process.env.NODE_ENV === 'development' && (
-        <head>
-          <script src="https://unpkg.com/react-scan/dist/auto.global.js" />
-        </head>
-      )}
+      <head>
+        {!isDev ? (
+          <Script
+            defer
+            src="https://cloud.umami.is/script.js"
+            data-website-id="bb23573c-392a-40da-84e7-cbdb30bb1625"
+          />
+        ) : (
+          isDev && (
+            <Script src="https://unpkg.com/react-scan/dist/auto.global.js" />
+          )
+        )}
+      </head>
       <body
         className={cn(GeistSans.variable, GeistMono.variable, 'antialiased')}
         suppressHydrationWarning
