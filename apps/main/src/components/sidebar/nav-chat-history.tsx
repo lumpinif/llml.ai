@@ -1,5 +1,6 @@
 'use client';
 import {
+  BrushCleaning,
   Check,
   Clipboard,
   ExternalLink,
@@ -363,7 +364,7 @@ function ChatHistoryClean({
       <AlertDialog>
         <AlertDialogTrigger className="pb-1 opacity-0 transition-all duration-200 ease-out group-hover:opacity-100 data-[state=open]:opacity-100">
           <TooltipTrigger asChild>
-            <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
+            <BrushCleaning className="size-4 text-muted-foreground transition-all duration-200 ease-out hover:rotate-12 hover:text-destructive" />
           </TooltipTrigger>
         </AlertDialogTrigger>
         <TooltipContent side="right">
@@ -373,14 +374,18 @@ function ChatHistoryClean({
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete your
-              chat history and remove your data from our servers.
+              This action cannot be undone. This will permanently delete all
+              your chat history ( including pinned chats ) and remove your data
+              from our servers.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="ring-0">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteAll}>
-              Confirm
+            <AlertDialogAction
+              onClick={handleDeleteAll}
+              className="bg-destructive text-primary hover:bg-destructive/80"
+            >
+              Confirm Delete All Chat History
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
