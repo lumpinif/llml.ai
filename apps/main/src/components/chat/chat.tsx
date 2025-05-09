@@ -33,7 +33,7 @@ import { IntroHero } from '../hero/intro-hero';
 import { useDeveloperMode } from '../preferences/developer-context';
 import { ChatAlertBanner } from './chat-alert-banner';
 import { ChatDebugger } from './debugger/chat-debugger';
-import { MessagesArea } from './messages-area';
+import { MessagesArea } from './messages/messages-area';
 import { ModelSelector } from './model-selector';
 
 type ChatProps = {

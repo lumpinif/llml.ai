@@ -15,7 +15,7 @@ import { Loader } from '@llml/ui/components/chat/loader';
 import { Markdown } from '@llml/ui/components/chat/markdown';
 import { usePathname } from 'next/navigation';
 import type { ComponentPropsWithoutRef } from 'react';
-import { AnonymousWarning } from './chat-alert-banner';
+import { AnonymousWarning } from '../chat-alert-banner';
 import { MessageActions } from './message-actions';
 
 interface MessagesAreaProps extends ComponentPropsWithoutRef<'div'> {
