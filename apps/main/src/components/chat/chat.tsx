@@ -267,11 +267,11 @@ export function Chat({
     visibilityType,
     isReady,
     isError,
-    append,
     setInput,
     isUploading,
     attachments,
     setAttachments,
+    handleSubmit,
   ]);
 
   const placeholder = 'What would you like me to do?';
@@ -340,6 +340,7 @@ export function Chat({
     <>
       <MessagesArea
         status={status}
+        dataStream={data}
         user_id={user_id}
         messages={messages}
         className={className}

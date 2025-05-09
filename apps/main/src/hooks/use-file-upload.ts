@@ -211,7 +211,7 @@ function useFileUpload({ chatId, userProfile }: UseFileUploadProps) {
         return null;
       }
     },
-    [chatId, userProfile, setAttachments, setIsUploading],
+    [userProfile, setAttachments, setIsUploading],
   );
 
   const onFileUpload = useCallback(
@@ -261,7 +261,7 @@ function useFileUpload({ chatId, userProfile }: UseFileUploadProps) {
       // upload files right away
       await handleAttachmentsUpload(filesToUpload);
     },
-    [userProfile, handleAttachmentsUpload],
+    [userProfile, handleAttachmentsUpload, attachments],
   );
 
   const onFileRemove = useCallback((file: File) => {

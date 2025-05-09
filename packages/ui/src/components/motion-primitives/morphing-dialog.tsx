@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@llml/ui/lib/utils';
 import { X } from '@phosphor-icons/react';
 import {
   AnimatePresence,

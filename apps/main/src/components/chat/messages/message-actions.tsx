@@ -26,6 +26,20 @@ export function PureMessageActions({
   setMessages,
 }: MessageActionsProps) {
   const { isCopied, copyToClipboard } = useCopyToClipboard();
+
+  // Define all hooks at the top level of the component
+  const handleDelete = useCallback(
+    async (id: string) => {
+      setMessages((messages) =>
+        messages.filter((message) => message.id !== id),
+      );
+
+      await deleteMessage({ message_id: id });
+    },
+    [setMessages],
+  );
+
+  // Early returns after all hooks are defined
   if (isLoading) return null;
 
   const messageRole = message.role;
@@ -65,17 +79,6 @@ export function PureMessageActions({
     });
     reload();
   };
-
-  const handleDelete = useCallback(
-    async (id: string) => {
-      setMessages((messages) =>
-        messages.filter((message) => message.id !== id),
-      );
-
-      await deleteMessage({ message_id: id });
-    },
-    [setMessages],
-  );
 
   if (!content) return null;
 
