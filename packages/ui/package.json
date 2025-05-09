@@ -21,7 +21,7 @@
     "@tailwindcss/typography": "^0.5.16"
   },
   "exports": {
-    "./components/*": "./src/components/*.tsx",
+    "./components/*": "./src/components/*",
     "./components/ui/*": "./src/components/ui/*.tsx",
     "./components/icons": "./src/components/icons/index.tsx",
     "./components/icons/*": "./src/components/icons/*.tsx",

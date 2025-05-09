@@ -1,197 +1,53 @@
-'use client';
-
 import { Markdown } from '@llml/ui/components/chat/markdown';
 import { cn } from '@llml/ui/lib/utils';
-import { ChevronDownIcon } from 'lucide-react';
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import { type Mode, useTextStream } from './response-stream';
+import { CaretDown } from '@phosphor-icons/react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useState } from 'react';
 
-type ReasoningContextType = {
-  isOpen: boolean;
-  onOpenChange: (open: boolean) => void;
+type ReasoningProps = {
+  reasoning: string;
 };
 
-const ReasoningContext = createContext<ReasoningContextType | undefined>(
-  undefined,
-);
-
-function useReasoningContext() {
-  const context = useContext(ReasoningContext);
-  if (!context) {
-    throw new Error(
-      'useReasoningContext must be used within a Reasoning provider',
-    );
-  }
-  return context;
-}
-
-export type ReasoningProps = {
-  children: React.ReactNode;
-  className?: string;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
+const TRANSITION = {
+  type: 'spring',
+  duration: 0.2,
+  bounce: 0,
 };
 
-function Reasoning({
-  children,
-  className,
-  open,
-  onOpenChange,
-}: ReasoningProps) {
-  const [internalOpen, setInternalOpen] = useState(true);
-  const isControlled = open !== undefined;
-  const isOpen = isControlled ? open : internalOpen;
-
-  const handleOpenChange = (newOpen: boolean) => {
-    if (!isControlled) {
-      setInternalOpen(newOpen);
-    }
-    onOpenChange?.(newOpen);
-  };
+export function Reasoning({ reasoning }: ReasoningProps) {
+  const [isExpanded, setIsExpanded] = useState(true);
 
   return (
-    <ReasoningContext.Provider
-      value={{
-        isOpen,
-        onOpenChange: handleOpenChange,
-      }}
-    >
-      <div className={className}>{children}</div>
-    </ReasoningContext.Provider>
-  );
-}
-
-export type ReasoningTriggerProps = {
-  children: React.ReactNode;
-  className?: string;
-} & React.HTMLAttributes<HTMLButtonElement>;
-
-function ReasoningTrigger({
-  children,
-  className,
-  ...props
-}: ReasoningTriggerProps) {
-  const { isOpen, onOpenChange } = useReasoningContext();
-
-  return (
-    <button
-      className={cn('flex cursor-pointer items-center gap-2', className)}
-      onClick={() => onOpenChange(!isOpen)}
-      {...props}
-    >
-      <span className="text-primary">{children}</span>
-      <div
-        className={cn(
-          'transform transition-transform',
-          isOpen ? 'rotate-180' : '',
-        )}
+    <div>
+      <button
+        className="flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
+        onClick={() => setIsExpanded(!isExpanded)}
+        type="button"
       >
-        <ChevronDownIcon className="size-4" />
-      </div>
-    </button>
-  );
-}
+        <span>Reasoning</span>
+        <CaretDown
+          className={cn(
+            'size-3 transition-transform',
+            isExpanded ? 'rotate-180' : '',
+          )}
+        />
+      </button>
 
-export type ReasoningContentProps = {
-  children: React.ReactNode;
-  className?: string;
-} & React.HTMLAttributes<HTMLDivElement>;
-
-function ReasoningContent({
-  children,
-  className,
-  ...props
-}: ReasoningContentProps) {
-  const contentRef = useRef<HTMLDivElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
-  const { isOpen } = useReasoningContext();
-
-  useEffect(() => {
-    if (!contentRef.current || !innerRef.current) return;
-
-    const observer = new ResizeObserver(() => {
-      if (contentRef.current && innerRef.current && isOpen) {
-        contentRef.current.style.maxHeight = `${innerRef.current.scrollHeight}px`;
-      }
-    });
-
-    observer.observe(innerRef.current);
-
-    if (isOpen) {
-      contentRef.current.style.maxHeight = `${innerRef.current.scrollHeight}px`;
-    }
-
-    return () => observer.disconnect();
-  }, [isOpen]);
-
-  return (
-    <div
-      ref={contentRef}
-      className={cn(
-        'overflow-hidden transition-[max-height] duration-300 ease-out',
-        className,
-      )}
-      style={{
-        maxHeight: isOpen ? contentRef.current?.scrollHeight : '0px',
-      }}
-      {...props}
-    >
-      <div ref={innerRef}>{children}</div>
+      <AnimatePresence>
+        {isExpanded && (
+          <motion.div
+            className="mt-2 overflow-hidden"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={TRANSITION}
+          >
+            <div className="flex flex-col border-muted-foreground/20 border-l pl-4 text-muted-foreground text-sm">
+              <Markdown>{reasoning}</Markdown>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
-
-export type ReasoningResponseProps = {
-  text: string | AsyncIterable<string>;
-  className?: string;
-  speed?: number;
-  mode?: Mode;
-  onComplete?: () => void;
-  fadeDuration?: number;
-  segmentDelay?: number;
-  characterChunkSize?: number;
-};
-
-function ReasoningResponse({
-  text,
-  className,
-  speed = 20,
-  mode = 'typewriter',
-  onComplete,
-  fadeDuration,
-  segmentDelay,
-  characterChunkSize,
-}: ReasoningResponseProps) {
-  const { isOpen } = useReasoningContext();
-  const { displayedText } = useTextStream({
-    textStream: text,
-    speed,
-    mode,
-    onComplete,
-    fadeDuration,
-    segmentDelay,
-    characterChunkSize,
-  });
-
-  return (
-    <div
-      className={cn(
-        'prose prose-sm dark:prose-invert text-muted-foreground text-sm transition-opacity duration-300 ease-out',
-        className,
-      )}
-      style={{
-        opacity: isOpen ? 1 : 0,
-      }}
-    >
-      <Markdown>{displayedText}</Markdown>
-    </div>
-  );
-}
-
-export { Reasoning, ReasoningTrigger, ReasoningContent, ReasoningResponse };
