@@ -504,7 +504,7 @@ export function ChatDebugger({
               </TabsContent>
 
               <TabsContent value="data" className="mt-2">
-                <pre className="whitespace-pre-wrap text-pretty p-2 text-center text-xs">
+                <pre className="whitespace-pre-wrap text-pretty p-2 text-xs">
                   {currentData ? JSON.stringify(currentData, null, 2) : 'N/A'}
                 </pre>
               </TabsContent>
