@@ -1,9 +1,4 @@
-import type {
-  ReasoningUIPart,
-  SourceUIPart,
-  TextUIPart,
-  ToolInvocationUIPart,
-} from '@ai-sdk/ui-utils';
+import type { Attachment } from '@ai-sdk/ui-utils';
 import type { CoreAssistantMessage, CoreToolMessage, UIMessage } from 'ai';
 
 import type { Messages as DBMessages } from '@llml/supabase/types';
@@ -28,80 +23,96 @@ export function sanitizeUrl(url: string): string {
  * @returns Array of UI messages
  */
 
+// export function convertToUIMessages(
+//   messages: Array<DBMessages> | undefined,
+// ): Array<UIMessage> {
+//   if (!messages) return [];
+
+//   return messages.reduce(
+//     (chatMessages: Array<UIMessage>, message) => {
+//       // Handle content based on its type
+//       let textContent = '';
+//       const parts: Array<
+//         TextUIPart | ReasoningUIPart | ToolInvocationUIPart | SourceUIPart
+//       > = [];
+
+//       // Handle string content and parts
+//       if (typeof message.content === 'string' && message.content.trim()) {
+//         textContent = message.content;
+//       }
+
+//       // Handle parts if available
+//       if (message.parts) {
+//         const messageParts = message.parts as Array<
+//           TextUIPart | ReasoningUIPart | ToolInvocationUIPart | SourceUIPart
+//         >;
+
+//         // Filter out empty text parts and deduplicate
+//         const seenTexts = new Set<string>();
+//         const validParts = messageParts.filter((part) => {
+//           if (part.type === 'text') {
+//             const text = part.text.trim();
+//             if (!text || seenTexts.has(text)) return false;
+//             seenTexts.add(text);
+//           }
+//           return true;
+//         });
+
+//         parts.push(...validParts);
+
+//         // Set text content if not already set from message.content
+//         if (!textContent) {
+//           const textParts = validParts.filter(
+//             (part): part is TextUIPart => part.type === 'text',
+//           );
+//           textContent = textParts.map((part) => part.text.trim()).join(' ');
+//         }
+//       }
+
+//       // Add single text part if we have content but no text parts
+//       if (textContent && !parts.some((part) => part.type === 'text')) {
+//         parts.push({ type: 'text', text: textContent });
+//       }
+
+//       // Ensure role is one of the allowed types
+//       const role = (
+//         message.role === 'system' ||
+//         message.role === 'user' ||
+//         message.role === 'assistant' ||
+//         message.role === 'data'
+//           ? message.role
+//           : 'assistant'
+//       ) as UIMessage['role'];
+
+//       const uiMessage: UIMessage = {
+//         id: message.id,
+//         role,
+//         content: textContent,
+//         createdAt: new Date(message.created_at),
+//         parts,
+//       };
+
+//       chatMessages.push(uiMessage);
+//       return chatMessages;
+//     },
+//     [] as Array<UIMessage>,
+//   );
+// }
+
 export function convertToUIMessages(
   messages: Array<DBMessages> | undefined,
 ): Array<UIMessage> {
   if (!messages) return [];
-
-  return messages.reduce(
-    (chatMessages: Array<UIMessage>, message) => {
-      // Handle content based on its type
-      let textContent = '';
-      const parts: Array<
-        TextUIPart | ReasoningUIPart | ToolInvocationUIPart | SourceUIPart
-      > = [];
-
-      // Handle string content and parts
-      if (typeof message.content === 'string' && message.content.trim()) {
-        textContent = message.content;
-      }
-
-      // Handle parts if available
-      if (message.parts) {
-        const messageParts = message.parts as Array<
-          TextUIPart | ReasoningUIPart | ToolInvocationUIPart | SourceUIPart
-        >;
-
-        // Filter out empty text parts and deduplicate
-        const seenTexts = new Set<string>();
-        const validParts = messageParts.filter((part) => {
-          if (part.type === 'text') {
-            const text = part.text.trim();
-            if (!text || seenTexts.has(text)) return false;
-            seenTexts.add(text);
-          }
-          return true;
-        });
-
-        parts.push(...validParts);
-
-        // Set text content if not already set from message.content
-        if (!textContent) {
-          const textParts = validParts.filter(
-            (part): part is TextUIPart => part.type === 'text',
-          );
-          textContent = textParts.map((part) => part.text.trim()).join(' ');
-        }
-      }
-
-      // Add single text part if we have content but no text parts
-      if (textContent && !parts.some((part) => part.type === 'text')) {
-        parts.push({ type: 'text', text: textContent });
-      }
-
-      // Ensure role is one of the allowed types
-      const role = (
-        message.role === 'system' ||
-        message.role === 'user' ||
-        message.role === 'assistant' ||
-        message.role === 'data'
-          ? message.role
-          : 'assistant'
-      ) as UIMessage['role'];
-
-      const uiMessage: UIMessage = {
-        id: message.id,
-        role,
-        content: textContent,
-        createdAt: new Date(message.created_at),
-        parts,
-      };
-
-      chatMessages.push(uiMessage);
-      return chatMessages;
-    },
-    [] as Array<UIMessage>,
-  );
+  return messages.map((message) => ({
+    id: message.id,
+    role: message.role as UIMessage['role'],
+    parts: message.parts as UIMessage['parts'],
+    // Note: content will soon be deprecated in @ai-sdk/react
+    content: '',
+    createdAt: new Date(message.created_at),
+    experimental_attachments:
+      (message.attachments as unknown as Array<Attachment>) ?? [],
+  }));
 }
 
 type ResponseMessageWithoutId = CoreToolMessage | CoreAssistantMessage;

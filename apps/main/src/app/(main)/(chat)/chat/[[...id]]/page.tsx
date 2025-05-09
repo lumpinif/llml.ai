@@ -81,10 +81,10 @@ export default async function ChatPage({
     <>
       <Chat
         chatId={chatId}
-        user_id={user_profile?.id}
         guest_id={guest_id}
-        initialMessages={initialMessages}
         userProfile={userProfile}
+        user_id={user_profile?.id}
+        initialMessages={initialMessages}
         isReadonly={user_profile?.id !== chatWithMessages?.user_id}
         selectedModelId={!selectedModelId ? DEFAULT_MODEL : selectedModelId}
       />

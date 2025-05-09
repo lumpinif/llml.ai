@@ -1,11 +1,17 @@
 import type { UseChatHelpers } from '@ai-sdk/react';
+import {
+  MorphingDialog,
+  MorphingDialogClose,
+  MorphingDialogContainer,
+  MorphingDialogContent,
+  MorphingDialogImage,
+  MorphingDialogTrigger,
+} from '@llml/ui/components/motion-primitives/morphing-dialog';
 import { cn } from '@llml/ui/lib/utils';
-import type { UIMessage } from 'ai';
+import type { Attachment, UIMessage } from 'ai';
 import { type VariantProps, cva } from 'class-variance-authority';
 import { SparklesIcon, UserIcon } from 'lucide-react';
 import React, { type ReactNode, memo, useMemo } from 'react';
-import { Markdown } from './markdown';
-import { ReasoningMessage } from './reasoning-message';
 
 export const chatMessageVariants = cva('group/message flex gap-4 w-full', {
   variants: {
@@ -39,7 +45,7 @@ export const chatMessageVariants = cva('group/message flex gap-4 w-full', {
 
 interface MessageContextValue extends VariantProps<typeof chatMessageVariants> {
   id: string;
-  messageRole: UIMessage['role'];
+  message: UIMessage;
   status: UseChatHelpers['status'];
 }
 
@@ -56,43 +62,30 @@ export const useChatMessage = () => {
 interface ChatMessageProps
   extends React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof chatMessageVariants> {
-  children?: React.ReactNode;
   id: string;
-  messageRole: UIMessage['role'];
+  message: UIMessage;
   status: UseChatHelpers['status'];
+  children?: React.ReactNode;
 }
 
 const ChatMessage = memo(
   React.forwardRef<HTMLDivElement, ChatMessageProps>(
     (
       {
-        className,
-        variant = 'default',
-        type = 'incoming',
         id,
-        children,
-        messageRole,
-        content,
         status,
+        message,
+        children,
+        className,
+        type = 'incoming',
+        variant = 'default',
         ...props
       },
       ref,
     ) => {
-      const emptyContent = content?.length === 0;
-
-      if (emptyContent) {
-        return (
-          <ChatMessageContext.Provider
-            value={{ variant, type, id, messageRole, status }}
-          >
-            {children}
-          </ChatMessageContext.Provider>
-        );
-      }
-
       return (
         <ChatMessageContext.Provider
-          value={{ variant, type, id, messageRole, status }}
+          value={{ variant, type, id, status, message }}
         >
           <div
             ref={ref}
@@ -169,8 +162,8 @@ ChatMessageAvatar.displayName = 'ChatMessageAvatar';
 export const chatMessageContentVariants = cva('flex flex-col gap-2', {
   variants: {
     variant: {
-      default: 'p-1',
-      bubble: 'rounded-xl px-3 py-2',
+      default: '',
+      bubble: 'rounded-xl px-3 py-1.5',
       full: '',
     },
     type: {
@@ -197,33 +190,16 @@ export const chatMessageContentVariants = cva('flex flex-col gap-2', {
 });
 
 interface ChatMessageContentProps extends React.HTMLAttributes<HTMLDivElement> {
-  id?: string;
-  content: string;
-  reasoning?: string;
+  experimental_attachments?: UIMessage['experimental_attachments'];
 }
 
 const ChatMessageContent = memo(
   React.forwardRef<HTMLDivElement, ChatMessageContentProps>(
-    (
-      { className, content, reasoning, id: idProp, children, ...props },
-      ref,
-    ) => {
+    ({ className, children, experimental_attachments, ...props }, ref) => {
       const context = useChatMessage();
-
-      const status = context?.status ?? 'ready';
+      const id = props.id ?? context?.id;
       const variant = context?.variant ?? 'default';
       const type = context?.type ?? 'incoming';
-      const id = idProp ?? context?.id ?? '';
-      const messageRole = context?.messageRole ?? 'assistant';
-      const emptyContent = content?.length === 0;
-
-      if (emptyContent) return children;
-
-      const markdownClassNames = useMemo(
-        () =>
-          'prose dark:prose-invert relative min-w-full whitespace-normal break-words rounded-lg bg-transparent p-0 text-foreground',
-        [],
-      );
 
       const contentVariantClassNames = useMemo(
         () => chatMessageContentVariants({ variant, type, className }),
@@ -231,36 +207,93 @@ const ChatMessageContent = memo(
       );
 
       return (
-        <>
+        <div className={cn('flex flex-col gap-y-2', className)}>
+          {/* Attachments */}
+          {experimental_attachments &&
+            experimental_attachments.length > 0 &&
+            experimental_attachments.map((attachment, index) => (
+              <MessageAttachment
+                url={attachment.url}
+                name={attachment.name}
+                key={`${attachment.name}-${index}`}
+                contentType={attachment.contentType}
+              />
+            ))}
+
           <div ref={ref} className={contentVariantClassNames} {...props}>
-            {reasoning && reasoning.length > 0 && (
-              <ReasoningMessage id={id} reasoning={reasoning} />
-            )}
             {children}
-            {content.length > 0 && messageRole !== 'user' ? (
-              <Markdown className={markdownClassNames}>{content}</Markdown>
-            ) : messageRole === 'user' ? (
-              <div id={id} className="text-balance 4xl:text-lg text-base">
-                {content}
-              </div>
-            ) : (
-              <Markdown className={markdownClassNames}>{content}</Markdown>
-            )}
           </div>
-        </>
+        </div>
       );
     },
   ),
   (prevProps, nextProps) => {
     return (
-      prevProps.content === nextProps.content &&
-      prevProps.reasoning === nextProps.reasoning &&
-      prevProps.id === nextProps.id &&
       prevProps.className === nextProps.className &&
-      prevProps.children === nextProps.children
+      prevProps.children === nextProps.children &&
+      prevProps.experimental_attachments === nextProps.experimental_attachments
     );
   },
 );
 ChatMessageContent.displayName = 'ChatMessageContent';
+
+const MessageAttachment = memo(
+  ({ name, url, contentType }: Attachment) => {
+    const isImageAttachment = contentType?.startsWith('image');
+    const isTextAttachment = contentType?.startsWith('text');
+
+    const getTextFromDataUrl = (dataUrl: string) => {
+      const base64 = dataUrl.split(',')[1];
+      return base64;
+    };
+
+    return (
+      <div className="flex flex-row gap-2">
+        {isImageAttachment ? (
+          <MorphingDialog
+            transition={{
+              mass: 0.3,
+              damping: 18,
+              type: 'spring',
+              stiffness: 280,
+            }}
+          >
+            <MorphingDialogTrigger className="z-10">
+              <img
+                className="mb-1 w-40 rounded-md"
+                key={name}
+                src={url}
+                alt={name}
+              />
+            </MorphingDialogTrigger>
+            <MorphingDialogContainer>
+              <MorphingDialogContent className="relative rounded-lg">
+                <MorphingDialogImage
+                  src={url}
+                  alt={name || ''}
+                  className="max-h-[90vh] max-w-[90vw] object-contain"
+                />
+              </MorphingDialogContent>
+              <MorphingDialogClose className="text-primary" />
+            </MorphingDialogContainer>
+          </MorphingDialog>
+        ) : isTextAttachment ? (
+          <div className="mb-3 h-24 w-40 overflow-hidden rounded-md border p-2 text-primary text-xs">
+            {getTextFromDataUrl(url)}
+          </div>
+        ) : null}
+      </div>
+    );
+  },
+  (prevProps, nextProps) => {
+    return (
+      prevProps.name === nextProps.name &&
+      prevProps.url === nextProps.url &&
+      prevProps.contentType === nextProps.contentType
+    );
+  },
+);
+
+MessageAttachment.displayName = 'MessageAttachment';
 
 export { ChatMessage, ChatMessageAvatar, ChatMessageContent };

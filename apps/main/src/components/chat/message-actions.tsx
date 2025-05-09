@@ -8,30 +8,32 @@ import { Button } from '@llml/ui/components/ui/button';
 import { useCopyToClipboard } from '@llml/ui/hooks/use-copy-to-clipboard';
 import { cn } from '@llml/ui/lib/utils';
 import type { UIMessage } from 'ai';
+import equal from 'fast-deep-equal';
 import { Check, Copy, RefreshCw } from 'lucide-react';
 import { memo } from 'react';
 
 interface MessageActionsProps {
-  content: string;
   message: UIMessage;
   isLoading?: boolean;
-  messageRole: UIMessage['role'];
   reload: UseChatHelpers['reload'];
   setMessages: UseChatHelpers['setMessages'];
 }
 
 export function PureMessageActions({
-  content,
-  isLoading,
-  messageRole,
   reload,
   message,
+  isLoading,
   setMessages,
 }: MessageActionsProps) {
   const { isCopied, copyToClipboard } = useCopyToClipboard();
   if (isLoading) return null;
+
+  const content = message.parts
+    ?.map((part) => (part.type === 'text' ? part.text : ''))
+    .join('');
+
   if (!content) return null;
-  if (messageRole === 'user') return null;
+  if (message.role === 'user') return null;
 
   const handleRetry = async () => {
     setMessages((messages) => {
@@ -104,8 +106,8 @@ export const MessageActions = memo(
   PureMessageActions,
   (prevProps, nextProps) => {
     if (prevProps.isLoading !== nextProps.isLoading) return false;
-    if (prevProps.messageRole !== nextProps.messageRole) return false;
     if (prevProps.message.id !== nextProps.message.id) return false;
+    if (!equal(prevProps.message.parts, nextProps.message.parts)) return false;
 
     return true;
   },

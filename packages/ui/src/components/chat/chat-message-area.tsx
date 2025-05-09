@@ -55,7 +55,7 @@ export function ChatMessageArea({
   const [mounted, setMounted] = useState(false);
 
   const { scrollRef, contentRef, scrollToBottom, isAtBottom } =
-    useStickToBottom({ initial: false });
+    useStickToBottom({ initial: 'instant' });
 
   // prevents the layout shift accidentally triggers scrollButton on initial render
   useEffect(() => {
