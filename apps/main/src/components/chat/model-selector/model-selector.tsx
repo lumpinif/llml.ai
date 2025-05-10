@@ -244,11 +244,11 @@ function ModelSelectorComponent({
                             key={model.id}
                             onSelect={() => selectModel(model.id)}
                             data-active={model.id === selectedModel?.id}
-                            // onMouseLeave={() => {
-                            //   if (isDropdownOpen) {
-                            //     setHoveredModel(null);
-                            //   }
-                            // }}
+                            onMouseLeave={() => {
+                              if (isDropdownOpen) {
+                                setHoveredModel(null);
+                              }
+                            }}
                             onMouseEnter={() => {
                               if (isDropdownOpen) {
                                 setHoveredModel(model.id);
@@ -310,7 +310,7 @@ function ModelSelectorComponent({
                             <div className="flex w-full flex-col items-start gap-1 text-primary/80 transition-all duration-300 ease-out group-hover/item:text-primary group-data-[active=true]/item:text-primary">
                               <div className="flex w-full items-center justify-between gap-2">
                                 <div className="flex items-center gap-2">
-                                  <Badge className="flex items-center gap-0.5 rounded-full border border-input bg-transparent px-1.5 py-0.5 font-medium text-[10px] text-primary dark:border-none dark:text-muted-foreground dark:shadow-outline">
+                                  <Badge className="flex items-center gap-0.5 rounded-full border border-input bg-transparent px-1.5 py-0.5 font-medium text-[10px] text-primary dark:border-none dark:text-muted-foreground dark:shadow-outline dark:group-data-[active=true]/item:shadow-none">
                                     <Star className="size-2" />
                                     <span>Pro</span>
                                   </Badge>
