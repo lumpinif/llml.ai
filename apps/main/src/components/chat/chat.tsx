@@ -34,7 +34,7 @@ import { useDeveloperMode } from '../preferences/developer-context';
 import { ChatAlertBanner } from './chat-alert-banner';
 import { ChatDebugger } from './debugger/chat-debugger';
 import { MessagesArea } from './messages/messages-area';
-import { ModelSelector } from './model-selector';
+import { ModelSelector } from './model-selector/model-selector';
 
 type ChatProps = {
   chatId: string;

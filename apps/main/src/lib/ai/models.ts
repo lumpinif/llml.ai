@@ -10,13 +10,22 @@ export type ModelBase = {
   id: string;
   name: string;
   available?: boolean;
+  description?: string;
   // Temporary type definition according to ai-sdk/google docs, check ai-sdk later
   provider_options?: Record<string, Record<string, JSONValue>>;
   features?: {
-    id: string;
+    id: 'reasoning' | 'file-upload' | 'tool-use';
     enabled: boolean;
   }[];
-  description?: string;
+  context?: {
+    max_tokens: string;
+    words_length: string;
+    pages_length: string;
+  };
+  metrics?: {
+    speed: number;
+    intelligence: number;
+  };
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
 };
 
@@ -57,7 +66,20 @@ export const MODELS_FREE: readonly Model[] = [
         id: 'file-upload',
         enabled: true,
       },
+      {
+        id: 'tool-use',
+        enabled: true,
+      },
     ],
+    context: {
+      max_tokens: '1M',
+      words_length: '750k',
+      pages_length: '2500',
+    },
+    metrics: {
+      speed: 3,
+      intelligence: 3,
+    },
     api_sdk: openproviders('gemini-2.0-flash-001'),
     description: 'Fast and cost-efficient with streaming and real-time output.',
     icon: Gemini,
@@ -68,14 +90,27 @@ export const MODELS_FREE: readonly Model[] = [
     provider: 'google',
     features: [
       {
-        id: 'thinking',
+        id: 'reasoning',
         enabled: false,
       },
       {
         id: 'file-upload',
         enabled: true,
       },
+      {
+        id: 'tool-use',
+        enabled: true,
+      },
     ],
+    context: {
+      max_tokens: '1M',
+      words_length: '750k',
+      pages_length: '2500',
+    },
+    metrics: {
+      speed: 3,
+      intelligence: 3,
+    },
     api_sdk: openproviders('gemini-2.5-flash-preview-04-17'),
     provider_options: {
       google: {
@@ -97,7 +132,21 @@ export const MODELS_FREE: readonly Model[] = [
         id: 'file-upload',
         enabled: true,
       },
+      {
+        id: 'tool-use',
+        enabled: true,
+      },
     ],
+    context: {
+      max_tokens: '1M',
+      words_length: '750k',
+      pages_length: '2500',
+    },
+    metrics: {
+      speed: 3,
+      intelligence: 4,
+    },
+
     api_sdk: openproviders('gpt-4.1-mini'),
     description:
       'Fast and smart — a great balance for most tasks. Outperforms GPT‑4o mini.',
@@ -112,7 +161,20 @@ export const MODELS_FREE: readonly Model[] = [
         id: 'file-upload',
         enabled: true,
       },
+      {
+        id: 'tool-use',
+        enabled: true,
+      },
     ],
+    context: {
+      max_tokens: '1M',
+      words_length: '750k',
+      pages_length: '2500',
+    },
+    metrics: {
+      speed: 4,
+      intelligence: 3,
+    },
     api_sdk: openproviders('gpt-4.1-nano'),
     description:
       'Ultra fast and cheap. Ideal for simple tasks, summaries, or classification.',
@@ -128,14 +190,27 @@ export const MODELS_PRO: readonly Model[] = [
     provider: 'google',
     features: [
       {
-        id: 'thinking',
+        id: 'reasoning',
         enabled: true,
       },
       {
         id: 'file-upload',
         enabled: true,
       },
+      {
+        id: 'tool-use',
+        enabled: true,
+      },
     ],
+    context: {
+      max_tokens: '1M',
+      words_length: '750k',
+      pages_length: '2500',
+    },
+    metrics: {
+      speed: 3,
+      intelligence: 4,
+    },
     api_sdk: openproviders('gemini-2.5-flash-preview-04-17'),
     provider_options: {
       google: {
@@ -157,7 +232,20 @@ export const MODELS_PRO: readonly Model[] = [
         id: 'file-upload',
         enabled: true,
       },
+      {
+        id: 'tool-use',
+        enabled: true,
+      },
     ],
+    context: {
+      max_tokens: '1M',
+      words_length: '750k',
+      pages_length: '2500',
+    },
+    metrics: {
+      speed: 3,
+      intelligence: 5,
+    },
     api_sdk: openproviders('gemini-2.5-pro-exp-03-25'),
     description: 'Advanced reasoning, coding, and multimodal understanding.',
     icon: Gemini,
@@ -171,7 +259,20 @@ export const MODELS_PRO: readonly Model[] = [
         id: 'file-upload',
         enabled: true,
       },
+      {
+        id: 'tool-use',
+        enabled: true,
+      },
     ],
+    context: {
+      max_tokens: '1M',
+      words_length: '750k',
+      pages_length: '2500',
+    },
+    metrics: {
+      speed: 2,
+      intelligence: 4,
+    },
     api_sdk: openproviders('gpt-4.1'),
     description:
       'OpenAI’s most powerful model. Excellent at coding, writing, and complex tasks.',
@@ -186,7 +287,20 @@ export const MODELS_PRO: readonly Model[] = [
         id: 'file-upload',
         enabled: true,
       },
+      {
+        id: 'tool-use',
+        enabled: true,
+      },
     ],
+    context: {
+      max_tokens: '200k',
+      words_length: '150k',
+      pages_length: '500',
+    },
+    metrics: {
+      speed: 3,
+      intelligence: 5,
+    },
     api_sdk: 'anthropic/claude-3.7-sonnet',
     // api_sdk: openproviders('claude-3-7-sonnet-20250219'),
     description:
@@ -203,7 +317,20 @@ export const MODELS_PRO: readonly Model[] = [
         id: 'file-upload',
         enabled: true,
       },
+      {
+        id: 'tool-use',
+        enabled: true,
+      },
     ],
+    context: {
+      max_tokens: '200k',
+      words_length: '150k',
+      pages_length: '500',
+    },
+    metrics: {
+      speed: 2,
+      intelligence: 4,
+    },
     api_sdk: 'anthropic/claude-3.5-sonnet',
     // api_sdk: openproviders('claude-3-5-haiku-20241022'),
     description:
@@ -220,7 +347,20 @@ export const MODELS_PRO: readonly Model[] = [
         id: 'file-upload',
         enabled: true,
       },
+      {
+        id: 'tool-use',
+        enabled: true,
+      },
     ],
+    context: {
+      max_tokens: '200k',
+      words_length: '150k',
+      pages_length: '500',
+    },
+    metrics: {
+      speed: 2,
+      intelligence: 2,
+    },
     api_sdk: 'anthropic/claude-3.5-haiku',
     // api_sdk: openproviders('claude-3-5-haiku-20241022'),
     description:
@@ -238,6 +378,15 @@ export const MODELS_PRO: readonly Model[] = [
         enabled: true,
       },
     ],
+    context: {
+      max_tokens: '200k',
+      words_length: '150k',
+      pages_length: '500',
+    },
+    metrics: {
+      speed: 2,
+      intelligence: 2,
+    },
     api_sdk: 'anthropic/claude-3-opus',
     // api_sdk: openproviders('claude-3-opus-20240229'),
     description:
