@@ -48,7 +48,7 @@ function ReadToolResultComponent({ result }: ReadToolResultProps) {
             : null,
       }));
     }
-  }, [isVisible, artifact, showArtifact, setArtifact]);
+  }, [isVisible, result, artifact, showArtifact, setArtifact]);
 
   // Early returns after all hooks are defined
   if (!success) {

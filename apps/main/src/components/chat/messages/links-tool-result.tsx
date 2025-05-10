@@ -91,7 +91,7 @@ function LinksToolResultComponent({ result }: LinksToolResultProps) {
         targetUrl: data?.targetUrl,
       }));
     }
-  }, [isVisible, setOpen, showArtifact, artifact, data]);
+  }, [isVisible, setOpen, showArtifact, setArtifact, artifact, data]);
 
   // Recursive function to render tree nodes
   const renderTreeNode = useCallback((node: LinksTree, level = 0) => {
