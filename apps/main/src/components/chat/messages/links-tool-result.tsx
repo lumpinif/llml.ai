@@ -1,6 +1,7 @@
 'use client';
 
 import { useArtifactVisibility } from '@/components/artifact/artifact-state.context';
+import { useArtifactContent } from '@/hooks/use-artifact-content';
 import type { LinksPostResponse, LinksTree } from '@llml-browser/types';
 import { Button } from '@llml/ui/components/ui/button';
 import {
@@ -54,6 +55,7 @@ interface LinksToolResultProps {
 }
 
 function LinksToolResultComponent({ result }: LinksToolResultProps) {
+  const { artifact, setArtifact } = useArtifactContent();
   const { isVisible, showArtifact } = useArtifactVisibility();
   const { data } = result || {};
 
@@ -73,17 +75,23 @@ function LinksToolResultComponent({ result }: LinksToolResultProps) {
     setIsMounted(true);
   }, []);
 
+  const handleCardClick = useCallback(() => {
+    setOpen(true);
+  }, []);
+
   // Define all callback functions at the component top level
   const handleClick = useCallback(() => {
     if (!isVisible) {
       showArtifact();
       setOpen(false);
     }
-  }, [isVisible, setOpen, showArtifact]);
-
-  const handleCardClick = useCallback(() => {
-    setOpen(true);
-  }, []);
+    if (artifact.targetUrl !== data?.targetUrl) {
+      setArtifact((currentArtifact) => ({
+        ...currentArtifact,
+        targetUrl: data?.targetUrl,
+      }));
+    }
+  }, [isVisible, setOpen, showArtifact, artifact, data]);
 
   // Recursive function to render tree nodes
   const renderTreeNode = useCallback((node: LinksTree, level = 0) => {

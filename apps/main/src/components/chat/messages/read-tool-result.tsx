@@ -1,6 +1,7 @@
 'use client';
 
 import { useArtifactVisibility } from '@/components/artifact/artifact-state.context';
+import { useArtifactContent } from '@/hooks/use-artifact-content';
 import type { ReadPostResponse } from '@llml-browser/types';
 import {
   Card,
@@ -26,7 +27,9 @@ interface ReadToolResultProps {
 }
 
 function ReadToolResultComponent({ result }: ReadToolResultProps) {
+  const { artifact, setArtifact } = useArtifactContent();
   const { isVisible, showArtifact } = useArtifactVisibility();
+
   const { data } = result || {};
   const success = data?.success;
 
@@ -35,12 +38,22 @@ function ReadToolResultComponent({ result }: ReadToolResultProps) {
     if (!isVisible) {
       showArtifact();
     }
-  }, [isVisible, showArtifact]);
+    if (artifact.targetUrl !== result.url) {
+      setArtifact((currentArtifact) => ({
+        ...currentArtifact,
+        targetUrl: result.url,
+        markdown:
+          result.data?.success && result.data.markdown
+            ? result.data.markdown
+            : null,
+      }));
+    }
+  }, [isVisible, artifact, showArtifact, setArtifact]);
 
   // Early returns after all hooks are defined
   if (!success) {
     return (
-      <Card className="w-full max-w-xl bg-background dark:border-none dark:shadow-top">
+      <Card className="w-full max-w-md bg-background dark:border-none dark:shadow-top">
         <CardHeader className="flex flex-row items-center gap-2 pb-2">
           <CardTitle className="truncate font-semibold text-base">
             Error
@@ -72,7 +85,7 @@ function ReadToolResultComponent({ result }: ReadToolResultProps) {
           <Card
             title={url}
             onClick={handleClick}
-            className="group/read w-full max-w-lg cursor-pointer bg-transparent dark:border-none dark:shadow-top"
+            className="group/read w-full max-w-md cursor-pointer bg-transparent dark:border-none dark:shadow-top"
           >
             <CardHeader className="flex flex-row items-center gap-2 pb-4">
               {favicon ? (
