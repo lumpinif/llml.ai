@@ -53,7 +53,7 @@ interface ArtifactContent<M = any> {
   onSaveContent?: (updatedContent: string, debounce: boolean) => void;
   isInline?: boolean;
   getDocumentContentById?: (index: number) => string;
-  isLoading?: boolean;
+  isBusy?: boolean;
   metadata: M;
   setMetadata: Dispatch<SetStateAction<M>>;
   error?: string;
@@ -83,7 +83,7 @@ interface InitializeParameters<M = any> {
   browserView?: 'preview' | 'markdown' | 'metadata' | 'raw';
   readResponse?: ReadResponse;
   readError?: Error;
-  isLoading?: boolean;
+  isBusy?: boolean;
   setBrowserView: (
     value:
       | 'metadata'

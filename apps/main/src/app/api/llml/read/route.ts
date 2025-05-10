@@ -5,42 +5,17 @@ import {
   checkLLMLUsage,
   incrementLLMLUsage,
 } from '@/lib/limiters/usage.limiter';
+import { llmlFetcher } from '@/utils/fetcher';
 import type {
   ReadErrorResponse,
   ReadOptions,
   ReadResponse,
 } from '@llml-browser/types';
-import { readOptionsSchema } from '@llml-browser/types';
+import { type ReadPostResponse, readOptionsSchema } from '@llml-browser/types';
 import { getUserCached } from '@llml/supabase/queries';
 import { cookies } from 'next/headers';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-
-// DEV: http://127.0.0.1:8787 || https://api.llml.ai
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.llml.ai';
-
-/**
- * Fetches data from the read endpoint
- * @param options The options for the read operation
- * @returns The response from the read endpoint
- */
-async function fetchReadData(options: ReadOptions): Promise<ReadResponse> {
-  const response = await fetch(`${API_BASE_URL}/read`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(options),
-  });
-
-  const data = (await response.json()) as ReadResponse;
-  if (data && typeof data === 'object' && !data.success) {
-    throw new Error(data.error);
-  }
-
-  return data;
-}
 
 async function checkLLMLReadUsage() {
   try {
@@ -163,26 +138,35 @@ export async function GET(
     };
 
     const validatedOptions = readOptionsSchema.parse(options);
-    const data = await fetchReadData(validatedOptions);
+    const readResponse: ReadResponse = await llmlFetcher<ReadPostResponse>({
+      endpoint: 'read',
+      readOptions: validatedOptions,
+    });
 
-    // increment usage for user or guest
-    if (isGuest && userId) {
-      await incrementLLMLUsage({
-        llmlType: 'llml-read',
-        isGuest: true,
-        guest_id: userId,
-        logPrefix: 'guest incrementLLMLUsage',
-      });
-    } else if (userId) {
-      await incrementLLMLUsage({
-        llmlType: 'llml-read',
-        isGuest: false,
-        user_id: userId,
-        logPrefix: 'auth incrementLLMLUsage',
-      });
+    const shouldIncrUsage =
+      readResponse.success && readResponse.cached === false;
+
+    // increment usage for user or guest if not cached and success
+    if (shouldIncrUsage) {
+      // increment usage for user or guest
+      if (isGuest && userId) {
+        await incrementLLMLUsage({
+          llmlType: 'llml-read',
+          isGuest: true,
+          guest_id: userId,
+          logPrefix: 'guest incrementLLMLUsage',
+        });
+      } else if (userId) {
+        await incrementLLMLUsage({
+          llmlType: 'llml-read',
+          isGuest: false,
+          user_id: userId,
+          logPrefix: 'auth incrementLLMLUsage',
+        });
+      }
     }
 
-    return NextResponse.json(data);
+    return NextResponse.json(readResponse);
   } catch (error) {
     // Check if it's a UsageLimitError and preserve the error code
     const errorCode = error instanceof UsageLimitError ? error.code : undefined;
@@ -235,26 +219,34 @@ export async function POST(
       return rateLimitResponse;
     }
 
-    const data = await fetchReadData(validatedOptions);
+    const readResponse = await llmlFetcher<ReadPostResponse>({
+      endpoint: 'read',
+      readOptions: validatedOptions,
+    });
 
-    // increment usage for user or guest
-    if (isGuest && userId) {
-      await incrementLLMLUsage({
-        llmlType: 'llml-read',
-        isGuest: true,
-        guest_id: userId,
-        logPrefix: 'guest incrementLLMLUsage',
-      });
-    } else if (userId) {
-      await incrementLLMLUsage({
-        llmlType: 'llml-read',
-        isGuest: false,
-        user_id: userId,
-        logPrefix: 'auth incrementLLMLUsage',
-      });
+    const isCached = readResponse.success && readResponse.cached === true;
+
+    // increment usage for user or guest if not cached
+    if (!isCached) {
+      // increment usage for user or guest
+      if (isGuest && userId) {
+        await incrementLLMLUsage({
+          llmlType: 'llml-read',
+          isGuest: true,
+          guest_id: userId,
+          logPrefix: 'guest incrementLLMLUsage',
+        });
+      } else if (userId) {
+        await incrementLLMLUsage({
+          llmlType: 'llml-read',
+          isGuest: false,
+          user_id: userId,
+          logPrefix: 'auth incrementLLMLUsage',
+        });
+      }
     }
 
-    return NextResponse.json(data);
+    return NextResponse.json(readResponse);
   } catch (error) {
     // Try to extract the URL from the request body if possible
     let requestUrl = '';

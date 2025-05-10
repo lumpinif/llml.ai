@@ -3,21 +3,17 @@ import {
   checkLLMLUsage,
   incrementLLMLUsage,
 } from '@/lib/limiters/usage.limiter';
+import { llmlFetcher } from '@/utils/fetcher';
 // import { getMarkdown } from '@/actions/browser';
-import { tryCatch } from '@/utils/try-catch';
 import type {
   LinksOptions,
   LinksPostResponse,
   ReadOptions,
   ReadPostResponse,
 } from '@llml-browser/types';
-import { RateLimitError } from '@llml/kv/types';
 import { createContentHandler } from '../handler/content-handler';
 
 //TODO: ERROR HANDLING
-
-const API_LINKS_URL = 'https://api.llml.ai/links';
-const API_READ_URL = 'https://api.llml.ai/read';
 
 async function checkUsage(userId: string, isGuest: boolean) {
   try {
@@ -81,59 +77,46 @@ export const browserContentHandler = createContentHandler<'browser'>({
       throw new UsageLimitError(errorString ?? 'Check usage failed');
     }
 
-    const { data: response, error } = await tryCatch(
-      fetch(API_LINKS_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...linksOptions,
-        }),
-      }),
-    );
+    const linksPostResponse = await llmlFetcher<LinksPostResponse>({
+      endpoint: 'links',
+      linksOptions: linksOptions,
+    });
 
-    if (!response?.ok || error) {
-      const errorMessage = error
-        ? error instanceof Error
-          ? error.message
-          : error
+    if (!linksPostResponse.success) {
+      const errorMessage = linksPostResponse.error
+        ? linksPostResponse.error
         : 'Unknown error';
 
       dataStream.writeData({
         type: 'error',
-        content: `Links request failed: ${response?.statusText} ${errorMessage}`,
+        content: `Links request failed: ${errorMessage}`,
       });
     }
 
-    // increment usage for user or guest
-    if (isGuest && user_id) {
-      await incrementLLMLUsage({
-        llmlType: 'llml-links',
-        isGuest: true,
-        guest_id: user_id,
-        logPrefix: 'guest incrementLLMLUsage',
-      });
-    } else if (user_id) {
-      await incrementLLMLUsage({
-        llmlType: 'llml-links',
-        isGuest: false,
-        user_id: user_id,
-        logPrefix: 'auth incrementLLMLUsage',
-      });
-    }
-
-    const result = (await response?.json()) as LinksPostResponse;
-
-    if (!result.success) {
-      dataStream.writeData({
-        type: 'error',
-        content: result.error,
-      });
+    const shouldIncrUsage =
+      linksPostResponse.success && linksPostResponse.cached === false;
+    // increment usage for user or guest if not cached and success
+    if (shouldIncrUsage) {
+      // increment usage for user or guest
+      if (isGuest && user_id) {
+        await incrementLLMLUsage({
+          llmlType: 'llml-links',
+          isGuest: true,
+          guest_id: user_id,
+          logPrefix: 'guest incrementLLMLUsage',
+        });
+      } else if (user_id) {
+        await incrementLLMLUsage({
+          llmlType: 'llml-links',
+          isGuest: false,
+          user_id: user_id,
+          logPrefix: 'auth incrementLLMLUsage',
+        });
+      }
     }
 
     // return to content handler wrapper to handle the tree saving
-    return result;
+    return linksPostResponse;
   },
   onReadPostResponse: async ({
     user_id,
@@ -162,58 +145,44 @@ export const browserContentHandler = createContentHandler<'browser'>({
       throw new UsageLimitError(errorString ?? 'Check usage failed');
     }
 
-    const { data: response, error } = await tryCatch(
-      fetch(API_READ_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...readOptions,
-        }),
-      }),
-    );
+    const readPostResponse = await llmlFetcher<ReadPostResponse>({
+      endpoint: 'read',
+      readOptions: readOptions,
+    });
 
-    if (!response?.ok || error) {
-      const errorMessage = error
-        ? error instanceof Error || RateLimitError
-          ? error.message
-          : error
+    if (!readPostResponse?.success) {
+      const errorMessage = readPostResponse.error
+        ? readPostResponse.error
         : 'Unknown error';
 
       dataStream.writeData({
         type: 'error',
-        content: `Read request failed: ${response?.statusText} ${errorMessage}`,
+        content: `Read request failed: ${errorMessage}`,
       });
     }
-
-    // increment usage for user or guest
-    if (isGuest && user_id) {
-      await incrementLLMLUsage({
-        llmlType: 'llml-read',
-        isGuest: true,
-        guest_id: user_id,
-        logPrefix: 'guest incrementLLMLUsage',
-      });
-    } else if (user_id) {
-      await incrementLLMLUsage({
-        llmlType: 'llml-read',
-        isGuest: false,
-        user_id: user_id,
-        logPrefix: 'auth incrementLLMLUsage',
-      });
-    }
-
-    const result = (await response?.json()) as ReadPostResponse;
-
-    if (!result.success) {
-      dataStream.writeData({
-        type: 'error',
-        content: result.error,
-      });
+    const shouldIncrUsage =
+      readPostResponse.success && readPostResponse.cached === false;
+    // increment usage for user or guest if not cached and success
+    if (shouldIncrUsage) {
+      // increment usage for user or guest
+      if (isGuest && user_id) {
+        await incrementLLMLUsage({
+          llmlType: 'llml-read',
+          isGuest: true,
+          guest_id: user_id,
+          logPrefix: 'guest incrementLLMLUsage',
+        });
+      } else if (user_id) {
+        await incrementLLMLUsage({
+          llmlType: 'llml-read',
+          isGuest: false,
+          user_id: user_id,
+          logPrefix: 'auth incrementLLMLUsage',
+        });
+      }
     }
 
     // return to content handler wrapper to handle the tree saving
-    return result;
+    return readPostResponse;
   },
 });

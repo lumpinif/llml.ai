@@ -5,6 +5,7 @@ import {
   checkLLMLUsage,
   incrementLLMLUsage,
 } from '@/lib/limiters/usage.limiter';
+import { llmlFetcher } from '@/utils/fetcher';
 import {
   type LinksPostErrorResponse,
   type LinksPostResponse,
@@ -123,40 +124,37 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate the request body using the schema
-    const validatedData = linksOptionsSchema.parse(body);
-
+    const validatedOptions = linksOptionsSchema.parse(body);
     // Forward the request to the Cloudflare backend
-    const response = await fetch('https://api.llml.ai/links', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(validatedData),
+    const linksPostResponse = await llmlFetcher<LinksPostResponse>({
+      endpoint: 'links',
+      linksOptions: validatedOptions,
     });
 
-    if (!response.ok) {
-      throw new Error(`Links POST request failed: ${response.statusText}`);
+    const shouldIncrUsage =
+      linksPostResponse.success && linksPostResponse.cached === false;
+
+    // increment usage for user or guest if not cached and success
+    if (shouldIncrUsage) {
+      // increment usage for user or guest
+      if (isGuest && userId) {
+        await incrementLLMLUsage({
+          llmlType: 'llml-links',
+          isGuest: true,
+          guest_id: userId,
+          logPrefix: 'guest incrementLLMLUsage',
+        });
+      } else if (userId) {
+        await incrementLLMLUsage({
+          llmlType: 'llml-links',
+          isGuest: false,
+          user_id: userId,
+          logPrefix: 'auth incrementLLMLUsage',
+        });
+      }
     }
 
-    // increment usage for user or guest
-    if (isGuest && userId) {
-      await incrementLLMLUsage({
-        llmlType: 'llml-links',
-        isGuest: true,
-        guest_id: userId,
-        logPrefix: 'guest incrementLLMLUsage',
-      });
-    } else if (userId) {
-      await incrementLLMLUsage({
-        llmlType: 'llml-links',
-        isGuest: false,
-        user_id: userId,
-        logPrefix: 'auth incrementLLMLUsage',
-      });
-    }
-
-    const data: LinksPostResponse = await response.json();
-    return NextResponse.json(data);
+    return NextResponse.json(linksPostResponse);
   } catch (error) {
     // Store body in a variable to avoid scope issues
     let requestBody: { url?: string; [key: string]: unknown };

@@ -46,7 +46,7 @@ export const browserArtifact = new Artifact<
     browserView,
     readResponse,
     readError,
-    isLoading,
+    isBusy,
     setBrowserView,
     setSelectedNode,
   }) => {
@@ -69,7 +69,7 @@ export const browserArtifact = new Artifact<
 
           setSelectedNode(targetUrl);
 
-          if (isLoading) {
+          if (isBusy) {
             setArtifact((draftArtifact) => ({
               ...draftArtifact,
               status: 'streaming',
@@ -344,9 +344,10 @@ export const browserArtifact = new Artifact<
     targetUrl,
     cleanedHtml,
     error,
+    isBusy,
     setBrowserView,
   }) => {
-    if (status === 'streaming') {
+    if (status === 'streaming' || isBusy) {
       return (
         <div
           key={'wave'}

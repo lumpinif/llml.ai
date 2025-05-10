@@ -74,10 +74,12 @@ export interface UrlValidationResult {
 /**
  * Validates and transforms a URL to ensure HTTPS protocol
  * @param input URL string to validate
+ * @param removeFragment Whether to remove the fragment part of the URL
  * @returns UrlValidationResult with transformed URL or error
  */
 export function validateAndTransformUrl(
   input: string | null | undefined,
+  removeFragment = false,
 ): UrlValidationResult {
   if (!input?.trim()) {
     return {
@@ -88,6 +90,16 @@ export function validateAndTransformUrl(
 
   try {
     const validUrl = urlSchema.parse(input);
+
+    if (removeFragment) {
+      const url = new URL(validUrl);
+      url.hash = '';
+      return {
+        success: true,
+        data: url.toString(),
+      };
+    }
+
     return {
       success: true,
       data: validUrl,

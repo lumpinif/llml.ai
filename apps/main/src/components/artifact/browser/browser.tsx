@@ -11,6 +11,7 @@ import { artifactDefinitions } from '@/types/artifact/type';
 
 import { isFileUrl } from '@/utils/urls/url-utils';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
+import { withTimeout } from '@/utils/with-timeout';
 import type { PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { ButtonCopy } from '@llml/ui/components/chat/button-copy';
@@ -130,6 +131,17 @@ export function ArtifactBrowser({
     enabled: !!artifact.targetUrl,
   });
 
+  const isBusy = isLoading || isValidating;
+
+  useEffect(() => {
+    if (!isBusy) {
+      setArtifact((currentArtifact) => ({
+        ...currentArtifact,
+        status: 'idle',
+      }));
+    }
+  }, [isBusy, readResponse, readError, setArtifact]);
+
   const { state } = useArtifactsSidebar();
   const { toggleVisibility, toggleFullWindow, isFullWindow, resetWidth } =
     useArtifactVisibility();
@@ -164,7 +176,7 @@ export function ArtifactBrowser({
         browserView: browserView,
         readResponse,
         readError,
-        isLoading,
+        isBusy,
         setBrowserView,
         setSelectedNode,
       });
@@ -179,7 +191,7 @@ export function ArtifactBrowser({
     browserView,
     readResponse,
     readError,
-    isLoading,
+    isBusy,
     setBrowserView,
     setSelectedNode,
   ]);
@@ -206,39 +218,54 @@ export function ArtifactBrowser({
     }
   }, [address, artifact.targetUrl]);
 
-  const handleUrlSubmit = async (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
+  const submitUrl = async () => {
+    const result = validateAndTransformUrl(inputUrl, true);
 
-      const result = validateAndTransformUrl(inputUrl);
+    if (!result.success) {
+      toast.error(result.error);
+      return;
+    }
 
-      if (!result.success) {
-        toast.error(result.error);
-        return;
-      }
+    const newUrl = result.data as string;
+    setSelectedNode(newUrl);
 
-      const newUrl = result.data as string;
-      setSelectedNode(newUrl);
+    if (newUrl !== artifact.targetUrl) {
+      setArtifact((currentArtifact) => ({
+        ...currentArtifact,
+        targetUrl: newUrl,
+      }));
 
-      if (newUrl !== artifact.targetUrl) {
-        // Update the artifact with the new URL and reset view to preview
+      try {
+        await withTimeout(
+          (async () => {
+            await navigateToUrl({
+              newUrl,
+              user_id: user_id || '',
+              chat_id: currentChatId || '',
+              getLinksTreesForCurrentChat,
+              updateSidebarWithLinksTree,
+            });
+          })(),
+          15000, // (example: 15 seconds)
+        );
+      } catch (err) {
+        toast.error('Navigation timed out or failed');
         setArtifact((currentArtifact) => ({
           ...currentArtifact,
-          targetUrl: newUrl,
+          status: 'idle',
         }));
-
-        await navigateToUrl({
-          newUrl,
-          user_id: user_id || '',
-          chat_id: currentChatId || '',
-          getLinksTreesForCurrentChat,
-          updateSidebarWithLinksTree,
-        });
       }
     }
   };
 
-  const handleRefresh = () => {
+  const handleUrlKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      await submitUrl();
+    }
+  };
+
+  const handleRefresh = async () => {
     if (metadata?.isRateLimitError) {
       toast.error(metadata.toast);
       return;
@@ -506,7 +533,7 @@ export function ArtifactBrowser({
             <Input
               value={inputUrl}
               placeholder="Type URL here or ask chat to read links"
-              onKeyDown={handleUrlSubmit}
+              onKeyDown={handleUrlKeyDown}
               onChange={(e) => setInputUrl(e.target.value)}
               className="flex h-8 flex-1 items-center rounded-full bg-muted px-3 pr-16 text-sm focus-visible:ring-0 lg:pr-24"
             />
@@ -542,12 +569,7 @@ export function ArtifactBrowser({
                 variant="ghost"
                 size="icon"
                 className="size-8 shrink-0 rounded-full"
-                onClick={() => {
-                  setArtifact((currentArtifact) => ({
-                    ...currentArtifact,
-                    targetUrl: inputUrl,
-                  }));
-                }}
+                onClick={submitUrl}
                 title="Go to URL"
               >
                 <ArrowRight className="size-4" />
@@ -640,6 +662,7 @@ export function ArtifactBrowser({
         <div className="flex-1 overflow-y-auto">
           {!debugMode && (
             <artifactDefinition.content
+              isBusy={isBusy}
               targetUrl={address}
               metadata={metadata}
               setMetadata={setMetadata}
@@ -652,6 +675,13 @@ export function ArtifactBrowser({
 
           {debugMode && isDev && (
             <div className="container mx-auto flex flex-col flex-wrap text-wrap">
+              <div className="m-6 border-b font-medium text-lg">
+                Loading State
+              </div>
+              <pre className="">{isLoading ? 'swr Loading' : 'swr idle'}</pre>
+              <pre className="">
+                {isValidating ? 'swr validating' : 'swr not validating'}
+              </pre>
               <div className="m-6 border-b font-medium text-lg">
                 Artifact Data
               </div>
