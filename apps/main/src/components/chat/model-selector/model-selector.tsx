@@ -48,8 +48,8 @@ const SearchInput = memo(
     const searchInputRef = useRef<HTMLInputElement>(null);
 
     return (
-      <div className="relative rounded-full border bg-background/65 px-0 pt-0 pb-0 backdrop-blur-sm focus-within:shadow-inner-outline hover:shadow-inner-outline dark:border-none">
-        <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
+      <div className="relative rounded-full border bg-background/65 p-0 backdrop-blur-sm focus-within:shadow-inner-outline hover:shadow-inner-outline dark:border-none">
+        <Search className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
         <Input
           value={searchQuery}
           ref={searchInputRef}
@@ -64,6 +64,8 @@ const SearchInput = memo(
     );
   },
 );
+
+SearchInput.displayName = 'SearchInput';
 
 // Memoized model item component
 const ModelItem = memo(
@@ -122,6 +124,8 @@ const ModelItem = memo(
   },
 );
 
+ModelItem.displayName = 'ModelItem';
+
 // Memoized model group component
 const ModelGroup = memo(
   ({
@@ -176,6 +180,8 @@ const ModelGroup = memo(
     );
   },
 );
+
+ModelGroup.displayName = 'ModelGroup';
 
 function ModelSelectorComponent({
   selectedModelId,
@@ -286,7 +292,7 @@ function ModelSelectorComponent({
             </DrawerHeader>
             <div className="px-4 pb-2">
               <div className="relative">
-                <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
                 <Input
                   className="pl-8"
                   value={searchQuery}
