@@ -1,3 +1,5 @@
+'server-only';
+
 import type {
   LinksOptions,
   LinksPostResponse,
@@ -5,8 +7,7 @@ import type {
   ReadPostResponse,
 } from '@llml-browser/types';
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_LLML_API_URL || 'https://api.llml.ai';
+const API_BASE_URL = process.env.LLML_API_URL || 'https://api.llml.ai';
 
 interface ApplicationError extends Error {
   info: string;
@@ -55,6 +56,7 @@ export async function llmlFetcher<
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'x-llml-frontend-secret': process.env.LLML_APP_SECRET as string,
     },
     body: JSON.stringify(readOptions || linksOptions),
   });
