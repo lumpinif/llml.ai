@@ -28,7 +28,7 @@ export const signUpAction = async (formData: FormData) => {
     email,
     password,
     options: {
-      emailRedirectTo: `${origin}/api/auth/callback`,
+      emailRedirectTo: `${origin}`,
     },
   });
 
@@ -84,7 +84,7 @@ export const forgotPasswordAction = async (formData: FormData) => {
   }
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${origin}/api/auth/callback?redirect_to=/reset-password`,
+    redirectTo: `${origin}/reset-password`,
   });
 
   if (error) {
@@ -201,10 +201,9 @@ export const sendMagicLinkAction = async (formData: FormData) => {
   }
 
   const { error } = await supabase.auth.signInWithOtp({
-    // TODO: ADD REDIRECT_TO
     email,
     options: {
-      emailRedirectTo: `${origin}/api/auth/callback`,
+      emailRedirectTo: `${origin}`,
     },
   });
 
