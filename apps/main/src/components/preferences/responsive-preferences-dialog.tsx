@@ -24,10 +24,12 @@ import {
 import { sendFeedback } from '@/actions/feedbacks/action';
 import { ThemeGroupToggle } from '@/components/theme/theme-toggle';
 import {
+  DAILY_FILE_UPLOAD_LIMIT,
   DAILY_MESSAGE_LIMIT,
   DAILY_PRO_MODEL_MESSAGE_LIMIT,
   MONTHLY_LLML_LINKS_LIMIT,
   MONTHLY_LLML_READ_LIMIT,
+  PLAN_LIMITS_PER_MIN,
 } from '@/config';
 import { useUsage } from '@/hooks/use-usage';
 import {
@@ -60,6 +62,14 @@ import {
   SidebarProvider,
 } from '@llml/ui/components/ui/sidebar';
 import { Switch } from '@llml/ui/components/ui/switch';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@llml/ui/components/ui/table';
 import { useMediaQuery } from '@llml/ui/hooks/use-media-query';
 import {
   Check,
@@ -705,35 +715,48 @@ function BillingContent() {
 
   const currentPlan = user_subscription?.id ? user_sub_product?.name : 'Free';
 
+  // Determine which column to highlight based on current plan
+  const isPlanGuest =
+    currentPlan === 'Guest' || (!user_subscription && !user_profile);
+  const isPlanFree =
+    currentPlan === 'Free' || (!user_subscription && !!user_profile);
+  const isPlanHobby = currentPlan === 'Hobby';
+  const isPlanPro = currentPlan === 'Pro';
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className="space-y-2">
         <h2 className="font-semibold text-xl">Billing Information</h2>
         <Separator />
       </div>
-      <div className="space-y-4 rounded-lg p-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="mb-2 font-medium">Current Plan</h3>
+
+      <div className="space-y-4">
+        {/* Current Plan Card */}
+
+        <div className="flex flex-col rounded-lg border p-4 shadow-sm">
+          <h3 className="mb-4 font-medium">Current Plan</h3>
+
+          <div className="flex items-center justify-between gap-x-2">
             <Badge variant="default">{currentPlan}</Badge>
+            <Button
+              variant="outline"
+              size="lg"
+              disabled={isLoading}
+              onClick={handleSubscribeButtonClick}
+            >
+              {isLoading
+                ? 'Opening Billing Portal'
+                : user_subscription
+                  ? 'Manage Subscription'
+                  : 'Upgrade'}
+            </Button>
           </div>
-          <Button
-            variant="outline"
-            size="lg"
-            disabled={isLoading}
-            onClick={handleSubscribeButtonClick}
-          >
-            {isLoading
-              ? 'Opening Billing Portal'
-              : user_subscription
-                ? 'Manage Subscription'
-                : 'Upgrade'}
-          </Button>
         </div>
 
+        {/* Subscription Details Card */}
         {user_subscription && (
-          <div className="space-y-2">
-            <p className="font-medium text-sm">Current Plan Details</p>
+          <div className="space-y-2 rounded-lg border p-4">
+            <p className="font-medium">Current Plan Details</p>
             <ul className="space-y-1">
               <li className="flex items-center text-sm">
                 <Check className="mr-2 size-4 text-green-500" />
@@ -751,6 +774,136 @@ function BillingContent() {
             </ul>
           </div>
         )}
+
+        {/* Plan Comparison Table */}
+        <div className="space-y-3 rounded-lg border p-4">
+          <p className="font-medium">Plan Comparison</p>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[150px]">Feature</TableHead>
+                  <TableHead
+                    className={isPlanGuest ? 'bg-accent font-medium' : ''}
+                  >
+                    Guest
+                  </TableHead>
+                  <TableHead
+                    className={isPlanFree ? 'bg-accent font-medium' : ''}
+                  >
+                    Free
+                  </TableHead>
+                  <TableHead
+                    className={isPlanHobby ? 'bg-accent font-medium' : ''}
+                  >
+                    Hobby
+                  </TableHead>
+                  <TableHead
+                    className={isPlanPro ? 'bg-accent font-medium' : ''}
+                  >
+                    Pro
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell className="font-medium">Rate Limit</TableCell>
+                  <TableCell className={isPlanGuest ? 'bg-accent/50' : ''}>
+                    {PLAN_LIMITS_PER_MIN.guest} / min
+                  </TableCell>
+                  <TableCell className={isPlanFree ? 'bg-accent/50' : ''}>
+                    {PLAN_LIMITS_PER_MIN.free} / min
+                  </TableCell>
+                  <TableCell className={isPlanHobby ? 'bg-accent/50' : ''}>
+                    {PLAN_LIMITS_PER_MIN.hobby} / min
+                  </TableCell>
+                  <TableCell className={isPlanPro ? 'bg-accent/50' : ''}>
+                    {PLAN_LIMITS_PER_MIN.pro} / min
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="text-nowrap font-medium">
+                    Free Model Messages
+                  </TableCell>
+                  <TableCell className={isPlanGuest ? 'bg-accent/50' : ''}>
+                    {DAILY_MESSAGE_LIMIT.guest} / day
+                  </TableCell>
+                  <TableCell className={isPlanFree ? 'bg-accent/50' : ''}>
+                    {DAILY_MESSAGE_LIMIT.free} / day
+                  </TableCell>
+                  <TableCell className={isPlanHobby ? 'bg-accent/50' : ''}>
+                    {DAILY_MESSAGE_LIMIT.hobby} / day
+                  </TableCell>
+                  <TableCell className={isPlanPro ? 'bg-accent/50' : ''}>
+                    {DAILY_MESSAGE_LIMIT.pro} / day
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">
+                    Pro Model Messages
+                  </TableCell>
+                  <TableCell className={isPlanGuest ? 'bg-accent/50' : ''}>
+                    {DAILY_PRO_MODEL_MESSAGE_LIMIT.guest} / day
+                  </TableCell>
+                  <TableCell className={isPlanFree ? 'bg-accent/50' : ''}>
+                    {DAILY_PRO_MODEL_MESSAGE_LIMIT.free} / day
+                  </TableCell>
+                  <TableCell className={isPlanHobby ? 'bg-accent/50' : ''}>
+                    {DAILY_PRO_MODEL_MESSAGE_LIMIT.hobby} / day
+                  </TableCell>
+                  <TableCell className={isPlanPro ? 'bg-accent/50' : ''}>
+                    {DAILY_PRO_MODEL_MESSAGE_LIMIT.pro} / day
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">File Uploads</TableCell>
+                  <TableCell className={isPlanGuest ? 'bg-accent/50' : ''}>
+                    {DAILY_FILE_UPLOAD_LIMIT.guest} / day
+                  </TableCell>
+                  <TableCell className={isPlanFree ? 'bg-accent/50' : ''}>
+                    {DAILY_FILE_UPLOAD_LIMIT.free} / day
+                  </TableCell>
+                  <TableCell className={isPlanHobby ? 'bg-accent/50' : ''}>
+                    {DAILY_FILE_UPLOAD_LIMIT.hobby} / day
+                  </TableCell>
+                  <TableCell className={isPlanPro ? 'bg-accent/50' : ''}>
+                    {DAILY_FILE_UPLOAD_LIMIT.pro} / day
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">LLML Links</TableCell>
+                  <TableCell className={isPlanGuest ? 'bg-accent/50' : ''}>
+                    {MONTHLY_LLML_LINKS_LIMIT.guest} / month
+                  </TableCell>
+                  <TableCell className={isPlanFree ? 'bg-accent/50' : ''}>
+                    {MONTHLY_LLML_LINKS_LIMIT.free} / month
+                  </TableCell>
+                  <TableCell className={isPlanHobby ? 'bg-accent/50' : ''}>
+                    {MONTHLY_LLML_LINKS_LIMIT.hobby} / month
+                  </TableCell>
+                  <TableCell className={isPlanPro ? 'bg-accent/50' : ''}>
+                    {MONTHLY_LLML_LINKS_LIMIT.pro} / month
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">LLML Reads</TableCell>
+                  <TableCell className={isPlanGuest ? 'bg-accent/50' : ''}>
+                    {MONTHLY_LLML_READ_LIMIT.guest} / month
+                  </TableCell>
+                  <TableCell className={isPlanFree ? 'bg-accent/50' : ''}>
+                    {MONTHLY_LLML_READ_LIMIT.free} / month
+                  </TableCell>
+                  <TableCell className={isPlanHobby ? 'bg-accent/50' : ''}>
+                    {MONTHLY_LLML_READ_LIMIT.hobby} / month
+                  </TableCell>
+                  <TableCell className={isPlanPro ? 'bg-accent/50' : ''}>
+                    {MONTHLY_LLML_READ_LIMIT.pro} / month
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
+        </div>
       </div>
     </div>
   );

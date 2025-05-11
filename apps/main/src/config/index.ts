@@ -29,8 +29,8 @@ export const PLAN_CONFIG = {
   guest: {
     chat_per_min: 5,
     //5 requests per minute ( 2 extra for accounting for multiple API calls per user action)
-    limit_per_min: 7,
-    rate_limit_message: 'Login for 3x higher rate limits.',
+    limit_per_min: 5,
+    rate_limit_message: 'Login for 2x higher rate limits.',
     // daily chat limits
     daily_message_limit: 10,
     daily_pro_model_message_limit: 0,
@@ -46,7 +46,7 @@ export const PLAN_CONFIG = {
     rate_limit_message:
       'You have reached the Free plan limit of {limit} requests per minute. Consider upgrading to our Hobby plan for higher rate limits.',
     // daily chat limits
-    daily_message_limit: 100,
+    daily_message_limit: 20,
     daily_pro_model_message_limit: 0,
     daily_file_upload_limit: 5,
     // monthly llml limits
@@ -60,8 +60,8 @@ export const PLAN_CONFIG = {
     rate_limit_message:
       'You have reached the Hobby plan limit of {limit} requests per minute. Consider upgrading to our Pro plan for higher rate limits.',
     // daily chat limits
-    daily_message_limit: 500,
-    daily_pro_model_message_limit: 15,
+    daily_message_limit: 40,
+    daily_pro_model_message_limit: 10,
     daily_file_upload_limit: 10,
     // monthly llml limits
     monthly_llml_links_limit: 500,
@@ -75,8 +75,8 @@ export const PLAN_CONFIG = {
     rate_limit_message:
       "Whoa, chill out! You've reached the Pro plan limit of {limit} requests per minute.",
     // daily chat limits
-    daily_message_limit: 1500,
-    daily_pro_model_message_limit: 45,
+    daily_message_limit: 100,
+    daily_pro_model_message_limit: 25,
     daily_file_upload_limit: 30,
     // monthly llml limits
     monthly_llml_links_limit: 1500,
