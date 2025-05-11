@@ -16,7 +16,7 @@ export async function GET(request: NextRequest): Promise<never> {
 
   // Early return with error redirect if missing required params
   if (!token_hash || !type) {
-    redirect('/auth/error?error=missing_confirmation_parameters');
+    redirect('/auth-error?error=missing_confirmation_parameters');
   }
 
   // Create server-side Supabase client
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest): Promise<never> {
 
   if (error) {
     console.error('Error verifying email:', error.message);
-    redirect(`/auth/error?error=${encodeURIComponent(error.message)}`);
+    redirect(`/auth-error?error=${encodeURIComponent(error.message)}`);
   }
 
   // If successful, redirect to the specified next URL or home
