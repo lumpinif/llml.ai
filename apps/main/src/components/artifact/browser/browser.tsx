@@ -9,6 +9,7 @@ import { useLinksTrees } from '@/hooks/use-links-trees';
 import { useReadUrl } from '@/hooks/use-read-url';
 import { artifactDefinitions } from '@/types/artifact/type';
 
+import { usePreferencesDialog } from '@/components/preferences/preferences-dialog-provider';
 import { isFileUrl } from '@/utils/urls/url-utils';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import { withTimeout } from '@/utils/with-timeout';
@@ -16,6 +17,7 @@ import type { PageMetadata } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { ButtonCopy } from '@llml/ui/components/chat/button-copy';
 import { focusChatInputTextArea } from '@llml/ui/components/chat/chat-input';
+import { toast } from '@llml/ui/components/toast';
 import { Button } from '@llml/ui/components/ui/button';
 import { Input } from '@llml/ui/components/ui/input';
 import { Separator } from '@llml/ui/components/ui/separator';
@@ -44,7 +46,6 @@ import {
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
 import { useArtifactVisibility } from '../artifact-state.context';
 import {
   ArtifactsSidebarTrigger,
@@ -72,6 +73,7 @@ export function ArtifactBrowser({
   const chatIdMatch = currentPath.match(/\/chat\/([^\/]+)/);
   const currentChatId = chatIdMatch ? chatIdMatch[1] : undefined;
 
+  const { isOpen, openAccount } = usePreferencesDialog();
   const { artifact, metadata, setMetadata, setArtifact } = useArtifactContent();
 
   const pageMetadata = metadata?.pageMetadata as PageMetadata | undefined;
@@ -218,11 +220,14 @@ export function ArtifactBrowser({
     }
   }, [address, artifact.targetUrl]);
 
-  const submitUrl = async () => {
+  const submitUrl = useCallback(async () => {
     const result = validateAndTransformUrl(inputUrl, true);
 
     if (!result.success) {
-      toast.error(result.error);
+      toast({
+        status: 'error',
+        title: result.error || 'Unknown error',
+      });
       return;
     }
 
@@ -249,14 +254,26 @@ export function ArtifactBrowser({
           15000, // (example: 15 seconds)
         );
       } catch (err) {
-        toast.error('Navigation timed out or failed');
+        toast({
+          status: 'error',
+          title: 'Navigation timed out or failed',
+        });
         setArtifact((currentArtifact) => ({
           ...currentArtifact,
           status: 'idle',
         }));
       }
     }
-  };
+  }, [
+    user_id,
+    inputUrl,
+    setArtifact,
+    currentChatId,
+    setSelectedNode,
+    artifact.targetUrl,
+    getLinksTreesForCurrentChat,
+    updateSidebarWithLinksTree,
+  ]);
 
   const handleUrlKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -267,7 +284,10 @@ export function ArtifactBrowser({
 
   const handleRefresh = async () => {
     if (metadata?.isRateLimitError) {
-      toast.error(metadata.toast);
+      toast({
+        status: 'error',
+        title: metadata.toast,
+      });
       return;
     }
 
@@ -325,7 +345,10 @@ export function ArtifactBrowser({
                 onClick={() => {
                   setBrowserView('preview');
                   if (metadata?.toast) {
-                    toast.warning(metadata.toast);
+                    toast({
+                      status: 'warning',
+                      title: metadata.toast,
+                    });
                   }
                 }}
                 disabled={isLoading || isValidating}
@@ -662,13 +685,16 @@ export function ArtifactBrowser({
         <div className="flex-1 overflow-y-auto">
           {!debugMode && (
             <artifactDefinition.content
+              userId={user_id}
               isBusy={isBusy}
               targetUrl={address}
               metadata={metadata}
               setMetadata={setMetadata}
-              setBrowserView={setBrowserView}
-              markdown={artifact.markdown}
               browserView={browserView}
+              markdown={artifact.markdown}
+              isPreferenceOpen={isOpen}
+              openPreference={openAccount}
+              setBrowserView={setBrowserView}
               {...artifact}
             />
           )}

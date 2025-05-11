@@ -15,9 +15,9 @@ import {
 import { Input } from '@llml/ui/components/ui/input';
 import { Mail } from 'lucide-react';
 
+import { toast } from '@llml/ui/components/toast';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import { z } from 'zod';
 import { sendEmail } from './actions';
 
@@ -45,7 +45,10 @@ export function EmailShell() {
 
       if (error) throw new Error(error);
 
-      toast('Email sent! Please check your inbox.');
+      toast({
+        status: 'success',
+        title: 'Email sent! Please check your inbox.',
+      });
       form.reset();
     } catch (error) {
       showErrorToast(error);

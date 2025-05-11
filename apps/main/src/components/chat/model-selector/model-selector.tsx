@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 
+import { usePreferencesDialog } from '@/components/preferences/preferences-dialog-provider';
 import { DAILY_MESSAGE_LIMIT } from '@/config';
 import { setModelIdCookie } from '@/lib/ai/cookies';
 import { MODELS_OPTIONS, MODELS_PRO, type Model } from '@/lib/ai/models';
@@ -218,6 +219,7 @@ function ModelSelectorComponent({
 
   const router = useRouter();
   const isMobile = useIsMobile();
+  const { isOpen, openAccount } = usePreferencesDialog();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -293,6 +295,9 @@ function ModelSelectorComponent({
           // Potentially show an error message to the user
         }
       } else {
+        if (!userProfile && !isOpen) {
+          openAccount();
+        }
         // Handle case where user tries to select a pro model without pro plan
         toast({
           status: 'warning',

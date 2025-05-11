@@ -1,6 +1,6 @@
 import { Cookies } from '@/config';
 import { RateLimitError } from '@llml/kv/types';
-import { toast } from 'sonner';
+import { toast } from '@llml/ui/components/toast';
 import { z } from 'zod';
 
 export function getErrorMessage(err: unknown) {
@@ -20,7 +20,11 @@ export function getErrorMessage(err: unknown) {
 
 export function showErrorToast(err: unknown) {
   const errorMessage = getErrorMessage(err);
-  return toast.error(errorMessage);
+  return toast({
+    status: 'error',
+    title: 'Error',
+    description: errorMessage,
+  });
 }
 
 export function catchError(err: unknown) {

@@ -11,11 +11,11 @@ import {
   Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
-import { toast } from 'sonner';
 
 import { useChatHistoryActions } from '@/hooks/use-chat-actions';
 import { groupChatsByDate } from '@/utils/chats';
 import type { Chats, UserFavoriteChats } from '@llml/supabase/types';
+import { toast } from '@llml/ui/components/toast';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -177,7 +177,10 @@ const PureChatItem = ({
             <DropdownMenuItem
               onClick={() => {
                 copyToClipboard(`${window.location.origin}/chat/${chat.id}`);
-                toast.success('Link copied to clipboard');
+                toast({
+                  status: 'success',
+                  title: 'Link copied to clipboard',
+                });
               }}
             >
               <Clipboard className="text-muted-foreground" />

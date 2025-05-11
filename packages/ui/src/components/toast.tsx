@@ -2,9 +2,9 @@
 
 import { Button } from '@llml/ui/components/ui/button';
 import { CheckCircle, Info, Warning } from '@phosphor-icons/react/dist/ssr';
-import { toast as sonnerToast } from 'sonner';
+import { type ExternalToast, toast as sonnerToast } from 'sonner';
 
-type ToastProps = {
+type ToastProps = ExternalToast & {
   id: string | number;
   title: string;
   description?: string;
@@ -25,7 +25,7 @@ function Toast({
   buttonDismiss = true,
 }: ToastProps) {
   return (
-    <div className="flex items-center gap-x-2 overflow-hidden rounded-xl border border-input bg-popover px-4 py-3 pt-4 shadow-sm backdrop-blur-xl">
+    <div className="flex items-center gap-x-2 overflow-hidden rounded-xl border bg-popover px-4 py-3 pt-4 shadow-sm">
       <div className="flex flex-1 items-center">
         {status === 'error' ? (
           <Warning className="mr-3 size-4 text-primary" />
@@ -81,7 +81,8 @@ function toast(toast: Omit<ToastProps, 'id'>) {
       />
     ),
     {
-      position: 'top-center',
+      ...toast,
+      // position: 'top-center',
     },
   );
 }

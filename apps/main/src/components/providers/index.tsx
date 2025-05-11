@@ -126,7 +126,11 @@ export async function Providers({ children }: ProviderProps) {
           defaultTheme="dark"
           disableTransitionOnChange
         >
-          <Toaster position="top-center" offset={-7} />
+          <Toaster
+            offset={{ top: -7 }}
+            position="top-center"
+            className="flex items-center justify-center"
+          />
           <SidebarProvider
             defaultOpen={defaultOpen}
             defaultWidth={sidebarWidth}

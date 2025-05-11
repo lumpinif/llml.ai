@@ -8,6 +8,7 @@ import type {
 } from '@llml/supabase/types';
 import { getErrorRedirect } from '@llml/supabase/utils/helpers';
 import { createStripePortal } from '@llml/supabase/utils/stripe/server';
+import { toast } from '@llml/ui/components/toast';
 import { Button } from '@llml/ui/components/ui/button';
 import {
   Card,
@@ -23,7 +24,6 @@ import NumberFlow from '@number-flow/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useState, useEffect, useCallback } from 'react';
-import { toast } from 'sonner';
 
 const pricingOptions = [
   {
@@ -128,14 +128,20 @@ export function Pricing({
           window.location.href = result.url;
         } else if (result.error) {
           console.error('Error creating checkout session:', result.error);
-          toast.error(result.error);
+          toast({
+            status: 'error',
+            title: result.error,
+          });
         }
       } catch (error) {
         console.error(
           'Error creating checkout session:',
           error instanceof Error ? error.message : String(error),
         );
-        toast.error('Error', {
+
+        toast({
+          status: 'error',
+          title: 'Error creating checkout session',
           description: 'An unexpected error occurred. Please try again.',
         });
       } finally {

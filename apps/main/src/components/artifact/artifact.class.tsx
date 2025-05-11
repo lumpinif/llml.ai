@@ -1,6 +1,7 @@
 import type { UIArtifact } from '@/types/artifact/type';
 import type { UseChatHelpers } from '@ai-sdk/react';
 import type { ReadResponse } from '@llml-browser/types';
+import type { Profiles } from '@llml/supabase/types';
 import type { JSONValue } from 'ai';
 import type { Options } from 'nuqs';
 import type { ComponentType, Dispatch, ReactNode, SetStateAction } from 'react';
@@ -69,6 +70,10 @@ interface ArtifactContent<M = any> {
       | null,
     options?: Options,
   ) => Promise<URLSearchParams>;
+  isPreferenceOpen?: boolean;
+  openPreference?: () => void;
+  userProfile?: Profiles;
+  userId?: Profiles['id'];
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>

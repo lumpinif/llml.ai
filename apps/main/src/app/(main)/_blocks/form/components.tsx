@@ -2,6 +2,7 @@
 
 import { Shell } from '@/components/ui/shell';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from '@llml/ui/components/toast';
 import { Button } from '@llml/ui/components/ui/button';
 import {
   Form,
@@ -14,7 +15,6 @@ import {
 import { Input } from '@llml/ui/components/ui/input';
 import { ClipboardType } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import { z } from 'zod';
 
 const FormSchema = z.object({
@@ -32,7 +32,10 @@ export function NextForm() {
   });
 
   function onSubmit(_data: z.infer<typeof FormSchema>) {
-    toast.success('Form submitted successfully');
+    toast({
+      status: 'success',
+      title: 'Form submitted successfully',
+    });
   }
 
   return (

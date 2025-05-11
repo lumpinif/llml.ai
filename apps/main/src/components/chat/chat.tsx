@@ -16,7 +16,6 @@ import {
   ChatInputTextArea,
   ChatInputToolBar,
 } from '@llml/ui/components/chat/chat-input';
-import { toast } from 'sonner';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
 import useFileUpload from '@/hooks/use-file-upload';
@@ -24,6 +23,7 @@ import { useUsage } from '@/hooks/use-usage';
 import { generateUUID } from '@/lib/ai/id-generator';
 import { MODELS_OPTIONS } from '@/lib/ai/models';
 import type { Usages } from '@llml/supabase/types';
+import { toast } from '@llml/ui/components/toast';
 import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
 import { AppWindow } from 'lucide-react';
@@ -129,9 +129,11 @@ export function Chat({
       mutateUsage();
 
       if (!message.parts?.length) {
-        toast.error('Received an empty response. Please try again.', {
-          duration: 10000,
+        toast({
+          status: 'error',
+          title: 'Received an empty response. Please try again.',
         });
+
         setMessages((messages) => messages.filter((m) => m.id !== message.id));
         return;
       }

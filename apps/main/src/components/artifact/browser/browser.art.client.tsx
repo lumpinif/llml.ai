@@ -12,9 +12,9 @@ import { RateLimitError } from '@llml/kv/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { Loader } from '@llml/ui/components/chat/loader';
 import { LLMLLogo } from '@llml/ui/components/llml-logo';
-import { buttonVariants } from '@llml/ui/components/ui/button';
+import { Button, buttonVariants } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
-import { AlertCircle, ExternalLink, TableOfContents } from 'lucide-react';
+import { AlertCircle, ExternalLink, TableOfContents, User } from 'lucide-react';
 import { ArtifactMarkdown } from '../artifact-markdown';
 
 export interface BrowserArtifactMetadata {
@@ -345,7 +345,9 @@ export const browserArtifact = new Artifact<
     cleanedHtml,
     error,
     isBusy,
+    userId,
     setBrowserView,
+    openPreference,
   }) => {
     if (status === 'streaming' || isBusy) {
       return (
@@ -408,6 +410,23 @@ export const browserArtifact = new Artifact<
           </div>
 
           <div className="flex items-center gap-x-2">
+            {!userId && (
+              <Button
+                type="button"
+                variant="outline"
+                className={cn(
+                  'flex items-center gap-2',
+                  buttonVariants({
+                    variant: 'link',
+                    className: 'text-muted-foreground hover:text-primary',
+                  }),
+                )}
+                onClick={openPreference}
+              >
+                <span>Login</span>
+                <User className="size-4" />
+              </Button>
+            )}
             <a
               href={targetUrl}
               target="_blank"
