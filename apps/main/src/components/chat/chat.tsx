@@ -279,7 +279,11 @@ export function Chat({
   const placeholder = 'What would you like me to do?';
 
   // Use the artifacts context for toggling visibilitys
-  const { isVisible: isArtVisible, toggleVisibility } = useArtifactVisibility();
+  const {
+    hideArtifact,
+    isVisible: isArtVisible,
+    toggleVisibility,
+  } = useArtifactVisibility();
 
   // Use developer mode context for debugger visibility
   const { isDeveloperMode } = useDeveloperMode();
@@ -313,6 +317,9 @@ export function Chat({
             onFileUpload={onFileUpload}
             setAttachments={setAttachments}
             setIsUploading={setIsUploading}
+            onCallToUpdateCardClick={() => {
+              if (isArtVisible) hideArtifact();
+            }}
           >
             <ChatInputTextArea
               status={status}
@@ -375,6 +382,9 @@ export function Chat({
             onFileUpload={onFileUpload}
             setAttachments={setAttachments}
             setIsUploading={setIsUploading}
+            onCallToUpdateCardClick={() => {
+              if (isArtVisible) hideArtifact();
+            }}
           >
             <ChatInputTextArea status={status} setInput={memoizedSetInput} />
             <ChatInputToolBar>

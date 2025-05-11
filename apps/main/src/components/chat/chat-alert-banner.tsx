@@ -9,6 +9,8 @@ import { getUsageFieldsAtAlertThreshold } from '@/utils/usage';
 import type { Usages } from '@llml/supabase/types';
 import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
+import { useArtifactVisibility } from '../artifact/artifact-state.context';
+import { usePreferencesDialog } from '../preferences/preferences-dialog-provider';
 
 export interface ChatAlertBannerProps {
   /**
@@ -24,6 +26,8 @@ function ChatAlertBannerComponent({
   usage,
 }: ChatAlertBannerProps): ReactElement | null {
   const router = useRouter();
+  const { openAccount } = usePreferencesDialog();
+  const { isVisible, hideArtifact } = useArtifactVisibility();
 
   // Extract alert message and action from usage data
   const usageAlertFields = getUsageFieldsAtAlertThreshold(usage);
@@ -34,8 +38,8 @@ function ChatAlertBannerComponent({
   const messageClassName = useMemo(
     () =>
       cn(
-        'flex cursor-default items-center gap-2 text-amber-600 transition-all duration-300 ease-out dark:text-amber-300',
-        usageAlertAction && 'dark:text-amber-200',
+        'flex cursor-default items-center gap-2 transition-all duration-300 ease-out',
+        // usageAlertAction && 'dark:text-amber-200',
       ),
     [usageAlertAction],
   );
@@ -57,8 +61,8 @@ function ChatAlertBannerComponent({
           <Button
             size={'sm'}
             variant="outline"
-            onClick={() => router.push('/login')}
             className={buttonClassName}
+            onClick={() => openAccount()}
           >
             Login
           </Button>
@@ -66,7 +70,12 @@ function ChatAlertBannerComponent({
           <Button
             size={'sm'}
             variant="outline"
-            onClick={() => router.push('/pricing')}
+            onClick={() => {
+              router.push('/pricing');
+              if (isVisible) {
+                hideArtifact();
+              }
+            }}
             className={buttonClassName}
           >
             Upgrade

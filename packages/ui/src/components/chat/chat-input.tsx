@@ -91,6 +91,7 @@ interface ChatInputProps extends Omit<ChatInputContextValue, 'variant'> {
   className?: string;
   variant?: 'default' | 'unstyled';
   rows?: number;
+  onCallToUpdateCardClick?: () => void;
 }
 
 function ChatInput({
@@ -115,6 +116,8 @@ function ChatInput({
   onFileUpload,
   setIsUploading,
   setAttachments,
+  /* Call to update */
+  onCallToUpdateCardClick,
 }: ChatInputProps) {
   const contextValue: ChatInputContextValue = {
     rows,
@@ -166,7 +169,7 @@ function ChatInput({
             />
           </motion.div>
         )}
-        <ChatInputCallToUpgrade>
+        <ChatInputCallToUpgrade onClick={onCallToUpdateCardClick}>
           <div
             className={cn(
               '!z-50 relative overflow-hidden',
@@ -194,9 +197,13 @@ ChatInput.displayName = 'ChatInput';
 
 interface ChatInputCallToUpdateProps {
   children?: React.ReactNode;
+  onClick?: () => void;
 }
 
-function ChatInputCallToUpgrade({ children }: ChatInputCallToUpdateProps) {
+function ChatInputCallToUpgrade({
+  children,
+  onClick,
+}: ChatInputCallToUpdateProps) {
   const { userProfile } = useChatInput();
   const [glowEffect, setGlowEffect] = useState(false);
   const { isCallToUpdateCardClosed, closeCallToUpdateCard } = useOptInCards();
@@ -263,6 +270,9 @@ function ChatInputCallToUpgrade({ children }: ChatInputCallToUpdateProps) {
             <div className="relative flex items-center gap-x-2">
               <Link
                 href={'/pricing'}
+                onClick={() => {
+                  onClick?.();
+                }}
                 className="peer inline-flex items-center rounded-full bg-transparent font-semibold text-foreground/70 text-xs leading-5 outline-none transition-all duration-300 ease-out hover:text-foreground"
               >
                 <Sparkles

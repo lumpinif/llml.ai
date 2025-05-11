@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 
+import { useArtifactVisibility } from '@/components/artifact/artifact-state.context';
 import { usePreferencesDialog } from '@/components/preferences/preferences-dialog-provider';
 import { DAILY_MESSAGE_LIMIT } from '@/config';
 import { setModelIdCookie } from '@/lib/ai/cookies';
@@ -220,6 +221,7 @@ function ModelSelectorComponent({
   const router = useRouter();
   const isMobile = useIsMobile();
   const { isOpen, openAccount } = usePreferencesDialog();
+  const { isVisible: isArtVisible, hideArtifact } = useArtifactVisibility();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -309,6 +311,7 @@ function ModelSelectorComponent({
             variant: 'default',
             onClick: () => {
               router.push('/pricing');
+              if (isArtVisible) hideArtifact();
             },
           },
         });
