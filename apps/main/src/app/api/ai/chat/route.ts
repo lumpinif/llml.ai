@@ -47,6 +47,7 @@ import {
 } from 'ai';
 import { cookies } from 'next/headers';
 import type { NextRequest } from 'next/server';
+import { z } from 'zod';
 
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30;
@@ -61,6 +62,12 @@ export async function POST(request: NextRequest) {
     console.error(
       error instanceof Error ? error.message : JSON.stringify(error),
     );
+
+    if (error instanceof z.ZodError) {
+      const simpleMessage = error.errors.map((e) => e.message).join('; ');
+      return new Response(simpleMessage, { status: 400 });
+    }
+
     return new Response('Invalid request body', { status: 400 });
   }
 

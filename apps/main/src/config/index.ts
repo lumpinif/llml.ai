@@ -137,7 +137,7 @@ export const MONTHLY_LLML_READ_LIMIT = {
 
 // Chat config
 export const CHAT_CONFIG = {
-  MESSAGE_MAX_LENGTH: 4000,
+  MESSAGE_MAX_LENGTH: 10000,
   REMAINING_QUERY_ALERT_THRESHOLD: 3,
 } as const;
 
