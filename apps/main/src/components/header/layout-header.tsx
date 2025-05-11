@@ -26,7 +26,7 @@ export function LayoutHeader() {
     <header
       className={cn(
         'flex shrink-0 items-center justify-between gap-2 overflow-hidden py-2',
-        isVisible && 'pb-1',
+        // isVisible && 'pb-1',
       )}
     >
       <div className="flex items-center gap-2 px-4">
@@ -55,7 +55,7 @@ export function LayoutHeader() {
           </BreadcrumbList>
         </Breadcrumb> */}
       </div>
-      <div className="mr-2 flex h-full min-h-8 items-center">
+      <div className="mr-2 flex h-full min-h-7 items-center">
         {/* <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -81,7 +81,7 @@ export function LayoutHeader() {
                 size="icon"
                 onClick={toggleVisibility}
                 className={cn(
-                  'group size-8 text-muted-foreground hover:text-foreground',
+                  'group size-7 text-muted-foreground hover:text-foreground',
                   'transition-all duration-300 ease-out',
                 )}
               >
