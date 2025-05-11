@@ -1,7 +1,7 @@
 'use client';
 
 import { useDeveloperMode } from '@/components/preferences/developer-context';
-import type { Usages } from '@llml/supabase/queries';
+import type { Usages } from '@llml/supabase/types';
 import { Button } from '@llml/ui/components/ui/button';
 import {
   Tabs,

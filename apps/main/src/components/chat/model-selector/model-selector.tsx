@@ -15,8 +15,7 @@ import { usePreferencesDialog } from '@/components/preferences/preferences-dialo
 import { DAILY_MESSAGE_LIMIT } from '@/config';
 import { setModelIdCookie } from '@/lib/ai/cookies';
 import { MODELS_OPTIONS, MODELS_PRO, type Model } from '@/lib/ai/models';
-import type { Plans, Usages } from '@llml/supabase/types';
-import type { Profiles } from '@llml/supabase/types';
+import type { Plans, Profiles, Usages } from '@llml/supabase/types';
 import { toast } from '@llml/ui/components/toast';
 import { Button } from '@llml/ui/components/ui/button';
 import {
@@ -317,7 +316,17 @@ function ModelSelectorComponent({
         });
       }
     },
-    [setOptimisticModelId, userPlan],
+    [
+      setOptimisticModelId,
+      userPlan,
+      freeUser,
+      isOpen,
+      openAccount,
+      userProfile,
+      router,
+      isArtVisible,
+      hideArtifact,
+    ],
   );
 
   const handleHoverModel = useCallback((modelId: string | null) => {

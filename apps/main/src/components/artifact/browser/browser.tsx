@@ -271,6 +271,7 @@ export function ArtifactBrowser({
     currentChatId,
     setSelectedNode,
     artifact.targetUrl,
+    navigateToUrl,
     getLinksTreesForCurrentChat,
     updateSidebarWithLinksTree,
   ]);

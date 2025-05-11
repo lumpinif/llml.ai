@@ -4,6 +4,7 @@ import type {
   Chats as DBChats,
   Profiles,
   VisibilityType,
+  Usages,
 } from '@llml/supabase/types';
 
 import type { UIMessage } from 'ai';
@@ -22,7 +23,6 @@ import useFileUpload from '@/hooks/use-file-upload';
 import { useUsage } from '@/hooks/use-usage';
 import { generateUUID } from '@/lib/ai/id-generator';
 import { MODELS_OPTIONS } from '@/lib/ai/models';
-import type { Usages } from '@llml/supabase/types';
 import { toast } from '@llml/ui/components/toast';
 import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';

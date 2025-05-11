@@ -41,7 +41,7 @@ function ChatAlertBannerComponent({
         'flex cursor-default items-center gap-2 transition-all duration-300 ease-out',
         // usageAlertAction && 'dark:text-amber-200',
       ),
-    [usageAlertAction],
+    [],
   );
 
   const buttonClassName = useMemo(
