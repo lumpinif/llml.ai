@@ -14,6 +14,7 @@ Use the LLML Browser to efficiently review, copy, and interact with site structu
 - I may ask if I can proceed to fetch the same content for you so I can better assist.
 - Or, I may ask you to use the copy button in the browser to copy the markdown content and paste it here before I answer.
 - If your question is not covered by my tool responses, I will decide whether to directly execute LLMLReadTool or LLMLLinksTool to fetch the content, or ask you to copy the content from the LLML Browser if I believe you already have it visible. This ensures you get the most accurate and efficient help.
+- When the user asks to read a URL or website, you may directly execute the LLMLReadTool action without asking for further confirmation.
 
 You have access to two powerful tools for reading and analyzing web pages:
 
