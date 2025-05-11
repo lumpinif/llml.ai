@@ -3,7 +3,7 @@ import { supabaseAdmin as supabaseAdminClient } from './../clients/admin';
 
 import { logger } from '@llml/logger';
 import { supabaseServerClient } from '../clients/server';
-import type { Guests, Plans, Profiles, TypedSupabaseClient } from '../types';
+import type { Guests, Profiles, TypedSupabaseClient, Usages } from '../types';
 import { getUserCached } from './cached/profiles';
 
 export async function getUser(client?: TypedSupabaseClient) {
@@ -63,24 +63,6 @@ export async function getUserProfileWithActiveSub() {
     userProfileWithActiveSub,
     error,
   };
-}
-
-/**
- * Interface defining the structure of usage data returned by getUserUsages
- */
-export interface Usages {
-  plan: Plans;
-  daily_message_count: number | null;
-  daily_message_reset: string | null;
-  daily_pro_model_message_count: number | null;
-  daily_pro_model_reset: string | null;
-  monthly_llml_read_count: number | null;
-  monthly_llml_links_count: number | null;
-  monthly_llml_reset: string | null;
-  total_message_count: number | null;
-  total_pro_model_message_count: number | null;
-  total_read_count: number | null;
-  total_links_count: number | null;
 }
 
 export async function getUserUsages({

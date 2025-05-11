@@ -1,5 +1,5 @@
 import { resetDailyMessage } from '@llml/supabase/mutations';
-import type { Usages } from '@llml/supabase/queries';
+import type { Usages } from '@llml/supabase/types';
 import type { Guests, Profiles } from '@llml/supabase/types';
 import { useCallback, useRef } from 'react';
 import useSWR from 'swr';

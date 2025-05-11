@@ -23,7 +23,7 @@ import useFileUpload from '@/hooks/use-file-upload';
 import { useUsage } from '@/hooks/use-usage';
 import { generateUUID } from '@/lib/ai/id-generator';
 import { MODELS_OPTIONS } from '@/lib/ai/models';
-import type { Usages } from '@llml/supabase/queries';
+import type { Usages } from '@llml/supabase/types';
 import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
 import { AppWindow } from 'lucide-react';
@@ -318,7 +318,11 @@ export function Chat({
               setInput={memoizedSetInput}
             />
             <ChatInputToolBar>
-              <ModelSelector selectedModelId={selectedModelId} />
+              <ModelSelector
+                usage={usage}
+                userProfile={userProfile}
+                selectedModelId={selectedModelId}
+              />
               {!isArtVisible && (
                 <Button
                   variant="outline"
@@ -372,7 +376,11 @@ export function Chat({
           >
             <ChatInputTextArea status={status} setInput={memoizedSetInput} />
             <ChatInputToolBar>
-              <ModelSelector selectedModelId={selectedModelId} />
+              <ModelSelector
+                usage={usage}
+                userProfile={userProfile}
+                selectedModelId={selectedModelId}
+              />
               {!isArtVisible && (
                 <Button
                   variant="outline"

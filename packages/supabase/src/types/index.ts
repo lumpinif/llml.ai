@@ -58,3 +58,21 @@ export interface SubscriptionWithPriceAndProduct extends Subscriptions {
 export interface UserProfileWithActiveSub extends Profiles {
   subscriptions: SubscriptionWithPriceAndProduct[] | null;
 }
+
+/**
+ * Interface defining the structure of usage data returned by getUserUsages
+ */
+export interface Usages {
+  plan: Plans;
+  daily_message_count: number | null;
+  daily_message_reset: string | null;
+  daily_pro_model_message_count: number | null;
+  daily_pro_model_reset: string | null;
+  monthly_llml_read_count: number | null;
+  monthly_llml_links_count: number | null;
+  monthly_llml_reset: string | null;
+  total_message_count: number | null;
+  total_pro_model_message_count: number | null;
+  total_read_count: number | null;
+  total_links_count: number | null;
+}

@@ -10,8 +10,12 @@ import {
   useState,
 } from 'react';
 
+import { DAILY_MESSAGE_LIMIT } from '@/config';
 import { setModelIdCookie } from '@/lib/ai/cookies';
 import { MODELS_OPTIONS, MODELS_PRO, type Model } from '@/lib/ai/models';
+import type { Plans, Usages } from '@llml/supabase/types';
+import type { Profiles } from '@llml/supabase/types';
+import { toast } from '@llml/ui/components/toast';
 import { Button } from '@llml/ui/components/ui/button';
 import {
   Drawer,
@@ -34,6 +38,7 @@ import { ScrollArea } from '@llml/ui/components/ui/scroll-area';
 import { useIsMobile } from '@llml/ui/hooks/use-mobile';
 import { cn } from '@llml/ui/lib/utils';
 import { ChevronDownIcon, Search } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { SubMenu } from './sub-menu';
 
 // Memoized search input component
@@ -71,10 +76,11 @@ SearchInput.displayName = 'SearchInput';
 const ModelItem = memo(
   ({
     model,
-    isSelected,
     isPro,
     onSelect,
+    freeUser,
     onHover,
+    isSelected,
     onMouseLeave,
   }: {
     model: Model;
@@ -83,6 +89,7 @@ const ModelItem = memo(
     onSelect: () => void;
     onHover: () => void;
     onMouseLeave?: () => void;
+    freeUser?: boolean;
   }) => {
     return (
       <DropdownMenuItem
@@ -92,7 +99,10 @@ const ModelItem = memo(
         onMouseEnter={onHover}
         data-active={isSelected}
         onMouseLeave={onMouseLeave}
-        className="group/item hover:!bg-muted my-1 flex cursor-pointer flex-row items-center justify-between gap-4 py-2 transition-none hover:shadow-top data-[active=true]/item:bg-accent data-[active=true]/item:shadow-sm dark:data-[active=true]/item:bg-background/50 dark:data-[active=true]/item:shadow-top"
+        className={cn(
+          freeUser && '!cursor-default opacity-50',
+          'group/item hover:!bg-muted my-1 flex cursor-pointer flex-row items-center justify-between gap-4 py-2 transition-none hover:shadow-top data-[active=true]/item:bg-accent data-[active=true]/item:shadow-sm dark:data-[active=true]/item:bg-background/50 dark:data-[active=true]/item:shadow-top',
+        )}
       >
         <div className="flex w-full flex-col items-start gap-1 text-primary/80 transition-all duration-300 ease-out group-hover/item:text-primary group-data-[active=true]/item:text-primary">
           <div className="flex w-full items-center justify-between gap-2">
@@ -131,6 +141,8 @@ const ModelGroup = memo(
   ({
     title,
     models,
+    freeUser,
+    userPlan,
     selectedModelId,
     isDropdownOpen,
     onSelectModel,
@@ -139,16 +151,19 @@ const ModelGroup = memo(
   }: {
     title: string;
     models: Model[];
+    userPlan?: Plans;
+    freeUser?: boolean;
     selectedModelId: string;
     isDropdownOpen: boolean;
     onSelectModel: (id: string) => void;
     onHoverModel: (id: string | null) => void;
     onMouseLeave?: () => void;
   }) => {
+    const dailyMessageLimit = DAILY_MESSAGE_LIMIT[userPlan || 'guest'];
     return (
       <>
-        <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">
-          {title}
+        <div className="flex w-full cursor-default items-center justify-between px-2 py-1.5 font-medium text-muted-foreground text-xs">
+          {title} <span className="text-xs">{dailyMessageLimit} / day</span>
         </div>
         {models.map((model) => {
           const isPro = MODELS_PRO.some((proModel) => proModel.id === model.id);
@@ -158,6 +173,7 @@ const ModelGroup = memo(
               key={model.id}
               model={model}
               isPro={isPro}
+              freeUser={freeUser}
               isSelected={model.id === selectedModelId}
               onSelect={() => onSelectModel(model.id)}
               onHover={() => {
@@ -184,9 +200,13 @@ const ModelGroup = memo(
 ModelGroup.displayName = 'ModelGroup';
 
 function ModelSelectorComponent({
-  selectedModelId,
+  usage,
   className,
+  userProfile,
+  selectedModelId,
 }: {
+  usage?: Usages | undefined;
+  userProfile?: Profiles | null;
   selectedModelId: string;
 } & React.ComponentProps<typeof Button>) {
   const [optimisticModelId, setOptimisticModelId] =
@@ -196,12 +216,19 @@ function ModelSelectorComponent({
     [optimisticModelId],
   );
 
+  const router = useRouter();
   const isMobile = useIsMobile();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [hoveredModel, setHoveredModel] = useState<string | null>(null);
+
+  const userPlan = userProfile?.plan;
+  const freeUser = !userPlan || userPlan === 'free' || userPlan === 'guest';
+
+  const dailyFreeUsage = usage?.daily_message_count;
+  const dailyProUsage = usage?.daily_pro_model_message_count;
 
   // Ref for input to maintain focus
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -247,12 +274,42 @@ function ModelSelectorComponent({
 
   const selectModel = useCallback(
     (modelId: string) => {
-      startTransition(() => {
-        setModelIdCookie(modelId);
-        setOptimisticModelId(modelId);
-      });
+      // Check if it's a pro model
+      const isPro = MODELS_PRO.some((proModel) => proModel.id === modelId);
+
+      // Only proceed if it's not a pro model or user has a non-free plan
+      if (!isPro || !freeUser) {
+        try {
+          // Perform cookie operation synchronously
+          setModelIdCookie(modelId);
+
+          // Then update the UI state with startTransition
+          startTransition(() => {
+            setOptimisticModelId(modelId);
+          });
+        } catch (error) {
+          // Handle cookie setting error
+          console.error('Failed to set model cookie:', error);
+          // Potentially show an error message to the user
+        }
+      } else {
+        // Handle case where user tries to select a pro model without pro plan
+        toast({
+          status: 'warning',
+          buttonDismiss: false,
+          title: 'Please upgrade your plan to use pro models',
+          button: {
+            size: 'sm',
+            label: 'Upgrade',
+            variant: 'default',
+            onClick: () => {
+              router.push('/pricing');
+            },
+          },
+        });
+      }
     },
-    [setOptimisticModelId],
+    [setOptimisticModelId, userPlan],
   );
 
   const handleHoverModel = useCallback((modelId: string | null) => {
@@ -355,15 +412,11 @@ function ModelSelectorComponent({
                           key={model.id}
                           variant="ghost"
                           className={cn(
+                            freeUser && 'opacity-50',
                             selectedModel?.id === model.id && 'bg-accent',
                             'mb-1 flex w-full items-center justify-between px-3 py-2',
                           )}
                           onClick={() => {
-                            // TODO: handle pro models
-                            // if (isPro) {
-                            //   return;
-                            // }
-
                             selectModel(model.id);
                             setIsDrawerOpen(false);
                           }}
@@ -442,12 +495,13 @@ function ModelSelectorComponent({
               {freeModels.length > 0 && (
                 <ModelGroup
                   title="Free Models"
+                  userPlan={userPlan}
                   models={freeModels}
-                  selectedModelId={selectedModel?.id || ''}
-                  isDropdownOpen={isDropdownOpen}
                   onSelectModel={selectModel}
+                  isDropdownOpen={isDropdownOpen}
                   onHoverModel={handleHoverModel}
                   onMouseLeave={handleMouseLeave}
+                  selectedModelId={selectedModel?.id || ''}
                 />
               )}
 
@@ -461,10 +515,12 @@ function ModelSelectorComponent({
                 <ModelGroup
                   title="Pro Models"
                   models={proModels}
-                  selectedModelId={selectedModel?.id || ''}
-                  isDropdownOpen={isDropdownOpen}
+                  userPlan={userPlan}
+                  freeUser={freeUser}
                   onSelectModel={selectModel}
+                  isDropdownOpen={isDropdownOpen}
                   onHoverModel={handleHoverModel}
+                  selectedModelId={selectedModel?.id || ''}
                 />
               )}
             </>
@@ -493,6 +549,10 @@ function ModelSelectorComponent({
 export const ModelSelector = memo(
   ModelSelectorComponent,
   (prevProps, nextProps) => {
-    return prevProps.selectedModelId === nextProps.selectedModelId;
+    return (
+      prevProps.usage === nextProps.usage &&
+      prevProps.userProfile === nextProps.userProfile &&
+      prevProps.selectedModelId === nextProps.selectedModelId
+    );
   },
 );

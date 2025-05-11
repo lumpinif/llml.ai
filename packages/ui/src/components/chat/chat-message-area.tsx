@@ -72,7 +72,7 @@ export function ChatMessageArea({
         <div
           className={cn(
             className,
-            'mx-auto min-h-0 w-full max-w-2xl space-y-6 px-4 py-8 2xl:max-w-4xl',
+            'mx-auto min-h-0 w-full max-w-2xl space-y-6 px-4 2xl:max-w-4xl',
           )}
         >
           {children}

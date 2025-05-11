@@ -3,10 +3,10 @@
 import { AlertTriangle, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type ReactElement, memo, useState, useMemo } from 'react';
+import { type ReactElement, memo, useMemo, useState } from 'react';
 
 import { getUsageFieldsAtAlertThreshold } from '@/utils/usage';
-import type { Usages } from '@llml/supabase/queries';
+import type { Usages } from '@llml/supabase/types';
 import { Button } from '@llml/ui/components/ui/button';
 import { cn } from '@llml/ui/lib/utils';
 
@@ -140,7 +140,7 @@ function AnonymousWarningComponent({
   // Memoize the class names
   const containerClassName = useMemo(
     () =>
-      'group/warning sticky top-8 z-50 mb-4 flex items-center justify-between gap-x-2 rounded-md border-none bg-accent/80 px-4 py-3 text-xs shadow-sm backdrop-blur-sm transition-all duration-300 ease-out hover:shadow-md dark:text-muted-foreground dark:shadow-top',
+      'group/warning sticky top-0 z-50 mb-4 flex items-center justify-between gap-x-2 rounded-md border-none bg-accent/80 px-4 py-3 text-xs shadow-sm backdrop-blur-sm transition-all duration-300 ease-out hover:shadow-md dark:text-muted-foreground dark:shadow-top',
     [],
   );
 

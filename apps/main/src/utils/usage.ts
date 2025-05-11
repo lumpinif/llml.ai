@@ -5,7 +5,7 @@ import {
   MONTHLY_LLML_LINKS_LIMIT,
   MONTHLY_LLML_READ_LIMIT,
 } from '@/config';
-import type { Usages } from '@llml/supabase/queries';
+import type { Usages } from '@llml/supabase/types';
 
 // Returns an array of { field, remaining, message } objects for fields at or below the alert threshold
 export function getUsageFieldsAtAlertThreshold(usage: Usages | undefined): {
