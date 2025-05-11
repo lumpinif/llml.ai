@@ -241,6 +241,7 @@ function AccountContent() {
 
   // Always call hooks at the top level, regardless of conditions
   const {
+    mutate,
     usage: data,
     isLoading: usageLoading,
     resetLLMLUsage,
@@ -305,7 +306,10 @@ function AccountContent() {
   const user_sub_price = user_subscription?.prices;
   const user_sub_product = user_sub_price?.products;
 
-  //todo: check usage with api route with swr
+  // Fetch usage on mount
+  useEffect(() => {
+    mutate();
+  }, []);
 
   return (
     <div className="space-y-6">
