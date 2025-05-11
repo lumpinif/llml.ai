@@ -32,12 +32,12 @@ export const PLAN_CONFIG = {
     limit_per_min: 7,
     rate_limit_message: 'Login for 3x higher rate limits.',
     // daily chat limits
-    daily_message_limit: 5,
+    daily_message_limit: 10,
     daily_pro_model_message_limit: 0,
     daily_file_upload_limit: 0,
     // monthly llml limits
-    monthly_llml_links_limit: 5,
-    monthly_llml_read_limit: 5,
+    monthly_llml_links_limit: 10,
+    monthly_llml_read_limit: 10,
   },
   free: {
     chat_per_min: 10,
@@ -50,8 +50,8 @@ export const PLAN_CONFIG = {
     daily_pro_model_message_limit: 0,
     daily_file_upload_limit: 5,
     // monthly llml limits
-    monthly_llml_links_limit: 10,
-    monthly_llml_read_limit: 10,
+    monthly_llml_links_limit: 100,
+    monthly_llml_read_limit: 100,
   },
   hobby: {
     chat_per_min: 10,
@@ -64,8 +64,8 @@ export const PLAN_CONFIG = {
     daily_pro_model_message_limit: 15,
     daily_file_upload_limit: 10,
     // monthly llml limits
-    monthly_llml_links_limit: 50,
-    monthly_llml_read_limit: 50,
+    monthly_llml_links_limit: 500,
+    monthly_llml_read_limit: 500,
   },
   // 3x the hobby plan
   pro: {
@@ -79,8 +79,8 @@ export const PLAN_CONFIG = {
     daily_pro_model_message_limit: 45,
     daily_file_upload_limit: 30,
     // monthly llml limits
-    monthly_llml_links_limit: 150,
-    monthly_llml_read_limit: 150,
+    monthly_llml_links_limit: 1500,
+    monthly_llml_read_limit: 1500,
   },
 } as const;
 

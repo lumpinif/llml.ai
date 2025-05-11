@@ -157,6 +157,9 @@ type ResetDailyMessage = ResetBasic &
   };
 
 /**
+ * !! NEVER USE THIS FUNCTION DIRECTLY ON CLIENT !!
+ * Use checkDailyMessageUsage instead
+ *
  * Resets the daily message count for a user or guest.
  * This function can be called in five ways:
  * 1a. With isNewDay=true to force a reset regardless of timestamps
@@ -345,30 +348,42 @@ type resetMonthlyLLMLFlags =
 type ResetLLMLUsage = ResetBasic &
   resetMonthlyLLMLFlags & {
     plan?: Plans;
-    llmlType: 'llml-links' | 'llml-read';
+    llmlType: 'llml-links' | 'llml-read' | 'all';
   };
 
+/**
+ * !! NEVER USE THIS FUNCTION DIRECTLY ON CLIENT !!
+ * Use checkLLMLUsage instead
+ *
+ * */
 export async function resetLLMLUsage({
   isNewMonth: isNewMonthProp,
   monthly_llml_reset,
   llmlType,
-  id: idProp,
   table,
   logPrefix,
   guestId,
   userId,
   supabaseClient,
+  id: idProp,
 }: ResetLLMLUsage) {
   try {
     const isGuest = table === 'guests';
+    const id = idProp ?? guestId ?? userId;
+
+    if (!id) {
+      throw new Error('User ID or guest ID is required');
+    }
+
     const supabase =
       supabaseClient ??
       (isGuest ? supabaseAdmin : await supabaseServerClient());
 
+    const llmlAll = llmlType === 'all';
     const llmlRead = llmlType === 'llml-read';
     const llmlLinks = llmlType === 'llml-links';
 
-    if (!llmlRead && !llmlLinks) {
+    if (!llmlRead && !llmlLinks && !llmlAll) {
       throw new Error(`[${logPrefix}] Invalid LLML action type: ${llmlType}`);
     }
 
@@ -395,21 +410,22 @@ export async function resetLLMLUsage({
 
     // Standard reset logic
     const now = new Date();
-    const id = idProp ?? guestId ?? userId;
 
-    if (!id) {
-      throw new Error('User ID or guest ID is required');
-    }
-
-    const columnsToUpdate = llmlRead
+    const columnsToUpdate = llmlAll
       ? {
           monthly_llml_read_count: 0,
-          monthly_llml_reset: now.toISOString(),
-        }
-      : {
           monthly_llml_links_count: 0,
           monthly_llml_reset: now.toISOString(),
-        };
+        }
+      : llmlRead
+        ? {
+            monthly_llml_read_count: 0,
+            monthly_llml_reset: now.toISOString(),
+          }
+        : {
+            monthly_llml_links_count: 0,
+            monthly_llml_reset: now.toISOString(),
+          };
 
     const { error: resetError } = await supabase
       .from(table)

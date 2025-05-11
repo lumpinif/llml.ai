@@ -145,6 +145,7 @@ export function createContentHandler<T extends ArtifactKind>(
         id,
         url,
         title,
+        /* this user_id can be guestId or authUserId */
         user_id,
         chat_id,
         dataStream,
@@ -188,7 +189,8 @@ export function createContentHandler<T extends ArtifactKind>(
               links_trees: linksTreeForDB as unknown as JSONValue,
             });
 
-            return;
+            // return the result
+            return result;
           }
 
           if (linksTreeForDB) {
@@ -218,6 +220,7 @@ export function createContentHandler<T extends ArtifactKind>(
       } catch (error) {
         console.error('Error saving new links tree:', error);
       }
+
       return result;
     },
   };

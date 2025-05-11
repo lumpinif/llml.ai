@@ -69,8 +69,8 @@ export async function getUserUsages({
   guest_id,
   user_id,
 }:
-  | { guest_id: Guests['id']; user_id: undefined }
-  | { user_id: Profiles['id']; guest_id: undefined }): Promise<Usages> {
+  | { guest_id: Guests['id']; user_id?: undefined }
+  | { user_id: Profiles['id']; guest_id?: undefined }): Promise<Usages> {
   const supabase = guest_id
     ? supabaseAdminClient
     : await supabaseServerClient();

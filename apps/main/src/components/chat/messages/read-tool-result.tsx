@@ -55,13 +55,13 @@ function ReadToolResultComponent({ result }: ReadToolResultProps) {
     return (
       <Card className="w-full max-w-md bg-background dark:border-none dark:shadow-top">
         <CardHeader className="flex flex-row items-center gap-2 pb-2">
-          <CardTitle className="truncate font-semibold text-base">
-            Error
+          <CardTitle className="truncate font-semibold text-sm">
+            LLML Read Tool Error
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-0">
           {data?.error && (
-            <p className="text-muted-foreground text-sm">{data.error}</p>
+            <p className="text-muted-foreground text-xs">{data.error}</p>
           )}
         </CardContent>
       </Card>

@@ -22,7 +22,12 @@ import {
 } from '@llml/ui/components/ui/drawer';
 
 import { ThemeGroupToggle } from '@/components/theme/theme-toggle';
-import { DAILY_MESSAGE_LIMIT, DAILY_PRO_MODEL_MESSAGE_LIMIT } from '@/config';
+import {
+  DAILY_MESSAGE_LIMIT,
+  DAILY_PRO_MODEL_MESSAGE_LIMIT,
+  MONTHLY_LLML_LINKS_LIMIT,
+  MONTHLY_LLML_READ_LIMIT,
+} from '@/config';
 import { useUsage } from '@/hooks/use-usage';
 import {
   loginAction,
@@ -238,6 +243,7 @@ function AccountContent() {
   const {
     usage: data,
     isLoading: usageLoading,
+    resetLLMLUsage,
     resetModelUsage,
   } = useUsage({
     userId: userProfileWithActiveSub?.id || '',
@@ -467,8 +473,9 @@ function AccountContent() {
                 Refresh
               </Button>
             </div>
-            {/* Basic Model Usage */}
+            {/* Model Usage */}
             <div className="flex flex-col gap-y-4 rounded-lg bg-background py-6 md:p-4">
+              {/* Basic Model Usage */}
               <div className="flex flex-col gap-y-2">
                 <div className="flex justify-between">
                   <div className="flex items-center gap-x-2">
@@ -538,6 +545,93 @@ function AccountContent() {
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            {/* LLML Usage label */}
+            <div className="flex w-full items-center justify-between">
+              <h3 className="mb-3 font-medium text-sm">LLML Browser Usage</h3>
+              <Button
+                variant={'outline'}
+                size={'sm'}
+                onClick={resetLLMLUsage}
+                className="group/resetUsage"
+              >
+                <RefreshCw className="size-4 transition-all duration-300 ease-out group-active/resetUsage:rotate-90" />
+                Refresh
+              </Button>
+            </div>
+            {/* LLML Browser Usage */}
+            <div className="flex flex-col gap-y-4 rounded-lg bg-background py-6 md:p-4">
+              <div className="flex flex-col gap-y-2">
+                <div className="flex justify-between">
+                  <div className="flex items-center gap-x-2">
+                    <span className="text-secondary-foreground text-sm">
+                      URL Read Limit
+                    </span>
+                    <p className="text-muted-foreground text-xs">
+                      {MONTHLY_LLML_READ_LIMIT[user_profile.plan]} pages per
+                      month
+                    </p>
+                  </div>
+                  <span className="flex items-center gap-x-0 font-medium text-sm">
+                    {usageLoading ? (
+                      <Spinner className="mr-1 size-3" />
+                    ) : (
+                      (usage?.monthly_llml_read_count ?? 0)
+                    )}{' '}
+                    / {MONTHLY_LLML_READ_LIMIT[user_profile.plan]} pages per
+                    month
+                  </span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-muted">
+                  <div
+                    className="h-1.5 rounded-full bg-primary"
+                    style={{
+                      width: `${
+                        ((usage?.monthly_llml_read_count || 0) /
+                          MONTHLY_LLML_READ_LIMIT[user_profile.plan]) *
+                        100
+                      }%`,
+                    }}
+                  />
+                </div>
+              </div>
+              {/* Links Usage */}
+              <div className="flex flex-col gap-y-2">
+                <div className="flex justify-between">
+                  <div className="flex items-center gap-x-2">
+                    <span className="text-secondary-foreground text-sm">
+                      Website Links Limit ( generate sitemap )
+                    </span>
+                    <p className="text-muted-foreground text-xs">
+                      {MONTHLY_LLML_LINKS_LIMIT[user_profile.plan]} requests per
+                      month
+                    </p>
+                  </div>
+                  <span className="font-medium text-sm">
+                    {usageLoading ? (
+                      <Spinner className="mr-1 size-3" />
+                    ) : (
+                      (usage?.monthly_llml_links_count ?? 0)
+                    )}{' '}
+                    / {MONTHLY_LLML_LINKS_LIMIT[user_profile.plan]} requests
+                  </span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-muted">
+                  <div
+                    className="h-1.5 rounded-full bg-primary"
+                    style={{
+                      width: `${
+                        ((usage?.monthly_llml_links_count || 0) /
+                          MONTHLY_LLML_LINKS_LIMIT[user_profile.plan]) *
+                        100
+                      }%`,
+                    }}
+                  />
+                </div>
+              </div>
             </div>
           </div>
 

@@ -318,7 +318,6 @@ function ModelSelectorComponent({
     },
     [
       setOptimisticModelId,
-      userPlan,
       freeUser,
       isOpen,
       openAccount,

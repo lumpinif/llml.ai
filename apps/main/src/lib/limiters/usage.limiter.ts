@@ -112,7 +112,9 @@ export async function checkModelUsage({
 
   // Check if the daily limit is reached.
   if (dailyCount >= dailyMessageLimit) {
-    throw new UsageLimitError('Daily message limit reached.');
+    throw new UsageLimitError(
+      `Daily message limit reached. ${isGuest ? 'Login for 10x higher usage.' : userPlan !== 'pro' ? 'Upgrade plan for higher usage.' : ''}`,
+    );
   }
 
   return null;
@@ -146,7 +148,9 @@ export async function checkProModelUsage({
   const userPlan = profile.plan;
 
   if (userPlan === 'free' || userPlan === 'guest') {
-    throw new UsageLimitError('Free users cannot use Pro models.');
+    // throw new UsageLimitError('Free users cannot use Pro models.');
+    // early return
+    return null;
   }
 
   const dailyProModelMessageLimit = DAILY_PRO_MODEL_MESSAGE_LIMIT[userPlan];
@@ -427,7 +431,7 @@ export async function checkLLMLUsage({
   // Check if the monthly limit is reached.
   if (monthlyCount >= monthlyLLMLLimit) {
     throw new UsageLimitError(
-      `Your Monthly ${llmlRead ? 'LLML /read' : 'LLML /links'} limit reached.`,
+      `Your Monthly ${llmlRead ? 'LLML /read' : 'LLML /links'} limit reached. ${isGuest ? 'Login for 10x higher usage.' : userPlan !== 'pro' ? 'Upgrade plan for higher usage.' : ''}`,
     );
   }
 
