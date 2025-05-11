@@ -1,4 +1,3 @@
-import { Faq } from '@/components/faq';
 import { PricingFooter } from '@/components/footer';
 import { Pricing } from '@/components/pricing';
 import { getSubProducts } from '@llml/supabase/admin';
@@ -34,7 +33,7 @@ export default async function PricingPage({
   }
 
   return (
-    <ScrollArea className="mr-1 mb-1">
+    <ScrollArea className="flex h-full flex-col">
       <Suspense fallback={<div>Loading...</div>}>
         <Pricing
           products={products}
@@ -42,7 +41,7 @@ export default async function PricingPage({
           userProfileWithActiveSub={userProfileWithActiveSub}
         />
       </Suspense>
-      <Faq />
+      {/* <Faq /> */}
       <PricingFooter />
     </ScrollArea>
   );

@@ -1,5 +1,12 @@
 'use client';
 import { createCheckoutSession } from '@/actions/stripe/create-checkout';
+import {
+  DAILY_MESSAGE_LIMIT,
+  DAILY_PRO_MODEL_MESSAGE_LIMIT,
+  MONTHLY_LLML_LINKS_LIMIT,
+  MONTHLY_LLML_READ_LIMIT,
+  PLAN_LIMITS_PER_MIN,
+} from '@/config';
 import type {
   Prices,
   PricingPlanInterval,
@@ -21,7 +28,7 @@ import { Switch } from '@llml/ui/components/ui/switch';
 import { TextMorph } from '@llml/ui/components/ui/text-morph';
 import { cn } from '@llml/ui/lib/utils';
 import NumberFlow from '@number-flow/react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, BadgeInfo, Check } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useState, useEffect, useCallback } from 'react';
 
@@ -30,38 +37,46 @@ const pricingOptions = [
     name: 'Free',
     description: 'For individuals that want to try out',
     features: [
-      'URL crawling 2 requests / min',
-      'Up to 100 messages per month',
       'Free models usage',
-      'Up to five Library Projects',
-      'Chat History memory',
+      `URL Reading ${PLAN_LIMITS_PER_MIN.free} requests / min`,
+      `Up to ${DAILY_MESSAGE_LIMIT.free * 30} AI messages per month (${DAILY_MESSAGE_LIMIT.free} / day)`,
+      `Scraping and reading ${MONTHLY_LLML_READ_LIMIT.free} pages per month`,
+      `Generating sitemaps for ${MONTHLY_LLML_LINKS_LIMIT.free} domains per month`,
     ],
+    extraBenefits: '2-3x higher limits than not logged-in guest',
+    info: ['Only successful requests are counted'],
   },
   {
     name: 'Hobby',
     description: 'For higher usage and advanced features',
     features: [
-      'URL crawling 10 requests / day',
-      '1,500 messages per month',
-      'Get access to all models',
-      'Unlimited Library Projects',
-      'Bring your own llms API key',
-      'Priority Support',
+      'Pro models usage',
+      `URL Reading ${PLAN_LIMITS_PER_MIN.hobby} requests / min`,
+      `Up to ${DAILY_MESSAGE_LIMIT.hobby * 30} AI messages per month (${DAILY_MESSAGE_LIMIT.hobby} / day)`,
+      `Scraping and reading ${MONTHLY_LLML_READ_LIMIT.hobby} pages per month`,
+      `Generating sitemaps for ${MONTHLY_LLML_LINKS_LIMIT.hobby} domains per month`,
     ],
     extraBenefits: 'Everything in free plan, plus',
+    info: [
+      'Only successful requests are counted',
+      `Pro models ${DAILY_PRO_MODEL_MESSAGE_LIMIT.hobby} messages / day`,
+    ],
   },
   {
     name: 'Pro',
     description: 'For higher usage and advanced features',
     features: [
-      'URL crawling 100 requests / day',
-      '3,500 messages per month',
-      'Get access to all models',
-      'Unlimited Library Projects',
-      'Bring your own llms API key',
-      'Priority Support',
+      'Pro models usage',
+      `URL Reading ${PLAN_LIMITS_PER_MIN.pro} requests / min`,
+      `Up to ${DAILY_MESSAGE_LIMIT.pro * 30} AI messages per month (${DAILY_MESSAGE_LIMIT.pro} / day)`,
+      `Scraping and reading ${MONTHLY_LLML_READ_LIMIT.pro} pages per month`,
+      `Generating sitemaps for ${MONTHLY_LLML_LINKS_LIMIT.pro} domains per month`,
     ],
     extraBenefits: 'Everything in hobby plan, plus',
+    info: [
+      'Only successful requests are counted',
+      `Pro models ${DAILY_PRO_MODEL_MESSAGE_LIMIT.pro} messages / day`,
+    ],
   },
 ];
 
@@ -213,7 +228,7 @@ export function Pricing({
   }
 
   return (
-    <section id="pricing">
+    <section id="pricing" className="min-h-dvh">
       <div className="container mx-auto py-10">
         <div className="mx-auto space-y-4 py-6 text-center">
           <h2 className="font-medium font-mono text-[14px] text-primary tracking-tight">
@@ -224,7 +239,7 @@ export function Pricing({
           </h4>
         </div>
         <p className="mt-6 text-center text-muted-foreground text-xl leading-8">
-          Best offer for engaging users.
+          Best offer for engaging users
         </p>
         <div className="mt-5 flex items-center justify-center space-x-2">
           <span
@@ -286,6 +301,17 @@ export function Pricing({
                         </li>
                       ))}
                     </ul>
+                    {freeOption?.info?.map((info, infoIndex) => (
+                      <ul
+                        key={`free-info-${infoIndex}`}
+                        className={infoIndex === 0 ? 'mt-6' : 'mt-2'}
+                      >
+                        <li className="flex items-center text-muted-foreground">
+                          <BadgeInfo className="mr-2 size-4" />
+                          <p className=" text-sm">{info}</p>
+                        </li>
+                      </ul>
+                    ))}
                   </>
                 );
               })()}
@@ -378,6 +404,17 @@ export function Pricing({
                               ),
                             )}
                           </ul>
+                          {matchingOption?.info?.map((info, infoIndex) => (
+                            <ul
+                              key={`free-info-${infoIndex}`}
+                              className={infoIndex === 0 ? 'mt-6' : 'mt-2'}
+                            >
+                              <li className="flex items-center text-muted-foreground">
+                                <BadgeInfo className="mr-2 size-4" />
+                                <p className="text-sm">{info}</p>
+                              </li>
+                            </ul>
+                          ))}
                         </>
                       );
                     })()}

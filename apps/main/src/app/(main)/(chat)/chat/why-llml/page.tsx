@@ -4,8 +4,11 @@ import { WHY_LLML_MESSAGES } from '@/config/default-chat-messages';
 import { DEFAULT_MODEL } from '@/lib/ai/models';
 import { getGuestId } from '@/utils/guest';
 import { getUserProfileCached } from '@llml/supabase/queries';
+import { redirect } from 'next/navigation';
 
 export default async function WhyLLMLPage() {
+  redirect('/');
+
   const user_profile = await getUserProfileCached();
   const guest_id = await getGuestId();
 

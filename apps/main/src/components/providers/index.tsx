@@ -6,7 +6,6 @@ import {
 import { Toaster } from 'sonner';
 
 import { Cookies } from '@/config';
-import { DEMOCHATHISTORY } from '@/config/initial-chat-history';
 import { BrowserTreeProvider } from '@/hooks/use-browser-tree';
 import {
   getAuthOptInCardState,
@@ -82,9 +81,10 @@ export async function Providers({ children }: ProviderProps) {
     defaultIsFullWindow = artifactsFullWindow === 'true';
   }
 
-  const userChatHistory = userProfileWithActiveSub
-    ? await getChatsByUserId({ user_id: userProfileWithActiveSub.id })
-    : DEMOCHATHISTORY;
+  const userChatHistory =
+    userProfileWithActiveSub &&
+    (await getChatsByUserId({ user_id: userProfileWithActiveSub.id }));
+  // : DEMOCHATHISTORY;
 
   const { linksTrees: initialUserLinksTrees, chatIdUrlsMap } =
     await getUserLinksTrees({
