@@ -87,13 +87,16 @@ export function AppSidebar({
     );
   }
 
-  const backgroundColorCN = 'group-data-[state=expanded]:!bg-background/50';
+  const backgroundColorCN = 'group-data-[state=expanded]:!bg-sidebar';
 
   return (
     <Sidebar
       variant="inset"
       collapsible="icon"
-      className={cn('border-r-[1.5px] dark:border-none', backgroundColorCN)}
+      className={cn(
+        'border-r-[1.5px] group-data-[state=collapsed]:border-none dark:border-border/50 dark:border-r-[1px]',
+        backgroundColorCN,
+      )}
       {...props}
     >
       <SidebarHeader className={backgroundColorCN}>
