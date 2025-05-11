@@ -22,7 +22,7 @@ export default function AuthErrorPage() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <div className="flex items-center gap-2 text-destructive dark:text-red-500">
-            <AlertCircle className="h-5 w-5" />
+            <AlertCircle className="size-5" />
             <CardTitle>Authentication Error</CardTitle>
           </div>
           <CardDescription>
