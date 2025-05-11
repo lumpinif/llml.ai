@@ -21,6 +21,7 @@ import {
   DrawerTrigger,
 } from '@llml/ui/components/ui/drawer';
 
+import { sendFeedback } from '@/actions/feedbacks/action';
 import { ThemeGroupToggle } from '@/components/theme/theme-toggle';
 import {
   DAILY_MESSAGE_LIMIT,
@@ -64,7 +65,6 @@ import {
   Check,
   Code,
   CreditCard,
-  Globe,
   Mail,
   MessageCircle,
   Paintbrush,
@@ -76,7 +76,7 @@ import {
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import * as React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { LogOutButton } from '../auth/log-out-button';
 import { SubmitButton } from '../buttons/submit-button';
 import { Spinner } from '../icons/spinner';
@@ -89,8 +89,9 @@ const data = {
     { name: 'Account', icon: UserRound },
     { name: 'Appearance', icon: Paintbrush },
     { name: 'Billing', icon: CreditCard },
-    { name: 'Contacts & terms', icon: Shield },
     { name: 'Developer', icon: Code },
+    { name: 'Feedback', icon: MessageCircle },
+    { name: 'Contacts & terms', icon: Shield },
     // { name: 'Connected accounts', icon: Link },
     // { name: 'Language & region', icon: Globe },
   ],
@@ -132,14 +133,16 @@ export function ResponsivePreferencesDialog({
         return <BillingContent />;
       case 'Appearance':
         return <AppearanceContent />;
-      case 'Contacts & terms':
-        return <ContactsTermsContent />;
       //   case 'Language & region':
       //     return <LanguageContent />;
       // case 'Connected accounts':
       //   return <ConnectedAccountsContent />;
       case 'Developer':
         return <DeveloperContent />;
+      case 'Feedback':
+        return <FeedbackContent />;
+      case 'Contacts & terms':
+        return <ContactsTermsContent />;
       default:
         return <AccountContent />;
     }
@@ -861,50 +864,6 @@ function ContactsTermsContent() {
   );
 }
 
-function ConnectedAccountsContent() {
-  const connectedAccounts = [
-    { name: 'Google', connected: true },
-    { name: 'GitHub', connected: false },
-    { name: 'Twitter', connected: false },
-  ];
-
-  return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <h2 className="font-semibold text-xl">Connected Accounts</h2>
-        <Separator />
-      </div>
-      <div className="space-y-3">
-        {connectedAccounts.map((account) => (
-          <div
-            key={account.name}
-            className="flex items-center justify-between rounded-lg border p-3"
-          >
-            <div className="flex items-center gap-2">
-              <div className="flex size-8 items-center justify-center rounded-full bg-muted">
-                {account.name === 'Google' && <Globe className="size-4" />}
-                {account.name === 'GitHub' && <Code className="size-4" />}
-                {account.name === 'Twitter' && (
-                  <MessageCircle className="size-4" />
-                )}
-              </div>
-              <div>
-                <p className="font-medium">{account.name}</p>
-                <p className="text-muted-foreground text-xs">
-                  {account.connected ? 'Connected' : 'Not connected'}
-                </p>
-              </div>
-            </div>
-            <Button variant="outline" size="sm">
-              {account.connected ? 'Disconnect' : 'Connect'}
-            </Button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function DeveloperContent() {
   const { isDeveloperMode, toggleDeveloperMode } = useDeveloperMode();
 
@@ -944,3 +903,189 @@ function DeveloperContent() {
     </div>
   );
 }
+
+function FeedbackContent() {
+  const { guestId } = usePreferencesDialog();
+
+  const [feedbackType, setFeedbackType] = useState('suggestion');
+  const [isPending, startTransition] = useTransition();
+  const [formState, setFormState] = useState<{
+    message: string;
+    success?: boolean;
+    error?: string;
+  }>({
+    message: '',
+  });
+
+  // Get user/guest ID from context or cookies if available
+  // For now, we'll use a placeholder
+
+  // Form action using Next.js 15 patterns
+  const formAction = async (formData: FormData): Promise<void> => {
+    const message = formData.get('message') as string;
+
+    if (!message?.trim()) {
+      setFormState({
+        ...formState,
+        success: false,
+        error: 'Please enter your feedback message',
+      });
+      return;
+    }
+
+    startTransition(async () => {
+      try {
+        const result = await sendFeedback({
+          message,
+          type: feedbackType,
+          guestId: guestId ?? '',
+        });
+
+        if (result.success) {
+          setFormState({
+            message: '',
+            success: true,
+            error: undefined,
+          });
+        } else {
+          setFormState({
+            ...formState,
+            success: false,
+            error: result.error || 'Failed to submit feedback',
+          });
+        }
+      } catch (error) {
+        setFormState({
+          ...formState,
+          success: false,
+          error:
+            error instanceof Error
+              ? error.message
+              : 'An unexpected error occurred',
+        });
+      }
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h3 className="font-medium text-lg">Send Feedback</h3>
+        <p className="text-muted-foreground text-sm">
+          Help us improve LLML.ai by sharing your thoughts and suggestions.
+        </p>
+      </div>
+      <Separator />
+
+      <form action={formAction} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="feedback-type">Feedback Type</Label>
+          <div className="flex flex-wrap gap-2">
+            {['suggestion', 'bug', 'feature', 'other'].map((type) => (
+              <Button
+                key={type}
+                variant={feedbackType === type ? 'default' : 'outline'}
+                size="sm"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setFeedbackType(type);
+                }}
+                type="button"
+                className="capitalize"
+                disabled={isPending}
+              >
+                {type}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="message">Your Feedback</Label>
+          <textarea
+            id="message"
+            name="message"
+            value={formState.message}
+            onChange={(e) =>
+              setFormState({ ...formState, message: e.target.value })
+            }
+            placeholder="Tell us what you think..."
+            className="min-h-[200px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={isPending}
+          />
+        </div>
+
+        {formState.error && (
+          <div className="rounded-md bg-destructive/10 p-3 text-destructive text-sm">
+            {formState.error}
+          </div>
+        )}
+
+        {formState.success && (
+          <div className="rounded-md bg-green-500/10 p-3 text-green-600 text-sm dark:text-green-400">
+            Your feedback has been submitted successfully. Thank you!
+          </div>
+        )}
+
+        <SubmitButton
+          className="w-full"
+          disabled={!formState.message.trim() || isPending}
+          pendingText="Submitting..."
+        >
+          Submit Feedback
+        </SubmitButton>
+
+        <div className="p-2 text-sm">
+          <p className="text-muted-foreground">
+            Thank you for taking the time to provide feedback. Your input helps
+            us make LLML.ai better for everyone.
+          </p>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+// function ConnectedAccountsContent() {
+//   const connectedAccounts = [
+//     { name: 'Google', connected: true },
+//     { name: 'GitHub', connected: false },
+//     { name: 'Twitter', connected: false },
+//   ];
+
+//   return (
+//     <div className="space-y-4">
+//       <div className="space-y-2">
+//         <h2 className="font-semibold text-xl">Connected Accounts</h2>
+//         <Separator />
+//       </div>
+//       <div className="space-y-3">
+//         {connectedAccounts.map((account) => (
+//           <div
+//             key={account.name}
+//             className="flex items-center justify-between rounded-lg border p-3"
+//           >
+//             <div className="flex items-center gap-2">
+//               <div className="flex size-8 items-center justify-center rounded-full bg-muted">
+//                 {account.name === 'Google' && <Globe className="size-4" />}
+//                 {account.name === 'GitHub' && <Code className="size-4" />}
+//                 {account.name === 'Twitter' && (
+//                   <MessageCircle className="size-4" />
+//                 )}
+//               </div>
+//               <div>
+//                 <p className="font-medium">{account.name}</p>
+//                 <p className="text-muted-foreground text-xs">
+//                   {account.connected ? 'Connected' : 'Not connected'}
+//                 </p>
+//               </div>
+//             </div>
+//             <Button variant="outline" size="sm">
+//               {account.connected ? 'Disconnect' : 'Connect'}
+//             </Button>
+//           </div>
+//         ))}
+//       </div>
+//     </div>
+//   );
+// }

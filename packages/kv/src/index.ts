@@ -35,6 +35,8 @@ export class RateLimiter {
         return { limit: 3, duration: '1h' };
       case 'resetUsage':
         return { limit: 5, duration: '1m' };
+      case 'sendFeedback':
+        return { limit: 5, duration: '10m' };
       default:
         return { limit: 1, duration: '10s' };
     }

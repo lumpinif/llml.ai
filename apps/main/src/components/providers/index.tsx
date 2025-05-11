@@ -34,12 +34,13 @@ type ProviderProps = {
 };
 
 export async function Providers({ children }: ProviderProps) {
-  const { userProfileWithActiveSub } = await getUserProfileWithActiveSub();
-  // TODO: CONSIDER ADDING A GUEST TABLE FOR STORING GUEST USER DATA
-
   const cookieStore = await cookies();
   const sidebarState = cookieStore.get('sidebar:state')?.value;
   const sidebarWidth = cookieStore.get('sidebar:width')?.value;
+
+  // auth
+  const guestId = cookieStore.get('guest_id')?.value;
+  const { userProfileWithActiveSub } = await getUserProfileWithActiveSub();
 
   // Get artifacts state from cookies
   const artifactsSidebarState = cookieStore.get(
@@ -144,6 +145,7 @@ export async function Providers({ children }: ProviderProps) {
             >
               <BrowserTreeProvider>
                 <PreferencesDialogProvider
+                  guestId={guestId}
                   userProfileWithActiveSub={userProfileWithActiveSub}
                 >
                   <ArtifactStatesProvider

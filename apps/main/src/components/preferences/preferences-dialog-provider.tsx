@@ -15,6 +15,7 @@ import { ResponsivePreferencesDialog } from './responsive-preferences-dialog';
 
 interface PreferencesContextType {
   isOpen: boolean;
+  guestId?: string;
   openPreferences: () => void;
   closePreferences: () => void;
   togglePreferences: () => void;
@@ -29,11 +30,13 @@ const PreferencesContext = createContext<PreferencesContextType | undefined>(
 
 interface PreferencesDialogProviderProps {
   children: ReactNode;
+  guestId?: string;
   initialActiveSection?: string;
   userProfileWithActiveSub?: UserProfileWithActiveSub | null;
 }
 
 export function PreferencesDialogProvider({
+  guestId,
   children,
   initialActiveSection = 'Account',
   userProfileWithActiveSub = null,
@@ -73,6 +76,7 @@ export function PreferencesDialogProvider({
 
   const value = {
     isOpen,
+    guestId,
     openPreferences,
     closePreferences,
     togglePreferences,
@@ -107,6 +111,7 @@ export function usePreferencesDialog() {
 
   const {
     isOpen,
+    guestId,
     openPreferences,
     closePreferences,
     togglePreferences,
@@ -147,6 +152,7 @@ export function usePreferencesDialog() {
 
   return {
     isOpen,
+    guestId,
     openDialog,
     closeDialog: closePreferences,
     toggleDialog: togglePreferences,

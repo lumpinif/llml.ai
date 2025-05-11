@@ -22,7 +22,8 @@ export type ActionType =
   | 'ai-chat'
   | 'resetUsage'
   | 'llml-read'
-  | 'llml-links';
+  | 'llml-links'
+  | 'sendFeedback';
 
 /**
  * Custom error class for rate limiting errors

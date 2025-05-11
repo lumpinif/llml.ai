@@ -442,3 +442,62 @@ export async function resetLLMLUsage({
     throw error;
   }
 }
+
+interface FeedBackBase {
+  type: string;
+  userId?: string;
+  guestId?: string;
+  message: string;
+  logPrefix?: string;
+  supabaseClient?: TypedSupabaseClient;
+}
+
+interface GuestFeedback extends FeedBackBase {
+  guestId: string;
+  userId?: undefined;
+}
+
+interface AuthUserFeedback extends FeedBackBase {
+  userId: string;
+  guestId?: undefined;
+}
+
+export type SendFeedbackProps = GuestFeedback | AuthUserFeedback;
+
+export async function sendFeedback({
+  type,
+  message,
+  logPrefix,
+  guestId,
+  userId,
+  supabaseClient,
+}: SendFeedbackProps) {
+  try {
+    const id = guestId ?? userId;
+    const isGuest = !!guestId && !userId;
+
+    if (!id) {
+      throw new Error('User ID or guest ID is required');
+    }
+
+    const supabase =
+      supabaseClient ??
+      (isGuest ? supabaseAdmin : await supabaseServerClient());
+
+    const { error: feedbackError } = await supabase.from('feedbacks').insert({
+      type,
+      message,
+      user_id: userId,
+      guest_id: guestId,
+    });
+
+    if (feedbackError) {
+      throw new Error(
+        `[${logPrefix ?? 'sendFeedback'}] Failed to send feedback: ${feedbackError.message}`,
+      );
+    }
+  } catch (error) {
+    logger.error(error);
+    throw error;
+  }
+}

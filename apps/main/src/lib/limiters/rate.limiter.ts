@@ -13,8 +13,6 @@ import { isRateLimitError } from '../errors';
 
 const rateLimiter = new RateLimiter();
 
-//TODO: CONSIDER APPLY RATE LIMITING TO BROWSER.ART.SERVER and chat api route.ts
-
 export interface PlanBasedRateLimitProps
   extends Omit<RateLimitProps, 'limit' | 'window' | 'errorMessage'> {
   plan?: keyof typeof PLAN_CONFIG;
@@ -64,7 +62,7 @@ export async function rateLimit({
 
   await rateLimiter.limit({
     actionType,
-    identifier: identifier ?? ip,
+    identifier: identifier || ip,
     limit,
     window,
     errorMessage,
