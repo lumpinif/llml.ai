@@ -44,7 +44,10 @@ const pricingOptions = [
       `Generating sitemaps for ${MONTHLY_LLML_LINKS_LIMIT.free} domains per month`,
     ],
     extraBenefits: '2-3x higher limits than not logged-in guest',
-    info: ['Only successful requests are counted'],
+    info: [
+      'Cached requests are not counted',
+      'Only successful requests are counted',
+    ],
   },
   {
     name: 'Hobby',
@@ -228,7 +231,7 @@ export function Pricing({
   }
 
   return (
-    <section id="pricing" className="min-h-dvh">
+    <section id="pricing" className="min-h-full">
       <div className="container mx-auto py-10">
         <div className="mx-auto space-y-4 py-6 text-center">
           <h2 className="font-medium font-mono text-[14px] text-primary tracking-tight">

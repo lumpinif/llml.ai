@@ -1,4 +1,4 @@
-import { PricingFooter } from '@/components/footer';
+// import { PricingFooter } from '@/components/footer';
 import { Pricing } from '@/components/pricing';
 import { getSubProducts } from '@llml/supabase/admin';
 import { getUserProfileWithActiveSub } from '@llml/supabase/queries';
@@ -42,7 +42,7 @@ export default async function PricingPage({
         />
       </Suspense>
       {/* <Faq /> */}
-      <PricingFooter />
+      {/* <PricingFooter /> */}
     </ScrollArea>
   );
 }

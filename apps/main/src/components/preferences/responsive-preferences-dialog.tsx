@@ -89,6 +89,8 @@ import * as React from 'react';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { LogOutButton } from '../auth/log-out-button';
 import { SubmitButton } from '../buttons/submit-button';
+import { PricingFooter } from '../footer';
+import { FooterAddress, FooterLinks, FooterText } from '../footer/footer';
 import { Spinner } from '../icons/spinner';
 import { useDeveloperMode } from './developer-context';
 import { usePreferencesDialog } from './preferences-dialog-provider';
@@ -101,7 +103,7 @@ const data = {
     { name: 'Billing', icon: CreditCard },
     { name: 'Developer', icon: Code },
     { name: 'Feedback', icon: MessageCircle },
-    { name: 'Contacts & terms', icon: Shield },
+    { name: 'About', icon: Shield },
     // { name: 'Connected accounts', icon: Link },
     // { name: 'Language & region', icon: Globe },
   ],
@@ -151,8 +153,8 @@ export function ResponsivePreferencesDialog({
         return <DeveloperContent />;
       case 'Feedback':
         return <FeedbackContent />;
-      case 'Contacts & terms':
-        return <ContactsTermsContent />;
+      case 'About':
+        return <AboutContent />;
       default:
         return <AccountContent />;
     }
@@ -755,23 +757,37 @@ function BillingContent() {
 
         {/* Subscription Details Card */}
         {user_subscription && (
-          <div className="space-y-2 rounded-lg border p-4">
-            <p className="font-medium">Current Plan Details</p>
-            <ul className="space-y-1">
-              <li className="flex items-center text-sm">
-                <Check className="mr-2 size-4 text-green-500" />
-                <span className="capitalize">{user_subscription?.status}</span>
-              </li>
-              <li className="flex items-center text-sm">
-                <Check className="mr-2 size-4 text-green-500" />
-                {user_sub_price?.currency === 'usd'
-                  ? '$'
-                  : `${user_sub_price?.currency} `}
-                {user_sub_price?.unit_amount &&
-                  user_sub_price?.unit_amount / 100}{' '}
-                / {user_sub_price?.interval}
-              </li>
-            </ul>
+          <div className="flex w-full items-center justify-between rounded-lg border p-4">
+            <div className="space-y-2">
+              <p className="font-medium">Current Plan Details</p>
+              <ul className="space-y-1">
+                <li className="flex items-center text-sm">
+                  <Check className="mr-2 size-4 text-green-500" />
+                  <span className="capitalize">
+                    {user_subscription?.status}
+                  </span>
+                </li>
+                <li className="flex items-center text-sm">
+                  <Check className="mr-2 size-4 text-green-500" />
+                  {user_sub_price?.currency === 'usd'
+                    ? '$'
+                    : `${user_sub_price?.currency} `}
+                  {user_sub_price?.unit_amount &&
+                    user_sub_price?.unit_amount / 100}{' '}
+                  / {user_sub_price?.interval}
+                </li>
+              </ul>
+            </div>
+
+            <Button
+              size="sm"
+              variant="link"
+              disabled={isLoading}
+              className="border text-muted-foreground hover:text-primary"
+              onClick={() => router.push('/pricing')}
+            >
+              Check Pricing Page
+            </Button>
           </div>
         )}
 
@@ -930,7 +946,7 @@ function AppearanceContent() {
   );
 }
 
-function ContactsTermsContent() {
+function AboutContent() {
   const { closeDialog } = usePreferencesDialog();
   const router = useRouter();
   const pathname = usePathname();
@@ -940,7 +956,10 @@ function ContactsTermsContent() {
   useEffect(() => {
     if (
       isNavigatingRef.current &&
-      (pathname === '/private-policy' || pathname === '/terms-of-service')
+      (pathname === '/private-policy' ||
+        pathname === '/terms-of-service' ||
+        pathname === '/pricing' ||
+        pathname === '/')
     ) {
       closeDialog();
       isNavigatingRef.current = null;
@@ -962,56 +981,78 @@ function ContactsTermsContent() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <h2 className="font-semibold text-xl">Contacts</h2>
-        <Separator />
-      </div>
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
-        <a
-          target="_blank"
-          rel="noopener noreferrer"
-          href="https://x.com/felixlyu_1018"
-          className={LinkStyles}
-        >
-          <XIcon className="mr-2 size-4" /> Me
-        </a>
-        <a
-          target="_blank"
-          rel="noopener noreferrer"
-          href="https://github.com/lumpinif"
-          className={LinkStyles}
-        >
-          <GithubIcon className="mr-2 size-4" /> Github
-        </a>
-        <Link
-          href="mailto:support@llml.ai"
-          className={LinkStyles}
-          target="_blank"
-        >
-          <Mail className="mr-2 size-4" /> Contact email
-        </Link>
+      <div className="space-y-2 rounded-lg border p-4">
+        <h2 className="mb-4 font-semibold text-xl">Links</h2>
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => handleNavigation('/')}
+            className={LinkStyles}
+          >
+            Home
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNavigation('/pricing')}
+            className={LinkStyles}
+          >
+            Pricing
+          </button>
+        </div>
       </div>
 
-      <div className="space-y-2">
-        <h2 className="font-semibold text-xl">Terms & privacy</h2>
-        <Separator />
+      <div className="space-y-2 rounded-lg border p-4">
+        <h2 className="mb-4 font-semibold text-xl">Contacts</h2>
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+          <a
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://x.com/felixlyu_1018"
+            className={LinkStyles}
+          >
+            <XIcon className="mr-2 size-4" /> Me
+          </a>
+          <a
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://github.com/lumpinif"
+            className={LinkStyles}
+          >
+            <GithubIcon className="mr-2 size-4" /> Github
+          </a>
+          <Link
+            href="mailto:support@llml.ai"
+            className={LinkStyles}
+            target="_blank"
+          >
+            <Mail className="mr-2 size-4" /> Contact email
+          </Link>
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
-        <button
-          type="button"
-          onClick={() => handleNavigation('/private-policy')}
-          className={LinkStyles}
-        >
-          Privacy Policy
-        </button>
-        <button
-          type="button"
-          onClick={() => handleNavigation('/terms-of-service')}
-          className={LinkStyles}
-        >
-          Terms of Service
-        </button>
+      <div className="space-y-2 rounded-lg border p-4">
+        <h2 className="mb-4 font-semibold text-xl">Terms & privacy</h2>
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => handleNavigation('/private-policy')}
+            className={LinkStyles}
+          >
+            Privacy Policy
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNavigation('/terms-of-service')}
+            className={LinkStyles}
+          >
+            Terms of Service
+          </button>
+        </div>
+      </div>
+
+      <div className="space-y-2 rounded-lg border p-4">
+        <h2 className="mb-4 font-semibold text-xl">Additional</h2>
+        <FooterAddress />
       </div>
     </div>
   );
