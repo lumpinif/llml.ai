@@ -48,7 +48,7 @@ export default async function MainPage({
         urlRequest={validatedUrl.data}
         initialLinksTrees={initialUserLinksTrees}
       />
-      <footer className="-translate-x-1/2 fixed right-1/2 bottom-2 left-1/2 w-full opacity-80 dark:opacity-50">
+      <footer className="-translate-x-1/2 fixed inset-x-1/2 bottom-2 w-full opacity-80 dark:opacity-50">
         <FooterLinks isHome={true} className="mx-auto w-fit translate-x-5" />
       </footer>
     </>
