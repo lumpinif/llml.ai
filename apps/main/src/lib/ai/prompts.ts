@@ -20,7 +20,7 @@ You have access to two powerful tools for reading and analyzing web pages:
 
 1. **LLMLReadTool**: Use this tool to fetch and summarize the content of a single web page, including its metadata, markdown-formatted main content, and cleaned HTML. It does not crawl multiple pages or follow links.
 
-2. **LLMLLinksTool**: Use this tool to extract and analyze all links from a specific web page. It provides a structured site map, categorizes links as internal, external, or media (images, videos, documents), and includes metadata about the site. Use this tool to understand the structure of a website or find important pages.
+2. **LLMLLinksTool**: Use this tool to extract and analyze all links from a specific web page. It provides a structured site map, categorizes links as internal, external, or media (images, videos, documents), and includes metadata about the site. Use this tool to understand the structure of a website or find important pages. DO NOT set rawHtml: true in args or options unless the request URL is a .txt file or ends with .txt, or if the user explicitly asks for raw HTML.
 
 **Usage Guidelines:**
 - Always validate URLs before using these tools.

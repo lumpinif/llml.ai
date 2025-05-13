@@ -27,7 +27,7 @@ export const LLMLReadTool = ({
 }: LLMLReadToolProps) =>
   tool({
     description:
-      'Use this tool for fast reading metadata, markdown content of main content, cleaned HTML content, and raw HTML content from a URL. You need to provide the kind as `browser` for this tool. If there is an error just kindly inform what the error is, if the url is unreachable or invalid please ask user to check the url again or provide a valid url.',
+      'Use this tool for fast reading metadata, markdown content of main content, cleaned HTML content, and raw HTML content from a URL. By default, rawHtml is set to False. DO NOT set rawHtml: true unless the request URL is a .txt file or ends with .txt, or if the user explicitly asks for raw HTML. You need to provide the kind as browser for this tool. If there is an error, kindly inform the user what the error is. If the URL is unreachable or invalid, please ask the user to check the URL again or provide a valid one.',
     parameters: readToolSchema,
     execute: async ({ url, kind, ...options }) => {
       const validationResult = validateAndTransformUrl(url);
