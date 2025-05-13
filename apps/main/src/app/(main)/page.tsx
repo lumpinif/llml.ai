@@ -10,7 +10,7 @@ import {
 } from '@llml/supabase/queries';
 
 export const metadata = {
-  title: 'llml.ai | Home',
+  title: 'llml.ai | Read any website with AI',
 };
 
 export default async function MainPage({
