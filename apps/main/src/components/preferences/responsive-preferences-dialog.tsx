@@ -1019,11 +1019,7 @@ function AboutContent() {
           >
             <GithubIcon className="mr-2 size-4" /> Github
           </a>
-          <Link
-            href="mailto:support@llml.ai"
-            className={LinkStyles}
-            target="_blank"
-          >
+          <Link href="mailto:hi@llml.ai" className={LinkStyles} target="_blank">
             <Mail className="mr-2 size-4" /> Contact email
           </Link>
         </div>

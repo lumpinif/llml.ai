@@ -2,6 +2,7 @@
 import GithubIcon from '@llml/ui/components/icons/github-icon';
 import XIcon from '@llml/ui/components/icons/x-icon';
 import { TextScramble } from '@llml/ui/components/ui/text-scramble';
+import { cn } from '@llml/ui/lib/utils';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
@@ -42,9 +43,41 @@ export function FooterAddress() {
   );
 }
 
-export function FooterLinks() {
+export function FooterLinks({
+  isHome = false,
+  className,
+}: {
+  isHome?: boolean;
+  className?: string;
+}) {
+  if (isHome) {
+    return (
+      <nav
+        className={cn(
+          'flex flex-wrap items-center gap-x-2 text-muted-foreground text-sm sm:shrink-0',
+          className,
+        )}
+      >
+        <Link href="/private-policy" className="hover:text-primary">
+          Privacy Policy
+        </Link>
+        <Link href="/terms-of-service" className="hover:text-primary">
+          Terms of Service
+        </Link>
+        <Link href="mailto:hi@llml.ai" className="hover:text-primary">
+          Contact
+        </Link>
+      </nav>
+    );
+  }
+
   return (
-    <nav className="flex flex-wrap items-center gap-x-2 text-muted-foreground text-sm sm:shrink-0">
+    <nav
+      className={cn(
+        'flex flex-wrap items-center gap-x-2 text-muted-foreground text-sm sm:shrink-0',
+        className,
+      )}
+    >
       <Link href="/" className="hover:text-primary">
         Home
       </Link>
@@ -57,7 +90,7 @@ export function FooterLinks() {
       <Link href="/terms-of-service" className="hover:text-primary">
         Terms of Service
       </Link>
-      <Link href="mailto:support@llml.ai" className="hover:text-primary">
+      <Link href="mailto:hi@llml.ai" className="hover:text-primary">
         Contact
       </Link>
     </nav>

@@ -551,7 +551,7 @@ export default function PrivatePolicyPage() {
           us:
         </p>
         <ul>
-          <li>By email: support@llml.ai</li>
+          <li>By email: hi@llml.ai</li>
         </ul>
       </div>
     </div>
