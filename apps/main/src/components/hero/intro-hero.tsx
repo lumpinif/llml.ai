@@ -10,7 +10,7 @@ const IntroBadge = () => {
   return (
     <Badge
       variant="outline"
-      className="mb-4 select-none py-1 text-primary text-sm shadow-sm dark:border-none dark:shadow-outline"
+      className="mb-4 select-none py-1 text-primary text-sm shadow-sm lg:mb-6 dark:border-none dark:shadow-outline"
     >
       <Link href="/why-llml">
         ⭐ Read Introduction to llml.ai - Next-Gen AI Web Browser
