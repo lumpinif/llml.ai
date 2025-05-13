@@ -9,7 +9,7 @@ import Script from 'next/script';
 export const metadata: Metadata = {
   metadataBase: new URL('https://llml.ai'),
   title: {
-    template: '%s | llml',
+    template: 'llml.ai | %s',
     default: 'llml - Next-Gen AI-powered Web Browser',
   },
   description:
