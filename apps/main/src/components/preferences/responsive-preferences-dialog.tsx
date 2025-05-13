@@ -323,7 +323,7 @@ function AccountContent() {
   // Fetch usage on mount
   useEffect(() => {
     mutate();
-  }, []);
+  }, [mutate]);
 
   return (
     <div className="space-y-6">
