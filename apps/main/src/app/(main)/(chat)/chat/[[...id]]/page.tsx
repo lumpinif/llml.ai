@@ -30,7 +30,6 @@ export default async function ChatPage({
     return redirect('/');
   }
 
-  // const demoChat = DEMOCHATHISTORY.find((chat) => chat.id === chatId);
   const selectedModelId = await getSelectedModel();
 
   const userProfile = await getUserProfileCached();
@@ -44,33 +43,6 @@ export default async function ChatPage({
       user_id: userProfile?.id,
       chat_id: chatId,
     });
-
-  // if (demoChat) {
-  //   return (
-  //     <>
-  //       <Chat
-  //         chatId={chatId}
-  //         isDemoMode={true}
-  //         guest_id={guest_id}
-  //         userProfile={userProfile}
-  //         user_id={user_profile?.id}
-  //         selectedModelId={DEFAULT_MODEL}
-  //         initialMessages={
-  //           demoChat?.title === 'Why llml.ai?'
-  //             ? WHY_LLML_MESSAGES
-  //             : FULL_MARKDOWN_SHOWCASE
-  //         }
-  //         isReadonly={user_profile?.id !== chatWithMessages?.user_id}
-  //       />
-  //       <DataStreamHandler
-  //         chatId={chatId}
-  //         user_id={user_profile?.id}
-  //         chatIdUrlsMap={chatIdUrlsMap}
-  //         initialLinksTrees={initialUserLinksTrees}
-  //       />
-  //     </>
-  //   );
-  // }
 
   const initialMessages = convertToUIMessages(chatWithMessages?.messages);
 

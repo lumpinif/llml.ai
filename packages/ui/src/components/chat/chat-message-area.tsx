@@ -2,6 +2,7 @@ import { Button } from '@llml/ui/components/ui/button';
 import { ScrollArea } from '@llml/ui/components/ui/scroll-area';
 import { cn } from '@llml/ui/lib/utils';
 import { ChevronDown } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useStickToBottom } from 'use-stick-to-bottom';
 
@@ -52,10 +53,13 @@ export function ChatMessageArea({
   className,
   scrollButtonAlignment = 'right',
 }: ChatMessageAreaProps) {
+  const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
 
   const { scrollRef, contentRef, scrollToBottom, isAtBottom } =
-    useStickToBottom({ initial: 'instant' });
+    useStickToBottom({
+      initial: pathname !== '/why-llml' ? 'instant' : false,
+    });
 
   // prevents the layout shift accidentally triggers scrollButton on initial render
   useEffect(() => {

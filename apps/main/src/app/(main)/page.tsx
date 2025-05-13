@@ -6,7 +6,7 @@ import { generateUUID } from '@/lib/ai/id-generator';
 import { getGuestId } from '@/utils/guest';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import {
-  getUserLinksTrees,
+  // getUserLinksTrees,
   getUserProfileCached,
 } from '@llml/supabase/queries';
 
@@ -23,15 +23,16 @@ export default async function MainPage({
   const url = (await searchParams).url as string;
   const validatedUrl = validateAndTransformUrl(url);
 
+  const guest_id = await getGuestId();
   const selectedModelId = await getSelectedModel();
   const userProfile = await getUserProfileCached();
-  const guest_id = await getGuestId();
 
-  const { linksTrees: initialUserLinksTrees, chatIdUrlsMap } =
-    await getUserLinksTrees({
-      user_id: userProfile?.id,
-      chat_id: chatId,
-    });
+  // no need to get user links trees for home page
+  // const { linksTrees: initialUserLinksTrees, chatIdUrlsMap } =
+  //   await getUserLinksTrees({
+  //     user_id: userProfile?.id,
+  //     chat_id: chatId,
+  //   });
 
   return (
     <>
@@ -44,9 +45,9 @@ export default async function MainPage({
       <DataStreamHandler
         chatId={chatId}
         user_id={userProfile?.id}
-        chatIdUrlsMap={chatIdUrlsMap}
         urlRequest={validatedUrl.data}
-        initialLinksTrees={initialUserLinksTrees}
+        // chatIdUrlsMap={chatIdUrlsMap}
+        // initialLinksTrees={initialUserLinksTrees}
       />
       <footer className="-translate-x-1/2 fixed inset-x-1/2 bottom-2 w-full opacity-80 dark:opacity-50">
         <FooterLinks isHome={true} className="mx-auto w-fit translate-x-5" />

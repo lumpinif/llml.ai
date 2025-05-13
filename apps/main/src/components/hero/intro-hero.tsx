@@ -1,8 +1,23 @@
 import { AuroraText } from '@llml/ui/components/aurora-text';
+import { Badge } from '@llml/ui/components/ui/badge';
+import Link from 'next/link';
 import { memo } from 'react';
 
 // import { FooterLinks, FooterText } from '../footer/footer';
 // import { TabsTransitionPanel } from './tabs-transition-panel';
+
+const IntroBadge = () => {
+  return (
+    <Badge
+      variant="outline"
+      className="mb-4 select-none py-1 text-primary text-sm shadow-sm dark:border-none dark:shadow-outline"
+    >
+      <Link href="/why-llml">
+        ⭐ Read Introduction to llml.ai - Next-Gen AI Web Browser
+      </Link>
+    </Badge>
+  );
+};
 
 interface IntroHeroProps {
   children: React.ReactNode;
@@ -35,6 +50,7 @@ const IntroHeroComponent = ({
     <div className="flex size-full items-center justify-center">
       <div className="mx-auto mb-[calc(10svh)] w-full max-w-2xl 2xl:max-w-4xl">
         <div className="mx-auto mb-6 max-w-2xl text-center md:mb-10 lg:mb-12">
+          <IntroBadge />
           <h1 className={titleClassName}>
             {title.prefix}
             <AuroraText className={highlightClassName}>

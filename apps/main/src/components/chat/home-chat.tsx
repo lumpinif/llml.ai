@@ -1,18 +1,23 @@
+'use client';
+
 import { DEFAULT_MODEL } from '@/lib/ai/models';
 import type { Profiles } from '@llml/supabase/types';
+import type { UIMessage } from 'ai';
 import { memo } from 'react';
 import { Chat } from './chat';
 
 export function PureHomeChat({
   chatId,
+  guest_id,
   userProfile,
   selectedModelId,
-  guest_id,
+  initialMessages,
 }: {
   chatId: string;
   selectedModelId: string;
   userProfile?: Profiles | null;
   guest_id?: string;
+  initialMessages?: UIMessage[];
 }) {
   return (
     <Chat
@@ -20,6 +25,7 @@ export function PureHomeChat({
       user_id={userProfile?.id}
       guest_id={guest_id}
       userProfile={userProfile}
+      initialMessages={initialMessages}
       selectedModelId={!selectedModelId ? DEFAULT_MODEL : selectedModelId}
     />
   );
@@ -39,8 +45,12 @@ export const HomeChat = memo(PureHomeChat, (prevProps, nextProps) => {
   const prevGuestId = prevProps.guest_id;
   const nextGuestId = nextProps.guest_id;
 
+  const prevInitialMessages = prevProps.initialMessages;
+  const nextInitialMessages = nextProps.initialMessages;
+
   if (prevUserId !== nextUserId) return false;
   if (prevGuestId !== nextGuestId) return false;
+  if (prevInitialMessages !== nextInitialMessages) return false;
 
   // If we reach here, we don't need to rerender
   return true;

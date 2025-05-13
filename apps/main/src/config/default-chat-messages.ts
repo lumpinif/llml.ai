@@ -2,122 +2,2408 @@ import type { UIMessage } from 'ai';
 
 export const WHY_LLML_MESSAGES: UIMessage[] = [
   {
-    id: 'intro-1',
-    content: 'What is llml.ai and how can it help me build better products?',
+    id: 'launch-1',
     role: 'user',
-    parts: [],
+    content: 'Can you introduce llml.ai to me?',
+    parts: [
+      {
+        type: 'text',
+        text: 'Can you introduce llml.ai to me?',
+      },
+    ],
   },
   {
-    id: 'intro-2',
-    content: `# Welcome to llml.ai! \ud83d\ude80
-
-llml.ai is your AI-powered companion for modern software development, bridging the gap between ideas and production-ready code.
-
-## Key Features
-
-### \ud83d\udc3d Smart Documentation Crawler
-- Transform any documentation into LLM-friendly content instantly
-- Just prefix any URL with **'llml.ai/*'** in your browser
-- Get instant access to parsed, searchable documentation
-
-### \ud83c\udfc8 Context-Aware Development
-- Follow best practices and proven technologies
-- Get recommendations based on your specific needs
-- Stay updated with the latest tech standards
-
-### \ud83d\udcda Your Personal Tech Library
-- Save and organize crawled documentation
-- Create and share custom AI projects
-- Build your knowledge base for future reference`,
+    id: 'launch-2',
     role: 'assistant',
-    parts: [],
+    content: 'Introducing llml.ai: Next-Gen AI-powered Web Browser',
+    parts: [
+      {
+        type: 'text',
+        text: `#### Introducing [llml.ai](http://llml.ai/)
+
+# Next-Gen AI-powered Web Browser
+Next-Gen online **AI-powered web browser** can help user turn any website into a **llm-friendly markdown content** or **knowledge base** with LLM Agents and **blazing fast** URL reading and links scraping, and **html-to-markdown** conversion.
+
+![llml.ai OG image](http://llml.ai/og.png)
+
+`,
+      },
+    ],
   },
   {
-    id: 'intro-3',
-    content: 'Can you show me a real-world example of how llml.ai helps?',
+    id: 'launch-3',
     role: 'user',
-    parts: [],
+    content: 'How does llml.ai work in a real scenario?',
+    parts: [
+      {
+        type: 'text',
+        text: 'How does llml.ai work in a real scenario?',
+      },
+    ],
   },
   {
-    id: 'intro-4',
-    content: `# Authentication Implementation Example
-
-Let's see how llml.ai transforms the way you build modern web apps:
-
-## Traditional Approach \ud83d\ude13
-- Hours spent reading scattered documentation
-- Confusion between different auth solutions
-- Risk of architectural mistakes
-- Outdated or conflicting information
-
-## With llml.ai \ud83c\udf1f
-1. **Smart Documentation Analysis**
-   - Crawl official docs from top auth providers
-   - Get instant comparisons and insights
-   - Access the latest best practices
-
-2. **Guided Implementation**
-   - Receive contextual recommendations
-   - Follow industry-standard patterns
-   - Get AI-powered code assistance
-
-3. **Quality Assurance**
-   - Custom rules for your AI coding editor
-   - Consistency checks and validations
-   - Best practices enforcement
-
----
-
-### Ready to Start? 
-1. \ud83d\udc1b Use our AI Crawler on your favorite docs
-2. \ud83d\udc4d Ask specific technical questions
-3. \ud83d\udcdd Build your reference library`,
+    id: 'launch-4',
     role: 'assistant',
-    parts: [],
+    content: 'Scenario: AI categorizes and builds knowledge base as you browse',
+    parts: [
+      {
+        type: 'text',
+        text: `## 🎬 Scenario
+
+Imagine an experience similar to Cursor + Chrome/Safari, where as a user browses a webpage, AI can help the user categorize the entire webpage directory by level, simultaneously creating a webpage knowledge base for the user.`,
+      },
+    ],
   },
   {
-    id: 'intro-5',
-    content: 'What makes llml.ai stand out from other AI coding assistants?',
+    id: 'launch-5',
     role: 'user',
-    parts: [],
+    content: 'What is the main goal of llml.ai?',
+    parts: [
+      {
+        type: 'text',
+        text: 'What is the main goal of llml.ai?',
+      },
+    ],
   },
   {
-    id: 'intro-6',
-    content: `# The llml.ai Difference
-
-## \ud83d\udcda Documentation-First Approach
-- Work with live, up-to-date documentation
-- Access real-world, proven solutions
-- Stay current with latest tech updates
-
-## \ud83c\udfc8 Best Practices Focus
-- Modern frameworks and libraries
-- Current industry standards
-- Production-ready patterns
-- Scalable architectures
-
-## \ud83d\udc48 Complete Development Lifecycle
-1. **Ideation & Planning**
-   - Feasible product brainstorming
-   - Technology stack selection
-   - Architecture planning
-
-2. **Implementation**
-   - Best practices guidance
-   - Code quality standards
-   - Custom editor rules
-
-3. **Maintenance**
-   - Documentation updates
-   - Performance optimization
-   - Security compliance
-
-## \ud83d\ude80 Future-Ready Development
-- Embrace code-in-English evolution
-- Build on solid foundations
-- Focus on architecture, not just code
-- Stay ahead of tech trends`,
+    id: 'launch-6',
     role: 'assistant',
-    parts: [],
+    content:
+      'Goal: Empower efficient, minimal, AI-driven web reading and coding',
+    parts: [
+      {
+        type: 'text',
+        text: `## ⛳️ Goal
+
+Empowered by various powerful AI models, continuously create a brand new, efficient, and minimal way of reading, learning, scientific research, Vibe Coding, and engineering development.`,
+      },
+    ],
+  },
+  {
+    id: 'launch-7',
+    role: 'user',
+    content: 'What are the main features?',
+    parts: [
+      {
+        type: 'text',
+        text: 'What are the main features?',
+      },
+    ],
+  },
+  {
+    id: 'launch-8',
+    role: 'assistant',
+    content: 'Features: Agentic Web Browser for AI',
+    parts: [
+      {
+        type: 'text',
+        text: `## 🌟 Features - An Agentic Web Browser designed and built specifically for AI (direct web Browse, no download, not an APP)
+
+1️⃣ Millisecond-level ultra-fast + free extraction of any webpage content into Markdown format, allowing one-click copying of content to feed into any AI.
+
+2️⃣ Quickly crawls all subpages under the current webpage, and after organizing, de-duplicating, and categorizing them, returns a sitemap 🔗 link map tree 🌲 navigable by large models, similar to llms.txt but more concise, potentially eliminating the need for RAG.
+
+3️⃣ Ability to freely and manually switch to a real-time view of the current page's actual interface, encompassing most of the original webpage's functionalities.
+
+4️⃣ Operations within the built-in browser can also be completely controlled by AI models.
+
+5️⃣ AI can perceive and have context of the webpage content the user is currently browsing, allowing users to directly ask questions or make requests.
+
+6️⃣ Includes free basic mainstream large models as well as advanced large models available via paid subscription.`,
+      },
+    ],
+  },
+  {
+    id: 'launch-demo-1',
+    role: 'user',
+    content: 'Show me what you can do.',
+    parts: [
+      {
+        type: 'text',
+        text: 'Show me what you can do.',
+      },
+    ],
+  },
+  {
+    id: 'launch-demo-2',
+    role: 'assistant',
+    content: 'Demo: Introducing llml-links and llml-read tools',
+    parts: [
+      {
+        type: 'text',
+        text: `### Demo Tools
+
+**llml-links**: from llml.ai self-developed API endpoints. Instantly crawl any webpage and generate a structured sitemap or link map tree. This tool helps you visualize and organize all the links and subpages under a given URL, making it easy to understand the structure of complex sites.
+
+How to use: Just ask the chat to get the links for any URL.
+`,
+      },
+      {
+        type: 'tool-invocation',
+        toolInvocation: {
+          state: 'result',
+          step: 0,
+          toolCallId: 'vWC5Mx3xsCOCT4Sr',
+          toolName: 'LLMLLinksTool',
+          args: {
+            url: 'https://ai-sdk.dev/',
+            tree: true,
+            metadata: true,
+            cleanedHtml: false,
+            robots: false,
+            sitemapXML: false,
+            folderFirst: true,
+            extractedLinks: true,
+            subdomainAsRootUrl: true,
+            kind: 'browser',
+          },
+          result: {
+            id: '288d84a2-f596-4986-a5b4-4efb1c3dbfd6',
+            url: 'https://ai-sdk.dev/',
+            kind: 'browser',
+            type: 'llml-links tool response',
+            content: 'A link map has been fetched for https://ai-sdk.dev/',
+            data: {
+              success: true,
+              cached: false,
+              targetUrl: 'https://ai-sdk.dev',
+              timestamp: '2025-05-13T16:59:04.375Z',
+              tree: {
+                totalUrls: 182,
+                executionTime: '1.44s',
+                name: 'ai-sdk.dev',
+                url: 'https://ai-sdk.dev',
+                rootUrl: 'https://ai-sdk.dev',
+                lastVisited: '2025-05-13T16:59:04.840Z',
+                lastUpdated: '2025-05-13T16:59:05.227Z',
+                metadata: {
+                  language: 'en',
+                  title: 'AI SDK',
+                  description:
+                    'The AI Toolkit for TypeScript, from the creators of Next.js.',
+                  canonical: 'https://ai-sdk.dev',
+                  ogTitle: 'AI SDK',
+                  ogDescription:
+                    'The AI Toolkit for TypeScript, from the creators of Next.js.',
+                  ogImage:
+                    'https://ai-sdk.dev/og/home?title=AI%20SDK&amp;description=The%20AI%20Toolkit%20for%20TypeScript%2C%20from%20the%20creators%20of%20Next.js.',
+                  twitterCard: 'summary_large_image',
+                  twitterTitle: 'AI SDK',
+                  twitterDescription:
+                    'The AI Toolkit for TypeScript, from the creators of Next.js.',
+                  twitterImage:
+                    'https://ai-sdk.dev/og/home?title=AI%20SDK&amp;description=The%20AI%20Toolkit%20for%20TypeScript%2C%20from%20the%20creators%20of%20Next.js.',
+                  favicon: 'https://ai-sdk.dev/apple-icon.png?6cd1287311014dd7',
+                  isIframeAllowed: true,
+                },
+                extractedLinks: {
+                  internal: [
+                    'https://ai-sdk.dev/docs',
+                    'https://ai-sdk.dev/cookbook',
+                    'https://ai-sdk.dev/providers',
+                    'https://ai-sdk.dev/showcase',
+                    'https://ai-sdk.dev/playground',
+                    'https://ai-sdk.dev/getting-started',
+                    'https://ai-sdk.dev/docs/foundations/providers-and-models',
+                    'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-with-tool-calling',
+                    'https://ai-sdk.dev/docs/getting-started',
+                    'https://ai-sdk.dev/docs/advanced/why-streaming',
+                  ],
+                  external: [
+                    'https://github.com/vercel',
+                    'https://github.com/vercel/ai',
+                    'https://github.com/vercel/ai/discussions',
+                    'https://v0.dev',
+                    'https://vercel.com',
+                    'https://vercel.com/blog/ai-sdk-4-2',
+                    'https://vercel.com/contact/sales',
+                    'https://vercel.com/frameworks/nextjs',
+                    'https://vercel.com/legal/privacy-policy',
+                    'https://vercel.com/oss',
+                    'https://x.com/0xblacklight/status/1866886257055342787',
+                    'https://x.com/StonkyOli/status/1858922730181324938',
+                    'https://x.com/SullyOmarr/status/1885049394342310335',
+                    'https://x.com/TomWatkins1994/status/1829200829150339230',
+                    'https://x.com/benhylak/status/1866931335291629995',
+                    'https://x.com/localhost_5173/status/1794004340375802108',
+                    'https://x.com/mattpocockuk/status/1874822204824731717',
+                    'https://x.com/maxbaines/status/1875207718618935302',
+                    'https://x.com/morganlinton/status/1884257150761066894',
+                    'https://x.com/pontusab/status/1824398511099510791',
+                    'https://x.com/rasmickyy/status/1855398758554439824',
+                    'https://x.com/ryancarson/status/1877170074538180811',
+                    'https://x.com/svmisvhn/status/1808950039676342339',
+                    'https://x.com/threepointone/status/1818719331276276189',
+                    'https://x.com/vercel',
+                  ],
+                },
+                children: [
+                  {
+                    name: 'docs',
+                    url: 'https://ai-sdk.dev/docs',
+                    lastVisited: '2025-05-13T16:59:05.227Z',
+                    lastUpdated: '2025-05-13T16:59:05.227Z',
+                    metadata: {
+                      language: 'en',
+                      title: 'AI SDK by Vercel',
+                      description:
+                        'The AI SDK is the TypeScript toolkit for building AI applications and agents with React, Next.js, Vue, Svelte, Node.js, and more.',
+                      canonical: 'https://ai-sdk.dev/docs/introduction',
+                      ogTitle: 'AI SDK by Vercel',
+                      ogDescription:
+                        'The AI SDK is the TypeScript toolkit for building AI applications and agents with React, Next.js, Vue, Svelte, Node.js, and more.',
+                      ogImage:
+                        'https://ai-sdk.dev/og/docs?title=AI%20SDK%20by%20Vercel&amp;description=The%20AI%20SDK%20is%20the%20TypeScript%20toolkit%20for%20building%20AI%20applications%20and%20agents%20with%20React%2C%20Next.js%2C%20Vue%2C%20Svelte%2C%20Node.js%2C%20and%20more.',
+                      twitterCard: 'summary_large_image',
+                      twitterTitle: 'AI SDK by Vercel',
+                      twitterDescription:
+                        'The AI SDK is the TypeScript toolkit for building AI applications and agents with React, Next.js, Vue, Svelte, Node.js, and more.',
+                      twitterImage:
+                        'https://ai-sdk.dev/og/docs?title=AI%20SDK%20by%20Vercel&amp;description=The%20AI%20SDK%20is%20the%20TypeScript%20toolkit%20for%20building%20AI%20applications%20and%20agents%20with%20React%2C%20Next.js%2C%20Vue%2C%20Svelte%2C%20Node.js%2C%20and%20more.',
+                      favicon:
+                        'https://ai-sdk.dev/apple-icon.png?6cd1287311014dd7',
+                      isIframeAllowed: true,
+                    },
+                    extractedLinks: {
+                      internal: [
+                        'https://ai-sdk.dev/docs',
+                        'https://ai-sdk.dev/cookbook',
+                        'https://ai-sdk.dev/providers',
+                        'https://ai-sdk.dev/showcase',
+                        'https://ai-sdk.dev/playground',
+                        'https://ai-sdk.dev/docs/introduction',
+                        'https://ai-sdk.dev/docs/foundations',
+                        'https://ai-sdk.dev/docs/foundations/overview',
+                        'https://ai-sdk.dev/docs/foundations/providers-and-models',
+                        'https://ai-sdk.dev/docs/foundations/prompts',
+                        'https://ai-sdk.dev/docs/foundations/tools',
+                        'https://ai-sdk.dev/docs/foundations/streaming',
+                        'https://ai-sdk.dev/docs/foundations/agents',
+                        'https://ai-sdk.dev/docs/getting-started',
+                        'https://ai-sdk.dev/docs/getting-started/navigating-the-library',
+                        'https://ai-sdk.dev/docs/getting-started/nextjs-app-router',
+                        'https://ai-sdk.dev/docs/getting-started/nextjs-pages-router',
+                        'https://ai-sdk.dev/docs/getting-started/svelte',
+                        'https://ai-sdk.dev/docs/getting-started/nuxt',
+                        'https://ai-sdk.dev/docs/getting-started/nodejs',
+                        'https://ai-sdk.dev/docs/getting-started/expo',
+                        'https://ai-sdk.dev/docs/guides',
+                        'https://ai-sdk.dev/docs/guides/rag-chatbot',
+                        'https://ai-sdk.dev/docs/guides/multi-modal-chatbot',
+                        'https://ai-sdk.dev/docs/guides/slackbot',
+                        'https://ai-sdk.dev/docs/guides/natural-language-postgres',
+                        'https://ai-sdk.dev/docs/guides/computer-use',
+                        'https://ai-sdk.dev/docs/guides/openai-responses',
+                        'https://ai-sdk.dev/docs/guides/sonnet-3-7',
+                        'https://ai-sdk.dev/docs/guides/llama-3_1',
+                        'https://ai-sdk.dev/docs/guides/gpt-4-5',
+                        'https://ai-sdk.dev/docs/guides/o1',
+                        'https://ai-sdk.dev/docs/guides/o3',
+                        'https://ai-sdk.dev/docs/guides/r1',
+                        'https://ai-sdk.dev/docs/ai-sdk-core',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/overview',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/generating-text',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/prompt-engineering',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/settings',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/embeddings',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/image-generation',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/transcription',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/speech',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/middleware',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/provider-management',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/error-handling',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/testing',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/telemetry',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/overview',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-message-persistence',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/generative-user-interfaces',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/completion',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/object-generation',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/openai-assistants',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/streaming-data',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/error-handling',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-japanese',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-chinese',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol',
+                        'https://ai-sdk.dev/docs/ai-sdk-rsc',
+                        'https://ai-sdk.dev/docs/advanced',
+                        'https://ai-sdk.dev/docs/reference',
+                        'https://ai-sdk.dev/docs/reference/ai-sdk-core',
+                        'https://ai-sdk.dev/docs/reference/ai-sdk-ui',
+                        'https://ai-sdk.dev/docs/reference/ai-sdk-rsc',
+                        'https://ai-sdk.dev/docs/reference/stream-helpers',
+                        'https://ai-sdk.dev/docs/reference/ai-sdk-errors',
+                        'https://ai-sdk.dev/docs/migration-guides',
+                        'https://ai-sdk.dev/docs/troubleshooting',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/xai',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/openai',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/azure',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/anthropic',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/amazon-bedrock',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/groq',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/fal',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/deepinfra',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/google-generative-ai',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/google-vertex',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/mistral',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/togetherai',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/cohere',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/fireworks',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/deepseek',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/cerebras',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/perplexity',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/luma',
+                        'https://ai-sdk.dev/llms.txt',
+                      ],
+                      external: [
+                        'https://github.com/vercel',
+                        'https://github.com/vercel/ai',
+                        'https://github.com/vercel/ai/discussions',
+                        'https://github.com/vercel/ai/tree/main/examples/next-openai',
+                        'https://github.com/vercel/ai/tree/main/examples/next-openai-upstash-rate-limits',
+                        'https://github.com/vercel/ai/tree/main/examples/nuxt-openai',
+                        'https://github.com/vercel/ai/tree/main/examples/solidstart-openai',
+                        'https://github.com/vercel/ai/tree/main/examples/sveltekit-openai',
+                        'https://v0.dev',
+                        'https://vercel.com',
+                        'https://vercel.com/blog/ai-sdk-4-2',
+                        'https://vercel.com/contact/sales',
+                        'https://vercel.com/frameworks/nextjs',
+                        'https://vercel.com/legal/privacy-policy',
+                        'https://vercel.com/oss',
+                        'https://vercel.com/templates',
+                        'https://vercel.com/templates/next.js/advanced-ai-bot-protection',
+                        'https://vercel.com/templates/next.js/ai-chatbot-telemetry',
+                        'https://vercel.com/templates/next.js/ai-sdk-feature-flags-edge-config',
+                        'https://vercel.com/templates/next.js/ai-sdk-internal-knowledge-base',
+                        'https://vercel.com/templates/next.js/ai-sdk-roundtrips',
+                        'https://vercel.com/templates/next.js/gemini-ai-chatbot',
+                        'https://vercel.com/templates/next.js/multi-modal-chatbot',
+                        'https://vercel.com/templates/next.js/natural-language-postgres',
+                        'https://vercel.com/templates/next.js/nextjs-ai-chatbot',
+                        'https://vercel.com/templates/next.js/rsc-genui',
+                        'https://vercel.com/templates/next.js/semantic-image-search',
+                        'https://vercel.com/templates/next.js/use-object',
+                        'https://x.com/vercel',
+                      ],
+                    },
+                    children: [
+                      {
+                        name: 'foundations',
+                        url: 'https://ai-sdk.dev/docs/foundations',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        children: [
+                          {
+                            name: 'providers-and-models',
+                            url: 'https://ai-sdk.dev/docs/foundations/providers-and-models',
+                            lastVisited: '2025-05-13T16:59:05.080Z',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                            metadata: {
+                              language: 'en',
+                              title: 'Foundations: Providers and Models',
+                              description:
+                                'Learn about the providers and models available in the AI SDK.',
+                              canonical:
+                                'https://ai-sdk.dev/docs/foundations/providers-and-models',
+                              ogTitle: 'Providers and Models',
+                              ogDescription:
+                                'Learn about the providers and models available in the AI SDK.',
+                              ogImage:
+                                'https://ai-sdk.dev/og/docs?title=Providers%20and%20Models&amp;description=Learn%20about%20the%20providers%20and%20models%20available%20in%20the%20AI%20SDK.',
+                              twitterCard: 'summary_large_image',
+                              twitterTitle: 'Providers and Models',
+                              twitterDescription:
+                                'Learn about the providers and models available in the AI SDK.',
+                              twitterImage:
+                                'https://ai-sdk.dev/og/docs?title=Providers%20and%20Models&amp;description=Learn%20about%20the%20providers%20and%20models%20available%20in%20the%20AI%20SDK.',
+                              favicon:
+                                'https://ai-sdk.dev/apple-icon.png?6cd1287311014dd7',
+                              isIframeAllowed: true,
+                            },
+                            extractedLinks: {
+                              internal: [
+                                'https://ai-sdk.dev/docs',
+                                'https://ai-sdk.dev/cookbook',
+                                'https://ai-sdk.dev/providers',
+                                'https://ai-sdk.dev/showcase',
+                                'https://ai-sdk.dev/playground',
+                                'https://ai-sdk.dev/docs/introduction',
+                                'https://ai-sdk.dev/docs/foundations',
+                                'https://ai-sdk.dev/docs/foundations/overview',
+                                'https://ai-sdk.dev/docs/foundations/providers-and-models',
+                                'https://ai-sdk.dev/docs/foundations/prompts',
+                                'https://ai-sdk.dev/docs/foundations/tools',
+                                'https://ai-sdk.dev/docs/foundations/streaming',
+                                'https://ai-sdk.dev/docs/foundations/agents',
+                                'https://ai-sdk.dev/docs/getting-started',
+                                'https://ai-sdk.dev/docs/getting-started/navigating-the-library',
+                                'https://ai-sdk.dev/docs/getting-started/nextjs-app-router',
+                                'https://ai-sdk.dev/docs/getting-started/nextjs-pages-router',
+                                'https://ai-sdk.dev/docs/getting-started/svelte',
+                                'https://ai-sdk.dev/docs/getting-started/nuxt',
+                                'https://ai-sdk.dev/docs/getting-started/nodejs',
+                                'https://ai-sdk.dev/docs/getting-started/expo',
+                                'https://ai-sdk.dev/docs/guides',
+                                'https://ai-sdk.dev/docs/guides/rag-chatbot',
+                                'https://ai-sdk.dev/docs/guides/multi-modal-chatbot',
+                                'https://ai-sdk.dev/docs/guides/slackbot',
+                                'https://ai-sdk.dev/docs/guides/natural-language-postgres',
+                                'https://ai-sdk.dev/docs/guides/computer-use',
+                                'https://ai-sdk.dev/docs/guides/openai-responses',
+                                'https://ai-sdk.dev/docs/guides/sonnet-3-7',
+                                'https://ai-sdk.dev/docs/guides/llama-3_1',
+                                'https://ai-sdk.dev/docs/guides/gpt-4-5',
+                                'https://ai-sdk.dev/docs/guides/o1',
+                                'https://ai-sdk.dev/docs/guides/o3',
+                                'https://ai-sdk.dev/docs/guides/r1',
+                                'https://ai-sdk.dev/docs/ai-sdk-core',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/overview',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/generating-text',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/prompt-engineering',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/settings',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/embeddings',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/image-generation',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/transcription',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/speech',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/middleware',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/provider-management',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/error-handling',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/testing',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/telemetry',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/overview',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-message-persistence',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/generative-user-interfaces',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/completion',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/object-generation',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/openai-assistants',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/streaming-data',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/error-handling',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-japanese',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-chinese',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol',
+                                'https://ai-sdk.dev/docs/ai-sdk-rsc',
+                                'https://ai-sdk.dev/docs/advanced',
+                                'https://ai-sdk.dev/docs/reference',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-core',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-ui',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-rsc',
+                                'https://ai-sdk.dev/docs/reference/stream-helpers',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-errors',
+                                'https://ai-sdk.dev/docs/migration-guides',
+                                'https://ai-sdk.dev/docs/troubleshooting',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/xai',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/openai',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/azure',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/anthropic',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/amazon-bedrock',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/google-generative-ai',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/google-vertex',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/mistral',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/togetherai',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/cohere',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/fireworks',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/deepinfra',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/deepseek',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/cerebras',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/groq',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/perplexity',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/elevenlabs',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/lmnt',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/hume',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/revai',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/deepgram',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/gladia',
+                                'https://ai-sdk.dev/providers/ai-sdk-providers/assemblyai',
+                                'https://ai-sdk.dev/providers/openai-compatible-providers',
+                                'https://ai-sdk.dev/providers/openai-compatible-providers/lmstudio',
+                                'https://ai-sdk.dev/providers/openai-compatible-providers/baseten',
+                                'https://ai-sdk.dev/providers/community-providers/custom-providers',
+                                'https://ai-sdk.dev/providers/community-providers/ollama',
+                                'https://ai-sdk.dev/providers/community-providers/chrome-ai',
+                                'https://ai-sdk.dev/providers/community-providers/friendliai',
+                                'https://ai-sdk.dev/providers/community-providers/portkey',
+                                'https://ai-sdk.dev/providers/community-providers/cloudflare-workers-ai',
+                                'https://ai-sdk.dev/providers/community-providers/openrouter',
+                                'https://ai-sdk.dev/providers/community-providers/crosshatch',
+                                'https://ai-sdk.dev/providers/community-providers/mixedbread',
+                                'https://ai-sdk.dev/providers/community-providers/voyage-ai',
+                                'https://ai-sdk.dev/providers/community-providers/mem0',
+                                'https://ai-sdk.dev/providers/community-providers/letta',
+                                'https://ai-sdk.dev/providers/community-providers/spark',
+                                'https://ai-sdk.dev/providers/community-providers/anthropic-vertex-ai',
+                                'https://ai-sdk.dev/providers/community-providers/langdb',
+                                'https://ai-sdk.dev/providers/community-providers/dify',
+                                'https://ai-sdk.dev/providers/community-providers/sarvam',
+                              ],
+                              external: [
+                                'https://github.com/vercel',
+                                'https://github.com/vercel/ai',
+                                'https://github.com/vercel/ai/discussions',
+                                'https://github.com/vercel/ai/tree/main/packages/provider/src/language-model/v1',
+                                'https://v0.dev',
+                                'https://vercel.com',
+                                'https://vercel.com/blog/ai-sdk-4-2',
+                                'https://vercel.com/contact/sales',
+                                'https://vercel.com/frameworks/nextjs',
+                                'https://vercel.com/legal/privacy-policy',
+                                'https://vercel.com/oss',
+                                'https://x.com/vercel',
+                              ],
+                            },
+                          },
+                          {
+                            name: 'overview',
+                            url: 'https://ai-sdk.dev/docs/foundations/overview',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'prompts',
+                            url: 'https://ai-sdk.dev/docs/foundations/prompts',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'tools',
+                            url: 'https://ai-sdk.dev/docs/foundations/tools',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'streaming',
+                            url: 'https://ai-sdk.dev/docs/foundations/streaming',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'agents',
+                            url: 'https://ai-sdk.dev/docs/foundations/agents',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                        ],
+                      },
+                      {
+                        name: 'ai-sdk-ui',
+                        url: 'https://ai-sdk.dev/docs/ai-sdk-ui',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        children: [
+                          {
+                            name: 'chatbot-with-tool-calling',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-with-tool-calling',
+                            lastVisited: '2025-05-13T16:59:05.139Z',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                            metadata: {
+                              language: 'en',
+                              title: 'AI SDK UI: Chatbot Tool Usage',
+                              description:
+                                'Learn how to use tools with the useChat hook.',
+                              canonical:
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage',
+                              ogTitle: 'Chatbot Tool Usage',
+                              ogDescription:
+                                'Learn how to use tools with the useChat hook.',
+                              ogImage:
+                                'https://ai-sdk.dev/og/docs?title=Chatbot%20Tool%20Usage&amp;description=Learn%20how%20to%20use%20tools%20with%20the%20useChat%20hook.',
+                              twitterCard: 'summary_large_image',
+                              twitterTitle: 'Chatbot Tool Usage',
+                              twitterDescription:
+                                'Learn how to use tools with the useChat hook.',
+                              twitterImage:
+                                'https://ai-sdk.dev/og/docs?title=Chatbot%20Tool%20Usage&amp;description=Learn%20how%20to%20use%20tools%20with%20the%20useChat%20hook.',
+                              favicon:
+                                'https://ai-sdk.dev/apple-icon.png?6cd1287311014dd7',
+                              isIframeAllowed: true,
+                            },
+                            extractedLinks: {
+                              internal: [
+                                'https://ai-sdk.dev/docs',
+                                'https://ai-sdk.dev/cookbook',
+                                'https://ai-sdk.dev/providers',
+                                'https://ai-sdk.dev/showcase',
+                                'https://ai-sdk.dev/playground',
+                                'https://ai-sdk.dev/docs/introduction',
+                                'https://ai-sdk.dev/docs/foundations',
+                                'https://ai-sdk.dev/docs/foundations/overview',
+                                'https://ai-sdk.dev/docs/foundations/providers-and-models',
+                                'https://ai-sdk.dev/docs/foundations/prompts',
+                                'https://ai-sdk.dev/docs/foundations/tools',
+                                'https://ai-sdk.dev/docs/foundations/streaming',
+                                'https://ai-sdk.dev/docs/foundations/agents',
+                                'https://ai-sdk.dev/docs/getting-started',
+                                'https://ai-sdk.dev/docs/getting-started/navigating-the-library',
+                                'https://ai-sdk.dev/docs/getting-started/nextjs-app-router',
+                                'https://ai-sdk.dev/docs/getting-started/nextjs-pages-router',
+                                'https://ai-sdk.dev/docs/getting-started/svelte',
+                                'https://ai-sdk.dev/docs/getting-started/nuxt',
+                                'https://ai-sdk.dev/docs/getting-started/nodejs',
+                                'https://ai-sdk.dev/docs/getting-started/expo',
+                                'https://ai-sdk.dev/docs/guides',
+                                'https://ai-sdk.dev/docs/guides/rag-chatbot',
+                                'https://ai-sdk.dev/docs/guides/multi-modal-chatbot',
+                                'https://ai-sdk.dev/docs/guides/slackbot',
+                                'https://ai-sdk.dev/docs/guides/natural-language-postgres',
+                                'https://ai-sdk.dev/docs/guides/computer-use',
+                                'https://ai-sdk.dev/docs/guides/openai-responses',
+                                'https://ai-sdk.dev/docs/guides/sonnet-3-7',
+                                'https://ai-sdk.dev/docs/guides/llama-3_1',
+                                'https://ai-sdk.dev/docs/guides/gpt-4-5',
+                                'https://ai-sdk.dev/docs/guides/o1',
+                                'https://ai-sdk.dev/docs/guides/o3',
+                                'https://ai-sdk.dev/docs/guides/r1',
+                                'https://ai-sdk.dev/docs/ai-sdk-core',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/overview',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/generating-text',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/prompt-engineering',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/settings',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/embeddings',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/image-generation',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/transcription',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/speech',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/middleware',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/provider-management',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/error-handling',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/testing',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/telemetry',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/overview',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-message-persistence',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/generative-user-interfaces',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/completion',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/object-generation',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/openai-assistants',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/streaming-data',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/error-handling',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-japanese',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-chinese',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol',
+                                'https://ai-sdk.dev/docs/ai-sdk-rsc',
+                                'https://ai-sdk.dev/docs/advanced',
+                                'https://ai-sdk.dev/docs/reference',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-core',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-ui',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-rsc',
+                                'https://ai-sdk.dev/docs/reference/stream-helpers',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-errors',
+                                'https://ai-sdk.dev/docs/migration-guides',
+                                'https://ai-sdk.dev/docs/troubleshooting',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-ui/use-chat',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-core/stream-text',
+                              ],
+                              external: [
+                                'https://github.com/vercel',
+                                'https://github.com/vercel/ai',
+                                'https://github.com/vercel/ai/discussions',
+                                'https://v0.dev',
+                                'https://vercel.com',
+                                'https://vercel.com/blog/ai-sdk-4-2',
+                                'https://vercel.com/contact/sales',
+                                'https://vercel.com/frameworks/nextjs',
+                                'https://vercel.com/legal/privacy-policy',
+                                'https://vercel.com/oss',
+                                'https://x.com/vercel',
+                              ],
+                            },
+                          },
+                          {
+                            name: 'overview',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/overview',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'chatbot',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'chatbot-message-persistence',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-message-persistence',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'chatbot-tool-usage',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'generative-user-interfaces',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/generative-user-interfaces',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'completion',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/completion',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'object-generation',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/object-generation',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'openai-assistants',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/openai-assistants',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'streaming-data',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/streaming-data',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'error-handling',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/error-handling',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'smooth-stream-japanese',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-japanese',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'smooth-stream-chinese',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-chinese',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'stream-protocol',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                        ],
+                      },
+                      {
+                        name: 'advanced',
+                        url: 'https://ai-sdk.dev/docs/advanced',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        children: [
+                          {
+                            name: 'why-streaming',
+                            url: 'https://ai-sdk.dev/docs/advanced/why-streaming',
+                            lastVisited: '2025-05-13T16:59:05.227Z',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                            metadata: {
+                              language: 'en',
+                              title: 'Foundations: Streaming',
+                              description:
+                                'Why use streaming for AI applications?',
+                              canonical:
+                                'https://ai-sdk.dev/docs/foundations/streaming',
+                              ogTitle: 'Streaming',
+                              ogDescription:
+                                'Why use streaming for AI applications?',
+                              ogImage:
+                                'https://ai-sdk.dev/og/docs?title=Streaming&amp;description=Why%20use%20streaming%20for%20AI%20applications%3F',
+                              twitterCard: 'summary_large_image',
+                              twitterTitle: 'Streaming',
+                              twitterDescription:
+                                'Why use streaming for AI applications?',
+                              twitterImage:
+                                'https://ai-sdk.dev/og/docs?title=Streaming&amp;description=Why%20use%20streaming%20for%20AI%20applications%3F',
+                              favicon:
+                                'https://ai-sdk.dev/apple-icon.png?6cd1287311014dd7',
+                              isIframeAllowed: true,
+                            },
+                            extractedLinks: {
+                              internal: [
+                                'https://ai-sdk.dev/docs',
+                                'https://ai-sdk.dev/cookbook',
+                                'https://ai-sdk.dev/providers',
+                                'https://ai-sdk.dev/showcase',
+                                'https://ai-sdk.dev/playground',
+                                'https://ai-sdk.dev/docs/introduction',
+                                'https://ai-sdk.dev/docs/foundations',
+                                'https://ai-sdk.dev/docs/foundations/overview',
+                                'https://ai-sdk.dev/docs/foundations/providers-and-models',
+                                'https://ai-sdk.dev/docs/foundations/prompts',
+                                'https://ai-sdk.dev/docs/foundations/tools',
+                                'https://ai-sdk.dev/docs/foundations/streaming',
+                                'https://ai-sdk.dev/docs/foundations/agents',
+                                'https://ai-sdk.dev/docs/getting-started',
+                                'https://ai-sdk.dev/docs/getting-started/navigating-the-library',
+                                'https://ai-sdk.dev/docs/getting-started/nextjs-app-router',
+                                'https://ai-sdk.dev/docs/getting-started/nextjs-pages-router',
+                                'https://ai-sdk.dev/docs/getting-started/svelte',
+                                'https://ai-sdk.dev/docs/getting-started/nuxt',
+                                'https://ai-sdk.dev/docs/getting-started/nodejs',
+                                'https://ai-sdk.dev/docs/getting-started/expo',
+                                'https://ai-sdk.dev/docs/guides',
+                                'https://ai-sdk.dev/docs/guides/rag-chatbot',
+                                'https://ai-sdk.dev/docs/guides/multi-modal-chatbot',
+                                'https://ai-sdk.dev/docs/guides/slackbot',
+                                'https://ai-sdk.dev/docs/guides/natural-language-postgres',
+                                'https://ai-sdk.dev/docs/guides/computer-use',
+                                'https://ai-sdk.dev/docs/guides/openai-responses',
+                                'https://ai-sdk.dev/docs/guides/sonnet-3-7',
+                                'https://ai-sdk.dev/docs/guides/llama-3_1',
+                                'https://ai-sdk.dev/docs/guides/gpt-4-5',
+                                'https://ai-sdk.dev/docs/guides/o1',
+                                'https://ai-sdk.dev/docs/guides/o3',
+                                'https://ai-sdk.dev/docs/guides/r1',
+                                'https://ai-sdk.dev/docs/ai-sdk-core',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/overview',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/generating-text',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/prompt-engineering',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/settings',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/embeddings',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/image-generation',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/transcription',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/speech',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/middleware',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/provider-management',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/error-handling',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/testing',
+                                'https://ai-sdk.dev/docs/ai-sdk-core/telemetry',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/overview',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-message-persistence',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/generative-user-interfaces',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/completion',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/object-generation',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/openai-assistants',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/streaming-data',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/error-handling',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-japanese',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-chinese',
+                                'https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol',
+                                'https://ai-sdk.dev/docs/ai-sdk-rsc',
+                                'https://ai-sdk.dev/docs/advanced',
+                                'https://ai-sdk.dev/docs/reference',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-core',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-ui',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-rsc',
+                                'https://ai-sdk.dev/docs/reference/stream-helpers',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-errors',
+                                'https://ai-sdk.dev/docs/migration-guides',
+                                'https://ai-sdk.dev/docs/troubleshooting',
+                                'https://ai-sdk.dev/docs/reference/ai-sdk-core/stream-text',
+                              ],
+                              external: [
+                                'https://github.com/vercel',
+                                'https://github.com/vercel/ai',
+                                'https://github.com/vercel/ai/discussions',
+                                'https://v0.dev',
+                                'https://vercel.com',
+                                'https://vercel.com/blog/ai-sdk-4-2',
+                                'https://vercel.com/contact/sales',
+                                'https://vercel.com/frameworks/nextjs',
+                                'https://vercel.com/legal/privacy-policy',
+                                'https://vercel.com/oss',
+                                'https://x.com/vercel',
+                              ],
+                            },
+                          },
+                        ],
+                      },
+                      {
+                        name: 'getting-started',
+                        url: 'https://ai-sdk.dev/docs/getting-started',
+                        lastVisited: '2025-05-13T16:59:05.073Z',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        metadata: {
+                          language: 'en',
+                          title: 'Getting Started',
+                          description: 'Welcome to the AI SDK documentation!',
+                          canonical: 'https://ai-sdk.dev/docs/getting-started',
+                          ogTitle: 'Getting Started',
+                          ogDescription: 'Welcome to the AI SDK documentation!',
+                          ogImage:
+                            'https://ai-sdk.dev/og/docs?title=Getting%20Started&amp;description=Welcome%20to%20the%20AI%20SDK%20documentation!',
+                          twitterCard: 'summary_large_image',
+                          twitterTitle: 'Getting Started',
+                          twitterDescription:
+                            'Welcome to the AI SDK documentation!',
+                          twitterImage:
+                            'https://ai-sdk.dev/og/docs?title=Getting%20Started&amp;description=Welcome%20to%20the%20AI%20SDK%20documentation!',
+                          favicon:
+                            'https://ai-sdk.dev/apple-icon.png?6cd1287311014dd7',
+                          isIframeAllowed: true,
+                        },
+                        extractedLinks: {
+                          internal: [
+                            'https://ai-sdk.dev/docs',
+                            'https://ai-sdk.dev/cookbook',
+                            'https://ai-sdk.dev/providers',
+                            'https://ai-sdk.dev/showcase',
+                            'https://ai-sdk.dev/playground',
+                            'https://ai-sdk.dev/docs/introduction',
+                            'https://ai-sdk.dev/docs/foundations',
+                            'https://ai-sdk.dev/docs/foundations/overview',
+                            'https://ai-sdk.dev/docs/foundations/providers-and-models',
+                            'https://ai-sdk.dev/docs/foundations/prompts',
+                            'https://ai-sdk.dev/docs/foundations/tools',
+                            'https://ai-sdk.dev/docs/foundations/streaming',
+                            'https://ai-sdk.dev/docs/foundations/agents',
+                            'https://ai-sdk.dev/docs/getting-started',
+                            'https://ai-sdk.dev/docs/getting-started/navigating-the-library',
+                            'https://ai-sdk.dev/docs/getting-started/nextjs-app-router',
+                            'https://ai-sdk.dev/docs/getting-started/nextjs-pages-router',
+                            'https://ai-sdk.dev/docs/getting-started/svelte',
+                            'https://ai-sdk.dev/docs/getting-started/nuxt',
+                            'https://ai-sdk.dev/docs/getting-started/nodejs',
+                            'https://ai-sdk.dev/docs/getting-started/expo',
+                            'https://ai-sdk.dev/docs/guides',
+                            'https://ai-sdk.dev/docs/guides/rag-chatbot',
+                            'https://ai-sdk.dev/docs/guides/multi-modal-chatbot',
+                            'https://ai-sdk.dev/docs/guides/slackbot',
+                            'https://ai-sdk.dev/docs/guides/natural-language-postgres',
+                            'https://ai-sdk.dev/docs/guides/computer-use',
+                            'https://ai-sdk.dev/docs/guides/openai-responses',
+                            'https://ai-sdk.dev/docs/guides/sonnet-3-7',
+                            'https://ai-sdk.dev/docs/guides/llama-3_1',
+                            'https://ai-sdk.dev/docs/guides/gpt-4-5',
+                            'https://ai-sdk.dev/docs/guides/o1',
+                            'https://ai-sdk.dev/docs/guides/o3',
+                            'https://ai-sdk.dev/docs/guides/r1',
+                            'https://ai-sdk.dev/docs/ai-sdk-core',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/overview',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/generating-text',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/prompt-engineering',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/settings',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/embeddings',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/image-generation',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/transcription',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/speech',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/middleware',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/provider-management',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/error-handling',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/testing',
+                            'https://ai-sdk.dev/docs/ai-sdk-core/telemetry',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui/overview',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-message-persistence',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui/generative-user-interfaces',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui/completion',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui/object-generation',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui/openai-assistants',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui/streaming-data',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui/error-handling',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-japanese',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-chinese',
+                            'https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol',
+                            'https://ai-sdk.dev/docs/ai-sdk-rsc',
+                            'https://ai-sdk.dev/docs/advanced',
+                            'https://ai-sdk.dev/docs/reference',
+                            'https://ai-sdk.dev/docs/reference/ai-sdk-core',
+                            'https://ai-sdk.dev/docs/reference/ai-sdk-ui',
+                            'https://ai-sdk.dev/docs/reference/ai-sdk-rsc',
+                            'https://ai-sdk.dev/docs/reference/stream-helpers',
+                            'https://ai-sdk.dev/docs/reference/ai-sdk-errors',
+                            'https://ai-sdk.dev/docs/migration-guides',
+                            'https://ai-sdk.dev/docs/troubleshooting',
+                            'https://ai-sdk.dev/examples/api-servers/node-js-http-server',
+                            'https://ai-sdk.dev/examples/api-servers/express',
+                            'https://ai-sdk.dev/examples/api-servers/hono',
+                            'https://ai-sdk.dev/examples/api-servers/fastify',
+                            'https://ai-sdk.dev/examples/api-servers/nest',
+                          ],
+                          external: [
+                            'https://github.com/vercel',
+                            'https://github.com/vercel/ai',
+                            'https://github.com/vercel/ai/discussions',
+                            'https://v0.dev',
+                            'https://vercel.com',
+                            'https://vercel.com/blog/ai-sdk-4-2',
+                            'https://vercel.com/contact/sales',
+                            'https://vercel.com/frameworks/nextjs',
+                            'https://vercel.com/legal/privacy-policy',
+                            'https://vercel.com/oss',
+                            'https://x.com/vercel',
+                          ],
+                        },
+                        children: [
+                          {
+                            name: 'navigating-the-library',
+                            url: 'https://ai-sdk.dev/docs/getting-started/navigating-the-library',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'nextjs-app-router',
+                            url: 'https://ai-sdk.dev/docs/getting-started/nextjs-app-router',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'nextjs-pages-router',
+                            url: 'https://ai-sdk.dev/docs/getting-started/nextjs-pages-router',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'svelte',
+                            url: 'https://ai-sdk.dev/docs/getting-started/svelte',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'nuxt',
+                            url: 'https://ai-sdk.dev/docs/getting-started/nuxt',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'nodejs',
+                            url: 'https://ai-sdk.dev/docs/getting-started/nodejs',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'expo',
+                            url: 'https://ai-sdk.dev/docs/getting-started/expo',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                        ],
+                      },
+                      {
+                        name: 'guides',
+                        url: 'https://ai-sdk.dev/docs/guides',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        children: [
+                          {
+                            name: 'rag-chatbot',
+                            url: 'https://ai-sdk.dev/docs/guides/rag-chatbot',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'multi-modal-chatbot',
+                            url: 'https://ai-sdk.dev/docs/guides/multi-modal-chatbot',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'slackbot',
+                            url: 'https://ai-sdk.dev/docs/guides/slackbot',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'natural-language-postgres',
+                            url: 'https://ai-sdk.dev/docs/guides/natural-language-postgres',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'computer-use',
+                            url: 'https://ai-sdk.dev/docs/guides/computer-use',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'openai-responses',
+                            url: 'https://ai-sdk.dev/docs/guides/openai-responses',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'sonnet-3-7',
+                            url: 'https://ai-sdk.dev/docs/guides/sonnet-3-7',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'llama-3_1',
+                            url: 'https://ai-sdk.dev/docs/guides/llama-3_1',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'gpt-4-5',
+                            url: 'https://ai-sdk.dev/docs/guides/gpt-4-5',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'o1',
+                            url: 'https://ai-sdk.dev/docs/guides/o1',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'o3',
+                            url: 'https://ai-sdk.dev/docs/guides/o3',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'r1',
+                            url: 'https://ai-sdk.dev/docs/guides/r1',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                        ],
+                      },
+                      {
+                        name: 'ai-sdk-core',
+                        url: 'https://ai-sdk.dev/docs/ai-sdk-core',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        children: [
+                          {
+                            name: 'overview',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/overview',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'generating-text',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/generating-text',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'generating-structured-data',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'tools-and-tool-calling',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'prompt-engineering',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/prompt-engineering',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'settings',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/settings',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'embeddings',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/embeddings',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'image-generation',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/image-generation',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'transcription',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/transcription',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'speech',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/speech',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'middleware',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/middleware',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'provider-management',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/provider-management',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'error-handling',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/error-handling',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'testing',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/testing',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'telemetry',
+                            url: 'https://ai-sdk.dev/docs/ai-sdk-core/telemetry',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                        ],
+                      },
+                      {
+                        name: 'reference',
+                        url: 'https://ai-sdk.dev/docs/reference',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        children: [
+                          {
+                            name: 'ai-sdk-core',
+                            url: 'https://ai-sdk.dev/docs/reference/ai-sdk-core',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                            children: [
+                              {
+                                name: 'stream-text',
+                                url: 'https://ai-sdk.dev/docs/reference/ai-sdk-core/stream-text',
+                                lastUpdated: '2025-05-13T16:59:05.227Z',
+                              },
+                            ],
+                          },
+                          {
+                            name: 'ai-sdk-ui',
+                            url: 'https://ai-sdk.dev/docs/reference/ai-sdk-ui',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                            children: [
+                              {
+                                name: 'use-chat',
+                                url: 'https://ai-sdk.dev/docs/reference/ai-sdk-ui/use-chat',
+                                lastUpdated: '2025-05-13T16:59:05.227Z',
+                              },
+                            ],
+                          },
+                          {
+                            name: 'ai-sdk-rsc',
+                            url: 'https://ai-sdk.dev/docs/reference/ai-sdk-rsc',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'stream-helpers',
+                            url: 'https://ai-sdk.dev/docs/reference/stream-helpers',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'ai-sdk-errors',
+                            url: 'https://ai-sdk.dev/docs/reference/ai-sdk-errors',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                        ],
+                      },
+                      {
+                        name: 'introduction',
+                        url: 'https://ai-sdk.dev/docs/introduction',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                      },
+                      {
+                        name: 'ai-sdk-rsc',
+                        url: 'https://ai-sdk.dev/docs/ai-sdk-rsc',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                      },
+                      {
+                        name: 'migration-guides',
+                        url: 'https://ai-sdk.dev/docs/migration-guides',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                      },
+                      {
+                        name: 'troubleshooting',
+                        url: 'https://ai-sdk.dev/docs/troubleshooting',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                      },
+                    ],
+                  },
+                  {
+                    name: 'cookbook',
+                    url: 'https://ai-sdk.dev/cookbook',
+                    lastVisited: '2025-05-13T16:59:05.080Z',
+                    lastUpdated: '2025-05-13T16:59:05.227Z',
+                    metadata: {
+                      language: 'en',
+                      title: 'AI SDK Cookbook',
+                      description:
+                        'Open-source collection of examples, guides, and templates for building with the AI SDK.',
+                      canonical: 'https://ai-sdk.dev/cookbook',
+                      ogTitle: 'AI SDK Cookbook',
+                      ogDescription:
+                        'Open-source collection of examples, guides, and templates for building with the AI SDK.',
+                      ogImage:
+                        'https://ai-sdk.dev/og/docs?title=AI%20SDK%20Cookbook&amp;description=Open-source%20collection%20of%20examples%2C%20guides%2C%20and%20templates%20for%20building%20with%20the%20AI%20SDK.',
+                      twitterCard: 'summary_large_image',
+                      twitterTitle: 'AI SDK Cookbook',
+                      twitterDescription:
+                        'Open-source collection of examples, guides, and templates for building with the AI SDK.',
+                      twitterImage:
+                        'https://ai-sdk.dev/og/docs?title=AI%20SDK%20Cookbook&amp;description=Open-source%20collection%20of%20examples%2C%20guides%2C%20and%20templates%20for%20building%20with%20the%20AI%20SDK.',
+                      favicon:
+                        'https://ai-sdk.dev/apple-icon.png?6cd1287311014dd7',
+                      isIframeAllowed: true,
+                    },
+                    extractedLinks: {
+                      internal: [
+                        'https://ai-sdk.dev/docs',
+                        'https://ai-sdk.dev/cookbook',
+                        'https://ai-sdk.dev/providers',
+                        'https://ai-sdk.dev/showcase',
+                        'https://ai-sdk.dev/playground',
+                        'https://ai-sdk.dev/docs/guides/natural-language-postgres',
+                        'https://ai-sdk.dev/docs/guides/computer-use',
+                        'https://ai-sdk.dev/docs/guides/o1',
+                        'https://ai-sdk.dev/docs/guides/llama-3_1',
+                        'https://ai-sdk.dev/cookbook/next/generate-text',
+                        'https://ai-sdk.dev/cookbook/next/generate-text-with-chat-prompt',
+                        'https://ai-sdk.dev/cookbook/next/generate-image-with-chat-prompt',
+                        'https://ai-sdk.dev/cookbook/next/stream-text',
+                        'https://ai-sdk.dev/cookbook/next/stream-text-with-chat-prompt',
+                        'https://ai-sdk.dev/cookbook/next/stream-text-with-image-prompt',
+                        'https://ai-sdk.dev/cookbook/next/chat-with-pdf',
+                        'https://ai-sdk.dev/cookbook/next/stream-text-multistep',
+                        'https://ai-sdk.dev/cookbook/next/markdown-chatbot-with-memoization',
+                        'https://ai-sdk.dev/cookbook/next/generate-object',
+                        'https://ai-sdk.dev/cookbook/next/generate-object-with-file-prompt',
+                        'https://ai-sdk.dev/cookbook/next/stream-object',
+                        'https://ai-sdk.dev/cookbook/next/call-tools',
+                        'https://ai-sdk.dev/cookbook/next/call-tools-in-parallel',
+                        'https://ai-sdk.dev/cookbook/next/call-tools-multiple-steps',
+                        'https://ai-sdk.dev/cookbook/next/mcp-tools',
+                        'https://ai-sdk.dev/cookbook/next/human-in-the-loop',
+                        'https://ai-sdk.dev/cookbook/next/send-custom-body-from-use-chat',
+                        'https://ai-sdk.dev/cookbook/next/render-visual-interface-in-chat',
+                        'https://ai-sdk.dev/cookbook/next/stream-assistant-response',
+                        'https://ai-sdk.dev/cookbook/next/stream-assistant-response-with-tools',
+                        'https://ai-sdk.dev/cookbook/next/caching-middleware',
+                      ],
+                      external: [
+                        'https://github.com/vercel',
+                        'https://github.com/vercel/ai',
+                        'https://github.com/vercel/ai/discussions',
+                        'https://github.com/vercel/ai/tree/main/examples/next-openai',
+                        'https://github.com/vercel/ai/tree/main/examples/next-openai-upstash-rate-limits',
+                        'https://github.com/vercel/ai/tree/main/examples/nuxt-openai',
+                        'https://github.com/vercel/ai/tree/main/examples/solidstart-openai',
+                        'https://github.com/vercel/ai/tree/main/examples/sveltekit-openai',
+                        'https://v0.dev',
+                        'https://vercel.com',
+                        'https://vercel.com/blog/ai-sdk-4-2',
+                        'https://vercel.com/contact/sales',
+                        'https://vercel.com/frameworks/nextjs',
+                        'https://vercel.com/legal/privacy-policy',
+                        'https://vercel.com/oss',
+                        'https://vercel.com/templates',
+                        'https://vercel.com/templates/next.js/advanced-ai-bot-protection',
+                        'https://vercel.com/templates/next.js/ai-chatbot-telemetry',
+                        'https://vercel.com/templates/next.js/ai-sdk-feature-flags-edge-config',
+                        'https://vercel.com/templates/next.js/ai-sdk-internal-knowledge-base',
+                        'https://vercel.com/templates/next.js/ai-sdk-roundtrips',
+                        'https://vercel.com/templates/next.js/gemini-ai-chatbot',
+                        'https://vercel.com/templates/next.js/multi-modal-chatbot',
+                        'https://vercel.com/templates/next.js/natural-language-postgres',
+                        'https://vercel.com/templates/next.js/nextjs-ai-chatbot',
+                        'https://vercel.com/templates/next.js/rsc-genui',
+                        'https://vercel.com/templates/next.js/semantic-image-search',
+                        'https://vercel.com/templates/next.js/use-object',
+                        'https://x.com/vercel',
+                      ],
+                    },
+                    children: [
+                      {
+                        name: 'next',
+                        url: 'https://ai-sdk.dev/cookbook/next',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        children: [
+                          {
+                            name: 'generate-text',
+                            url: 'https://ai-sdk.dev/cookbook/next/generate-text',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'generate-text-with-chat-prompt',
+                            url: 'https://ai-sdk.dev/cookbook/next/generate-text-with-chat-prompt',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'generate-image-with-chat-prompt',
+                            url: 'https://ai-sdk.dev/cookbook/next/generate-image-with-chat-prompt',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'stream-text',
+                            url: 'https://ai-sdk.dev/cookbook/next/stream-text',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'stream-text-with-chat-prompt',
+                            url: 'https://ai-sdk.dev/cookbook/next/stream-text-with-chat-prompt',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'stream-text-with-image-prompt',
+                            url: 'https://ai-sdk.dev/cookbook/next/stream-text-with-image-prompt',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'chat-with-pdf',
+                            url: 'https://ai-sdk.dev/cookbook/next/chat-with-pdf',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'stream-text-multistep',
+                            url: 'https://ai-sdk.dev/cookbook/next/stream-text-multistep',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'markdown-chatbot-with-memoization',
+                            url: 'https://ai-sdk.dev/cookbook/next/markdown-chatbot-with-memoization',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'generate-object',
+                            url: 'https://ai-sdk.dev/cookbook/next/generate-object',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'generate-object-with-file-prompt',
+                            url: 'https://ai-sdk.dev/cookbook/next/generate-object-with-file-prompt',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'stream-object',
+                            url: 'https://ai-sdk.dev/cookbook/next/stream-object',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'call-tools',
+                            url: 'https://ai-sdk.dev/cookbook/next/call-tools',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'call-tools-in-parallel',
+                            url: 'https://ai-sdk.dev/cookbook/next/call-tools-in-parallel',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'call-tools-multiple-steps',
+                            url: 'https://ai-sdk.dev/cookbook/next/call-tools-multiple-steps',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'mcp-tools',
+                            url: 'https://ai-sdk.dev/cookbook/next/mcp-tools',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'human-in-the-loop',
+                            url: 'https://ai-sdk.dev/cookbook/next/human-in-the-loop',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'send-custom-body-from-use-chat',
+                            url: 'https://ai-sdk.dev/cookbook/next/send-custom-body-from-use-chat',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'render-visual-interface-in-chat',
+                            url: 'https://ai-sdk.dev/cookbook/next/render-visual-interface-in-chat',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'stream-assistant-response',
+                            url: 'https://ai-sdk.dev/cookbook/next/stream-assistant-response',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'stream-assistant-response-with-tools',
+                            url: 'https://ai-sdk.dev/cookbook/next/stream-assistant-response-with-tools',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'caching-middleware',
+                            url: 'https://ai-sdk.dev/cookbook/next/caching-middleware',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                  {
+                    name: 'providers',
+                    url: 'https://ai-sdk.dev/providers',
+                    lastVisited: '2025-05-13T16:59:05.200Z',
+                    lastUpdated: '2025-05-13T16:59:05.227Z',
+                    metadata: {
+                      language: 'en',
+                      title: 'AI SDK Providers',
+                      description: 'Learn how to use AI SDK providers.',
+                      canonical:
+                        'https://ai-sdk.dev/providers/ai-sdk-providers',
+                      ogTitle: 'AI SDK Providers',
+                      ogDescription: 'Learn how to use AI SDK providers.',
+                      ogImage:
+                        'https://ai-sdk.dev/og/docs?title=AI%20SDK%20Providers&amp;description=Learn%20how%20to%20use%20AI%20SDK%20providers.',
+                      twitterCard: 'summary_large_image',
+                      twitterTitle: 'AI SDK Providers',
+                      twitterDescription: 'Learn how to use AI SDK providers.',
+                      twitterImage:
+                        'https://ai-sdk.dev/og/docs?title=AI%20SDK%20Providers&amp;description=Learn%20how%20to%20use%20AI%20SDK%20providers.',
+                      favicon:
+                        'https://ai-sdk.dev/apple-icon.png?6cd1287311014dd7',
+                      isIframeAllowed: true,
+                    },
+                    extractedLinks: {
+                      internal: [
+                        'https://ai-sdk.dev/docs',
+                        'https://ai-sdk.dev/cookbook',
+                        'https://ai-sdk.dev/providers',
+                        'https://ai-sdk.dev/showcase',
+                        'https://ai-sdk.dev/playground',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/xai',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/openai',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/azure',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/anthropic',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/amazon-bedrock',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/groq',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/fal',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/deepinfra',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/google-generative-ai',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/google-vertex',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/mistral',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/togetherai',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/cohere',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/fireworks',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/deepseek',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/cerebras',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/replicate',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/perplexity',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/luma',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/elevenlabs',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/assemblyai',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/deepgram',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/gladia',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/lmnt',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/hume',
+                        'https://ai-sdk.dev/providers/ai-sdk-providers/revai',
+                        'https://ai-sdk.dev/providers/openai-compatible-providers',
+                        'https://ai-sdk.dev/providers/openai-compatible-providers/custom-providers',
+                        'https://ai-sdk.dev/providers/openai-compatible-providers/lmstudio',
+                        'https://ai-sdk.dev/providers/openai-compatible-providers/nim',
+                        'https://ai-sdk.dev/providers/openai-compatible-providers/baseten',
+                        'https://ai-sdk.dev/providers/community-providers',
+                        'https://ai-sdk.dev/providers/community-providers/custom-providers',
+                        'https://ai-sdk.dev/providers/community-providers/qwen',
+                        'https://ai-sdk.dev/providers/community-providers/ollama',
+                        'https://ai-sdk.dev/providers/community-providers/chrome-ai',
+                        'https://ai-sdk.dev/providers/community-providers/friendliai',
+                        'https://ai-sdk.dev/providers/community-providers/portkey',
+                        'https://ai-sdk.dev/providers/community-providers/cloudflare-workers-ai',
+                        'https://ai-sdk.dev/providers/community-providers/cloudflare-ai-gateway',
+                        'https://ai-sdk.dev/providers/community-providers/openrouter',
+                        'https://ai-sdk.dev/providers/community-providers/azure-ai',
+                        'https://ai-sdk.dev/providers/community-providers/crosshatch',
+                        'https://ai-sdk.dev/providers/community-providers/mixedbread',
+                        'https://ai-sdk.dev/providers/community-providers/voyage-ai',
+                        'https://ai-sdk.dev/providers/community-providers/mem0',
+                        'https://ai-sdk.dev/providers/community-providers/letta',
+                        'https://ai-sdk.dev/providers/community-providers/llama-cpp',
+                        'https://ai-sdk.dev/providers/community-providers/anthropic-vertex-ai',
+                        'https://ai-sdk.dev/providers/community-providers/spark',
+                        'https://ai-sdk.dev/providers/community-providers/inflection-ai',
+                        'https://ai-sdk.dev/providers/community-providers/langdb',
+                        'https://ai-sdk.dev/providers/community-providers/zhipu',
+                        'https://ai-sdk.dev/providers/community-providers/sambanova',
+                        'https://ai-sdk.dev/providers/community-providers/dify',
+                        'https://ai-sdk.dev/providers/community-providers/sarvam',
+                        'https://ai-sdk.dev/providers/adapters',
+                        'https://ai-sdk.dev/providers/adapters/langchain',
+                        'https://ai-sdk.dev/providers/adapters/llamaindex',
+                        'https://ai-sdk.dev/providers/observability',
+                        'https://ai-sdk.dev/providers/observability/braintrust',
+                        'https://ai-sdk.dev/providers/observability/helicone',
+                        'https://ai-sdk.dev/providers/observability/laminar',
+                        'https://ai-sdk.dev/providers/observability/langfuse',
+                        'https://ai-sdk.dev/providers/observability/langsmith',
+                        'https://ai-sdk.dev/providers/observability/langwatch',
+                        'https://ai-sdk.dev/providers/observability/traceloop',
+                        'https://ai-sdk.dev/providers/observability/weave',
+                        'https://ai-sdk.dev/community-providers',
+                        'https://ai-sdk.dev/community-providers/custom-providers',
+                      ],
+                      external: [
+                        'https://github.com/vercel',
+                        'https://github.com/vercel/ai',
+                        'https://github.com/vercel/ai/discussions',
+                        'https://v0.dev',
+                        'https://vercel.com',
+                        'https://vercel.com/blog/ai-sdk-4-2',
+                        'https://vercel.com/contact/sales',
+                        'https://vercel.com/frameworks/nextjs',
+                        'https://vercel.com/legal/privacy-policy',
+                        'https://vercel.com/oss',
+                        'https://x.com/vercel',
+                      ],
+                    },
+                    children: [
+                      {
+                        name: 'ai-sdk-providers',
+                        url: 'https://ai-sdk.dev/providers/ai-sdk-providers',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        children: [
+                          {
+                            name: 'xai',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/xai',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'openai',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/openai',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'azure',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/azure',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'anthropic',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/anthropic',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'amazon-bedrock',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/amazon-bedrock',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'google-generative-ai',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/google-generative-ai',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'google-vertex',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/google-vertex',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'mistral',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/mistral',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'togetherai',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/togetherai',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'cohere',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/cohere',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'fireworks',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/fireworks',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'deepinfra',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/deepinfra',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'deepseek',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/deepseek',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'cerebras',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/cerebras',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'groq',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/groq',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'perplexity',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/perplexity',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'elevenlabs',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/elevenlabs',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'lmnt',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/lmnt',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'hume',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/hume',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'revai',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/revai',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'deepgram',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/deepgram',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'gladia',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/gladia',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'assemblyai',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/assemblyai',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'fal',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/fal',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'replicate',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/replicate',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'luma',
+                            url: 'https://ai-sdk.dev/providers/ai-sdk-providers/luma',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                        ],
+                      },
+                      {
+                        name: 'openai-compatible-providers',
+                        url: 'https://ai-sdk.dev/providers/openai-compatible-providers',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        children: [
+                          {
+                            name: 'lmstudio',
+                            url: 'https://ai-sdk.dev/providers/openai-compatible-providers/lmstudio',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'baseten',
+                            url: 'https://ai-sdk.dev/providers/openai-compatible-providers/baseten',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'custom-providers',
+                            url: 'https://ai-sdk.dev/providers/openai-compatible-providers/custom-providers',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'nim',
+                            url: 'https://ai-sdk.dev/providers/openai-compatible-providers/nim',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                        ],
+                      },
+                      {
+                        name: 'community-providers',
+                        url: 'https://ai-sdk.dev/providers/community-providers',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        children: [
+                          {
+                            name: 'custom-providers',
+                            url: 'https://ai-sdk.dev/providers/community-providers/custom-providers',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'ollama',
+                            url: 'https://ai-sdk.dev/providers/community-providers/ollama',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'chrome-ai',
+                            url: 'https://ai-sdk.dev/providers/community-providers/chrome-ai',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'friendliai',
+                            url: 'https://ai-sdk.dev/providers/community-providers/friendliai',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'portkey',
+                            url: 'https://ai-sdk.dev/providers/community-providers/portkey',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'cloudflare-workers-ai',
+                            url: 'https://ai-sdk.dev/providers/community-providers/cloudflare-workers-ai',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'openrouter',
+                            url: 'https://ai-sdk.dev/providers/community-providers/openrouter',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'crosshatch',
+                            url: 'https://ai-sdk.dev/providers/community-providers/crosshatch',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'mixedbread',
+                            url: 'https://ai-sdk.dev/providers/community-providers/mixedbread',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'voyage-ai',
+                            url: 'https://ai-sdk.dev/providers/community-providers/voyage-ai',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'mem0',
+                            url: 'https://ai-sdk.dev/providers/community-providers/mem0',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'letta',
+                            url: 'https://ai-sdk.dev/providers/community-providers/letta',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'spark',
+                            url: 'https://ai-sdk.dev/providers/community-providers/spark',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'anthropic-vertex-ai',
+                            url: 'https://ai-sdk.dev/providers/community-providers/anthropic-vertex-ai',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'langdb',
+                            url: 'https://ai-sdk.dev/providers/community-providers/langdb',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'dify',
+                            url: 'https://ai-sdk.dev/providers/community-providers/dify',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'sarvam',
+                            url: 'https://ai-sdk.dev/providers/community-providers/sarvam',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'qwen',
+                            url: 'https://ai-sdk.dev/providers/community-providers/qwen',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'cloudflare-ai-gateway',
+                            url: 'https://ai-sdk.dev/providers/community-providers/cloudflare-ai-gateway',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'azure-ai',
+                            url: 'https://ai-sdk.dev/providers/community-providers/azure-ai',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'llama-cpp',
+                            url: 'https://ai-sdk.dev/providers/community-providers/llama-cpp',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'inflection-ai',
+                            url: 'https://ai-sdk.dev/providers/community-providers/inflection-ai',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'zhipu',
+                            url: 'https://ai-sdk.dev/providers/community-providers/zhipu',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'sambanova',
+                            url: 'https://ai-sdk.dev/providers/community-providers/sambanova',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                        ],
+                      },
+                      {
+                        name: 'adapters',
+                        url: 'https://ai-sdk.dev/providers/adapters',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        children: [
+                          {
+                            name: 'langchain',
+                            url: 'https://ai-sdk.dev/providers/adapters/langchain',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'llamaindex',
+                            url: 'https://ai-sdk.dev/providers/adapters/llamaindex',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                        ],
+                      },
+                      {
+                        name: 'observability',
+                        url: 'https://ai-sdk.dev/providers/observability',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        children: [
+                          {
+                            name: 'braintrust',
+                            url: 'https://ai-sdk.dev/providers/observability/braintrust',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'helicone',
+                            url: 'https://ai-sdk.dev/providers/observability/helicone',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'laminar',
+                            url: 'https://ai-sdk.dev/providers/observability/laminar',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'langfuse',
+                            url: 'https://ai-sdk.dev/providers/observability/langfuse',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'langsmith',
+                            url: 'https://ai-sdk.dev/providers/observability/langsmith',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'langwatch',
+                            url: 'https://ai-sdk.dev/providers/observability/langwatch',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'traceloop',
+                            url: 'https://ai-sdk.dev/providers/observability/traceloop',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'weave',
+                            url: 'https://ai-sdk.dev/providers/observability/weave',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                  {
+                    name: 'examples',
+                    url: 'https://ai-sdk.dev/examples',
+                    lastUpdated: '2025-05-13T16:59:05.227Z',
+                    children: [
+                      {
+                        name: 'api-servers',
+                        url: 'https://ai-sdk.dev/examples/api-servers',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                        children: [
+                          {
+                            name: 'node-js-http-server',
+                            url: 'https://ai-sdk.dev/examples/api-servers/node-js-http-server',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'express',
+                            url: 'https://ai-sdk.dev/examples/api-servers/express',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'hono',
+                            url: 'https://ai-sdk.dev/examples/api-servers/hono',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'fastify',
+                            url: 'https://ai-sdk.dev/examples/api-servers/fastify',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                          {
+                            name: 'nest',
+                            url: 'https://ai-sdk.dev/examples/api-servers/nest',
+                            lastUpdated: '2025-05-13T16:59:05.227Z',
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                  {
+                    name: 'community-providers',
+                    url: 'https://ai-sdk.dev/community-providers',
+                    lastUpdated: '2025-05-13T16:59:05.227Z',
+                    children: [
+                      {
+                        name: 'custom-providers',
+                        url: 'https://ai-sdk.dev/community-providers/custom-providers',
+                        lastUpdated: '2025-05-13T16:59:05.227Z',
+                      },
+                    ],
+                  },
+                  {
+                    name: 'showcase',
+                    url: 'https://ai-sdk.dev/showcase',
+                    lastVisited: '2025-05-13T16:59:05.080Z',
+                    lastUpdated: '2025-05-13T16:59:05.227Z',
+                    metadata: {
+                      language: 'en',
+                      title: 'AI SDK Showcase',
+                      description:
+                        'Collection of applications built with the AI SDK',
+                      canonical: 'https://ai-sdk.dev/showcase',
+                      ogTitle: 'AI SDK Showcase',
+                      ogDescription:
+                        'Collection of applications built with the AI SDK',
+                      ogImage:
+                        'https://ai-sdk.dev/opengraph-image?04ac9517e37a6ef8',
+                      twitterCard: 'summary_large_image',
+                      twitterTitle: 'AI SDK Showcase',
+                      twitterDescription:
+                        'Collection of applications built with the AI SDK',
+                      twitterImage:
+                        'https://ai-sdk.dev/twitter-image?70e51f3b5c191727',
+                      favicon:
+                        'https://ai-sdk.dev/apple-icon.png?6cd1287311014dd7',
+                      isIframeAllowed: true,
+                    },
+                    extractedLinks: {
+                      internal: [
+                        'https://ai-sdk.dev/docs',
+                        'https://ai-sdk.dev/cookbook',
+                        'https://ai-sdk.dev/providers',
+                        'https://ai-sdk.dev/showcase',
+                        'https://ai-sdk.dev/playground',
+                      ],
+                      external: [
+                        'https://2txt.vercel.app',
+                        'https://chatbase.co',
+                        'https://chatprd.ai',
+                        'https://database.build',
+                        'https://dub.sh',
+                        'https://github.com/vercel',
+                        'https://github.com/vercel/ai',
+                        'https://github.com/vercel/ai/discussions',
+                        'https://github.com/vercel/ai/discussions/1914',
+                        'https://midday.ai',
+                        'https://morphic.sh',
+                        'https://ozone.pro',
+                        'https://perplexity.ai',
+                        'https://v0.dev',
+                        'https://v0.dev/chat',
+                        'https://val.town',
+                        'https://vercel.com',
+                        'https://vercel.com/blog/ai-sdk-4-2',
+                        'https://vercel.com/contact/sales',
+                        'https://vercel.com/frameworks/nextjs',
+                        'https://vercel.com/legal/privacy-policy',
+                        'https://vercel.com/oss',
+                        'https://vercel.com/templates',
+                        'https://x.com/vercel',
+                      ],
+                    },
+                  },
+                  {
+                    name: 'playground',
+                    url: 'https://ai-sdk.dev/playground',
+                    lastVisited: '2025-05-13T16:59:05.080Z',
+                    lastUpdated: '2025-05-13T16:59:05.227Z',
+                    metadata: {
+                      language: 'en',
+                      title:
+                        'AI Playground | Compare top AI models side-by-side',
+                      description:
+                        'Chat and compare OpenAI GPT, Anthropic Claude, Google Gemini, Llama, Mistral, and more.',
+                      ogTitle:
+                        'AI Playground | Compare top AI models side-by-side',
+                      ogDescription:
+                        'Chat and compare OpenAI GPT, Anthropic Claude, Google Gemini, Llama, Mistral, and more.',
+                      ogImage:
+                        'https://ai-sdk.dev/og/playground?title=AI%20Playground&amp;description=Chat%20and%20compare%20OpenAI%20GPT%2C%20Anthropic%20Claude%2C%20Google%20Gemini%2C%20Llama%2C%20Mistral%2C%20and%20more.',
+                      twitterCard: 'summary_large_image',
+                      twitterTitle:
+                        'AI Playground | Compare top AI models side-by-side',
+                      twitterDescription:
+                        'Chat and compare OpenAI GPT, Anthropic Claude, Google Gemini, Llama, Mistral, and more.',
+                      twitterImage:
+                        'https://ai-sdk.dev/og/playground?title=AI%20Playground&amp;description=Chat%20and%20compare%20OpenAI%20GPT%2C%20Anthropic%20Claude%2C%20Google%20Gemini%2C%20Llama%2C%20Mistral%2C%20and%20more.',
+                      favicon:
+                        'https://ai-sdk.dev/apple-icon.png?6cd1287311014dd7',
+                      isIframeAllowed: true,
+                    },
+                    extractedLinks: {
+                      internal: [
+                        'https://ai-sdk.dev/docs',
+                        'https://ai-sdk.dev/cookbook',
+                        'https://ai-sdk.dev/providers',
+                        'https://ai-sdk.dev/showcase',
+                        'https://ai-sdk.dev/playground',
+                      ],
+                      external: [
+                        'https://v0.dev/policy',
+                        'https://vercel.com',
+                        'https://vercel.com/privacy',
+                      ],
+                    },
+                  },
+                  {
+                    name: 'getting-started',
+                    url: 'https://ai-sdk.dev/getting-started',
+                    lastVisited: '2025-05-13T16:59:05.080Z',
+                    lastUpdated: '2025-05-13T16:59:05.227Z',
+                    metadata: {
+                      language: 'en',
+                      title: 'AI SDK',
+                      description:
+                        'The AI SDK is the TypeScript toolkit designed to help developers build AI-powered applications with React, Next.js, Vue, Svelte, Node.js, and more.',
+                      ogTitle: 'AI SDK',
+                      ogDescription:
+                        'The AI SDK is the TypeScript toolkit designed to help developers build AI-powered applications with React, Next.js, Vue, Svelte, Node.js, and more.',
+                      ogImage:
+                        'https://ai-sdk.dev/opengraph-image?04ac9517e37a6ef8',
+                      twitterCard: 'summary_large_image',
+                      twitterTitle: 'AI SDK',
+                      twitterDescription:
+                        'The AI SDK is the TypeScript toolkit designed to help developers build AI-powered applications with React, Next.js, Vue, Svelte, Node.js, and more.',
+                      twitterImage:
+                        'https://ai-sdk.dev/twitter-image?70e51f3b5c191727',
+                      favicon:
+                        'https://ai-sdk.dev/apple-icon.png?6cd1287311014dd7',
+                      isIframeAllowed: true,
+                    },
+                    extractedLinks: {
+                      internal: [
+                        'https://ai-sdk.dev/docs',
+                        'https://ai-sdk.dev/cookbook',
+                        'https://ai-sdk.dev/providers',
+                        'https://ai-sdk.dev/showcase',
+                        'https://ai-sdk.dev/playground',
+                        'https://ai-sdk.dev/docs/introduction',
+                        'https://ai-sdk.dev/docs/foundations',
+                        'https://ai-sdk.dev/docs/foundations/overview',
+                        'https://ai-sdk.dev/docs/foundations/providers-and-models',
+                        'https://ai-sdk.dev/docs/foundations/prompts',
+                        'https://ai-sdk.dev/docs/foundations/tools',
+                        'https://ai-sdk.dev/docs/foundations/streaming',
+                        'https://ai-sdk.dev/docs/foundations/agents',
+                        'https://ai-sdk.dev/docs/getting-started',
+                        'https://ai-sdk.dev/docs/getting-started/navigating-the-library',
+                        'https://ai-sdk.dev/docs/getting-started/nextjs-app-router',
+                        'https://ai-sdk.dev/docs/getting-started/nextjs-pages-router',
+                        'https://ai-sdk.dev/docs/getting-started/svelte',
+                        'https://ai-sdk.dev/docs/getting-started/nuxt',
+                        'https://ai-sdk.dev/docs/getting-started/nodejs',
+                        'https://ai-sdk.dev/docs/getting-started/expo',
+                        'https://ai-sdk.dev/docs/guides',
+                        'https://ai-sdk.dev/docs/guides/rag-chatbot',
+                        'https://ai-sdk.dev/docs/guides/multi-modal-chatbot',
+                        'https://ai-sdk.dev/docs/guides/slackbot',
+                        'https://ai-sdk.dev/docs/guides/natural-language-postgres',
+                        'https://ai-sdk.dev/docs/guides/computer-use',
+                        'https://ai-sdk.dev/docs/guides/openai-responses',
+                        'https://ai-sdk.dev/docs/guides/sonnet-3-7',
+                        'https://ai-sdk.dev/docs/guides/llama-3_1',
+                        'https://ai-sdk.dev/docs/guides/gpt-4-5',
+                        'https://ai-sdk.dev/docs/guides/o1',
+                        'https://ai-sdk.dev/docs/guides/o3',
+                        'https://ai-sdk.dev/docs/guides/r1',
+                        'https://ai-sdk.dev/docs/ai-sdk-core',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/overview',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/generating-text',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/prompt-engineering',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/settings',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/embeddings',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/image-generation',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/transcription',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/speech',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/middleware',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/provider-management',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/error-handling',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/testing',
+                        'https://ai-sdk.dev/docs/ai-sdk-core/telemetry',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/overview',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-message-persistence',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/generative-user-interfaces',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/completion',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/object-generation',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/openai-assistants',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/streaming-data',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/error-handling',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-japanese',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/smooth-stream-chinese',
+                        'https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol',
+                        'https://ai-sdk.dev/docs/ai-sdk-rsc',
+                        'https://ai-sdk.dev/docs/advanced',
+                        'https://ai-sdk.dev/docs/reference',
+                        'https://ai-sdk.dev/docs/reference/ai-sdk-core',
+                        'https://ai-sdk.dev/docs/reference/ai-sdk-ui',
+                        'https://ai-sdk.dev/docs/reference/ai-sdk-rsc',
+                        'https://ai-sdk.dev/docs/reference/stream-helpers',
+                        'https://ai-sdk.dev/docs/reference/ai-sdk-errors',
+                        'https://ai-sdk.dev/docs/migration-guides',
+                        'https://ai-sdk.dev/docs/troubleshooting',
+                        'https://ai-sdk.dev/examples',
+                      ],
+                      external: [
+                        'https://github.com/vercel',
+                        'https://github.com/vercel/ai',
+                        'https://github.com/vercel/ai/discussions',
+                        'https://v0.dev',
+                        'https://vercel.com',
+                        'https://vercel.com/blog/ai-sdk-4-2',
+                        'https://vercel.com/contact/sales',
+                        'https://vercel.com/frameworks/nextjs',
+                        'https://vercel.com/legal/privacy-policy',
+                        'https://vercel.com/oss',
+                        'https://x.com/vercel',
+                      ],
+                    },
+                  },
+                  {
+                    name: 'llms.txt',
+                    url: 'https://ai-sdk.dev/llms.txt',
+                    lastUpdated: '2025-05-13T16:59:05.227Z',
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+      {
+        type: 'text',
+        text: `**llml-read**: from llml.ai self-developed API endpoints. Quickly extract and summarize the main content, metadata, and cleaned HTML from any URL. It's designed for fast, reliable reading and conversion of web content into markdown or structured data, perfect for feeding into LLMs or building your personal knowledge base.
+
+How to use: Just ask the chat to read the content for any URL or manually input the URL in the URL input box in the llml.ai in-site Browser that can be opened by clicking the "Open Browser" button in the chat input.`,
+      },
+      {
+        type: 'tool-invocation',
+        toolInvocation: {
+          state: 'result',
+          step: 0,
+          toolCallId: 'I8OSVNerw8LiCpDH',
+          toolName: 'LLMLReadTool',
+          args: {
+            url: 'https://nextjs.org',
+            metadata: true,
+            markdown: true,
+            cleanedHtml: true,
+            robots: false,
+            rawHtml: true,
+            kind: 'browser',
+          },
+          result: {
+            id: '633c06ae-f7c8-4147-aa41-5d7f00c7a74d',
+            url: 'https://nextjs.org',
+            kind: 'browser',
+            type: 'llml-read tool response',
+            content: 'Read response for https://nextjs.org has been fetched.',
+            data: {
+              success: true,
+              cached: true,
+              targetUrl: 'https://nextjs.org/',
+              title: 'Next.js by Vercel - The React Framework',
+              description:
+                'Next.js by Vercel is the full-stack React framework for the web.',
+              metadata: {
+                language: 'en',
+                title: 'Next.js by Vercel - The React Framework',
+                description:
+                  'Next.js by Vercel is the full-stack React framework for the web.',
+                ogTitle: 'Next.js by Vercel - The React Framework',
+                ogDescription:
+                  'Next.js by Vercel is the full-stack React framework for the web.',
+                ogImage:
+                  'https://assets.vercel.com/image/upload/front/nextjs/twitter-card.png',
+                twitterCard: 'summary_large_image',
+                twitterSite: '@vercel',
+                twitterTitle: 'Next.js by Vercel - The React Framework',
+                twitterDescription:
+                  'Production grade React applications that scale. The world&#x27;s leading companies use Next.js by Vercel to build static and dynamic websites and web applications.',
+                twitterImage:
+                  'https://assets.vercel.com/image/upload/front/nextjs/twitter-card.png',
+                favicon: 'https://nextjs.org/favicon.ico',
+                isIframeAllowed: true,
+              },
+              metrics: {
+                readableDuration: '403.00ms',
+                duration: 403,
+                startTime: 1747155302651,
+                endTime: 1747155303054,
+              },
+              markdown:
+                "![Next.js uwu logo by SAWARATSUKI](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Fv1714730590%2Ffront%2Fnextjs%2Fuwu%2Fnext-uwu-logo.png&w=1080&q=75)\n# The React Framework for the Web\nUsed by some of the world's largest companies, Next.js enables you to create **high-quality web applications** with the power of React components.\n[Get Started](https://nextjs.org/docs)[Learn Next.js](https://nextjs.org/learn?utm%5Fsource=next-site&utm%5Fmedium=homepage-cta&utm%5Fcampaign=home)\n▲ \\~ npx create-next-app@latest\n## What's in Next.js?\nEverything you need to build great products on the web.\n[Original1440px375pxBuilt-in OptimizationsAutomatic Image, Font, and Script Optimizations for improved UX and Core Web Vitals.](https://nextjs.org/docs/app/building-your-application/optimizing/images)[Data FetchingMake your React component async and await your data. Next.js supports both server and client data fetching.](https://nextjs.org/docs/app/building-your-application/data-fetching)[Server ActionsRun server code by calling a function. Skip the API. Then, easily revalidate cached data and update your UI in one network roundtrip.](https://nextjs.org/docs/app/building-your-application/data-fetching/forms-and-mutations)[Advanced Routing & Nested LayoutsCreate routes using the file system, including support for more advanced routing patterns and UI layouts.](https://nextjs.org/docs/app/building-your-application/routing)\n[Dynamic HTML StreamingInstantly stream UI from the server, integrated with the App Router and React Suspense.](https://nextjs.org/docs/app/building-your-application/routing/loading-ui-and-streaming)[CSS SupportStyle your application with your favorite tools, including support for CSS Modules, Tailwind CSS, and popular community libraries.](https://nextjs.org/docs/app/building-your-application/styling)[Route HandlersBuild API endpoints to securely connect with third-party services for handling auth or listening for webhooks.](https://nextjs.org/docs/app/building-your-application/routing/router-handlers)[MiddlewareTake control of the incoming request. Use code to define routing and access rules for authentication, experimentation, and internationalization.](https://nextjs.org/docs/app/building-your-application/routing/middleware)\n[![A tree structure of 3D spheres are connected by lines](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Ffront%2Fnextjs%2Fspheres-light.png&w=640&q=100)![A tree structure of 3D spheres are connected by lines](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Ffront%2Fnextjs%2Fspheres-dark.png&w=640&q=100)React Server ComponentsAdd components without sending additional client-side JavaScript. Built on the latest React features.](https://nextjs.org/docs/app/building-your-application/rendering/server-components)[Client and Server RenderingFlexible rendering and caching options, including Incremental Static Regeneration (ISR), on a per-page level.](https://nextjs.org/docs/app/building-your-application/rendering)[Next.js 15The power of full-stack to the frontend. Read the release notes.](https://nextjs.org/blog/next-15)\n[![Three abstract images are resized at three different sizes and stacked on\nof each other](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Ffront%2Fnextjs%2Fwindows-light.png&w=640&q=100)![Three abstract images are resized at three different sizes and stacked on\nof each other](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Ffront%2Fnextjs%2Fwindows-dark.png&w=640&q=100)Built-in OptimizationsAutomatic Image, Font, and Script Optimizations for improved UX and Core Web Vitals.](https://nextjs.org/docs/app/building-your-application/optimizing/images)[![A tree structure of 3D spheres are connected by lines](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Ffront%2Fnextjs%2Fspheres-light.png&w=640&q=100)![A tree structure of 3D spheres are connected by lines](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Ffront%2Fnextjs%2Fspheres-dark.png&w=640&q=100)React Server ComponentsAdd components without sending additional client-side JavaScript. Built on the latest React features.](https://nextjs.org/docs/app/building-your-application/rendering/server-components)[Data FetchingMake your React component async and await your data. Next.js supports both server and client data fetching.](https://nextjs.org/docs/app/building-your-application/data-fetching)[Server ActionsRun server code by calling a function. Skip the API. Then, easily revalidate cached data and update your UI in one network roundtrip.](https://nextjs.org/docs/app/building-your-application/data-fetching/forms-and-mutations)[Advanced Routing & Nested LayoutsCreate routes using the file system, including support for more advanced routing patterns and UI layouts.](https://nextjs.org/docs/app/building-your-application/routing)\n[Dynamic HTML StreamingInstantly stream UI from the server, integrated with the App Router and React Suspense.](https://nextjs.org/docs/app/building-your-application/routing/loading-ui-and-streaming)[CSS SupportStyle your application with your favorite tools, including support for CSS Modules, Tailwind CSS, and popular community libraries.](https://nextjs.org/docs/app/building-your-application/styling)[Route HandlersBuild API endpoints to securely connect with third-party services for handling auth or listening for webhooks.](https://nextjs.org/docs/app/building-your-application/routing/router-handlers)[MiddlewareTake control of the incoming request. Use code to define routing and access rules for authentication, experimentation, and internationalization.](https://nextjs.org/docs/app/building-your-application/routing/middleware)[Client and Server RenderingFlexible rendering and caching options, including Incremental Static Regeneration (ISR), on a per-page level.](https://nextjs.org/docs/app/building-your-application/rendering)[Next.js 15The power of full-stack to the frontend. Read the release notes.](https://nextjs.org/blog/next-15)\n[![Three abstract images are resized at three different sizes and stacked on\nof each other](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Ffront%2Fnextjs%2Fwindows-light.png&w=640&q=100)![Three abstract images are resized at three different sizes and stacked on\nof each other](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Ffront%2Fnextjs%2Fwindows-dark.png&w=640&q=100)Built-in OptimizationsAutomatic Image, Font, and Script Optimizations for improved UX and Core Web Vitals.](https://nextjs.org/docs/app/building-your-application/optimizing/images)[Dynamic HTML StreamingInstantly stream UI from the server, integrated with the App Router and React Suspense.](https://nextjs.org/docs/app/building-your-application/routing/loading-ui-and-streaming)[![A tree structure of 3D spheres are connected by lines](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Ffront%2Fnextjs%2Fspheres-light.png&w=640&q=100)![A tree structure of 3D spheres are connected by lines](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Ffront%2Fnextjs%2Fspheres-dark.png&w=640&q=100)React Server ComponentsAdd components without sending additional client-side JavaScript. Built on the latest React features.](https://nextjs.org/docs/app/building-your-application/rendering/server-components)\n[Data FetchingMake your React component async and await your data. Next.js supports both server and client data fetching.](https://nextjs.org/docs/app/building-your-application/data-fetching)[Server ActionsRun server code by calling a function. Skip the API. Then, easily revalidate cached data and update your UI in one network roundtrip.](https://nextjs.org/docs/app/building-your-application/data-fetching/forms-and-mutations)[Advanced Routing & Nested LayoutsCreate routes using the file system, including support for more advanced routing patterns and UI layouts.](https://nextjs.org/docs/app/building-your-application/routing)[CSS SupportStyle your application with your favorite tools, including support for CSS Modules, Tailwind CSS, and popular community libraries.](https://nextjs.org/docs/app/building-your-application/styling)[Route HandlersBuild API endpoints to securely connect with third-party services for handling auth or listening for webhooks.](https://nextjs.org/docs/app/building-your-application/routing/router-handlers)[MiddlewareTake control of the incoming request. Use code to define routing and access rules for authentication, experimentation, and internationalization.](https://nextjs.org/docs/app/building-your-application/routing/middleware)[Client and Server RenderingFlexible rendering and caching options, including Incremental Static Regeneration (ISR), on a per-page level.](https://nextjs.org/docs/app/building-your-application/rendering)\n[Next.js 15The power of full-stack to the frontend. Read the release notes.](https://nextjs.org/blog/next-15)\n## Built on a foundation of fast,  production-grade tooling\n![](https://nextjs.org/icons/mobile-lines.svg)\nPowered By\n[ ReactThe library for web and native user interfaces. Next.js is built on the latest React features, including Server Components and Actions.](https://react.dev/)[ TurbopackAn incremental bundler optimized for JavaScript and TypeScript, written in Rust , and built into Next.js.](https://nextjs.org/docs/app/api-reference/turbopack)[![SWC Logo](https://nextjs.org/icons/swc.svg)Speedy Web CompilerAn extensible Rust based platform for the next generation of fast developer tools, and can be used for both compilation and minification.](https://swc.rs/)\n## Get started in seconds\nDeploy Next.js to Vercel\nStarterEcommerceBlogAIPortfolioSaaSMulti-tenant AppsRealtime AppsDocumentationVirtual EventWeb3\nVercel is a frontend cloud from the creators of Next.js, making it easy to get started with Next.js quickly.\nJumpstart your Next.js development with pre-built solutions from Vercel and our community.\n[Deploy a Template on Vercel](https://vercel.com/templates/next.js?utm%5Fsource=next-site&utm%5Fmedium=deploy-template-on-vercel-cta&utm%5Fcampaign=homepage-new)\n![A Next.js starter from create-next-app.](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Fv1733160054%2Fnext-template.png&w=3840&q=75)\nNext.js Boilerplate\nA Next.js starter from create-next-app.\n![An image gallery built on Next.js and Cloudinary.](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Fv1677122387%2Fnextjs%2Fshowcase%2Ftemplate-next-gallery.jpg&w=3840&q=75)\nImage Gallery Starter\nAn image gallery built on Next.js and Cloudinary.\n![An all-in-one starter kit for high-performance ecommerce sites.](https://nextjs.org/_next/image?url=https%3A%2F%2Fassets.vercel.com%2Fimage%2Fupload%2Fv1733160175%2Fcommerce.png&w=3840&q=75)\nNext.js Commerce\nAn all-in-one starter kit for high-performance ecommerce sites.\n![](https://nextjs.org/icons/divider.svg)![](https://nextjs.org/icons/divider-mobile.svg)\n## The framework of choice  when it matters\n[![Screenshot of Audible's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-audible.6063405a.png&w=828&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)Audible ](https://nextjs.org/showcase)[![Screenshot of Sonos's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-sonos.a3dbc334.png&w=828&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)Sonos ](https://nextjs.org/showcase)\n[![Screenshot of Dice's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-dice.9a4fbb45.png&w=640&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)Dice ](https://nextjs.org/showcase)\n[![Screenshot of Notion's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-notion.2bd1f0c5.png&w=828&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)Notion ](https://nextjs.org/showcase)\n[![Screenshot of Today's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-today.98d66e07.png&w=640&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)Today ](https://nextjs.org/showcase)[![Screenshot of ProductHunt's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-ph.c43e26c6.png&w=640&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)ProductHunt ](https://nextjs.org/showcase)\n[![Screenshot of Nike's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-nike.ae99d521.png&w=828&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)Nike ](https://nextjs.org/showcase)[![Screenshot of Washington Post's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-wapo.2769ff64.png&w=828&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)Washington Post ](https://nextjs.org/showcase)\n[![Screenshot of Sonos's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-sonos.a3dbc334.png&w=640&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)Sonos ](https://nextjs.org/showcase)[![Screenshot of Audible's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-audible.6063405a.png&w=640&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)Audible ](https://nextjs.org/showcase)[![Screenshot of Nike's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-nike.ae99d521.png&w=640&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)Nike ](https://nextjs.org/showcase)\n[![Screenshot of Notion's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-notion.2bd1f0c5.png&w=640&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)Notion ](https://nextjs.org/showcase)[![Screenshot of ProductHunt's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-ph.c43e26c6.png&w=640&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)ProductHunt ](https://nextjs.org/showcase)[![Screenshot of Washington Post's website](https://nextjs.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fpreview-wapo.2769ff64.png&w=640&q=75&dpl=dpl_NrXeAsZWUPeLa5Bmoz4b1t2A7nEs)Washington Post ](https://nextjs.org/showcase)\nFor **performance**, **efficiency** and **developer experience**. Next.js is trusted by some of the biggest names on the web.\n[View the Next.js Showcase](https://nextjs.org/showcase)\n> ### “With Next.js, we now consistently average 0.09 or lower for Cumulative Layout Shift, placing our site in the\ntier for user experience and Core Web Vitals.”\n![notion Logo](https://nextjs.org/_next/static/media/notion-light.d8631e89.svg)![notion Logo](https://nextjs.org/_next/static/media/notion-dark.3861d12b.svg)Senior Software Engineer, Frontend\n> ### “Our UI for Frame.io responds to user input within 100ms and all animations run at a consistent 60fps with Next.js.”\n![adobe Logo](https://nextjs.org/_next/static/media/adobe-light.05b66910.svg)![adobe Logo](https://nextjs.org/_next/static/media/adobe-dark.8bd75ae3.svg)Charlton Roberts, Product Engineering\n> ### “Next.js has been a game-changer for our agency work and team collaboration. Its powerful features have allowed us to build high-performance websites quickly and efficiently like never before.”\nDaniel Lopes, Frontend Developer",
+            },
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'launch-9',
+    role: 'user',
+    content: 'Can developers use llml.ai as an API?',
+    parts: [
+      {
+        type: 'text',
+        text: 'Can developers use llml.ai as an API?',
+      },
+    ],
+  },
+  {
+    id: 'launch-10',
+    role: 'assistant',
+    content: 'API & MCP: Integration for developers',
+    parts: [
+      {
+        type: 'text',
+        text: `## 📞 API & MCP
+
+In a near future, all core backend services will be packaged into independent API services for developers to integrate into existing AI Agents or application services, or to build entirely new ones.`,
+      },
+    ],
+  },
+  {
+    id: 'launch-11',
+    role: 'user',
+    content: 'What tech stack powers llml.ai?',
+    parts: [
+      {
+        type: 'text',
+        text: 'What tech stack powers llml.ai?',
+      },
+    ],
+  },
+  {
+    id: 'launch-12',
+    role: 'assistant',
+    content: 'Tech Stack: Independently researched and developed',
+    parts: [
+      {
+        type: 'text',
+        text: `## 🔩 Tech Stack
+[@nextjs](https://nextjs.org)  - App Framework
+[@ai-sdk](https://ai-sdk.dev)  - AI SDK
+[@vercel](https://vercel.com)  - Deployment
+[@shadcn](https://ui.shadcn.com)  - UI Components
+[@supabase](https://supabase.com)  - Database
+
+### About Core API - Independently researched and developed
+It is not reliant on existing web scraping APIs like 🔥Firecrawl (After my API is released, it's aimed at competing for Firecrawl's market share, with performance speeds potentially 2-10 times faster, yet at prices that could be 1/3 or even lower! Yes, I am bluffing. ).`,
+      },
+    ],
+  },
+  {
+    id: 'launch-13',
+    role: 'user',
+    content: 'Is llml.ai production-ready? What is the long-term vision?',
+    parts: [
+      {
+        type: 'text',
+        text: 'Is llml.ai production-ready? What is the long-term vision?',
+      },
+    ],
+  },
+  {
+    id: 'launch-14',
+    role: 'assistant',
+    content: 'FYI: Product status and long-term vision',
+    parts: [
+      {
+        type: 'text',
+        text: `## 🔔 FYI - One more thing
+
+The product has just been released and will undergo continuous iterative development. The long-term goal is to create the world's best and most powerful free in-browser browser, including but not limited to: real-time online search, generating images, code, pages, or deployable websites directly based on the current webpage or all webpages collected by the user, or a series of other tasks that Agents can replace. 
+
+#### Imagine you can also prefix any webpage with "[llml.ai/](http://llml.ai/)" to transform the current webpage into a richly illustrated knowledge base, similar to deepwiki.
+
+Thank you for your attention! If you have any questions, please feel free to give me some feedback.`,
+      },
+    ],
   },
 ];
