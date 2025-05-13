@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://llml.ai'),
   title: {
     template: 'llml.ai | %s',
-    default: 'llml - Next-Gen AI-powered Web Browser',
+    default: 'llml.ai - Next-Gen AI-powered Web Browser',
   },
   description:
     'Online AI-powered Web Browser can turn any website into a knowledge base with LLM Agents and blazing fast URL reading and links scraping',

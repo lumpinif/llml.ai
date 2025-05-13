@@ -150,13 +150,13 @@ export async function Providers({ children }: ProviderProps) {
                   defaultIsFullWindow={defaultIsFullWindow}
                   defaultPreviousWidth={artifactsPreviousWidth}
                 >
-                  <PreferencesDialogProvider
-                    guestId={guestId}
-                    userProfileWithActiveSub={userProfileWithActiveSub}
+                  <ArtifactsSidebarProvider
+                    defaultWidth={artifactsSidebarWidth}
+                    defaultOpen={defaultArtifactsSidebarOpen}
                   >
-                    <ArtifactsSidebarProvider
-                      defaultOpen={defaultArtifactsSidebarOpen}
-                      defaultWidth={artifactsSidebarWidth}
+                    <PreferencesDialogProvider
+                      guestId={guestId}
+                      userProfileWithActiveSub={userProfileWithActiveSub}
                     >
                       <AppSidebar
                         initialChatHistory={userChatHistory}
@@ -181,8 +181,8 @@ export async function Providers({ children }: ProviderProps) {
                           />
                         </ArtifactBrowser>
                       </Artifact>
-                    </ArtifactsSidebarProvider>
-                  </PreferencesDialogProvider>
+                    </PreferencesDialogProvider>
+                  </ArtifactsSidebarProvider>
                 </ArtifactStatesProvider>
               </BrowserTreeProvider>
             </OptInCardsProvider>
