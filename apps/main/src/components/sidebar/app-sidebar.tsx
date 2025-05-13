@@ -1,7 +1,7 @@
 'use client';
 
 import { MessageCircleQuestion, Settings2 } from 'lucide-react';
-import { useSelectedLayoutSegments } from 'next/navigation';
+// import { useSelectedLayoutSegments } from 'next/navigation';
 import * as React from 'react';
 
 import { useChatHistory } from '@/hooks/use-chat-history';
@@ -31,7 +31,16 @@ export function AppSidebar({
   ...props
 }: AppSidebarProps) {
   const user_id = userProfileWithActiveSub?.id;
-  const segments = useSelectedLayoutSegments();
+
+  const {
+    data: chatHistory,
+    deleteChatMutate,
+    toggleChatFavoriteMutate,
+    deleteAllChatMutate,
+    isValidating,
+  } = useChatHistory(user_id, initialChatHistory);
+
+  const { isVisible, isFullWindow } = useArtifactVisibility();
 
   const navData = {
     navMain: [
@@ -65,16 +74,6 @@ export function AppSidebar({
       },
     ],
   };
-
-  const {
-    data: chatHistory,
-    deleteChatMutate,
-    toggleChatFavoriteMutate,
-    deleteAllChatMutate,
-    isValidating,
-  } = useChatHistory(user_id, initialChatHistory);
-
-  const { isVisible, isFullWindow } = useArtifactVisibility();
 
   if (isVisible && isFullWindow) {
     return (
