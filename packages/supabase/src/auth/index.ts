@@ -4,6 +4,7 @@ import { encodedRedirect } from '@llml/utils';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { supabaseServerClient } from '../clients/server';
+import { clearUserCache } from '../queries';
 
 export const signUpAction = async (formData: FormData) => {
   const email = formData.get('email')?.toString();
@@ -138,7 +139,16 @@ export const resetPasswordAction = async (formData: FormData) => {
 
 export const logOutAction = async () => {
   const supabase = await supabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (user?.id) {
+    clearUserCache(user.id);
+  }
+
   await supabase.auth.signOut();
+
   return redirect('/');
 };
 

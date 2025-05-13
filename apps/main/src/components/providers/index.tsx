@@ -144,15 +144,15 @@ export async function Providers({ children }: ProviderProps) {
               expiryHours={Cookies.COOKIE_EXPIRY_HOURS}
             >
               <BrowserTreeProvider>
-                <PreferencesDialogProvider
-                  guestId={guestId}
-                  userProfileWithActiveSub={userProfileWithActiveSub}
+                <ArtifactStatesProvider
+                  defaultVisible={defaultVisible}
+                  defaultWidth={defaultArtifactsWidth}
+                  defaultIsFullWindow={defaultIsFullWindow}
+                  defaultPreviousWidth={artifactsPreviousWidth}
                 >
-                  <ArtifactStatesProvider
-                    defaultVisible={defaultVisible}
-                    defaultWidth={defaultArtifactsWidth}
-                    defaultIsFullWindow={defaultIsFullWindow}
-                    defaultPreviousWidth={artifactsPreviousWidth}
+                  <PreferencesDialogProvider
+                    guestId={guestId}
+                    userProfileWithActiveSub={userProfileWithActiveSub}
                   >
                     <ArtifactsSidebarProvider
                       defaultOpen={defaultArtifactsSidebarOpen}
@@ -182,8 +182,8 @@ export async function Providers({ children }: ProviderProps) {
                         </ArtifactBrowser>
                       </Artifact>
                     </ArtifactsSidebarProvider>
-                  </ArtifactStatesProvider>
-                </PreferencesDialogProvider>
+                  </PreferencesDialogProvider>
+                </ArtifactStatesProvider>
               </BrowserTreeProvider>
             </OptInCardsProvider>
           </SidebarProvider>

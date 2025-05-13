@@ -1,6 +1,7 @@
 'server-only';
 
 import { unstable_cache } from 'next/cache';
+import { revalidateTag } from 'next/cache';
 import { cache } from 'react';
 import { supabaseServerClient } from '../../clients/server';
 import type { TypedSupabaseClient } from '../../types';
@@ -32,3 +33,8 @@ export const getUserProfileCached = cache(
     )(); // Call the function to get the actual profile data
   },
 );
+
+export async function clearUserCache(userId: string): Promise<void> {
+  // Revalidate the specific user's profile cache
+  revalidateTag(`profile_${userId}`);
+}

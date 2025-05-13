@@ -67,13 +67,25 @@ export function useArtifactContent() {
       },
     );
 
+  const clearArtifact = useCallback(() => {
+    setLocalArtifact(initialArtifactData);
+    setLocalArtifactMetadata(null);
+  }, [setLocalArtifact, setLocalArtifactMetadata]);
+
   return useMemo(
     () => ({
       artifact,
       setArtifact,
+      clearArtifact,
       metadata: localArtifactMetadata,
       setMetadata: setLocalArtifactMetadata,
     }),
-    [artifact, setArtifact, localArtifactMetadata, setLocalArtifactMetadata],
+    [
+      artifact,
+      setArtifact,
+      clearArtifact,
+      localArtifactMetadata,
+      setLocalArtifactMetadata,
+    ],
   );
 }
