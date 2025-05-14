@@ -19,8 +19,8 @@ export const WHY_LLML_MESSAGES: UIMessage[] = [
     parts: [
       {
         type: 'text',
-        text: `#### Introducing [llml.ai](http://llml.ai/)
-
+        text: `#### Introducing [llml.ai](http://llml.ai/) (Alpha version)
+created by [@felixlyu_1018](https://x.com/felixlyu_1018) (happy to connect!)
 # Next-Gen AI-powered Web Browser
 Next-Gen online **AI-powered web browser** can help user turn any website into a **llm-friendly markdown content** or **knowledge base** with LLM Agents and **blazing fast** URL reading and links scraping, and **html-to-markdown** conversion.
 
@@ -2374,7 +2374,10 @@ In a near future, all core backend services will be packaged into independent AP
 [@supabase](https://supabase.com)  - Database
 
 ### About Core API - Independently researched and developed
-It is not reliant on existing web scraping APIs like 🔥Firecrawl (After my API is released, it's aimed at competing for Firecrawl's market share, with performance speeds potentially 2-10 times faster, yet at prices that could be 1/3 or even lower! Yes, I am bluffing. ).`,
+It is not reliant on any existing web scraping APIs like **🔥Firecrawl**. Instead, our core API is independently researched and developed by myself and still in active alpha stage too. (approx. with speeds potentially 2-10 times faster, yet at prices that could be 1/3 or even lower! ).
+
+The core dedicated and advanced **AI-Oriented** web scraping API will be released soon for developers to build or integrate into their own applications. Please subscribe to my [X](https://x.com/felixlyu_1018) for updates.
+`,
       },
     ],
   },
@@ -2398,11 +2401,18 @@ It is not reliant on existing web scraping APIs like 🔥Firecrawl (After my API
         type: 'text',
         text: `## 🔔 FYI - One more thing
 
-The product has just been released and will undergo continuous iterative development. The long-term goal is to create the world's best and most powerful free in-browser browser, including but not limited to: real-time online search, generating images, code, pages, or deployable websites directly based on the current webpage or all webpages collected by the user, or a series of other tasks that Agents can replace. 
+### Limitations: 
+The product has just been released and will undergo continuous iterative development. 
 
-#### Imagine you can also prefix any webpage with "[llml.ai/](http://llml.ai/)" to transform the current webpage into a richly illustrated knowledge base, similar to deepwiki.
+#### ⚠️ *The llml browser currently is not designed to be substituting for a full-featured web browser, and the foundmental technology is not aiming for interacting with web pages like other **browser-use** based agents, but rather to be a tool for AI Agents to help you better **read** webpages and get **links**.*
 
-Thank you for your attention! If you have any questions, please feel free to give me some feedback.`,
+The long-term goal is to create the world's best and most powerful free in-browser browser, including but not limited to: real-time online search, generating images, code, pages, or deployable websites directly based on the current webpage or all webpages collected by the user, or a series of other tasks that Agents can replace. 
+
+#### Imagine you can also prefix any webpage with "[llml.ai/](http://llml.ai/)" to transform the current webpage into a richly illustrated knowledge base, similar to [deepwiki](https://deepwiki.com).
+
+Thanks again for your attention!
+
+If you have any questions, please feel free to give me some feedback (form can be found in the preferences dialog) or connect with me on [X](https://x.com/felixlyu_1018).`,
       },
     ],
   },
