@@ -16,6 +16,8 @@ type LLMLReadToolProps = {
 
 const readToolSchema = readOptionsSchema.extend({
   kind: z.enum(artifactKinds),
+  // rawHtml is optional and defaults to false
+  rawHtml: z.boolean().default(false),
 });
 
 export const LLMLReadTool = ({
@@ -29,7 +31,7 @@ export const LLMLReadTool = ({
     description:
       'Use this tool for fast reading metadata, markdown content of main content, cleaned HTML content, and raw HTML content from a URL. By default, rawHtml is set to False. DO NOT set rawHtml: true unless the request URL is a .txt file or ends with .txt, or if the user explicitly asks for raw HTML. You need to provide the kind as browser for this tool. If there is an error, kindly inform the user what the error is. If the URL is unreachable or invalid, please ask the user to check the URL again or provide a valid one.',
     parameters: readToolSchema,
-    execute: async ({ url, kind, ...options }) => {
+    execute: async ({ url, kind, rawHtml, ...options }) => {
       const validationResult = validateAndTransformUrl(url);
       const validUrl = validationResult.data as string;
       const id = generateUUID();
@@ -76,7 +78,7 @@ export const LLMLReadTool = ({
         id,
         url: validUrl,
         dataStream,
-        toolOptions: options,
+        toolOptions: { ...options, rawHtml },
         user_id: userId,
         chat_id: chatId,
         isGuest: isGuest,
