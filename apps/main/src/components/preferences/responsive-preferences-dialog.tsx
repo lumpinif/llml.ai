@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@llml/ui/components/ui/button';
+import { Button, buttonVariants } from '@llml/ui/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -71,6 +71,7 @@ import {
   TableRow,
 } from '@llml/ui/components/ui/table';
 import { useMediaQuery } from '@llml/ui/hooks/use-media-query';
+import { cn } from '@llml/ui/lib/utils';
 import {
   Check,
   Code,
@@ -1001,6 +1002,17 @@ function AboutContent() {
       </div>
 
       <div className="space-y-2 rounded-lg border p-4">
+        <h2 className="mb-4 font-semibold text-xl">Featurebase</h2>
+        <button
+          type="button"
+          onClick={() => handleNavigation('https://llml.featurebase.app')}
+          className={cn(LinkStyles, 'w-full')}
+        >
+          Featurebase
+        </button>
+      </div>
+
+      <div className="space-y-2 rounded-lg border p-4">
         <h2 className="mb-4 font-semibold text-xl">Contacts</h2>
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
           <a
@@ -1165,10 +1177,22 @@ function FeedbackContent() {
         </p>
       </div>
       <Separator />
+      <h2 className="font-semibold">Use Featurebase to request a feature</h2>
+      <a
+        href="https://llml.featurebase.app"
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}
+      >
+        Go to Featurebase
+      </a>
+
+      <Separator />
 
       <form action={formAction} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="feedback-type">Feedback Type</Label>
+          <h2 className="font-semibold">Or send us a private message here</h2>
+          <Label htmlFor="feedback-type">Message Type</Label>
           <div className="flex flex-wrap gap-2">
             {['suggestion', 'bug', 'feature', 'other'].map((type) => (
               <Button
@@ -1190,7 +1214,7 @@ function FeedbackContent() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="message">Your Feedback</Label>
+          <Label htmlFor="message">Your Message</Label>
           <textarea
             id="message"
             name="message"

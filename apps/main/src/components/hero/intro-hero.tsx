@@ -13,7 +13,7 @@ const IntroBadge = () => {
       className="mb-4 select-none py-1 text-primary text-sm shadow-sm lg:mb-6 dark:border-none dark:shadow-outline"
     >
       <Link href="/why-llml">
-        ⭐ Read Introduction to llml.ai (Alpha) - Next-Gen AI Web Browser
+        ⭐ Read Introduction to llml.ai (early-alpha) - Next-Gen AI Web Browser
       </Link>
     </Badge>
   );
