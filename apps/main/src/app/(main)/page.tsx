@@ -1,6 +1,6 @@
 import { DataStreamHandler } from '@/components/chat/data-stream-handler';
 import { HomeChat } from '@/components/chat/home-chat';
-import { FooterLinks } from '@/components/footer/footer';
+// import { FooterLinks } from '@/components/footer/footer';
 import { getSelectedModel } from '@/lib/ai/cookies';
 import { generateUUID } from '@/lib/ai/id-generator';
 import { getGuestId } from '@/utils/guest';
@@ -49,9 +49,9 @@ export default async function MainPage({
         // chatIdUrlsMap={chatIdUrlsMap}
         // initialLinksTrees={initialUserLinksTrees}
       />
-      <footer className="-translate-x-1/2 fixed inset-x-1/2 bottom-2 w-full opacity-80 dark:opacity-50">
+      {/* <footer className="-translate-x-1/2 fixed inset-x-1/2 bottom-2 w-full opacity-80 dark:opacity-50">
         <FooterLinks isHome={true} className="mx-auto w-fit translate-x-5" />
-      </footer>
+      </footer> */}
     </>
   );
 }
