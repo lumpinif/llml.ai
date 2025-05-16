@@ -2,6 +2,7 @@
 
 import { useArtifactVisibility } from '@/components/artifact/artifact-state.context';
 import { useArtifactContent } from '@/hooks/use-artifact-content';
+import { useBrowserView } from '@/hooks/use-browser-sidebar';
 import type { ReadPostResponse } from '@llml-browser/types';
 import {
   Card,
@@ -23,14 +24,16 @@ interface ReadToolResultProps {
     url?: string;
     content?: string;
     data?: ReadPostResponse;
+    view?: 'preview' | 'markdown' | 'metadata' | 'raw';
   };
 }
 
 function ReadToolResultComponent({ result }: ReadToolResultProps) {
+  const [_, setBrowserView] = useBrowserView();
   const { artifact, setArtifact } = useArtifactContent();
   const { isVisible, showArtifact } = useArtifactVisibility();
 
-  const { data } = result || {};
+  const { data, view } = result || {};
   const success = data?.success;
 
   // Define all hooks at the top level of the component
@@ -38,6 +41,12 @@ function ReadToolResultComponent({ result }: ReadToolResultProps) {
     if (!isVisible) {
       showArtifact();
     }
+
+    //TODO: THIS IS TEMPORARY FOR THE DEMO CHAT
+    if (view) {
+      setBrowserView(view);
+    }
+
     if (artifact.targetUrl !== result.url) {
       setArtifact((currentArtifact) => ({
         ...currentArtifact,
@@ -48,7 +57,7 @@ function ReadToolResultComponent({ result }: ReadToolResultProps) {
             : null,
       }));
     }
-  }, [isVisible, result, artifact, showArtifact, setArtifact]);
+  }, [isVisible, result, artifact, showArtifact, setArtifact, setBrowserView]);
 
   // Early returns after all hooks are defined
   if (!success) {
