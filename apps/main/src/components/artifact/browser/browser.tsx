@@ -44,6 +44,7 @@ import {
   TableOfContents,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useArtifactVisibility } from '../artifact-state.context';
@@ -154,6 +155,12 @@ export function ArtifactBrowser({
   const [selectedNode, setSelectedNode] = useBrowserSelectedNode();
 
   const [inputUrl, setInputUrl] = useState<string>('');
+  const [isInputFocused, setIsInputFocused] = useState(false);
+  const [isInputHovered, setIsInputHovered] = useState(false);
+  const [hoverableUrl, setHoverableUrl] = useState<React.ReactNode | string>(
+    '',
+  );
+
   const [metricsUpdated, setMetricsUpdated] = useState<boolean>(false);
   const prevDurationRef = useRef<number | undefined>(undefined);
 
@@ -219,6 +226,32 @@ export function ArtifactBrowser({
       setInputUrl('');
     }
   }, [address, artifact.targetUrl]);
+
+  // Add this effect to update hoverableUrl
+  // Update the effect that sets hoverableUrl
+  useEffect(() => {
+    if (!artifact.targetUrl) {
+      setHoverableUrl('');
+      return;
+    }
+
+    try {
+      const url = new URL(artifact.targetUrl);
+      const domain = url.hostname.replace('www.', '');
+
+      // Return JSX with styled components instead of a string
+      setHoverableUrl(
+        <>
+          <span className="text-primary">{domain}</span>
+          {pageTitle && (
+            <span className="text-muted-foreground"> / {pageTitle}</span>
+          )}
+        </>,
+      );
+    } catch {
+      setHoverableUrl(artifact.targetUrl);
+    }
+  }, [artifact.targetUrl, pageTitle]);
 
   const submitUrl = useCallback(async () => {
     const result = validateAndTransformUrl(inputUrl, true);
@@ -554,13 +587,78 @@ export function ArtifactBrowser({
 
           {/* URL input */}
           <div className="group relative w-full">
-            <Input
-              value={inputUrl}
-              placeholder="Type URL here or ask chat to read links"
-              onKeyDown={handleUrlKeyDown}
-              onChange={(e) => setInputUrl(e.target.value)}
-              className="flex h-8 flex-1 items-center rounded-full bg-muted px-3 pr-16 text-sm focus-visible:ring-0 lg:pr-24"
-            />
+            <div className="relative h-8">
+              {/* Base input that's always present */}
+              <Input
+                value={inputUrl}
+                placeholder="Type URL here or ask chat to read links"
+                onKeyDown={handleUrlKeyDown}
+                onChange={(e) => setInputUrl(e.target.value)}
+                onFocus={() => setIsInputFocused(true)}
+                onBlur={() => setIsInputFocused(false)}
+                onMouseEnter={() => setIsInputHovered(true)}
+                onMouseLeave={() => setIsInputHovered(false)}
+                className={cn(
+                  'flex h-8 w-full items-center truncate rounded-full bg-muted px-3 pr-16 text-sm focus-visible:ring-0 lg:pr-24',
+                  'transition-colors duration-300 ease-out',
+                  !isInputFocused && !isInputHovered && 'text-transparent', // Make text transparent when showing overlay
+                )}
+                title={inputUrl}
+              />
+              {/* Text overlay for the shortened URL */}
+              <AnimatePresence initial={false}>
+                {!isInputFocused && !isInputHovered && (
+                  // <motion.div
+                  //   initial={{ opacity: 0, filter: 'blur(4px)' }}
+                  //   animate={{ opacity: 1, filter: 'blur(0px)' }}
+                  //   exit={{ opacity: 0, filter: 'blur(4px)' }}
+                  //   transition={{ duration: 0.3, ease: 'easeOut' }}
+                  //   className="pointer-events-none absolute inset-0 flex items-center px-3 text-sm"
+                  // >
+                  //   <span className="truncate">{hoverableUrl || inputUrl}</span>
+                  // </motion.div>
+                  <motion.div
+                    initial={{ opacity: 0, filter: 'blur(4px)' }}
+                    animate={{ opacity: 1, filter: 'blur(0px)' }}
+                    exit={{ opacity: 0, filter: 'blur(4px)' }}
+                    transition={{ duration: 0.3, ease: 'easeOut' }}
+                    className="pointer-events-none absolute inset-0 flex items-center px-3 text-sm"
+                  >
+                    {typeof hoverableUrl === 'string' ? (
+                      <span className="truncate">
+                        {hoverableUrl || inputUrl}
+                      </span>
+                    ) : (
+                      <div className="truncate">{hoverableUrl}</div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Keep the existing metrics indicator */}
+            <div
+              className={cn(
+                '-translate-y-1/2 absolute top-1/2 right-2 flex justify-end gap-2 opacity-0 transition-opacity duration-200 ease-out',
+                metadata?.metrics && 'opacity-100',
+              )}
+            >
+              <span className="flex min-w-20 items-center gap-x-2 overflow-hidden text-muted-foreground text-xs">
+                <span className="cursor-default select-none text-nowrap opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100">
+                  Request time:
+                </span>
+                <NumberFlow
+                  willChange
+                  suffix=" ms"
+                  plugins={[continuous]}
+                  value={metadata?.metrics?.duration || 0}
+                  className={cn(
+                    'transition-colors duration-500 ease-out group-hover:text-primary',
+                    metricsUpdated && 'text-green-500',
+                  )}
+                />
+              </span>
+            </div>
 
             {/* Metrics Indicator */}
             <div
