@@ -8,8 +8,11 @@ export const initialArtifactData: UIArtifact = {
   contentId: 'init',
   content: null,
   kind: 'browser',
-  title: '',
   status: 'idle',
+  targetUrl: undefined,
+  title: undefined,
+  cleanedHtml: undefined,
+  markdown: undefined,
 };
 
 type Selector<T> = (state: UIArtifact) => T;

@@ -126,7 +126,8 @@ export function BrowserSidebar({
     initialData: filteredInitialLinksTrees,
   });
 
-  const { artifact, setArtifact, setMetadata } = useArtifactContent();
+  const { artifact, setArtifact, setMetadata, clearArtifact } =
+    useArtifactContent();
 
   const router = useRouter();
 
@@ -236,16 +237,7 @@ export function BrowserSidebar({
   }, [selectedNode, selectNode]);
 
   const handleBrowserReset = useCallback(() => {
-    setArtifact((currentArtifact) => ({
-      ...currentArtifact,
-      status: 'idle',
-      kind: 'browser',
-      targetUrl: undefined,
-      title: undefined,
-      description: undefined,
-      cleanedHtml: undefined,
-      markdown: undefined,
-    }));
+    clearArtifact();
     setMetadata(null);
     clearSearch();
     setInitialOpenNodes({});

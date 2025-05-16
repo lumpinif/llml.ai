@@ -1,9 +1,10 @@
 'use client';
 
+import { useArtifactContent } from '@/hooks/use-artifact-content';
 import { DEFAULT_MODEL } from '@/lib/ai/models';
 import type { Profiles } from '@llml/supabase/types';
 import type { UIMessage } from 'ai';
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
 import { Chat } from './chat';
 
 export function PureHomeChat({
@@ -19,6 +20,12 @@ export function PureHomeChat({
   guest_id?: string;
   initialMessages?: UIMessage[];
 }) {
+  const { clearArtifact } = useArtifactContent();
+
+  useEffect(() => {
+    clearArtifact();
+  }, [clearArtifact]);
+
   return (
     <Chat
       chatId={chatId}
