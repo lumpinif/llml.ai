@@ -19,8 +19,14 @@ export const WHY_LLML_MESSAGES: UIMessage[] = [
     parts: [
       {
         type: 'text',
-        text: `#### Introducing [llml.ai](http://llml.ai/) (Alpha version)
-created by [@felixlyu_1018](https://x.com/felixlyu_1018) (happy to connect!)
+        text: `
+        
+> ## ⚠️ llml.ai is still in **Early-Alpha** stage and under active development, please use with caution. It is deployed for **showcasing** and **experimenting** purposes right now with a glimpse of what the future of llml.ai might look like.
+
+
+---------------------------------
+#### Introducing [llml.ai](http://llml.ai/) (Early-Alpha version) - created by [@felixlyu_1018](https://x.com/felixlyu_1018) (happy to connect!)
+
 # Next-Gen AI-powered Web Browser
 Next-Gen online **AI-powered web browser** can help user turn any website into a **llm-friendly markdown content** or **knowledge base** with LLM Agents and **blazing fast** URL reading and links scraping, and **html-to-markdown** conversion.
 
