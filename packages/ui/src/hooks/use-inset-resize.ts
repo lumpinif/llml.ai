@@ -475,6 +475,7 @@ export function useInsetResize({
     calculateWidth,
     isNested,
     enableAutoCollapse,
+    autoCollapseThreshold,
     expandThreshold,
     enableToggle,
   ]);
