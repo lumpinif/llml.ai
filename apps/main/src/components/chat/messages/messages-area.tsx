@@ -365,7 +365,7 @@ export const PureMessagesArea = ({
                             ) : toolName === 'LLMLLinksTool' ? (
                               <LinksToolResult result={result} />
                             ) : (
-                              <pre className="prose dark:prose-invert relative max-h-[30vh] min-w-full whitespace-normal break-words rounded-lg bg-transparent p-0 text-foreground">
+                              <pre className="prose dark:prose-invert relative min-w-full whitespace-normal break-words rounded-lg bg-transparent p-0 text-foreground">
                                 {JSON.stringify(result, null, 2)}
                               </pre>
                             )}
