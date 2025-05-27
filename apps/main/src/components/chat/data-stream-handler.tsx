@@ -19,7 +19,7 @@ import type {
 } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 
 // Browser sidebar specific delta
@@ -90,7 +90,7 @@ export function DataStreamHandler({
     user_id,
     initialData: initialLinksTrees,
   });
-
+  const [requestUrl, setRequestUrl] = useState(urlRequest);
   const [_, setSelectedNode] = useBrowserSelectedNode();
   const [browserView, setBrowserView] = useBrowserView();
   const { isVisible, showArtifact } = useArtifactVisibility();
@@ -119,31 +119,33 @@ export function DataStreamHandler({
 
   // handling path-redirect from middleware
   useEffect(() => {
-    if (urlRequest) {
-      // Remove ?url= from the browser address bar
-      const current = new URL(window.location.href);
-      current.searchParams.delete('url');
-      router.replace(current.pathname + current.search, { scroll: false });
+    if (requestUrl) {
+      // remove browser-target-url from cookies
+      document.cookie =
+        'browser-target-url=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
 
       navigateToUrl({
-        newUrl: urlRequest,
+        newUrl: requestUrl,
         chat_id: chatId,
         getLinksTreesForCurrentChat,
         updateSidebarWithLinksTree,
         user_id,
       });
 
+      setBrowserView('markdown');
+
       setArtifact((draft) => ({
         ...draft,
-        targetUrl: urlRequest,
+        targetUrl: requestUrl,
       }));
 
+      setRequestUrl(undefined);
       showArtifact();
     }
   }, [
     chatId,
     user_id,
-    urlRequest,
+    requestUrl,
     setArtifact,
     showArtifact,
     navigateToUrl,
