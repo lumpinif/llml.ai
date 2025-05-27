@@ -49,6 +49,54 @@ export async function saveNewChat({
   }
 }
 
+export async function ensureChat({
+  user_id,
+  chat_id,
+  chat_title,
+}: {
+  user_id: User['id'];
+  chat_id: Chats['id'];
+  chat_title?: Chats['title'];
+}) {
+  try {
+    const supabase = await supabaseServerClient();
+    const {
+      data: { user },
+      error: getUserError,
+    } = await getUserCached(supabase);
+
+    if (!user) {
+      return new Error('Unauthorized!');
+    }
+
+    if (getUserError) throw getUserError;
+
+    const { data: existingChat } = await supabase
+      .from('chats')
+      .select('*')
+      .eq('id', chat_id)
+      .eq('user_id', user_id)
+      .maybeSingle();
+
+    if (!existingChat) {
+      await saveNewChat({
+        chat_id,
+        user_id,
+        title: chat_title || 'Untitled',
+        visibility: 'private',
+      });
+
+      return chat_id;
+    }
+
+    return existingChat?.id;
+  } catch (error) {
+    logger.error(error);
+
+    throw error;
+  }
+}
+
 export async function saveMessage({
   id,
   chat_id,

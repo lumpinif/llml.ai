@@ -13,7 +13,11 @@ import { usePreferencesDialog } from '@/components/preferences/preferences-dialo
 import { isFileUrl } from '@/utils/urls/url-utils';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import { withTimeout } from '@/utils/with-timeout';
-import type { PageMetadata } from '@llml-browser/types';
+import type {
+  PageMetadata,
+  ReadResponse,
+  ReadSuccessResponse,
+} from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { ButtonCopy } from '@llml/ui/components/chat/button-copy';
 import { focusChatInputTextArea } from '@llml/ui/components/chat/chat-input';
@@ -54,6 +58,18 @@ import {
 } from '../artifacts-sidebar';
 
 const isDev = process.env.NODE_ENV === 'development';
+
+function getReadSuccessResponse(
+  readResponse?: ReadResponse,
+): ReadSuccessResponse | null {
+  if (!readResponse) return null;
+
+  if (typeof readResponse === 'object' && readResponse.success) {
+    return readResponse;
+  }
+
+  return null;
+}
 
 interface ArtifactBrowserProps {
   children?: React.ReactNode;
@@ -117,12 +133,12 @@ export function ArtifactBrowser({
   }, [linksTrees, currentChatUrlsSet]);
 
   const {
-    isLoading,
-    data: readResponse,
-    error: readError,
     mutate,
+    isLoading,
     isValidating,
     navigateToUrl,
+    error: readError,
+    data: readResponse,
   } = useReadUrl({
     options: {
       url: artifact.targetUrl || '',
@@ -134,16 +150,8 @@ export function ArtifactBrowser({
     enabled: !!artifact.targetUrl,
   });
 
-  const isBusy = isLoading || isValidating;
-
-  useEffect(() => {
-    if (!isBusy) {
-      setArtifact((currentArtifact) => ({
-        ...currentArtifact,
-        status: 'idle',
-      }));
-    }
-  }, [isBusy, readResponse, readError, setArtifact]);
+  const readSuccessResponse = getReadSuccessResponse(readResponse);
+  const markdown = readSuccessResponse?.markdown || artifact.markdown;
 
   const { state } = useArtifactsSidebar();
   const { toggleVisibility, toggleFullWindow, isFullWindow, resetWidth } =
@@ -180,12 +188,11 @@ export function ArtifactBrowser({
         targetUrl: artifact.targetUrl,
         documentId: artifact.contentId,
         cleanedHtml: artifact.cleanedHtml,
+        readError,
         setMetadata,
         setArtifact,
-        browserView: browserView,
+        browserView,
         readResponse,
-        readError,
-        isBusy,
         setBrowserView,
         setSelectedNode,
       });
@@ -200,7 +207,6 @@ export function ArtifactBrowser({
     browserView,
     readResponse,
     readError,
-    isBusy,
     setBrowserView,
     setSelectedNode,
   ]);
@@ -441,7 +447,7 @@ export function ArtifactBrowser({
                 </Button>
               )}
 
-            {isDev && artifact.targetUrl && (
+            {isDev && (
               <Button
                 type="button"
                 size="sm"
@@ -576,10 +582,13 @@ export function ArtifactBrowser({
           {/* Refetch button */}
           {artifact.targetUrl && (
             <Button
-              variant="ghost"
               size="icon"
-              className="group size-8 shrink-0 rounded-full text-muted-foreground transition-all duration-200 ease-out hover:text-primary"
+              variant="ghost"
               onClick={handleRefresh}
+              disabled={isValidating || isLoading}
+              className={cn(
+                'group size-8 shrink-0 rounded-full text-muted-foreground transition-all duration-200 ease-out hover:text-primary',
+              )}
             >
               <RefreshCwIcon className="size-4 transition-all ease-out group-active:rotate-45" />
             </Button>
@@ -785,13 +794,14 @@ export function ArtifactBrowser({
           {!debugMode && (
             <artifactDefinition.content
               userId={user_id}
-              isBusy={isBusy}
               targetUrl={address}
               metadata={metadata}
+              markdown={markdown}
+              isLoading={isLoading}
+              isPreferenceOpen={isOpen}
               setMetadata={setMetadata}
               browserView={browserView}
-              markdown={artifact.markdown}
-              isPreferenceOpen={isOpen}
+              isValidating={isValidating}
               openPreference={openAccount}
               setBrowserView={setBrowserView}
               {...artifact}
@@ -811,6 +821,14 @@ export function ArtifactBrowser({
                 Artifact Data
               </div>
               <pre className="">{JSON.stringify(artifact, null, 2)}</pre>
+              <div className="m-6 border-b font-medium text-lg">
+                Read Response
+              </div>
+              <pre className="">
+                {JSON.stringify(readSuccessResponse, null, 2)}
+              </pre>
+              <div className="m-6 border-b font-medium text-lg">Read Error</div>
+              <pre className="">{JSON.stringify(readError, null, 2)}</pre>
               <div className="m-6 border-b font-medium text-lg">
                 Artifact Metadata
               </div>

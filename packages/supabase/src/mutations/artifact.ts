@@ -5,6 +5,7 @@ import type { DataStreamWriter } from 'ai';
 import { getUserCached } from '../queries';
 import type { LinksTreesDBInsert, Profiles } from '../types';
 import { mergeLinksTreeForDB } from '../utils/linksTrees.helpers';
+import { ensureChat } from './ai';
 
 /**
  * Delete a user links tree record from the database
@@ -136,7 +137,7 @@ export async function saveLinksTree({
   dataStream,
   targetUrl,
   mergingWithExistingTree = false,
-  /* if the tree coming from /links endpoint, we consider it is holistic */
+  /* if the tree coming from /links endpoint, we consider it is holistic, meaning the tree is complete */
   links_holistic = false,
 }: SaveLinksTreeParams) {
   try {
@@ -204,18 +205,26 @@ export async function saveLinksTree({
 
         // save the record into user_links_trees only for browser sidebar
         if (merged_links_tree?.url && chat_id) {
-          const { error } = await supabase.from('user_links_trees').upsert({
-            user_id: user_id,
-            url: merged_links_tree.url,
-            chat_id: chat_id,
+          const chatId = await ensureChat({
+            user_id,
+            chat_id,
+            chat_title: `About ${merged_links_tree.name || merged_links_tree.url}`,
           });
 
-          if (error) {
-            console.error('Error saving user links tree to database:', error);
-            dataStream?.writeData({
-              type: 'error',
-              content: `Error saving user links tree to database.`,
+          if (typeof chatId === 'string') {
+            const { error } = await supabase.from('user_links_trees').upsert({
+              user_id: user_id,
+              url: merged_links_tree.url,
+              chat_id: chatId,
             });
+
+            if (error) {
+              console.error('Error saving user links tree to database:', error);
+              dataStream?.writeData({
+                type: 'error',
+                content: `Error saving user links tree to database.`,
+              });
+            }
           }
         }
 
@@ -245,18 +254,28 @@ export async function saveLinksTree({
 
       // save user links tree to user_links_trees table with chat_id
       if (updated_links_tree?.url && chat_id) {
-        const { error } = await supabase.from('user_links_trees').upsert({
-          user_id: user_id,
-          url: updated_links_tree.url,
-          chat_id: chat_id,
+        // ensure chat_id exists, otherwise create a chat
+
+        const chatId = await ensureChat({
+          user_id,
+          chat_id,
+          chat_title: `About ${updated_links_tree.name || updated_links_tree.url}`,
         });
 
-        if (error) {
-          console.error('Error saving user links tree to database:', error);
-          dataStream?.writeData({
-            type: 'error',
-            content: `Error saving user links tree to database.`,
+        if (typeof chatId === 'string') {
+          const { error } = await supabase.from('user_links_trees').upsert({
+            user_id: user_id,
+            url: updated_links_tree.url,
+            chat_id: chatId,
           });
+
+          if (error) {
+            console.error('Error saving user links tree to database:', error);
+            dataStream?.writeData({
+              type: 'error',
+              content: `Error saving user links tree to database.`,
+            });
+          }
         }
       }
 
@@ -279,18 +298,26 @@ export async function saveLinksTree({
 
       // save user links tree to user_links_trees table with chat_id
       if (new_links_tree?.url && chat_id) {
-        const { error } = await supabase.from('user_links_trees').upsert({
-          user_id: user_id,
-          url: new_links_tree.url,
-          chat_id: chat_id,
+        const chatId = await ensureChat({
+          user_id,
+          chat_id,
+          chat_title: `About ${new_links_tree.name || new_links_tree.url}`,
         });
 
-        if (error) {
-          console.error('Error saving user links tree to database:', error);
-          dataStream?.writeData({
-            type: 'error',
-            content: `Error saving user links tree to database.`,
+        if (typeof chatId === 'string') {
+          const { error } = await supabase.from('user_links_trees').upsert({
+            user_id: user_id,
+            url: new_links_tree.url,
+            chat_id: chatId,
           });
+
+          if (error) {
+            console.error('Error saving user links tree to database:', error);
+            dataStream?.writeData({
+              type: 'error',
+              content: `Error saving user links tree to database.`,
+            });
+          }
         }
       }
 

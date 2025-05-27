@@ -54,7 +54,8 @@ interface ArtifactContent<M = any> {
   onSaveContent?: (updatedContent: string, debounce: boolean) => void;
   isInline?: boolean;
   getDocumentContentById?: (index: number) => string;
-  isBusy?: boolean;
+  isLoading?: boolean;
+  isValidating?: boolean;
   metadata: M;
   setMetadata: Dispatch<SetStateAction<M>>;
   error?: string;

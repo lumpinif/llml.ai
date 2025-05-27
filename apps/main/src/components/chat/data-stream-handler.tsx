@@ -13,8 +13,12 @@ import { useLinksTrees } from '@/hooks/use-links-trees';
 import { useReadUrl } from '@/hooks/use-read-url';
 import { type ArtifactKind, artifactDefinitions } from '@/types/artifact/type';
 import { useChat } from '@ai-sdk/react';
-import type { LinksPostSuccessResponse } from '@llml-browser/types';
+import type {
+  LinksPostSuccessResponse,
+  ReadSuccessResponse,
+} from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 
@@ -29,6 +33,11 @@ type BrowserSidebarDelta = {
   response: LinksPostSuccessResponse;
   markdown?: string;
   isGuest?: boolean;
+};
+
+type ReadToolSuccessResponse = {
+  type: 'read-tool-success-response';
+  content: ReadSuccessResponse;
 };
 
 // All other delta types
@@ -51,21 +60,26 @@ type OtherDataStreamDelta = {
 };
 
 // Combined discriminated union type
-export type DataStreamDelta = BrowserSidebarDelta | OtherDataStreamDelta;
+export type DataStreamDelta =
+  | BrowserSidebarDelta
+  | ReadToolSuccessResponse
+  | OtherDataStreamDelta;
 
 export function DataStreamHandler({
   chatId,
   user_id,
-  initialLinksTrees,
   urlRequest,
   chatIdUrlsMap,
+  initialLinksTrees,
 }: {
   chatId: string;
   user_id?: string;
-  initialLinksTrees?: LinksTreesDB[];
   urlRequest?: string;
+  initialLinksTrees?: LinksTreesDB[];
   chatIdUrlsMap?: Map<string, string[]>;
 }) {
+  const router = useRouter();
+
   const { data: dataStream } = useChat({
     id: chatId,
     api: '/api/ai/chat',
@@ -103,8 +117,14 @@ export function DataStreamHandler({
     return linksTrees.filter((tree) => currentChatUrlsSet.has(tree.url));
   }, [linksTrees, currentChatUrlsSet]);
 
+  // handling path-redirect from middleware
   useEffect(() => {
     if (urlRequest) {
+      // Remove ?url= from the browser address bar
+      const current = new URL(window.location.href);
+      current.searchParams.delete('url');
+      router.replace(current.pathname + current.search, { scroll: false });
+
       navigateToUrl({
         newUrl: urlRequest,
         chat_id: chatId,
@@ -116,19 +136,19 @@ export function DataStreamHandler({
       setArtifact((draft) => ({
         ...draft,
         targetUrl: urlRequest,
-        status: 'streaming',
       }));
+
       showArtifact();
     }
   }, [
+    chatId,
+    user_id,
     urlRequest,
-    navigateToUrl,
     setArtifact,
     showArtifact,
-    user_id,
-    chatId,
-    getLinksTreesForCurrentChat,
+    navigateToUrl,
     updateSidebarWithLinksTree,
+    getLinksTreesForCurrentChat,
   ]);
 
   useEffect(() => {
@@ -145,14 +165,14 @@ export function DataStreamHandler({
       if (artifactDefinition?.onStreamPart) {
         artifactDefinition.onStreamPart({
           isVisible,
+          browserView,
           setArtifact,
           setMetadata,
           showArtifact,
+          setBrowserView,
+          setSelectedNode,
           streamPart: delta,
           updateSidebarWithLinksTree,
-          setSelectedNode,
-          browserView,
-          setBrowserView,
         });
       }
 
@@ -166,13 +186,6 @@ export function DataStreamHandler({
             return {
               ...draftArtifact,
               contentId: delta.content as string,
-              status: 'streaming',
-            };
-
-          case 'url':
-            return {
-              ...draftArtifact,
-              targetUrl: delta.content as string,
               status: 'streaming',
             };
 
