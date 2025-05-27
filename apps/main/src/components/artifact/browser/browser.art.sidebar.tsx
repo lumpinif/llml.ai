@@ -849,6 +849,8 @@ const Node = memo(function Node({
     [],
   );
 
+  // TODO: REFACTOR THIS
+  // used for controlling back and forth navigation in the browser
   useEffect(() => {
     // Run only when this node becomes selected AND matches the global selected node
     if (node.isSelected && selectedNode === url) {
@@ -877,10 +879,10 @@ const Node = memo(function Node({
 
     setArtifact((currentArtifact) => ({
       ...currentArtifact,
-      status: 'idle',
       kind: 'browser',
       targetUrl: url,
       title: name || url,
+      status: 'idle',
     }));
 
     setMetadata({

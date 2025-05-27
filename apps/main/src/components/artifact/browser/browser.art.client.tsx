@@ -7,7 +7,12 @@ import {
 } from '@/lib/errors';
 import { isFileUrl } from '@/utils/urls/url-utils';
 import { withTimeout } from '@/utils/with-timeout';
-import type { LinksTree, MetaFiles, PageMetadata } from '@llml-browser/types';
+import type {
+  LinksTree,
+  MetaFiles,
+  PageMetadata,
+  ReadSuccessResponse,
+} from '@llml-browser/types';
 import { RateLimitError } from '@llml/kv/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
 import { Loader } from '@llml/ui/components/chat/loader';
@@ -36,17 +41,16 @@ export const browserArtifact = new Artifact<
   LinksTreesDB
 >({
   kind: 'browser',
-  description:
-    'Useful for code generation; Code execution is only available for python code.',
+  description: 'llml.ai Virtual Browser',
   initialize: async ({
-    setMetadata,
-    targetUrl,
+    isBusy,
     rawHtml,
+    readError,
+    targetUrl,
+    setMetadata,
     setArtifact,
     browserView,
     readResponse,
-    readError,
-    isBusy,
     setBrowserView,
     setSelectedNode,
   }) => {
@@ -69,12 +73,12 @@ export const browserArtifact = new Artifact<
 
           setSelectedNode(targetUrl);
 
-          if (isBusy) {
-            setArtifact((draftArtifact) => ({
-              ...draftArtifact,
-              status: 'streaming',
-            }));
-          }
+          // if (isBusy) {
+          //   setArtifact((draftArtifact) => ({
+          //     ...draftArtifact,
+          //     status: 'streaming',
+          //   }));
+          // }
 
           const durationFromReadResponse =
             typeof readResponse === 'object' &&
@@ -267,41 +271,53 @@ export const browserArtifact = new Artifact<
     }
   },
   onStreamPart: ({
+    isVisible,
     streamPart,
     setArtifact,
-    isVisible,
-    showArtifact,
-    updateSidebarWithLinksTree,
     setMetadata,
-    setSelectedNode,
     browserView,
+    showArtifact,
     setBrowserView,
+    setSelectedNode,
+    updateSidebarWithLinksTree,
   }) => {
     if (streamPart.type === 'browser-delta') {
       const isStreaming = streamPart.content === 'streaming';
 
-      if (isStreaming && !isVisible && showArtifact) {
-        showArtifact();
-      }
-
       setArtifact((draftArtifact) => ({
         ...draftArtifact,
         status: isStreaming ? 'streaming' : 'idle',
+      }));
+
+      if (isStreaming && !isVisible && showArtifact) {
+        showArtifact();
+      }
+    }
+
+    if (setBrowserView && browserView) {
+      // TODO ??: IS THIS STILL NOT FIXING THE VIEW FALLS BACK TO PREVIEW ACROSS CHAT RELOADING
+      setBrowserView(browserView);
+    }
+
+    // update the browser content right away
+    if (streamPart.type === 'read-tool-success-response') {
+      const { targetUrl, markdown, rawHtml, cleanedHtml, metadata } =
+        streamPart.content as ReadSuccessResponse;
+
+      setArtifact((draftArtifact) => ({
+        ...draftArtifact,
+        rawHtml,
+        markdown,
+        targetUrl,
+        cleanedHtml,
+        isIframeAllowed: metadata?.isIframeAllowed,
+        status: 'idle',
       }));
     }
 
     // update browser sidebar
     if (streamPart.type === 'browser-sidebar') {
       const targetUrl = streamPart.url;
-
-      if (setBrowserView && browserView) {
-        // TODO: THIS IS STILL NOT FIXING THE VIEW FALLS BACK TO PREVIEW ACROSS CHAT RELOADING
-        setBrowserView(browserView);
-      }
-
-      if (setSelectedNode) {
-        setSelectedNode(targetUrl);
-      }
 
       const newLinksTrees = streamPart.links_trees;
       const children =
@@ -313,13 +329,6 @@ export const browserArtifact = new Artifact<
       const isIframeAllowed = metadata?.isIframeAllowed;
 
       if (newLinksTrees) {
-        setArtifact((draftArtifact) => ({
-          ...draftArtifact,
-          status: 'idle',
-          targetUrl,
-          error: undefined,
-        }));
-
         setMetadata((draftMetadata) => ({
           ...draftMetadata,
           toast: undefined,
@@ -336,20 +345,26 @@ export const browserArtifact = new Artifact<
     }
   },
   content: ({
-    browserView,
+    error,
+    isLoading,
+    isValidating,
+    userId,
     status,
     rawHtml,
     metadata,
     markdown,
     targetUrl,
     cleanedHtml,
-    error,
-    isBusy,
-    userId,
+    browserView,
     setBrowserView,
     openPreference,
   }) => {
-    if (status === 'streaming' || isBusy) {
+    const isIframeAllowed =
+      metadata?.isIframeAllowed ||
+      metadata?.pageMetadata?.isIframeAllowed ||
+      true;
+
+    if (status === 'streaming' || isLoading) {
       return (
         <div
           key={'wave'}
@@ -465,11 +480,6 @@ export const browserArtifact = new Artifact<
         </div>
       );
     }
-
-    const isIframeAllowed =
-      metadata?.isIframeAllowed ||
-      metadata?.pageMetadata?.isIframeAllowed ||
-      false;
 
     if (!targetUrl) {
       return (

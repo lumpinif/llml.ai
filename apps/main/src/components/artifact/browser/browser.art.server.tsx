@@ -10,7 +10,9 @@ import type {
   LinksPostResponse,
   ReadOptions,
   ReadPostResponse,
+  ReadSuccessResponse,
 } from '@llml-browser/types';
+import type { JSONValue } from 'ai';
 import { createContentHandler } from '../handler/content-handler';
 
 //TODO: ERROR HANDLING
@@ -159,7 +161,14 @@ export const browserContentHandler = createContentHandler<'browser'>({
         type: 'error',
         content: `Read request failed: ${errorMessage}`,
       });
+    } else if (readPostResponse.success) {
+      const readSuccessRes = readPostResponse as ReadSuccessResponse;
+      dataStream.writeData({
+        type: 'read-tool-success-response',
+        content: readSuccessRes as unknown as JSONValue,
+      });
     }
+
     const shouldIncrUsage =
       readPostResponse.success && readPostResponse.cached === false;
     // increment usage for user or guest if not cached and success

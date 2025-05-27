@@ -9,6 +9,7 @@ import {
   // getUserLinksTrees,
   getUserProfileCached,
 } from '@llml/supabase/queries';
+import { cookies } from 'next/headers';
 
 export const metadata = {
   title: 'Browse the Web with AI',
@@ -20,8 +21,8 @@ export default async function MainPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const chatId = generateUUID();
-  const url = (await searchParams).url as string;
-  const validatedUrl = validateAndTransformUrl(url);
+  const browserTargetUrl = (await cookies()).get('browser-target-url')?.value;
+  const validatedUrl = validateAndTransformUrl(browserTargetUrl as string);
 
   const guest_id = await getGuestId();
   const selectedModelId = await getSelectedModel();

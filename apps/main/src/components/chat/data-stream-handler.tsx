@@ -13,9 +13,13 @@ import { useLinksTrees } from '@/hooks/use-links-trees';
 import { useReadUrl } from '@/hooks/use-read-url';
 import { type ArtifactKind, artifactDefinitions } from '@/types/artifact/type';
 import { useChat } from '@ai-sdk/react';
-import type { LinksPostSuccessResponse } from '@llml-browser/types';
+import type {
+  LinksPostSuccessResponse,
+  ReadSuccessResponse,
+} from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 
 // Browser sidebar specific delta
@@ -29,6 +33,11 @@ type BrowserSidebarDelta = {
   response: LinksPostSuccessResponse;
   markdown?: string;
   isGuest?: boolean;
+};
+
+type ReadToolSuccessResponse = {
+  type: 'read-tool-success-response';
+  content: ReadSuccessResponse;
 };
 
 // All other delta types
@@ -51,21 +60,26 @@ type OtherDataStreamDelta = {
 };
 
 // Combined discriminated union type
-export type DataStreamDelta = BrowserSidebarDelta | OtherDataStreamDelta;
+export type DataStreamDelta =
+  | BrowserSidebarDelta
+  | ReadToolSuccessResponse
+  | OtherDataStreamDelta;
 
 export function DataStreamHandler({
   chatId,
   user_id,
-  initialLinksTrees,
   urlRequest,
   chatIdUrlsMap,
+  initialLinksTrees,
 }: {
   chatId: string;
   user_id?: string;
-  initialLinksTrees?: LinksTreesDB[];
   urlRequest?: string;
+  initialLinksTrees?: LinksTreesDB[];
   chatIdUrlsMap?: Map<string, string[]>;
 }) {
+  const router = useRouter();
+
   const { data: dataStream } = useChat({
     id: chatId,
     api: '/api/ai/chat',
@@ -76,7 +90,7 @@ export function DataStreamHandler({
     user_id,
     initialData: initialLinksTrees,
   });
-
+  const [requestUrl, setRequestUrl] = useState(urlRequest);
   const [_, setSelectedNode] = useBrowserSelectedNode();
   const [browserView, setBrowserView] = useBrowserView();
   const { isVisible, showArtifact } = useArtifactVisibility();
@@ -103,32 +117,40 @@ export function DataStreamHandler({
     return linksTrees.filter((tree) => currentChatUrlsSet.has(tree.url));
   }, [linksTrees, currentChatUrlsSet]);
 
+  // handling path-redirect from middleware
   useEffect(() => {
-    if (urlRequest) {
+    if (requestUrl) {
+      // remove browser-target-url from cookies
+      document.cookie =
+        'browser-target-url=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
+
       navigateToUrl({
-        newUrl: urlRequest,
+        newUrl: requestUrl,
         chat_id: chatId,
         getLinksTreesForCurrentChat,
         updateSidebarWithLinksTree,
         user_id,
       });
 
+      setBrowserView('markdown');
+
       setArtifact((draft) => ({
         ...draft,
-        targetUrl: urlRequest,
-        status: 'streaming',
+        targetUrl: requestUrl,
       }));
+
+      setRequestUrl(undefined);
       showArtifact();
     }
   }, [
-    urlRequest,
-    navigateToUrl,
+    chatId,
+    user_id,
+    requestUrl,
     setArtifact,
     showArtifact,
-    user_id,
-    chatId,
-    getLinksTreesForCurrentChat,
+    navigateToUrl,
     updateSidebarWithLinksTree,
+    getLinksTreesForCurrentChat,
   ]);
 
   useEffect(() => {
@@ -145,14 +167,14 @@ export function DataStreamHandler({
       if (artifactDefinition?.onStreamPart) {
         artifactDefinition.onStreamPart({
           isVisible,
+          browserView,
           setArtifact,
           setMetadata,
           showArtifact,
+          setBrowserView,
+          setSelectedNode,
           streamPart: delta,
           updateSidebarWithLinksTree,
-          setSelectedNode,
-          browserView,
-          setBrowserView,
         });
       }
 
@@ -166,13 +188,6 @@ export function DataStreamHandler({
             return {
               ...draftArtifact,
               contentId: delta.content as string,
-              status: 'streaming',
-            };
-
-          case 'url':
-            return {
-              ...draftArtifact,
-              targetUrl: delta.content as string,
               status: 'streaming',
             };
 
