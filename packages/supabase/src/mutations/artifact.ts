@@ -3,7 +3,11 @@
 import { supabaseServerClient } from '@llml/supabase/server';
 import type { DataStreamWriter } from 'ai';
 import { getUserCached } from '../queries';
-import type { LinksTreesDBInsert, Profiles } from '../types';
+import type {
+  LinksTreesDBInsert,
+  Profiles,
+  // TypedSupabaseClient,
+} from '../types';
 import { mergeLinksTreeForDB } from '../utils/linksTrees.helpers';
 import { ensureChat } from './ai';
 
@@ -333,3 +337,179 @@ export async function saveLinksTree({
     return { data: null, error: error as Error };
   }
 }
+
+// TODO: REFACTOR THIS
+/* interface SaveLinksTreeResult {
+  data: any | null;
+  error: Error | null;
+}
+
+async function upsertUserLinksTree({
+  supabase,
+  userId,
+  url,
+  chatId,
+  dataStream,
+}: {
+  supabase: TypedSupabaseClient;
+  userId: string;
+  url: string;
+  chatId: string;
+  dataStream?: DataStreamWriter;
+}): Promise<Error | null> {
+  const { error } = await supabase.from('user_links_trees').upsert({
+    user_id: userId,
+    url,
+    chat_id: chatId,
+  });
+  if (error) {
+    console.error('Error saving user links tree to database:', error);
+    dataStream?.writeData({
+      type: 'error',
+      content: 'Error saving user links tree to database.',
+    });
+  }
+  return error ?? null;
+}
+
+export async function saveLinksTree(
+  params: SaveLinksTreeParams,
+): Promise<SaveLinksTreeResult> {
+  const {
+    linksTreeForDB: newLinksTreeForDB,
+    user_id,
+    rootUrl,
+    chat_id,
+    dataStream,
+    targetUrl,
+    mergingWithExistingTree = false,
+    links_holistic = false,
+  } = params;
+
+  let effectiveUserId = user_id;
+  try {
+    const supabase = await supabaseServerClient();
+
+    // Auth fallback if user_id not provided
+    if (!effectiveUserId) {
+      const {
+        data: { user },
+        error: authError,
+      } = await getUserCached(supabase);
+      if (!user?.id) {
+        dataStream?.writeData({ type: 'error', content: 'Unauthorized!' });
+        return { data: null, error: new Error('Unauthorized!') };
+      }
+      if (authError) {
+        dataStream?.writeData({ type: 'error', content: authError.message });
+        return { data: null, error: authError };
+      }
+      effectiveUserId = user.id;
+    }
+
+    // Check for existing tree
+    const { data: existingTree } = await supabase
+      .from('links_trees')
+      .select('*')
+      .eq('url', rootUrl)
+      .eq('user_id', effectiveUserId)
+      .maybeSingle();
+
+    let resultTree: any = null;
+    let error: Error | null = null;
+
+    if (existingTree) {
+      if (mergingWithExistingTree) {
+        const mergedTree = mergeLinksTreeForDB({
+          existingTree,
+          newTree: newLinksTreeForDB,
+          options: {
+            targetUrl,
+            folderFirst: true,
+            linksOrder: 'page',
+          },
+        });
+
+        const { data: merged_links_tree, error: mergeError } = await supabase
+          .from('links_trees')
+          .update({
+            ...mergedTree,
+            links_holistic: existingTree.links_holistic || links_holistic,
+          })
+          .eq('id', existingTree.id)
+          .eq('user_id', effectiveUserId)
+          .select('*')
+          .single();
+
+        resultTree = merged_links_tree;
+        error = mergeError ?? null;
+      } else {
+        const { data: updated_links_tree, error: updateError } = await supabase
+          .from('links_trees')
+          .update({
+            ...newLinksTreeForDB,
+            links_holistic: existingTree.links_holistic || links_holistic,
+          })
+          .eq('id', existingTree.id)
+          .eq('user_id', effectiveUserId)
+          .select('*')
+          .single();
+
+        resultTree = updated_links_tree;
+        error = updateError ?? null;
+      }
+    } else {
+      const { data: new_links_tree, error: insertError } = await supabase
+        .from('links_trees')
+        .insert({
+          ...newLinksTreeForDB,
+          user_id: effectiveUserId,
+          links_holistic,
+        })
+        .select('*')
+        .single();
+
+      resultTree = new_links_tree;
+      error = insertError ?? null;
+    }
+
+    if (error) {
+      dataStream?.writeData({
+        type: 'error',
+        content: 'Error saving links tree to database.',
+      });
+      return { data: null, error };
+    }
+
+    // Upsert user_links_trees if needed
+    if (resultTree?.url && chat_id) {
+      const chatId = await ensureChat({
+        user_id: effectiveUserId,
+        chat_id,
+        chat_title: `About ${resultTree.name || resultTree.url}`,
+      });
+      if (typeof chatId === 'string') {
+        const upsertError = await upsertUserLinksTree({
+          supabase,
+          userId: effectiveUserId,
+          url: resultTree.url,
+          chatId,
+          dataStream,
+        });
+        if (upsertError) {
+          return { data: resultTree, error: upsertError };
+        }
+      }
+    }
+
+    return { data: resultTree, error: null };
+  } catch (err) {
+    console.error('Error saving links tree to database:', err);
+    dataStream?.writeData({
+      type: 'error',
+      content: 'Error saving links tree to database.',
+    });
+    return { data: null, error: err as Error };
+  }
+}
+ */
