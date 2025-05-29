@@ -18,7 +18,6 @@ import type {
   ReadSuccessResponse,
 } from '@llml-browser/types';
 import type { LinksTreesDB } from '@llml/supabase/types';
-import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 
@@ -78,8 +77,6 @@ export function DataStreamHandler({
   initialLinksTrees?: LinksTreesDB[];
   chatIdUrlsMap?: Map<string, string[]>;
 }) {
-  const router = useRouter();
-
   const { data: dataStream } = useChat({
     id: chatId,
     api: '/api/ai/chat',
