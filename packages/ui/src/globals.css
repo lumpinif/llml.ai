@@ -143,7 +143,6 @@
   * {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--border)) transparent;
-    scrollbar-corner-rounded: 9999px;
   }
 
   .minimal-scrollbar {

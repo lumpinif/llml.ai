@@ -7,7 +7,7 @@
 export const codeWrappingState = {
   isWrapped: false,
   listeners: new Set<(isWrapped: boolean) => void>(),
-  
+
   /**
    * Toggle the wrapping state and notify all subscribers
    */
@@ -18,7 +18,7 @@ export const codeWrappingState = {
     }
     this.notify();
   },
-  
+
   /**
    * Set the wrapping state to a specific value and notify all subscribers
    */
@@ -30,7 +30,7 @@ export const codeWrappingState = {
     }
     this.notify();
   },
-  
+
   /**
    * Subscribe to wrapping state changes
    * @returns Unsubscribe function
@@ -39,7 +39,7 @@ export const codeWrappingState = {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   },
-  
+
   /**
    * Notify all subscribers of state change
    */
@@ -48,7 +48,7 @@ export const codeWrappingState = {
       listener(this.isWrapped);
     }
   },
-  
+
   /**
    * Initialize state from localStorage
    * Should be called on client-side only
@@ -60,7 +60,7 @@ export const codeWrappingState = {
         this.isWrapped = stored === 'true';
       }
     }
-  }
+  },
 };
 
 /**
@@ -71,18 +71,18 @@ import { useEffect, useState } from 'react';
 
 export function useCodeWrapping(): boolean {
   const [isWrapped, setIsWrapped] = useState(false);
-  
+
   useEffect(() => {
     // Initialize on mount
     if (typeof window !== 'undefined') {
       codeWrappingState.initialize();
       setIsWrapped(codeWrappingState.isWrapped);
     }
-    
+
     // Subscribe to changes
     const unsubscribe = codeWrappingState.subscribe(setIsWrapped);
     return unsubscribe;
   }, []);
-  
+
   return isWrapped;
 }
