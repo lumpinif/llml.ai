@@ -1,4 +1,5 @@
 'use client';
+import { SITE_HOST } from '@/config/site';
 import { TransitionPanel } from '@llml/ui/components/transition-panel';
 import { cn } from '@llml/ui/lib/utils';
 import { Lightbulb } from 'lucide-react';
@@ -63,7 +64,7 @@ const HERO_TAB_ITEMS = [
       <div className="text-pretty">
         Or try adding{' '}
         <code className="cursor-default rounded bg-muted px-2 italic">
-          llml.ai/*
+          {`${SITE_HOST}/*`}
         </code>{' '}
         before any website to start asking AI questions. Oh, by the way...It's a
         lighter and FREE{' '}
@@ -89,7 +90,7 @@ const HERO_TAB_ITEMS = [
       <div className="text-pretty">
         Or try adding{' '}
         <code className="cursor-default rounded bg-muted px-2 italic">
-          llml.ai/*
+          {`${SITE_HOST}/*`}
         </code>{' '}
         before any website to start asking AI questions. Oh, by the way...It's a
         more generous and FREE{' '}

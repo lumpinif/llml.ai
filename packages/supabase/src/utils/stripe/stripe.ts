@@ -19,9 +19,9 @@ const createStripe = (): Stripe => {
     // Register this as an official Stripe plugin.
     // https://stripe.com/docs/building-plugins#setappinfo
     appInfo: {
-      name: 'llml.ai Stripe',
+      name: 'llml Stripe',
       version: '0.1.0',
-      url: 'https://llml.ai',
+      url: 'https://llml.felixlyu.com',
     },
   });
 };

@@ -1,3 +1,4 @@
+import { LLML_API_URL } from '@/config/site';
 import { unstable_cache } from 'next/cache';
 import { NextResponse } from 'next/server';
 
@@ -8,7 +9,7 @@ import { NextResponse } from 'next/server';
 export async function GET(): Promise<NextResponse> {
   const getCachedStatus = unstable_cache(
     async () => {
-      const response = await fetch('https://api.llml.ai/status', {
+      const response = await fetch(`${LLML_API_URL}/status`, {
         headers: {
           Accept: 'application/json',
         },

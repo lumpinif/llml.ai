@@ -4,33 +4,33 @@ export const WHY_LLML_MESSAGES: UIMessage[] = [
   {
     id: 'launch-1',
     role: 'user',
-    content: 'Can you introduce llml.ai to me?',
+    content: 'Can you introduce llml to me?',
     parts: [
       {
         type: 'text',
-        text: 'Can you introduce llml.ai to me?',
+        text: 'Can you introduce llml to me?',
       },
     ],
   },
   {
     id: 'launch-2',
     role: 'assistant',
-    content: 'Introducing llml.ai: Next-Gen AI-powered Web Browser',
+    content: 'Introducing llml: Next-Gen AI-powered Web Browser',
     parts: [
       {
         type: 'text',
         text: `
         
-> ## ⚠️ llml.ai is still in **Early-Alpha** stage and under active development, please use with caution. It is deployed for **showcasing** and **experimenting** purposes right now with a glimpse of what the future of llml.ai might look like.
+> ## ⚠️ llml is still in **Early-Alpha** stage and under active development, please use with caution. It is deployed for **showcasing** and **experimenting** purposes right now with a glimpse of what the future of llml might look like.
 
 
 ---------------------------------
-#### Introducing [llml.ai](http://llml.ai/) (Early-Alpha version) - created by [@felixlyu_1018](https://x.com/felixlyu_1018) (happy to connect!)
+#### Introducing [llml](https://llml.felixlyu.com/) (Early-Alpha version) - created by [@felixlyu_1018](https://x.com/felixlyu_1018) (happy to connect!)
 
 # Next-Gen AI-powered Web Browser
 Next-Gen online **AI-powered web browser** can help user turn any website into a **llm-friendly markdown content** or **knowledge base** with LLM Agents and **blazing fast** URL reading and links scraping, and **html-to-markdown** conversion.
 
-![llml.ai OG image](http://llml.ai/og.png)
+![llml OG image](https://llml.felixlyu.com/og.png)
 
 `,
       },
@@ -39,11 +39,11 @@ Next-Gen online **AI-powered web browser** can help user turn any website into a
   {
     id: 'launch-3',
     role: 'user',
-    content: 'How does llml.ai work in a real scenario?',
+    content: 'How does llml work in a real scenario?',
     parts: [
       {
         type: 'text',
-        text: 'How does llml.ai work in a real scenario?',
+        text: 'How does llml work in a real scenario?',
       },
     ],
   },
@@ -63,11 +63,11 @@ Imagine an experience similar to Cursor + Chrome/Safari, where as a user browses
   {
     id: 'launch-5',
     role: 'user',
-    content: 'What is the main goal of llml.ai?',
+    content: 'What is the main goal of llml?',
     parts: [
       {
         type: 'text',
-        text: 'What is the main goal of llml.ai?',
+        text: 'What is the main goal of llml?',
       },
     ],
   },
@@ -139,7 +139,7 @@ Empowered by various powerful AI models, continuously create a brand new, effici
         type: 'text',
         text: `### Demo Tools
 
-**llml-links**: from llml.ai self-developed API endpoints. Instantly crawl any webpage and generate a structured sitemap or link map tree. This tool helps you visualize and organize all the links and subpages under a given URL, making it easy to understand the structure of complex sites.
+**llml-links**: from llml self-developed API endpoints. Instantly crawl any webpage and generate a structured sitemap or link map tree. This tool helps you visualize and organize all the links and subpages under a given URL, making it easy to understand the structure of complex sites.
 
 How to use: Just ask the chat to get the links for any URL.
 `,
@@ -2263,9 +2263,9 @@ How to use: Just ask the chat to get the links for any URL.
       },
       {
         type: 'text',
-        text: `**llml-read**: from llml.ai self-developed API endpoints. Quickly extract and summarize the main content, metadata, and cleaned HTML from any URL. It's designed for fast, reliable reading and conversion of web content into markdown or structured data, perfect for feeding into LLMs or building your personal knowledge base.
+        text: `**llml-read**: from llml self-developed API endpoints. Quickly extract and summarize the main content, metadata, and cleaned HTML from any URL. It's designed for fast, reliable reading and conversion of web content into markdown or structured data, perfect for feeding into LLMs or building your personal knowledge base.
 
-How to use: Just ask the chat to read the content for any URL or manually input the URL in the URL input box in the llml.ai in-site Browser that can be opened by clicking the "Open Browser" button in the chat input.`,
+How to use: Just ask the chat to read the content for any URL or manually input the URL in the URL input box in the llml in-site Browser that can be opened by clicking the "Open Browser" button in the chat input.`,
       },
       {
         type: 'tool-invocation',
@@ -2334,11 +2334,11 @@ How to use: Just ask the chat to read the content for any URL or manually input 
   {
     id: 'launch-9',
     role: 'user',
-    content: 'Can developers use llml.ai as an API?',
+    content: 'Can developers use llml as an API?',
     parts: [
       {
         type: 'text',
-        text: 'Can developers use llml.ai as an API?',
+        text: 'Can developers use llml as an API?',
       },
     ],
   },
@@ -2358,11 +2358,11 @@ In a near future, all core backend services will be packaged into independent AP
   {
     id: 'launch-11',
     role: 'user',
-    content: 'What tech stack powers llml.ai?',
+    content: 'What tech stack powers llml?',
     parts: [
       {
         type: 'text',
-        text: 'What tech stack powers llml.ai?',
+        text: 'What tech stack powers llml?',
       },
     ],
   },
@@ -2391,11 +2391,11 @@ The core dedicated and advanced **AI-Oriented** web scraping API will be release
   {
     id: 'launch-13',
     role: 'user',
-    content: 'Is llml.ai production-ready? What is the long-term vision?',
+    content: 'Is llml production-ready? What is the long-term vision?',
     parts: [
       {
         type: 'text',
-        text: 'Is llml.ai production-ready? What is the long-term vision?',
+        text: 'Is llml production-ready? What is the long-term vision?',
       },
     ],
   },
@@ -2415,7 +2415,7 @@ The product has just been released and will undergo continuous iterative develop
 
 The long-term goal is to create the world's best and most powerful free in-browser browser, including but not limited to: real-time online search, generating images, code, pages, or deployable websites directly based on the current webpage or all webpages collected by the user, or a series of other tasks that Agents can replace. 
 
-#### Imagine you can also prefix any webpage with "[llml.ai/](http://llml.ai/)" to transform the current webpage into a richly illustrated knowledge base, similar to [deepwiki](https://deepwiki.com).
+#### Imagine you can also prefix any webpage with "[llml.felixlyu.com/](https://llml.felixlyu.com/)" to transform the current webpage into a richly illustrated knowledge base, similar to [deepwiki](https://deepwiki.com).
 
 Thanks again for your attention!
 

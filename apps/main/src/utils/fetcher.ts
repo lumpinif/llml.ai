@@ -1,13 +1,12 @@
 'server-only';
 
+import { LLML_API_URL } from '@/config/site';
 import type {
   LinksOptions,
   LinksPostResponse,
   ReadOptions,
   ReadPostResponse,
 } from '@llml-browser/types';
-
-const API_BASE_URL = process.env.LLML_API_URL || 'https://api.llml.ai';
 
 interface ApplicationError extends Error {
   info: string;
@@ -52,7 +51,7 @@ type llmlFetcherOptions = llmlFetcherReadOptions | llmlFetcherLinksOptions;
 export async function llmlFetcher<
   T extends LinksPostResponse | ReadPostResponse,
 >({ endpoint, readOptions, linksOptions }: llmlFetcherOptions): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}/${endpoint}`, {
+  const response = await fetch(`${LLML_API_URL}/${endpoint}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

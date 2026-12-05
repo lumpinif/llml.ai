@@ -1,3 +1,4 @@
+import { LLML_API_URL } from '@/config/site';
 import type { BrowseResponse } from '@llml-browser/types';
 import { getUserCached } from '@llml/supabase/queries';
 import { NextResponse } from 'next/server';
@@ -9,14 +10,14 @@ export async function POST(request: Request) {
   } = await getUserCached();
 
   // if (!user || !user.id) {
-  //   return new Response('You need to login to use llml.ai', { status: 401 });
+  //   return new Response('You need to login to use llml', { status: 401 });
   // }
 
   try {
     const body = await request.json();
     // const validatedData = crawlerSchemas.CrawlRequestBodySchema.parse(body);
 
-    const response = await fetch('https://api.llml.ai/browse', {
+    const response = await fetch(`${LLML_API_URL}/browse`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

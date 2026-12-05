@@ -1,4 +1,5 @@
 'use client';
+import { CONTACT_EMAIL } from '@/config/site';
 import GithubIcon from '@llml/ui/components/icons/github-icon';
 import XIcon from '@llml/ui/components/icons/x-icon';
 import { TextScramble } from '@llml/ui/components/ui/text-scramble';
@@ -64,7 +65,7 @@ export function FooterLinks({
         <Link href="/terms-of-service" className="hover:text-primary">
           Terms of Service
         </Link>
-        <Link href="mailto:hi@llml.ai" className="hover:text-primary">
+        <Link href={`mailto:${CONTACT_EMAIL}`} className="hover:text-primary">
           Contact
         </Link>
       </nav>
@@ -90,7 +91,7 @@ export function FooterLinks({
       <Link href="/terms-of-service" className="hover:text-primary">
         Terms of Service
       </Link>
-      <Link href="mailto:hi@llml.ai" className="hover:text-primary">
+      <Link href={`mailto:${CONTACT_EMAIL}`} className="hover:text-primary">
         Contact
       </Link>
     </nav>

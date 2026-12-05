@@ -1,3 +1,5 @@
+import { CONTACT_EMAIL, SITE_URL } from '@/config/site';
+
 export default function PrivatePolicyPage() {
   return (
     <div className="overflow-y-auto px-4 py-10">
@@ -114,13 +116,13 @@ export default function PrivatePolicyPage() {
           </li>
           <li>
             <p>
-              <strong>Website</strong> refers to llml.ai, accessible from{' '}
+              <strong>Website</strong> refers to llml, accessible from{' '}
               <a
-                href="https://llml.ai"
+                href={SITE_URL}
                 rel="external nofollow noopener"
                 target="_blank"
               >
-                https://llml.ai
+                {SITE_URL}
               </a>
             </p>
           </li>
@@ -551,7 +553,7 @@ export default function PrivatePolicyPage() {
           us:
         </p>
         <ul>
-          <li>By email: hi@llml.ai</li>
+          <li>By email: {CONTACT_EMAIL}</li>
         </ul>
       </div>
     </div>
