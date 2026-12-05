@@ -5,7 +5,7 @@ const now = new Date().toISOString();
 export const DEMOCHATHISTORY: ChatWithUserFavorite[] = [
   {
     id: 'why-llml',
-    title: 'Why llml.ai?',
+    title: 'Why llml?',
     description: null,
     created_at: 'demo',
     updated_at: '',

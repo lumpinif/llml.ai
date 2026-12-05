@@ -265,7 +265,7 @@ export function BrowserSidebar({
               onClick={handleBrowserReset}
               className="select-none pl-2 font-medium text-xs"
             >
-              llml.ai Browser
+              llml Browser
             </button>
             {/* Actions */}
             <div className="flex items-center gap-x-3 pr-2">

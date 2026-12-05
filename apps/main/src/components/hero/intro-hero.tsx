@@ -13,7 +13,7 @@ const IntroBadge = () => {
       className="mb-4 select-none py-1 text-primary text-sm shadow-sm lg:mb-6 dark:border-none dark:shadow-outline"
     >
       <Link href="/why-llml">
-        ⭐ Read Introduction to llml.ai (early-alpha) - Next-Gen AI Web Browser
+        ⭐ Read Introduction to llml (early-alpha) - Next-Gen AI Web Browser
       </Link>
     </Badge>
   );
@@ -40,7 +40,7 @@ const IntroHeroComponent = ({
     highlight: 'Link',
     suffix: 'can I browse for you?',
   },
-  subtitle = 'llml.ai browses the URL in realtime, with your favorite LLMs',
+  subtitle = 'llml browses the URL in realtime, with your favorite LLMs',
   className = 'flex h-full flex-col justify-between px-4',
   titleClassName = 'select-none font-medium text-3xl tracking-tighter lg:text-4xl',
   subtitleClassName = 'mt-3 text-pretty pl-1 text-md text-muted-foreground tracking-tight md:text-lg',
