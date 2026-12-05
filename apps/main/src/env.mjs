@@ -12,6 +12,7 @@ export const env = createEnv({
   server: {
     OPENPANEL_SECRET_KEY: z.string(),
     RESEND_API_KEY: z.string(),
+    RESEND_FROM_EMAIL: z.string().optional(),
     UPSTASH_REDIS_REST_TOKEN: z.string(),
     UPSTASH_REDIS_REST_URL: z.string(),
     NEXT_PUBLIC_SITE_URL: z.string(),
@@ -34,6 +35,7 @@ export const env = createEnv({
     OPENPANEL_SECRET_KEY: process.env.OPENPANEL_SECRET_KEY,
     PORT: process.env.PORT,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
+    RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
     UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
     VERCEL_URL: process.env.VERCEL_URL,

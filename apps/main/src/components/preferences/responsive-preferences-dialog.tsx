@@ -1,5 +1,6 @@
 'use client';
 
+import { CONTACT_EMAIL } from '@/config/site';
 import { Button, buttonVariants } from '@llml/ui/components/ui/button';
 import {
   Dialog,
@@ -1031,7 +1032,11 @@ function AboutContent() {
           >
             <GithubIcon className="mr-2 size-4" /> Github
           </a>
-          <Link href="mailto:hi@llml.ai" className={LinkStyles} target="_blank">
+          <Link
+            href={`mailto:${CONTACT_EMAIL}`}
+            className={LinkStyles}
+            target="_blank"
+          >
             <Mail className="mr-2 size-4" /> Contact email
           </Link>
         </div>
@@ -1173,7 +1178,7 @@ function FeedbackContent() {
       <div>
         <h3 className="font-medium text-lg">Send Feedback</h3>
         <p className="text-muted-foreground text-sm">
-          Help us improve LLML.ai by sharing your thoughts and suggestions.
+          Help us improve llml by sharing your thoughts and suggestions.
         </p>
       </div>
       <Separator />
@@ -1251,7 +1256,7 @@ function FeedbackContent() {
         <div className="p-2 text-sm">
           <p className="text-muted-foreground">
             Thank you for taking the time to provide feedback. Your input helps
-            us make LLML.ai better for everyone.
+            us make llml better for everyone.
           </p>
         </div>
       </form>

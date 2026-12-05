@@ -46,7 +46,7 @@ export function NavHeader() {
               >
                 <LLMLLogo className="ml-1 size-6" />
                 <div className="grid flex-1 text-left text-sm">
-                  <span className="truncate font-semibold">llml.ai </span>
+                  <span className="truncate font-semibold">llml </span>
                 </div>
               </Link>
               <Badge className="mr-auto gap-1" variant={'outline'}>

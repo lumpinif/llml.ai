@@ -459,7 +459,7 @@
 
 //           {!artifact.targetUrl ? (
 //             <div className="mx-auto w-fit text-center text-muted-foreground">
-//               llml.ai Browser
+//               llml Browser
 //             </div>
 //           ) : (
 //             <div

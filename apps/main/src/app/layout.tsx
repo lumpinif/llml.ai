@@ -1,5 +1,6 @@
 import '@llml/ui/globals.css';
 import { Providers } from '@/components/providers';
+import { SITE_URL } from '@/config/site';
 import { cn } from '@llml/ui/lib/utils';
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
@@ -7,10 +8,10 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://llml.ai'),
+  metadataBase: new URL(SITE_URL),
   title: {
-    template: 'llml.ai | %s',
-    default: 'llml.ai - Next-Gen AI-powered Web Browser',
+    template: 'llml | %s',
+    default: 'llml - Next-Gen AI-powered Web Browser',
   },
   description:
     'Online AI-powered Web Browser can turn any website into a knowledge base with LLM Agents and blazing fast URL reading and links scraping',
@@ -49,14 +50,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://llml.ai',
+    url: SITE_URL,
     title: 'llml - Next-Gen AI powered Web Browser',
     description:
       'Online AI-powered Web Browser can turn any website into a knowledge base with LLM Agents and blazing fast URL reading and links scraping',
     siteName: 'llml',
     images: [
       {
-        url: 'https://llml.ai/og.png',
+        url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
         alt: 'llml - Next-Gen AI-powered Web Browser',
@@ -69,12 +70,12 @@ export const metadata: Metadata = {
     creator: '@felixlyu_1018',
     description:
       'Online AI-powered Web Browser can turn any website into a knowledge base with LLM Agents and blazing fast URL reading and links scraping',
-    images: ['https://llml.ai/og.png'],
+    images: [`${SITE_URL}/og.png`],
   },
   alternates: {
-    canonical: 'https://llml.ai',
+    canonical: SITE_URL,
     languages: {
-      'en-US': 'https://llml.ai',
+      'en-US': SITE_URL,
     },
   },
 };

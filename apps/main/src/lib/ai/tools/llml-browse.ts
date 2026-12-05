@@ -1,3 +1,4 @@
+import { LLML_API_URL } from '@/config/site';
 import { validateAndTransformUrl } from '@/utils/urls/url-validator-transformer';
 import {
   BrowseOptionsSchema,
@@ -65,7 +66,7 @@ export const LLMLBrowseTool = ({ dataStream }: LLMLBrowseToolProps) =>
       });
 
       try {
-        const response = await fetch('https://api.llml.ai/browse', {
+        const response = await fetch(`${LLML_API_URL}/browse`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

@@ -1,3 +1,5 @@
+import { CONTACT_EMAIL, SITE_URL } from '@/config/site';
+
 export default function TermsOfServicePage() {
   return (
     <div className="overflow-y-auto px-4 py-10">
@@ -8,11 +10,11 @@ export default function TermsOfServicePage() {
           AGREEMENT TO OUR LEGAL TERMS We are OPENMIND AI INC, doing business as
           OPENMIND AI INC is simpliy called OpenmindAI ("Company," "we," "us,"
           "our"), a company registered in Colorado, United States at 9878 W
-          Belleview Ave Ste 3019, Denver, CO 80123. We operate the website
-          https://llml.ai (the "Site"), as well as any other related products
-          and (collectively, the "Services"). You can contact us by email at
-          hi@llml.ai or by mail to 169 Madison Ave Ste 2651, New York, NY 10016
-          , United States. These Legal Terms constitute a legally binding
+          Belleview Ave Ste 3019, Denver, CO 80123. We operate the website{' '}
+          {SITE_URL} (the "Site"), as well as any other related products and
+          (collectively, the "Services"). You can contact us by email at{' '}
+          {CONTACT_EMAIL} or by mail to 169 Madison Ave Ste 2651, New York, NY
+          10016 , United States. These Legal Terms constitute a legally binding
           agreement made between you, whether personally or on behalf of an
           entity ("you"), and OPENMIND AI INC, concerning your access to and use
           of the Services. You agree that by accessing the Services, you have
@@ -82,14 +84,14 @@ export default function TermsOfServicePage() {
           otherwise exploited for any commercial purpose whatsoever, without our
           express prior written permission. If you wish to make any use of the
           Services, Content, or Marks other than as set out in this section or
-          elsewhere in our Legal Terms, please address your request to:
-          hi@llml.ai. If we ever grant you the permission to post, reproduce, or
-          publicly display any part of our Services or Content, you must
-          identify us as the owners or licensors of the Services, Content, or
-          Marks and ensure that any copyright or proprietary notice appears or
-          is visible on posting, reproducing, or displaying our Content. We
-          reserve all rights not expressly granted to you in and to the
-          Services, Content, and Marks. Any breach of these Intellectual
+          elsewhere in our Legal Terms, please address your request to:{' '}
+          {CONTACT_EMAIL}. If we ever grant you the permission to post,
+          reproduce, or publicly display any part of our Services or Content,
+          you must identify us as the owners or licensors of the Services,
+          Content, or Marks and ensure that any copyright or proprietary notice
+          appears or is visible on posting, reproducing, or displaying our
+          Content. We reserve all rights not expressly granted to you in and to
+          the Services, Content, and Marks. Any breach of these Intellectual
           Property Rights will constitute a material breach of our Legal Terms
           and your right to use our Services will terminate immediately. Your
           submissions and contributions Please review this section and the
@@ -209,238 +211,238 @@ export default function TermsOfServicePage() {
           subscription at any time by logging into your account. Your
           cancellation will take effect at the end of the current paid term. If
           you have any questions or are unsatisfied with our Services, please
-          email us at hi@llml.ai. Fee Changes We may, from time to time, make
-          changes to the subscription fee and will communicate any price changes
-          to you in accordance with applicable law. 7. PROHIBITED ACTIVITIES You
-          may not access or use the Services for any purpose other than that for
-          which we make the Services available. The Services may not be used in
-          connection with any commercial endeavors except those that are
-          specifically endorsed or approved by us. As a user of the Services,
-          you agree not to: Systematically retrieve data or other content from
-          the Services to create or compile, directly or indirectly, a
-          collection, compilation, database, or directory without written
-          permission from us. Trick, defraud, or mislead us and other users,
-          especially in any attempt to learn sensitive account information such
-          as user passwords. Circumvent, disable, or otherwise interfere with
-          security-related features of the Services, including features that
-          prevent or restrict the use or copying of any Content or enforce
-          limitations on the use of the Services and/or the Content contained
-          therein. Disparage, tarnish, or otherwise harm, in our opinion, us
-          and/or the Services. Use any information obtained from the Services in
-          order to harass, abuse, or harm another person. Make improper use of
-          our support services or submit false reports of abuse or misconduct.
-          Use the Services in a manner inconsistent with any applicable laws or
-          regulations. Engage in unauthorized framing of or linking to the
-          Services. Upload or transmit (or attempt to upload or to transmit)
-          viruses, Trojan horses, or other material, including excessive use of
-          capital letters and spamming (continuous posting of repetitive text),
-          that interferes with any party’s uninterrupted use and enjoyment of
-          the Services or modifies, impairs, disrupts, alters, or interferes
-          with the use, features, functions, operation, or maintenance of the
-          Services. Engage in any automated use of the system, such as using
-          scripts to send comments or messages, or using any data mining,
-          robots, or similar data gathering and extraction tools. Delete the
-          copyright or other proprietary rights notice from any Content. Attempt
-          to impersonate another user or person or use the username of another
-          user. Upload or transmit (or attempt to upload or to transmit) any
-          material that acts as a passive or active information collection or
-          transmission mechanism, including without limitation, clear graphics
-          interchange formats ("gifs"), 1×1 pixels, web bugs, cookies, or other
-          similar devices (sometimes referred to as "spyware" or "passive
-          collection mechanisms" or "pcms"). Interfere with, disrupt, or create
-          an undue burden on the Services or the networks or services connected
-          to the Services. Harass, annoy, intimidate, or threaten any of our
-          employees or agents engaged in providing any portion of the Services
-          to you. Attempt to bypass any measures of the Services designed to
-          prevent or restrict access to the Services, or any portion of the
-          Services. Copy or adapt the Services' software, including but not
-          limited to Flash, PHP, HTML, JavaScript, or other code. Except as
-          permitted by applicable law, decipher, decompile, disassemble, or
-          reverse engineer any of the software comprising or in any way making
-          up a part of the Services. Except as may be the result of standard
-          search engine or Internet browser usage, use, launch, develop, or
-          distribute any automated system, including without limitation, any
-          spider, robot, cheat utility, scraper, or offline reader that accesses
-          the Services, or use or launch any unauthorized script or other
-          software. Use a buying agent or purchasing agent to make purchases on
-          the Services. Make any unauthorized use of the Services, including
-          collecting usernames and/or email addresses of users by electronic or
-          other means for the purpose of sending unsolicited email, or creating
-          user accounts by automated means or under false pretenses. Use the
-          Services as part of any effort to compete with us or otherwise use the
-          Services and/or the Content for any revenue-generating endeavor or
-          commercial enterprise. Use the Services to advertise or offer to sell
-          goods and services. 8. USER GENERATED CONTRIBUTIONS The Services may
-          invite you to chat, contribute to, or participate in blogs, message
-          boards, online forums, and other functionality, and may provide you
-          with the opportunity to create, submit, post, display, transmit,
-          perform, publish, distribute, or broadcast content and materials to us
-          or on the Services, including but not limited to text, writings,
-          video, audio, photographs, graphics, comments, suggestions, or
-          personal information or other material (collectively,
-          "Contributions"). Contributions may be viewable by other users of the
-          Services and through third-party websites. As such, any Contributions
-          you transmit may be treated as non-confidential and non-proprietary.
-          When you create or make available any Contributions, you thereby
-          represent and warrant that: The creation, distribution, transmission,
-          public display, or performance, and the accessing, downloading, or
-          copying of your Contributions do not and will not infringe the
-          proprietary rights, including but not limited to the copyright,
-          patent, trademark, trade secret, or moral rights of any third party.
-          You are the creator and owner of or have the necessary licenses,
-          rights, consents, releases, and permissions to use and to authorize
-          us, the Services, and other users of the Services to use your
-          Contributions in any manner contemplated by the Services and these
-          Legal Terms. You have the written consent, release, and/or permission
-          of each and every identifiable individual person in your Contributions
-          to use the name or likeness of each and every such identifiable
-          individual person to enable inclusion and use of your Contributions in
-          any manner contemplated by the Services and these Legal Terms. Your
-          Contributions are not false, inaccurate, or misleading. Your
-          Contributions are not unsolicited or unauthorized advertising,
-          promotional materials, pyramid schemes, chain letters, spam, mass
-          mailings, or other forms of solicitation. Your Contributions are not
-          obscene, lewd, lascivious, filthy, violent, harassing, libelous,
-          slanderous, or otherwise objectionable (as determined by us). Your
-          Contributions do not ridicule, mock, disparage, intimidate, or abuse
-          anyone. Your Contributions are not used to harass or threaten (in the
-          legal sense of those terms) any other person and to promote violence
-          against a specific person or class of people. Your Contributions do
-          not violate any applicable law, regulation, or rule. Your
-          Contributions do not violate the privacy or publicity rights of any
-          third party. Your Contributions do not violate any applicable law
-          concerning child pornography, or otherwise intended to protect the
-          health or well-being of minors. Your Contributions do not include any
-          offensive comments that are connected to race, national origin,
-          gender, sexual preference, or physical handicap. Your Contributions do
-          not otherwise violate, or link to material that violates, any
-          provision of these Legal Terms, or any applicable law or regulation.
-          Any use of the Services in violation of the foregoing violates these
-          Legal Terms and may result in, among other things, termination or
-          suspension of your rights to use the Services. 9. CONTRIBUTION LICENSE
-          By posting your Contributions to any part of the Services, you
-          automatically grant, and you represent and warrant that you have the
-          right to grant, to us an unrestricted, unlimited, irrevocable,
-          perpetual, non-exclusive, transferable, royalty-free, fully-paid,
-          worldwide right, and license to host, use, copy, reproduce, disclose,
-          sell, resell, publish, broadcast, retitle, archive, store, cache,
-          publicly perform, publicly display, reformat, translate, transmit,
-          excerpt (in whole or in part), and distribute such Contributions
-          (including, without limitation, your image and voice) for any purpose,
-          commercial, advertising, or otherwise, and to prepare derivative works
-          of, or incorporate into other works, such Contributions, and grant and
-          authorize sublicenses of the foregoing. The use and distribution may
-          occur in any media formats and through any media channels. This
-          license will apply to any form, media, or technology now known or
-          hereafter developed, and includes our use of your name, company name,
-          and franchise name, as applicable, and any of the trademarks, service
-          marks, trade names, logos, and personal and commercial images you
-          provide. You waive all moral rights in your Contributions, and you
-          warrant that moral rights have not otherwise been asserted in your
-          Contributions. We do not assert any ownership over your Contributions.
-          You retain full ownership of all of your Contributions and any
-          intellectual property rights or other proprietary rights associated
-          with your Contributions. We are not liable for any statements or
-          representations in your Contributions provided by you in any area on
-          the Services. You are solely responsible for your Contributions to the
-          Services and you expressly agree to exonerate us from any and all
-          responsibility and to refrain from any legal action against us
-          regarding your Contributions. We have the right, in our sole and
-          absolute discretion, (1) to edit, redact, or otherwise change any
-          Contributions; (2) to re-categorize any Contributions to place them in
-          more appropriate locations on the Services; and (3) to pre-screen or
-          delete any Contributions at any time and for any reason, without
-          notice. We have no obligation to monitor your Contributions. 10.
-          GUIDELINES FOR REVIEWS We may provide you areas on the Services to
-          leave reviews or ratings. When posting a review, you must comply with
-          the following criteria: (1) you should have firsthand experience with
-          the person/entity being reviewed; (2) your reviews should not contain
-          offensive profanity, or abusive, racist, offensive, or hateful
-          language; (3) your reviews should not contain discriminatory
-          references based on religion, race, gender, national origin, age,
-          marital status, sexual orientation, or disability; (4) your reviews
-          should not contain references to illegal activity; (5) you should not
-          be affiliated with competitors if posting negative reviews; (6) you
-          should not make any conclusions as to the legality of conduct; (7) you
-          may not post any false or misleading statements; and (8) you may not
-          organize a campaign encouraging others to post reviews, whether
-          positive or negative. We may accept, reject, or remove reviews in our
-          sole discretion. We have absolutely no obligation to screen reviews or
-          to delete reviews, even if anyone considers reviews objectionable or
-          inaccurate. Reviews are not endorsed by us, and do not necessarily
-          represent our opinions or the views of any of our affiliates or
-          partners. We do not assume liability for any review or for any claims,
-          liabilities, or losses resulting from any review. By posting a review,
-          you hereby grant to us a perpetual, non-exclusive, worldwide,
-          royalty-free, fully paid, assignable, and sublicensable right and
-          license to reproduce, modify, translate, transmit by any means,
-          display, perform, and/or distribute all content relating to review.
-          11. THIRD-PARTY WEBSITES AND CONTENT The Services may contain (or you
-          may be sent via the Site) links to other websites ("Third-Party
-          Websites") as well as articles, photographs, text, graphics, pictures,
-          designs, music, sound, video, information, applications, software, and
-          other content or items belonging to or originating from third parties
-          ("Third-Party Content"). Such Third-Party Websites and Third-Party
-          Content are not investigated, monitored, or checked for accuracy,
-          appropriateness, or completeness by us, and we are not responsible for
-          any Third-Party Websites accessed through the Services or any
-          Third-Party Content posted on, available through, or installed from
-          the Services, including the content, accuracy, offensiveness,
-          opinions, reliability, privacy practices, or other policies of or
-          contained in the Third-Party Websites or the Third-Party Content.
-          Inclusion of, linking to, or permitting the use or installation of any
-          Third-Party Websites or any Third-Party Content does not imply
-          approval or endorsement thereof by us. If you decide to leave the
-          Services and access the Third-Party Websites or to use or install any
-          Third-Party Content, you do so at your own risk, and you should be
-          aware these Legal Terms no longer govern. You should review the
-          applicable terms and policies, including privacy and data gathering
-          practices, of any website to which you navigate from the Services or
-          relating to any applications you use or install from the Services. Any
-          purchases you make through Third-Party Websites will be through other
-          websites and from other companies, and we take no responsibility
-          whatsoever in relation to such purchases which are exclusively between
-          you and the applicable third party. You agree and acknowledge that we
-          do not endorse the products or services offered on Third-Party
-          Websites and you shall hold us blameless from any harm caused by your
-          purchase of such products or services. Additionally, you shall hold us
-          blameless from any losses sustained by you or harm caused to you
-          relating to or resulting in any way from any Third-Party Content or
-          any contact with Third-Party Websites. 12. ADVERTISERS We allow
-          advertisers to display their advertisements and other information in
-          certain areas of the Services, such as sidebar advertisements or
-          banner advertisements. We simply provide the space to place such
-          advertisements, and we have no other relationship with advertisers.
-          13. SERVICES MANAGEMENT We reserve the right, but not the obligation,
-          to: (1) monitor the Services for violations of these Legal Terms; (2)
-          take appropriate legal action against anyone who, in our sole
-          discretion, violates the law or these Legal Terms, including without
-          limitation, reporting such user to law enforcement authorities; (3) in
-          our sole discretion and without limitation, refuse, restrict access
-          to, limit the availability of, or disable (to the extent
-          technologically feasible) any of your Contributions or any portion
-          thereof; (4) in our sole discretion and without limitation, notice, or
-          liability, to remove from the Services or otherwise disable all files
-          and content that are excessive in size or are in any way burdensome to
-          our systems; and (5) otherwise manage the Services in a manner
-          designed to protect our rights and property and to facilitate the
-          proper functioning of the Services. 14. PRIVACY POLICY We care about
-          data privacy and security. Please review our Privacy Policy:
-          http://llml.ai/private-policy. By using the Services, you agree to be
-          bound by our Privacy Policy, which is incorporated into these Legal
-          Terms. Please be advised the Services are hosted in the United States.
-          If you access the Services from any other region of the world with
-          laws or other requirements governing personal data collection, use, or
-          disclosure that differ from applicable laws in the United States, then
-          through your continued use of the Services, you are transferring your
-          data to the United States, and you expressly consent to have your data
-          transferred to and processed in the United States. 15. COPYRIGHT
-          INFRINGEMENTS We respect the intellectual property rights of others.
-          If you believe that any material available on or through the Services
-          infringes upon any copyright you own or control, please immediately
-          notify us using the contact information provided below (a
-          "Notification"). A copy of your Notification will be sent to the
-          person who posted or stored the material addressed in the
+          email us at {CONTACT_EMAIL}. Fee Changes We may, from time to time,
+          make changes to the subscription fee and will communicate any price
+          changes to you in accordance with applicable law. 7. PROHIBITED
+          ACTIVITIES You may not access or use the Services for any purpose
+          other than that for which we make the Services available. The Services
+          may not be used in connection with any commercial endeavors except
+          those that are specifically endorsed or approved by us. As a user of
+          the Services, you agree not to: Systematically retrieve data or other
+          content from the Services to create or compile, directly or
+          indirectly, a collection, compilation, database, or directory without
+          written permission from us. Trick, defraud, or mislead us and other
+          users, especially in any attempt to learn sensitive account
+          information such as user passwords. Circumvent, disable, or otherwise
+          interfere with security-related features of the Services, including
+          features that prevent or restrict the use or copying of any Content or
+          enforce limitations on the use of the Services and/or the Content
+          contained therein. Disparage, tarnish, or otherwise harm, in our
+          opinion, us and/or the Services. Use any information obtained from the
+          Services in order to harass, abuse, or harm another person. Make
+          improper use of our support services or submit false reports of abuse
+          or misconduct. Use the Services in a manner inconsistent with any
+          applicable laws or regulations. Engage in unauthorized framing of or
+          linking to the Services. Upload or transmit (or attempt to upload or
+          to transmit) viruses, Trojan horses, or other material, including
+          excessive use of capital letters and spamming (continuous posting of
+          repetitive text), that interferes with any party’s uninterrupted use
+          and enjoyment of the Services or modifies, impairs, disrupts, alters,
+          or interferes with the use, features, functions, operation, or
+          maintenance of the Services. Engage in any automated use of the
+          system, such as using scripts to send comments or messages, or using
+          any data mining, robots, or similar data gathering and extraction
+          tools. Delete the copyright or other proprietary rights notice from
+          any Content. Attempt to impersonate another user or person or use the
+          username of another user. Upload or transmit (or attempt to upload or
+          to transmit) any material that acts as a passive or active information
+          collection or transmission mechanism, including without limitation,
+          clear graphics interchange formats ("gifs"), 1×1 pixels, web bugs,
+          cookies, or other similar devices (sometimes referred to as "spyware"
+          or "passive collection mechanisms" or "pcms"). Interfere with,
+          disrupt, or create an undue burden on the Services or the networks or
+          services connected to the Services. Harass, annoy, intimidate, or
+          threaten any of our employees or agents engaged in providing any
+          portion of the Services to you. Attempt to bypass any measures of the
+          Services designed to prevent or restrict access to the Services, or
+          any portion of the Services. Copy or adapt the Services' software,
+          including but not limited to Flash, PHP, HTML, JavaScript, or other
+          code. Except as permitted by applicable law, decipher, decompile,
+          disassemble, or reverse engineer any of the software comprising or in
+          any way making up a part of the Services. Except as may be the result
+          of standard search engine or Internet browser usage, use, launch,
+          develop, or distribute any automated system, including without
+          limitation, any spider, robot, cheat utility, scraper, or offline
+          reader that accesses the Services, or use or launch any unauthorized
+          script or other software. Use a buying agent or purchasing agent to
+          make purchases on the Services. Make any unauthorized use of the
+          Services, including collecting usernames and/or email addresses of
+          users by electronic or other means for the purpose of sending
+          unsolicited email, or creating user accounts by automated means or
+          under false pretenses. Use the Services as part of any effort to
+          compete with us or otherwise use the Services and/or the Content for
+          any revenue-generating endeavor or commercial enterprise. Use the
+          Services to advertise or offer to sell goods and services. 8. USER
+          GENERATED CONTRIBUTIONS The Services may invite you to chat,
+          contribute to, or participate in blogs, message boards, online forums,
+          and other functionality, and may provide you with the opportunity to
+          create, submit, post, display, transmit, perform, publish, distribute,
+          or broadcast content and materials to us or on the Services, including
+          but not limited to text, writings, video, audio, photographs,
+          graphics, comments, suggestions, or personal information or other
+          material (collectively, "Contributions"). Contributions may be
+          viewable by other users of the Services and through third-party
+          websites. As such, any Contributions you transmit may be treated as
+          non-confidential and non-proprietary. When you create or make
+          available any Contributions, you thereby represent and warrant that:
+          The creation, distribution, transmission, public display, or
+          performance, and the accessing, downloading, or copying of your
+          Contributions do not and will not infringe the proprietary rights,
+          including but not limited to the copyright, patent, trademark, trade
+          secret, or moral rights of any third party. You are the creator and
+          owner of or have the necessary licenses, rights, consents, releases,
+          and permissions to use and to authorize us, the Services, and other
+          users of the Services to use your Contributions in any manner
+          contemplated by the Services and these Legal Terms. You have the
+          written consent, release, and/or permission of each and every
+          identifiable individual person in your Contributions to use the name
+          or likeness of each and every such identifiable individual person to
+          enable inclusion and use of your Contributions in any manner
+          contemplated by the Services and these Legal Terms. Your Contributions
+          are not false, inaccurate, or misleading. Your Contributions are not
+          unsolicited or unauthorized advertising, promotional materials,
+          pyramid schemes, chain letters, spam, mass mailings, or other forms of
+          solicitation. Your Contributions are not obscene, lewd, lascivious,
+          filthy, violent, harassing, libelous, slanderous, or otherwise
+          objectionable (as determined by us). Your Contributions do not
+          ridicule, mock, disparage, intimidate, or abuse anyone. Your
+          Contributions are not used to harass or threaten (in the legal sense
+          of those terms) any other person and to promote violence against a
+          specific person or class of people. Your Contributions do not violate
+          any applicable law, regulation, or rule. Your Contributions do not
+          violate the privacy or publicity rights of any third party. Your
+          Contributions do not violate any applicable law concerning child
+          pornography, or otherwise intended to protect the health or well-being
+          of minors. Your Contributions do not include any offensive comments
+          that are connected to race, national origin, gender, sexual
+          preference, or physical handicap. Your Contributions do not otherwise
+          violate, or link to material that violates, any provision of these
+          Legal Terms, or any applicable law or regulation. Any use of the
+          Services in violation of the foregoing violates these Legal Terms and
+          may result in, among other things, termination or suspension of your
+          rights to use the Services. 9. CONTRIBUTION LICENSE By posting your
+          Contributions to any part of the Services, you automatically grant,
+          and you represent and warrant that you have the right to grant, to us
+          an unrestricted, unlimited, irrevocable, perpetual, non-exclusive,
+          transferable, royalty-free, fully-paid, worldwide right, and license
+          to host, use, copy, reproduce, disclose, sell, resell, publish,
+          broadcast, retitle, archive, store, cache, publicly perform, publicly
+          display, reformat, translate, transmit, excerpt (in whole or in part),
+          and distribute such Contributions (including, without limitation, your
+          image and voice) for any purpose, commercial, advertising, or
+          otherwise, and to prepare derivative works of, or incorporate into
+          other works, such Contributions, and grant and authorize sublicenses
+          of the foregoing. The use and distribution may occur in any media
+          formats and through any media channels. This license will apply to any
+          form, media, or technology now known or hereafter developed, and
+          includes our use of your name, company name, and franchise name, as
+          applicable, and any of the trademarks, service marks, trade names,
+          logos, and personal and commercial images you provide. You waive all
+          moral rights in your Contributions, and you warrant that moral rights
+          have not otherwise been asserted in your Contributions. We do not
+          assert any ownership over your Contributions. You retain full
+          ownership of all of your Contributions and any intellectual property
+          rights or other proprietary rights associated with your Contributions.
+          We are not liable for any statements or representations in your
+          Contributions provided by you in any area on the Services. You are
+          solely responsible for your Contributions to the Services and you
+          expressly agree to exonerate us from any and all responsibility and to
+          refrain from any legal action against us regarding your Contributions.
+          We have the right, in our sole and absolute discretion, (1) to edit,
+          redact, or otherwise change any Contributions; (2) to re-categorize
+          any Contributions to place them in more appropriate locations on the
+          Services; and (3) to pre-screen or delete any Contributions at any
+          time and for any reason, without notice. We have no obligation to
+          monitor your Contributions. 10. GUIDELINES FOR REVIEWS We may provide
+          you areas on the Services to leave reviews or ratings. When posting a
+          review, you must comply with the following criteria: (1) you should
+          have firsthand experience with the person/entity being reviewed; (2)
+          your reviews should not contain offensive profanity, or abusive,
+          racist, offensive, or hateful language; (3) your reviews should not
+          contain discriminatory references based on religion, race, gender,
+          national origin, age, marital status, sexual orientation, or
+          disability; (4) your reviews should not contain references to illegal
+          activity; (5) you should not be affiliated with competitors if posting
+          negative reviews; (6) you should not make any conclusions as to the
+          legality of conduct; (7) you may not post any false or misleading
+          statements; and (8) you may not organize a campaign encouraging others
+          to post reviews, whether positive or negative. We may accept, reject,
+          or remove reviews in our sole discretion. We have absolutely no
+          obligation to screen reviews or to delete reviews, even if anyone
+          considers reviews objectionable or inaccurate. Reviews are not
+          endorsed by us, and do not necessarily represent our opinions or the
+          views of any of our affiliates or partners. We do not assume liability
+          for any review or for any claims, liabilities, or losses resulting
+          from any review. By posting a review, you hereby grant to us a
+          perpetual, non-exclusive, worldwide, royalty-free, fully paid,
+          assignable, and sublicensable right and license to reproduce, modify,
+          translate, transmit by any means, display, perform, and/or distribute
+          all content relating to review. 11. THIRD-PARTY WEBSITES AND CONTENT
+          The Services may contain (or you may be sent via the Site) links to
+          other websites ("Third-Party Websites") as well as articles,
+          photographs, text, graphics, pictures, designs, music, sound, video,
+          information, applications, software, and other content or items
+          belonging to or originating from third parties ("Third-Party
+          Content"). Such Third-Party Websites and Third-Party Content are not
+          investigated, monitored, or checked for accuracy, appropriateness, or
+          completeness by us, and we are not responsible for any Third-Party
+          Websites accessed through the Services or any Third-Party Content
+          posted on, available through, or installed from the Services,
+          including the content, accuracy, offensiveness, opinions, reliability,
+          privacy practices, or other policies of or contained in the
+          Third-Party Websites or the Third-Party Content. Inclusion of, linking
+          to, or permitting the use or installation of any Third-Party Websites
+          or any Third-Party Content does not imply approval or endorsement
+          thereof by us. If you decide to leave the Services and access the
+          Third-Party Websites or to use or install any Third-Party Content, you
+          do so at your own risk, and you should be aware these Legal Terms no
+          longer govern. You should review the applicable terms and policies,
+          including privacy and data gathering practices, of any website to
+          which you navigate from the Services or relating to any applications
+          you use or install from the Services. Any purchases you make through
+          Third-Party Websites will be through other websites and from other
+          companies, and we take no responsibility whatsoever in relation to
+          such purchases which are exclusively between you and the applicable
+          third party. You agree and acknowledge that we do not endorse the
+          products or services offered on Third-Party Websites and you shall
+          hold us blameless from any harm caused by your purchase of such
+          products or services. Additionally, you shall hold us blameless from
+          any losses sustained by you or harm caused to you relating to or
+          resulting in any way from any Third-Party Content or any contact with
+          Third-Party Websites. 12. ADVERTISERS We allow advertisers to display
+          their advertisements and other information in certain areas of the
+          Services, such as sidebar advertisements or banner advertisements. We
+          simply provide the space to place such advertisements, and we have no
+          other relationship with advertisers. 13. SERVICES MANAGEMENT We
+          reserve the right, but not the obligation, to: (1) monitor the
+          Services for violations of these Legal Terms; (2) take appropriate
+          legal action against anyone who, in our sole discretion, violates the
+          law or these Legal Terms, including without limitation, reporting such
+          user to law enforcement authorities; (3) in our sole discretion and
+          without limitation, refuse, restrict access to, limit the availability
+          of, or disable (to the extent technologically feasible) any of your
+          Contributions or any portion thereof; (4) in our sole discretion and
+          without limitation, notice, or liability, to remove from the Services
+          or otherwise disable all files and content that are excessive in size
+          or are in any way burdensome to our systems; and (5) otherwise manage
+          the Services in a manner designed to protect our rights and property
+          and to facilitate the proper functioning of the Services. 14. PRIVACY
+          POLICY We care about data privacy and security. Please review our
+          Privacy Policy: {SITE_URL}/private-policy. By using the Services, you
+          agree to be bound by our Privacy Policy, which is incorporated into
+          these Legal Terms. Please be advised the Services are hosted in the
+          United States. If you access the Services from any other region of the
+          world with laws or other requirements governing personal data
+          collection, use, or disclosure that differ from applicable laws in the
+          United States, then through your continued use of the Services, you
+          are transferring your data to the United States, and you expressly
+          consent to have your data transferred to and processed in the United
+          States. 15. COPYRIGHT INFRINGEMENTS We respect the intellectual
+          property rights of others. If you believe that any material available
+          on or through the Services infringes upon any copyright you own or
+          control, please immediately notify us using the contact information
+          provided below (a "Notification"). A copy of your Notification will be
+          sent to the person who posted or stored the material addressed in the
           Notification. Please be advised that pursuant to applicable law you
           may be held liable for damages if you make material misrepresentations
           in a Notification. Thus, if you are not sure that material located on
@@ -660,7 +662,7 @@ export default function TermsOfServicePage() {
           resolve a complaint regarding the Services or to receive further
           information regarding use of the Services, please contact us at:
           OPENMIND AI INC 169 Madison Ave Ste 2651 New York, NY 10016 United
-          States hi@llml.ai
+          States {CONTACT_EMAIL}
         </span>
       </div>
     </div>

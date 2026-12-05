@@ -41,7 +41,7 @@ export const browserArtifact = new Artifact<
   LinksTreesDB
 >({
   kind: 'browser',
-  description: 'llml.ai Virtual Browser',
+  description: 'llml Virtual Browser',
   initialize: async ({
     isBusy,
     rawHtml,
