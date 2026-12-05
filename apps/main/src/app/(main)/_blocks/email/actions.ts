@@ -26,7 +26,7 @@ export async function sendEmail({ email }: SendEmailProps) {
     });
 
     const { error } = await resend.emails.send({
-      from: 'llml <noreply@llml.ai>',
+      from: env.RESEND_FROM_EMAIL ?? 'llml <noreply@felixlyu.com>',
       to: email,
       subject: 'Test Email',
       headers: {
