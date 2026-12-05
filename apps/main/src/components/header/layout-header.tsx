@@ -13,6 +13,7 @@ import { AppWindow } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useArtifactVisibility } from '../artifact/artifact-state.context';
 import { usePreferencesDialog } from '../preferences/preferences-dialog-provider';
+import { DomainMovedBanner } from './domain-moved-banner';
 
 export function LayoutHeader() {
   const router = useRouter();
@@ -55,6 +56,7 @@ export function LayoutHeader() {
           </BreadcrumbList>
         </Breadcrumb> */}
       </div>
+      <DomainMovedBanner />
       <div className="mr-2 flex h-full min-h-7 items-center">
         {/* <Tooltip>
           <TooltipTrigger asChild>
