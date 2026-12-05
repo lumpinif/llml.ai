@@ -7,7 +7,7 @@ export function DomainMovedBanner() {
         role="status"
         className="min-w-0 truncate rounded-full border bg-muted/50 px-3 py-0.5 text-muted-foreground text-xs"
       >
-        llml has moved:{' '}
+        <span className="hidden sm:inline">llml has moved: </span>
         <span className="line-through decoration-muted-foreground/60">
           {LEGACY_SITE_HOST}
         </span>{' '}
