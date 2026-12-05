@@ -10,9 +10,9 @@ export default function TermsOfServicePage() {
           AGREEMENT TO OUR LEGAL TERMS We are OPENMIND AI INC, doing business as
           OPENMIND AI INC is simpliy called OpenmindAI ("Company," "we," "us,"
           "our"), a company registered in Colorado, United States at 9878 W
-          Belleview Ave Ste 3019, Denver, CO 80123. We operate the website
+          Belleview Ave Ste 3019, Denver, CO 80123. We operate the website{' '}
           {SITE_URL} (the "Site"), as well as any other related products and
-          (collectively, the "Services"). You can contact us by email at
+          (collectively, the "Services"). You can contact us by email at{' '}
           {CONTACT_EMAIL} or by mail to 169 Madison Ave Ste 2651, New York, NY
           10016 , United States. These Legal Terms constitute a legally binding
           agreement made between you, whether personally or on behalf of an
@@ -84,7 +84,7 @@ export default function TermsOfServicePage() {
           otherwise exploited for any commercial purpose whatsoever, without our
           express prior written permission. If you wish to make any use of the
           Services, Content, or Marks other than as set out in this section or
-          elsewhere in our Legal Terms, please address your request to:
+          elsewhere in our Legal Terms, please address your request to:{' '}
           {CONTACT_EMAIL}. If we ever grant you the permission to post,
           reproduce, or publicly display any part of our Services or Content,
           you must identify us as the owners or licensors of the Services,
@@ -428,22 +428,21 @@ export default function TermsOfServicePage() {
           the Services in a manner designed to protect our rights and property
           and to facilitate the proper functioning of the Services. 14. PRIVACY
           POLICY We care about data privacy and security. Please review our
-          Privacy Policy:
-          {SITE_URL}/private-policy. By using the Services, you agree to be
-          bound by our Privacy Policy, which is incorporated into these Legal
-          Terms. Please be advised the Services are hosted in the United States.
-          If you access the Services from any other region of the world with
-          laws or other requirements governing personal data collection, use, or
-          disclosure that differ from applicable laws in the United States, then
-          through your continued use of the Services, you are transferring your
-          data to the United States, and you expressly consent to have your data
-          transferred to and processed in the United States. 15. COPYRIGHT
-          INFRINGEMENTS We respect the intellectual property rights of others.
-          If you believe that any material available on or through the Services
-          infringes upon any copyright you own or control, please immediately
-          notify us using the contact information provided below (a
-          "Notification"). A copy of your Notification will be sent to the
-          person who posted or stored the material addressed in the
+          Privacy Policy: {SITE_URL}/private-policy. By using the Services, you
+          agree to be bound by our Privacy Policy, which is incorporated into
+          these Legal Terms. Please be advised the Services are hosted in the
+          United States. If you access the Services from any other region of the
+          world with laws or other requirements governing personal data
+          collection, use, or disclosure that differ from applicable laws in the
+          United States, then through your continued use of the Services, you
+          are transferring your data to the United States, and you expressly
+          consent to have your data transferred to and processed in the United
+          States. 15. COPYRIGHT INFRINGEMENTS We respect the intellectual
+          property rights of others. If you believe that any material available
+          on or through the Services infringes upon any copyright you own or
+          control, please immediately notify us using the contact information
+          provided below (a "Notification"). A copy of your Notification will be
+          sent to the person who posted or stored the material addressed in the
           Notification. Please be advised that pursuant to applicable law you
           may be held liable for damages if you make material misrepresentations
           in a Notification. Thus, if you are not sure that material located on
