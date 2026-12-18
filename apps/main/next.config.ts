@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
     allowedDevOrigins: ['http://198.18.0.1', 'http://localhost:3000'],
   },
   images: {
+    // Serve images as-is so Vercel Image Optimization transformations are not consumed.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
